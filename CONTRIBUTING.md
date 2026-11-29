@@ -77,3 +77,11 @@ evidence because those details change frequently.
 
 Security issues follow [SECURITY.md](SECURITY.md), not the normal public issue
 workflow.
+
+## Antigravity plugin validation
+
+Build the [standalone Antigravity plugin](docs/antigravity-plugin.md) when testing
+the native `agy plugin validate … --strict --json` path. The build deliberately
+does not package other agents' manifests, commands or hook registrations.
+Ordinary Python test discovery checks the generated layout, references and
+UTF-8 skill body byte limit without requiring Antigravity.
