@@ -171,7 +171,14 @@ at all, the run updates these marks in place and rebuilds nothing.
 `omnilane resign` does the re-signing described below in one command, and is what
 an operator (or a daily job in the operator's GUI session) runs when doctor
 reports a stale or moved vendor. `omnilane resign --check` only reports. It
-re-probes a changed executable unattended only when it still carries the signer
+also detects a probe-engine contract change recorded in the release-pinned
+compatibility archive. In that case doctor and `resign --check --json` name the
+affected vendors and mapping counts; the saved proofs are not reusable, so a
+no-flag `omnilane resign` re-probes them. Runtime dispatch remains refused until
+fresh evidence is installed. The existing signer gate still applies: when the
+CLI source or signer is not already trusted, `--approve VENDOR` is an explicit
+operator step and must not be supplied by an unattended caller. For executable
+drift, it re-probes unattended only when the executable still carries the signer
 the live overlay recorded and still sits in the same install location; then it
 builds into a staging root, loads the staged overlay, replaces the live one
 atomically, runs one real dispatch per re-probed vendor, and restores the backup

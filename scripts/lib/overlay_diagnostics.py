@@ -136,3 +136,33 @@ def recovery_guidance(repo: Path, overlay_path: Path) -> str:
             f"explicitly create fresh evidence in a desktop terminal: `{command}`. "
             "Review the new transport-contracts.local.json through the documented overlay "
             "installation and signer-approval steps; the current overlay is not replaced by these commands.")
+
+
+def known_engine_change_guidance(repo: Path, overlay_path: Path) -> str | None:
+    """Give a resign hint only when strict validation fails solely on a known engine change."""
+    import aa_policy
+
+    try:
+        raw_registry, registry_sha = aa_policy._read_json(repo / "config" / "aa-model-policy.json")
+        aa_policy._check(registry_sha == aa_policy.APPROVED_REGISTRY_SHA256,
+                         "unapproved AA registry")
+        registry = aa_policy._validate_registry(raw_registry)
+        overlay, overlay_sha = aa_policy._read_json(overlay_path)
+        aa_policy.validate_transport_overlay(registry, overlay, overlay_sha,
+                                             allow_known_engine_change=True)
+        changed = set(registry.get("_transport_engine_changed", {}))
+        if not changed:
+            return None
+        counts = {}
+        for mapping in overlay.get("mappings", []):
+            cid = mapping.get("config_id")
+            vendor = mapping.get("identity", {}).get("vendor")
+            if cid in changed and isinstance(vendor, str):
+                counts[vendor] = counts.get(vendor, 0) + 1
+        summary = ", ".join(f"{vendor} {count}" for vendor, count in sorted(counts.items()))
+        return (f"the saved probe engine contract changed ({summary}); dispatch stays refused until "
+                "fresh probes are installed. Review `omnilane resign --check --json`, then run "
+                "`omnilane resign`; if the signer gate requests `--approve`, the operator must "
+                "review and run that explicit command")
+    except (OSError, ValueError, KeyError, TypeError):
+        return None

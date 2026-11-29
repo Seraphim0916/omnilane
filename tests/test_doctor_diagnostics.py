@@ -85,6 +85,37 @@ class DoctorDiagnosticsTests(RetryFixture, unittest.TestCase):
         return subprocess.run(["/bin/bash", str(ROOT / "bin/omnilane"), *argv[1:], *options],
                               env=self.doctor_env, text=True, capture_output=True, timeout=45)
 
+    def test_known_probe_engine_change_points_doctor_to_resign(self):
+        import build_overlay
+        import transport_compat
+
+        overlay = json.loads(self.live.read_text())
+        archive, _ = transport_compat.archive()
+        current_engine = archive["snapshots"][overlay["snapshot_id"]]["engine"]
+        historical_engine = next(snapshot["engine"] for snapshot in archive["snapshots"].values()
+                                 if snapshot["engine"] != current_engine)
+        for mapping in overlay["mappings"]:
+            selector = transport_compat.selector_contract(build_overlay.ROWS[mapping["config_id"]])
+            mapping["transport_contract_digest"] = transport_compat.digest(
+                dict(version=transport_compat.VERSION, engine=historical_engine, selector=selector))
+        self.live.write_text(json.dumps(overlay))
+        expected = self.live.read_bytes()
+        counts = {}
+        for mapping in overlay["mappings"]:
+            vendor = mapping["identity"]["vendor"]
+            counts[vendor] = counts.get(vendor, 0) + 1
+
+        result = self.doctor("omnilane doctor", "--json")
+        self.assertNotEqual(result.returncode, 0)
+        text = result.stdout + result.stderr
+        self.assertIn("saved probe engine contract changed", text)
+        self.assertIn("omnilane resign --check --json", text)
+        self.assertIn("`omnilane resign`", text)
+        for vendor, count in counts.items():
+            self.assertIn(f"{vendor} {count}", text)
+        self.assertEqual(self.calls, [])
+        self.assertEqual(self.live.read_bytes(), expected)
+
     def test_refusal_next_command_shows_conclusive_row_in_text_and_json(self):
         entry = self.fail_row("wrong-model")
         decision = self.decision(entry)

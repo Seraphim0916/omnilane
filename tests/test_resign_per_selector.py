@@ -121,6 +121,66 @@ class SelectorFixture:
 
 
 class SelectorResignTests(SelectorFixture, unittest.TestCase):
+    def engine_changed_overlay(self):
+        overlay = self.overlay()
+        archive, _ = transport_compat.archive()
+        current_engine = archive["snapshots"][overlay["snapshot_id"]]["engine"]
+        historical_engine = next(snapshot["engine"] for snapshot in archive["snapshots"].values()
+                                 if snapshot["engine"] != current_engine)
+        rows = build_overlay.ROWS
+        for mapping in overlay["mappings"]:
+            selector = transport_compat.selector_contract(rows[mapping["config_id"]])
+            mapping["transport_contract_digest"] = transport_compat.digest(
+                dict(version=transport_compat.VERSION, engine=historical_engine, selector=selector))
+        return overlay
+
+    def test_current_snapshot_engine_change_is_reported_for_every_affected_vendor(self):
+        overlay = self.engine_changed_overlay()
+        report = resign.detect(overlay, resign.current_anchors())
+        counts = {vendor: sum(m["identity"]["vendor"] == vendor for m in overlay["mappings"])
+                  for vendor in resign.VENDORS}
+        for vendor, count in counts.items():
+            self.assertGreater(count, 0)
+            self.assertTrue(report[vendor]["drifted"], report[vendor])
+            self.assertEqual(report[vendor]["engine_reprobe_count"], count)
+            self.assertEqual(len(report[vendor]["unprobed"]), count)
+
+        self.live.write_text(json.dumps(overlay))
+        self.assertEqual(self.run_case("--check", all_vendors=True), resign.EXIT_DRIFT, self.lines)
+        for vendor, count in counts.items():
+            self.assertEqual(self.summary["vendors"][vendor]["engine_reprobe_count"], count)
+
+    def test_no_flag_engine_change_reprobes_and_installs_fixture_overlay(self):
+        overlay = self.engine_changed_overlay()
+        self.live.write_text(json.dumps(overlay))
+        original_sha = resign.sha256(self.live)
+        # Existing deterministic fixture failures remain findings; all current plan rows
+        # must still be invoked because none of the old-engine proof can be reused.
+        self.assertEqual(self.run_case(all_vendors=True), resign.EXIT_PARTIAL, self.lines)
+        expected = [entry["config_id"] for vendor in resign.VENDORS
+                    for entry in probe_sweep.plan(vendor)]
+        self.assertCountEqual(self.calls, expected)
+        self.assertNotEqual(resign.sha256(self.live), original_sha)
+        self.assertEqual(resign.verified(self.live)["claude"],
+                         sum(1 for entry in probe_sweep.plan("claude")
+                             if entry["config_id"] not in self.failures))
+
+    def test_unrecognized_contract_digest_still_returns_host_configuration_error(self):
+        overlay = self.engine_changed_overlay()
+        overlay["mappings"][0]["transport_contract_digest"] = "0" * 64
+        self.live.write_text(json.dumps(overlay))
+        self.assertEqual(self.run_case("--check", all_vendors=True), resign.EXIT_HOST_CONFIG, self.lines)
+        self.assertEqual(self.calls, [])
+
+    def test_mutation_disabling_engine_change_recognition_restores_old_failure(self):
+        overlay = self.engine_changed_overlay()
+        self.live.write_text(json.dumps(overlay))
+        with patch.object(aa_policy, "_known_archived_engine_change", return_value=False):
+            self.assertEqual(self.run_case("--check", all_vendors=True), resign.EXIT_HOST_CONFIG, self.lines)
+            self.assertEqual(self.calls, [])
+            self.assertFalse(any(report.get("engine_reprobe_count")
+                                 for report in self.summary.get("vendors", {}).values()))
+
     def test_probe_engine_change_reprobes_previous_approved_snapshot(self):
         old = self.overlay()
         old["schema_version"] = 1

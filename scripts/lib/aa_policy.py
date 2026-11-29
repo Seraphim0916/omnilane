@@ -217,15 +217,60 @@ def apply_transport_overlay(registry: dict[str, Any]) -> None:
     validate_transport_overlay(registry, overlay, digest)
 
 
-def validate_transport_overlay(registry: dict[str, Any], overlay: dict[str, Any], digest: str) -> None:
-    """Shared read-only validation for dispatch, maintenance, and diagnostic tools."""
+def validate_transport_overlay(registry: dict[str, Any], overlay: dict[str, Any], digest: str, *,
+                               allow_known_engine_change: bool = False) -> None:
+    """Validate an overlay; optional engine-change classification is maintenance-only."""
     _reset_transport_overlay(registry)
     candidate = copy.deepcopy(registry)
-    _validate_transport_overlay(candidate, overlay, digest)
+    _validate_transport_overlay(candidate, overlay, digest,
+                                 allow_known_engine_change=allow_known_engine_change)
     registry.update(candidate)
 
 
-def _validate_transport_overlay(registry: dict[str, Any], overlay: dict[str, Any], digest: str) -> None:
+def _known_archived_engine_change(compat, mapping: dict[str, Any], row: dict[str, Any],
+                                  source: dict[str, Any] | None,
+                                  snapshots: dict[str, Any]) -> bool:
+    """Classify only an archived old-engine proof for an otherwise exact mapping.
+
+    This is used by maintenance to force re-probing, never by dispatch to carry
+    old proof. The caller has already verified the archive's release pin.
+    """
+    if not isinstance(source, dict) or not isinstance(snapshots, dict):
+        return False
+    source_engine = source.get("engine")
+    config_id = row.get("id")
+    source_selector = source.get("selectors", {}).get(config_id)
+    if not isinstance(source_engine, dict) or not isinstance(source_selector, dict):
+        return False
+    mapping_selector = dict(
+        vendor=row.get("vendor"), selector_type=mapping.get("selector_type"),
+        runtime_model=mapping.get("runtime_model"), runtime_effort=mapping.get("runtime_effort"),
+        cli_flag=mapping.get("cli_flag") if mapping.get("selector_type") == "cli_reasoning_effort" else None,
+    )
+    if mapping_selector != source_selector:
+        return False
+    source_row_digest = compat.digest(compat.row_contract(row))
+    for historical in snapshots.values():
+        if not isinstance(historical, dict):
+            continue
+        engine = historical.get("engine")
+        if not isinstance(engine, dict) or engine == source_engine:
+            continue
+        historical_row = next((item for item in historical.get("rows", [])
+                               if isinstance(item, dict) and item.get("id") == config_id), None)
+        historical_selector = historical.get("selectors", {}).get(config_id)
+        if not isinstance(historical_row, dict) or historical_selector != source_selector:
+            continue
+        if compat.digest(compat.row_contract(historical_row)) != source_row_digest:
+            continue
+        expected = compat.digest(dict(version=compat.VERSION, engine=engine, selector=historical_selector))
+        if mapping.get("transport_contract_digest") == expected:
+            return True
+    return False
+
+
+def _validate_transport_overlay(registry: dict[str, Any], overlay: dict[str, Any], digest: str, *,
+                                allow_known_engine_change: bool = False) -> None:
     """Build fresh authority transactionally; an error cannot leave a partial pass."""
     import transport_compat as compat
     import evidence_integrity as integrity
@@ -290,6 +335,8 @@ def _validate_transport_overlay(registry: dict[str, Any], overlay: dict[str, Any
                    if isinstance(u, dict)), "contradictory verified and unproven transport row")
     audit = []
     unverified = {}
+    engine_changed = {}
+    archived_snapshots = None
     seen = set()
     tiers: dict[str, str] = {}
     for mapping in overlay.get("mappings", []):
@@ -340,13 +387,23 @@ def _validate_transport_overlay(registry: dict[str, Any], overlay: dict[str, Any
             source_selector = source["selectors"].get(cid) if source else compat.selector_contract(row)
             expected_contract = compat.digest(dict(version=compat.VERSION, engine=source_engine,
                                                    selector=source_selector))
-            _check(mapping.get("transport_contract_digest") == expected_contract,
-                   "overlay transport contract digest mismatch")
+            if mapping.get("transport_contract_digest") != expected_contract:
+                recognized = False
+                if allow_known_engine_change:
+                    if archived_snapshots is None:
+                        archived_snapshots = compat.archive()[0]["snapshots"]
+                    recognized = _known_archived_engine_change(compat, mapping, row, source,
+                                                               archived_snapshots)
+                _check(recognized, "overlay transport contract digest mismatch")
+                engine_changed[cid] = mapping.get("transport_contract_digest")
         if cid not in current_rows:
             continue  # A valid proof for a retired row is not an error or dispatch authority.
         mapping_expired = compat.expired(mapping.get("expires_at"))
         if cid in invalidated:
             unverified[cid] = "evidence-invalidated"
+            continue
+        if cid in engine_changed:
+            unverified[cid] = "engine-contract-changed"
             continue
         if cross_snapshot and not compat.equivalent(row, current_rows[cid], source):
             unverified[cid] = "request-contract-changed"
@@ -377,6 +434,7 @@ def _validate_transport_overlay(registry: dict[str, Any], overlay: dict[str, Any
     registry["_transport_evidence_tiers"] = tiers
     registry["_transport_carry_forward"] = audit
     registry["_transport_unverified"] = unverified
+    registry["_transport_engine_changed"] = engine_changed
     # Maintenance rechecks historical failures too, including retired rows.
     # Keep its validation baseline separate from current-row diagnostics.
     registry["_transport_invalidated_evidence_all"] = dict(invalidated)

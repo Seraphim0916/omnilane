@@ -28,7 +28,7 @@ env OMNILANE_AA_OPERATOR_ASSERTED_HUMAN=1 \
   omnilane route --mode advise --workdir "$PWD" consult "Summarize this project without changing files"
 ```
 
-Continue to dispatch only after initialization succeeds and doctor reports the targets you need as ready. `--init` creates the first local transport overlay (proof of which model each CLI selector reaches), verifies it, records first-trust signers and backs up `local.sh` before registering it; it refuses an existing overlay. If you are upgrading, use `omnilane resign` instead. Initialization requires an interactive terminal; it cannot approve changed or unsafe signers, and locally self-signed CLIs require separate human review.
+Continue to dispatch only after initialization succeeds and doctor reports the targets you need as ready. `--init` creates the first local transport overlay (proof of which model each CLI selector reaches), verifies it, records first-trust signers and backs up `local.sh` before registering it; it refuses an existing overlay. For upgrades or probe-engine changes, use `omnilane resign` instead; engine changes require fresh probes and the saved proofs are not reused. Initialization requires an interactive terminal; it cannot approve changed or unsafe signers, and locally self-signed CLIs require separate human review.
 
 The environment flag identifies **you, a human at the terminal**, for that command only. An AI assistant must use its own caller identity, never this flag or `--operator-asserted-human`. See the assistant setup in the reference below. You do not need every vendor: unavailable candidates are skipped, subject to the caller's score ceiling and local verification.
 

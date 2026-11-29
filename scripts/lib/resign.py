@@ -83,14 +83,17 @@ def detect(overlay: dict, anchors: dict[str, dict[str, Path]]) -> dict[str, dict
     cross_snapshot = overlay.get("snapshot_id") != registry_snapshot
     compatible, expired_ids, invalidated_ids, verified_counts = set(), set(), set(), {}
     validated_invalidated_ids = set()
+    engine_changed_ids = set()
     candidate = copy.deepcopy(build_overlay.REGISTRY)
     try:
-        aa_policy.validate_transport_overlay(candidate, overlay, "maintenance-inspection")
+        aa_policy.validate_transport_overlay(candidate, overlay, "maintenance-inspection",
+                                             allow_known_engine_change=True)
         compatible = {item["config_id"] for item in candidate["_transport_carry_forward"]}
         expired_ids = {cid for cid, reason in candidate["_transport_unverified"].items()
                        if reason == "evidence-expired"}
         invalidated_ids = set(candidate.get("_transport_invalidated_evidence", {}))
         validated_invalidated_ids = set(candidate.get("_transport_invalidated_evidence_all", {}))
+        engine_changed_ids = set(candidate.get("_transport_engine_changed", {}))
         verified_counts = {vendor: sum(row["vendor"] == vendor and
                                        row["transport_mapping"].get("runtime_verified") is True
                                        for row in candidate["scored_configs"]) for vendor in VENDORS}
@@ -123,12 +126,16 @@ def detect(overlay: dict, anchors: dict[str, dict[str, Path]]) -> dict[str, dict
         changed = [m["config_id"] for m in overlay.get("mappings", [])
                    if m["identity"]["vendor"] == vendor and m["config_id"] in build_overlay.ROWS
                    and m["config_id"] not in compatible | expired_ids | invalidated_ids] if cross_snapshot else []
+        engine_reprobe = sorted(cid for cid in engine_changed_ids
+                                if build_overlay.ROWS.get(cid, {}).get("vendor") == vendor)
         snapshot_only = False
         if changed:
             reasons.append(f"{len(changed)} request contract(s) need verification after the score registry "
                            f"moved from {overlay.get('snapshot_id')} to {registry_snapshot}")
-        missing = (unprobed(overlay, vendor, invalidated=invalidated_ids) if invalidated_ids
+        reprobe_ids = invalidated_ids | engine_changed_ids
+        missing = (unprobed(overlay, vendor, invalidated=reprobe_ids) if reprobe_ids
                    else unprobed(overlay, vendor))
+        missing = sorted(set(missing) | set(engine_reprobe))
         invalidated = sorted(cid for cid in invalidated_ids if build_overlay.ROWS[cid]["vendor"] == vendor)
         failed = probe_failure.failed_probes(overlay, vendor, invalidated=validated_invalidated_ids)
         pending_selectors = selector_recheck.pending_rows(overlay, vendor)
@@ -150,6 +157,9 @@ def detect(overlay: dict, anchors: dict[str, dict[str, Path]]) -> dict[str, dict
         if invalidated:
             reasons.append(f"{len(invalidated)} row(s) invalidated by missing or changed probe evidence; "
                            f"run omnilane resign --vendor {vendor}")
+        if engine_reprobe:
+            reasons.append(f"{len(engine_reprobe)} saved probe proof(s) use a recognized older engine contract "
+                           "and must be re-probed")
         if any(m.get("pending_recheck") and m["identity"]["vendor"] == vendor
                for m in overlay.get("mappings", [])):
             reasons.append("pending re-check")
@@ -160,7 +170,8 @@ def detect(overlay: dict, anchors: dict[str, dict[str, Path]]) -> dict[str, dict
             "snapshot_only": snapshot_only,
             # Unchanged executables mean what they already answered still stands,
             # so only the rows with no evidence need a probe.
-            "only_missing": executables_unchanged and bool(missing or failed or expired) and not changed,
+            "only_missing": (executables_unchanged and bool(missing or failed or expired)
+                             and not changed and not engine_reprobe),
             "unprobed": missing,
             "expired": expired,
             "failed_environment": failed,
@@ -171,6 +182,9 @@ def detect(overlay: dict, anchors: dict[str, dict[str, Path]]) -> dict[str, dict
         }
         if invalidated:
             report[vendor]["invalidated_evidence"] = invalidated
+        if engine_reprobe:
+            report[vendor]["engine_reprobe_count"] = len(engine_reprobe)
+            report[vendor]["engine_reprobe_ids"] = engine_reprobe
         deterministic = selector_recheck.deterministic_rows(overlay, vendor)
         if deterministic:
             report[vendor]["deterministic_failures"] = deterministic
@@ -911,9 +925,12 @@ def _resign(args, live: Path, anchors, log) -> int:
     root = home / "transport-evidence" / sweep_id
     outcome = EXIT_OK
     invalidated = {cid for entry in report.values() for cid in entry.get("invalidated_evidence", [])}
+    engine_reprobe_ids = {cid for entry in report.values()
+                          for cid in entry.get("engine_reprobe_ids", [])}
+    stale_proofs = invalidated | engine_reprobe_ids
     if proceed:
         source = previous_root(overlay)
-        if source is None or not (source / "evidence").is_dir() and not invalidated:
+        if source is None or not (source / "evidence").is_dir() and not stale_proofs:
             summary.update(held=proceed + held, evidence_missing=True)
             log("omnilane: the live overlay's probe evidence is gone; a full sweep is needed "
                 "(scripts/lib/probe_sweep.py --root NEW, then build_overlay.py --root NEW)")
@@ -926,7 +943,7 @@ def _resign(args, live: Path, anchors, log) -> int:
         # Never let build_overlay re-hash damaged bytes into fresh authority,
         # including rows belonging to a vendor not selected for this re-sign.
         # Moving only staged copies preserves the live evidence for rollback.
-        for cid in sorted(invalidated):
+        for cid in sorted(stale_proofs):
             name = build_overlay.PROVEN[cid][2]
             for suffix in ("json", "stdout", "stderr", "rollout", "cli_log"):
                 path = root / "evidence" / f"{name}.{suffix}"
@@ -956,7 +973,7 @@ def _resign(args, live: Path, anchors, log) -> int:
             try:
                 environmental, conclusive = selector_recheck.regressions(
                     root, overlay, vendor, result,
-                    expired=set(report[vendor]["expired"]) | invalidated,
+                    expired=set(report[vendor]["expired"]) | stale_proofs,
                     deferred=report[vendor]["cooldown"])
                 probe_failure.validate_retry_results(root, vendor, list(environmental), result)
             except (OSError, ValueError, KeyError, TypeError) as error:

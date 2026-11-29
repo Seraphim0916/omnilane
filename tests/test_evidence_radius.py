@@ -320,8 +320,8 @@ class FailedEvidenceRadiusTests(RetryFixture, unittest.TestCase):
         original = self.live.read_bytes()
         validate = aa_policy.validate_transport_overlay
 
-        def validate_then_damage(*args):
-            validate(*args)
+        def validate_then_damage(*args, **kwargs):
+            validate(*args, **kwargs)
             path.write_text(path.read_text() + " ")
 
         with patch.object(aa_policy, "validate_transport_overlay", side_effect=validate_then_damage):

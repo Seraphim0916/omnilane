@@ -16,7 +16,8 @@ from pathlib import Path
 
 REPO = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "scripts" / "lib"))
-from overlay_diagnostics import recovery_guidance, row_message, unproven_rows, validate_unproven
+from overlay_diagnostics import (known_engine_change_guidance, recovery_guidance,
+                                 row_message, unproven_rows, validate_unproven)
 
 UNPROVEN_ROWS = []
 
@@ -122,8 +123,10 @@ def main() -> None:
         registry, _ = aa_policy.load_registry(str(REPO / "config" / "aa-model-policy.json"))
     except Exception as error:  # PolicyError, OSError, and anything else fails the gate
         detail = "; ".join(offenders(Path(overlay_path))) or str(error)
+        engine_hint = (known_engine_change_guidance(REPO, Path(overlay_path))
+                       if str(error) == "overlay transport contract digest mismatch" else None)
         emit("FAIL", f"overlay rejected, every dispatch is refused: {error} ({detail}); "
-             + recovery_guidance(REPO, Path(overlay_path)))
+             + (engine_hint or recovery_guidance(REPO, Path(overlay_path))))
 
     tiers = registry.get("_transport_evidence_tiers", {})
     verified = Counter()
