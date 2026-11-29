@@ -289,6 +289,25 @@ class ConfigureSetTests(unittest.TestCase):
                 self.assertNotEqual(after["mtime_ns"], before["mtime_ns"])
                 self.assert_no_temporary_files()
 
+    def test_set_publishes_with_force_move(self):
+        self.existing_routing(mode=0o400)
+        observed = self.root / "mv-arguments"
+        wrapper = self.bins / "mv"
+        wrapper.write_text(
+            "#!/bin/sh\nprintf '%s\\n' \"$@\" > " + shlex.quote(str(observed)) +
+            "\nexec /bin/mv \"$@\"\n")
+        wrapper.chmod(0o755)
+
+        result = self.command("configure.sh", "set", "triage", "off", wrapper=True)
+
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        arguments = observed.read_text().splitlines()
+        self.assertEqual(arguments[0], "-f")
+        self.assertEqual(len(arguments), 3)
+        self.assertEqual(arguments[2], str(self.routing))
+        self.assertIn("triage: off\n", self.routing.read_text())
+        self.assert_no_temporary_files()
+
     def test_private_candidate_validation_keeps_real_local_configuration(self):
         provider_calls = self.root / "provider-calls"
         provider = self.bins / "claude"

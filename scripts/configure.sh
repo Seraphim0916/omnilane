@@ -105,7 +105,7 @@ cfg_set() (
     # Omitting 'who' makes chmod honor the caller's umask, like file creation.
     chmod '=rw' "$tmp"
   fi
-  mv "$tmp" "$LOCAL_FILE"
+  mv -f "$tmp" "$LOCAL_FILE"
   echo "set $lane -> $spec"
   omnilane_mark_completed
 )
