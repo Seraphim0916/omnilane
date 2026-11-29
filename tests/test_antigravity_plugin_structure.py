@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
@@ -15,6 +16,7 @@ import offline_env  # Activate suite isolation for direct file execution.
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILDER = ROOT / "scripts/build-antigravity-plugin.py"
+RELEASE_FILES = ROOT / "scripts/antigravity-release-files.txt"
 SKILL = Path("skills/omnilane")
 TWO_LEGACY_FILES = ("commands/route.md", "commands/route-jobs.md")
 
@@ -24,9 +26,28 @@ class AntigravityPluginStructureTests(unittest.TestCase):
         box = TemporaryDirectory(prefix="omnilane-agy-test-")
         self.addCleanup(box.cleanup)
         self.output = Path(box.name) / "antigravity"
+        self.checkout = Path(box.name) / "source"
+        self.checkout.mkdir()
+        self.git("init", "-q")
+        listed = [line for line in RELEASE_FILES.read_text(encoding="utf-8").splitlines()
+                  if line and not line.startswith("#")]
+        for relative in [*listed, str(BUILDER.relative_to(ROOT)), str(RELEASE_FILES.relative_to(ROOT))]:
+            target = self.checkout / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(ROOT / relative, target)
+        self.commit("release fixture")
+
+    def git(self, *args):
+        subprocess.run(["git", *args], cwd=self.checkout, capture_output=True, check=True)
+
+    def commit(self, summary):
+        self.git("add", ".")
+        self.git("-c", "user.name=Release Fixture", "-c", "user.email=fixture@example.invalid",
+                 "commit", "-qm", summary)
 
     def build(self, output=None):
-        return subprocess.run([sys.executable, "-B", str(BUILDER), str(output or self.output)],
+        builder = self.checkout / BUILDER.relative_to(ROOT)
+        return subprocess.run([sys.executable, "-B", str(builder), str(output or self.output)],
                               cwd=self.output.parent, capture_output=True, text=True, check=False)
 
     def set_up_plugin(self):
@@ -101,6 +122,43 @@ class AntigravityPluginStructureTests(unittest.TestCase):
         self.assertEqual(expected, manifest(other))
         self.assertNotEqual(self.build().returncode, 0)
         self.assertEqual(expected, manifest(self.output))
+
+    def test_excludes_committed_and_untracked_paths_outside_the_release_list(self):
+        tracked = self.checkout / "config/local-notes.txt"
+        tracked.write_text("synthetic committed fixture\n", encoding="utf-8")
+        self.commit("include an unrelated tracked file")
+        local = self.checkout / "config/local-cache.txt"
+        local.write_text("synthetic untracked fixture\n", encoding="utf-8")
+        self.set_up_plugin()
+        self.assertFalse((self.output / tracked.relative_to(self.checkout)).exists())
+        self.assertFalse((self.output / local.relative_to(self.checkout)).exists())
+        listed = {line for line in RELEASE_FILES.read_text(encoding="utf-8").splitlines()
+                  if line and not line.startswith("#")}
+        actual = {file.relative_to(self.output).as_posix()
+                  for file in self.output.rglob("*") if file.is_file()}
+        self.assertEqual(actual, listed | {"README.md"})
+
+    def test_rejects_unstaged_and_staged_tracked_changes_before_writing(self):
+        path = self.checkout / "local.sh.example"
+        path.write_text("# synthetic local edit\n", encoding="utf-8")
+        for staged in (False, True):
+            with self.subTest(staged=staged):
+                if staged:
+                    self.git("add", "local.sh.example")
+                result = self.build()
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("tracked files have staged or unstaged changes", result.stderr)
+                self.assertFalse(self.output.exists())
+
+    def test_rejects_an_allowlisted_symlink_before_writing(self):
+        path = self.checkout / "local.sh.example"
+        path.unlink()
+        path.symlink_to("VERSION")
+        self.commit("replace a release file with a symlink")
+        result = self.build()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("not an ordinary committed file: local.sh.example", result.stderr)
+        self.assertFalse(self.output.exists())
 
 
 if __name__ == "__main__":

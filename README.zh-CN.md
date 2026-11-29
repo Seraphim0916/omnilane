@@ -705,7 +705,7 @@ omnilane jobs result JOB_ID
 | Claude Code | `claude plugin marketplace add <本仓库路径>`，再 `claude plugin install omnilane@omnilane`（同时提供 `/route`、`/route-jobs` 和完工收件箱）；或把 `skills/omnilane` 链接到 `~/.claude/skills/` |
 | Codex | 把 `skills/omnilane` 链接到 `~/.codex/skills/` |
 | Grok Build | `grok plugin install <本仓库路径> --trust` |
-| Antigravity | `agy plugin install <本仓库路径>`（先用 `agy plugin validate <本仓库路径>` 检查） |
+| Antigravity | [构建、严格验证并安装独立插件](docs/antigravity-plugin.md) |
 
 ### 第 2 步：证明一次“每个 CLI 真的会选到你指定的模型”
 
@@ -991,8 +991,7 @@ Live Board、调用方身份识别及传输重签都需要 Python 3.9 或更高�
   或把 `skills/omnilane` 放进 `~/.claude/skills/`。
 - **Codex**:把 `skills/omnilane` 放进或链接到 `~/.codex/skills/`。
 - **Grok Build**:`grok plugin install <本仓库路径> --trust`
-- **Antigravity**:`agy plugin install <本仓库路径>`(先用
-  `agy plugin validate` 检查)
+- **Antigravity**：[构建、严格验证并安装独立插件](docs/antigravity-plugin.md)。
 
 ### MCP server
 

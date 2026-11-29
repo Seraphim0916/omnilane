@@ -2,64 +2,80 @@
 """Build an isolated Antigravity plugin from this Git checkout."""
 
 import argparse
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import shutil
 import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-FILES = {
-    "plugin.json", "VERSION", "LICENSE", "routing.yaml",
-    "routing.local.yaml.example", "local.sh.example",
-    "docs/aa-model-coverage-2026-09-05.json",
-    "docs/antigravity-plugin.md", "docs/codex-transport-recovery.md",
-    "docs/completion-wakeup.md", "docs/grok-unconfined-work.md",
-    "docs/native-executor.md", "docs/task-transport.md",
-    "docs/transport-overlay.md",
-    "docs/reports/aa-rebaseline-2026-11-19-v2.md",
-    "docs/reports/aa-rebaseline-2026-11-18.md",
-    "docs/reports/aa-rebaseline-2026-11-17.md",
-}
-TREES = ("bin/", "benchmarks/", "completions/", "config/", "scripts/", "skills/", "ui/")
-SKIP = {"scripts/build-antigravity-plugin.py", "scripts/check.sh"}
+MANIFEST = "scripts/antigravity-release-files.txt"
+OVERVIEW = "docs/antigravity-plugin.md"
 REQUIRED = {
+    OVERVIEW, "plugin.json", "VERSION", "LICENSE", "routing.yaml",
     "bin/omnilane", "config/aa-model-policy.json",
     "config/transport-compatibility.json", "scripts/dispatch.sh",
     "skills/omnilane/SKILL.md",
 }
+REGULAR_MODES = {"100644", "100755"}
+
+
+def reviewed_paths(data):
+    paths = []
+    for line in data.decode("utf-8").splitlines():
+        if not line or line.startswith("#"):
+            continue
+        path = PurePosixPath(line)
+        if (not path.parts or path.is_absolute() or path.as_posix() != line
+                or ".." in path.parts or ".git" in path.parts or line == "README.md"):
+            raise ValueError(f"invalid path in {MANIFEST}: {line}")
+        paths.append(line)
+    if len(set(paths)) != len(paths):
+        raise ValueError(f"duplicate path in {MANIFEST}")
+    missing = REQUIRED.difference(paths)
+    if missing:
+        raise ValueError("missing release paths: " + ", ".join(sorted(missing)))
+    return paths
 
 
 def build(root, output):
-    """Copy only tracked payload files; never copy local overrides or caches."""
-    listing = subprocess.check_output(["git", "ls-files", "--stage", "-z"], cwd=root)
-    payload = {}
-    for entry in listing.decode("utf-8").split("\0"):
-        if not entry:
-            continue
-        metadata, relative = entry.split("\t", 1)
-        if relative in SKIP or (relative not in FILES and not relative.startswith(TREES)):
-            continue
-        mode, _, stage = metadata.split()
-        source = root / relative
-        if (stage != "0" or mode not in {"100644", "100755"} or
-                source.resolve() != source or not source.is_file()):
-            raise ValueError(f"not an ordinary tracked file: {relative}")
-        payload[relative] = int(mode[-3:], 8)
+    """Package approved ordinary blobs from one commit, with a clean tracked tree."""
+    def git(*args):
+        return subprocess.check_output(["git", *args], cwd=root)
 
-    missing = (FILES | REQUIRED) - payload.keys()
-    if missing:
-        raise ValueError("missing tracked files: " + ", ".join(sorted(missing)))
+    commit = git("rev-parse", "--verify", "HEAD^{commit}").decode("ascii").strip()
+    if git("-c", "core.fileMode=true", "status", "--porcelain=v1", "--untracked-files=no",
+           "--ignore-submodules=none"):
+        raise ValueError("tracked files have staged or unstaged changes; use a clean checkout")
+    flags = git("ls-files", "-v", "-z").split(b"\0")
+    if any(row[:1] == b"S" or row[:1].islower() for row in flags):
+        raise ValueError("tracked files use skip-worktree or assume-unchanged; use a full checkout")
 
+    tree = {}
+    for entry in git("ls-tree", "-r", "-z", commit).decode("utf-8", "surrogateescape").split("\0"):
+        if entry:
+            metadata, relative = entry.split("\t", 1)
+            tree[relative] = metadata.split()
+
+    def ordinary_blob(relative):
+        mode, kind, oid = tree.get(relative, ("", "", ""))
+        if kind != "blob" or mode not in REGULAR_MODES:
+            raise ValueError(f"not an ordinary committed file: {relative}")
+        return oid, int(mode[-3:], 8)
+
+    manifest_oid, _ = ordinary_blob(MANIFEST)
+    paths = reviewed_paths(git("cat-file", "blob", manifest_oid))
+    payload = {relative: ordinary_blob(relative) for relative in paths}
     output.mkdir()
-    for relative, mode in sorted(payload.items()):
+    for relative, (oid, mode) in sorted(payload.items()):
         destination = output / relative
         destination.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(root / relative, destination)
+        with destination.open("xb") as stream:
+            stream.write(git("cat-file", "blob", oid))
         destination.chmod(mode)
 
     # Antigravity presents README.md as the plugin overview. Keep the
     # repository README (which describes the multi-tool layout) out of it.
-    shutil.copyfile(root / "docs/antigravity-plugin.md", output / "README.md")
+    shutil.copyfile(output / OVERVIEW, output / "README.md")
     (output / "README.md").chmod(0o644)
     return len(payload) + 1
 

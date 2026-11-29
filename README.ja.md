@@ -757,7 +757,7 @@ API エラー、タイムアウト、未ログイン、利用枠、接続障害�
 | Claude Code | `claude plugin marketplace add <このリポジトリ>` の後に `claude plugin install omnilane@omnilane`（`/route`、`/route-jobs`、完了インボックスも付属）。または `skills/omnilane` を `~/.claude/skills/` にリンク |
 | Codex | `skills/omnilane` を `~/.codex/skills/` にリンク |
 | Grok Build | `grok plugin install <このリポジトリ> --trust` |
-| Antigravity | `agy plugin install <このリポジトリ>`（先に `agy plugin validate <このリポジトリ>` で確認） |
+| Antigravity | [独立したプラグインをビルドし、厳格な検証後にインストール](docs/antigravity-plugin.md) |
 
 ### ステップ 2：「各 CLI が指定したモデルを本当に選ぶ」ことを一度だけ証明する
 
@@ -1063,8 +1063,7 @@ CLI バージョンにより異なる場合あり)へマーカー付きの可逆
   `skills/omnilane` を `~/.claude/skills/` へ。
 - **Codex**:`skills/omnilane` を `~/.codex/skills/` へ配置/リンク。
 - **Grok Build**:`grok plugin install <このリポジトリ> --trust`
-- **Antigravity**:`agy plugin install <このリポジトリ>`(先に
-  `agy plugin validate` で確認)
+- **Antigravity**：[独立したプラグインをビルドし、厳格な検証後にインストール](docs/antigravity-plugin.md)。
 
 ### MCP サーバー
 

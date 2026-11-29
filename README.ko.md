@@ -752,7 +752,7 @@ API 오류, 시간 초과, 로그인, 할당량 또는 연결 문제로 실패�
 | Claude Code | `claude plugin marketplace add <이 저장소>` 다음 `claude plugin install omnilane@omnilane`(`/route`, `/route-jobs`, 완료 인박스 포함). 또는 `skills/omnilane` 을 `~/.claude/skills/` 에 링크 |
 | Codex | `skills/omnilane` 을 `~/.codex/skills/` 에 링크 |
 | Grok Build | `grok plugin install <이 저장소> --trust` |
-| Antigravity | `agy plugin install <이 저장소>`(먼저 `agy plugin validate <이 저장소>` 로 확인) |
+| Antigravity | [독립 플러그인을 빌드하고 엄격하게 검증한 뒤 설치](docs/antigravity-plugin.md) |
 
 ### 2단계: "각 CLI 가 지정한 모델을 정말로 선택한다"는 것을 한 번 증명하기
 
@@ -1051,8 +1051,7 @@ Live Board, 호출자 식별, 전송 재서명에는 Python 3.9 이상이 필요
   CLAUDE.md 수정 불필요), 또는 `skills/omnilane` 을 `~/.claude/skills/` 에 배치.
 - **Codex**: `skills/omnilane` 을 `~/.codex/skills/` 에 배치/링크.
 - **Grok Build**: `grok plugin install <이 저장소> --trust`
-- **Antigravity**: `agy plugin install <이 저장소>`(먼저
-  `agy plugin validate` 로 확인)
+- **Antigravity**: [독립 플러그인을 빌드하고 엄격하게 검증한 뒤 설치](docs/antigravity-plugin.md).
 
 ### MCP 서버
 

@@ -403,7 +403,11 @@ if command -v agy >/dev/null 2>&1; then
   if [[ "$UNINSTALL" == "--uninstall" ]]; then
     echo "  agy plugin uninstall omnilane"
   else
-    echo "  agy plugin validate \"$REPO\" && agy plugin install \"$REPO\""
+    printf '  %s\n' "$REPO/docs/antigravity-plugin.md"
+    printf '  %s\n' 'build_dir="$(mktemp -d)" &&'
+    printf '  python3 %q "$build_dir/omnilane" &&\n' "$REPO/scripts/build-antigravity-plugin.py"
+    printf '  %s\n' 'agy plugin validate "$build_dir/omnilane" --strict --json &&'
+    printf '  %s\n' 'agy plugin install "$build_dir/omnilane"'
   fi
 fi
 # Global wrapper so commands work from any directory: omnilane list|route|jobs|configure

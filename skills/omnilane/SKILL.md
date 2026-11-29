@@ -84,6 +84,28 @@ actual dispatch gates without a provider call.
 | coding-overflow | Explicit Codex-quota relief; no automatic cross-vendor retry after provider failure |
 | arbitrate | Disabled by default. The operator enables it with `arbitrate: vote codex,claude,grok -` in routing.local.yaml (1-4 voters; a `2` in place of the final `-` adds a rebuttal round). One quota hit PER VOTER PER ROUND; you chair and own the decision |
 
+The shipped first choices below come from `routing.yaml`. Each row gives the
+vendor, model, and effort. A final `-` passes no separate effort override; for
+preset models the effort is in the model name. Local overrides take precedence.
+Use `omnilane list` or `omnilane route --explain LANE` for the effective route.
+
+<!-- BEGIN GENERATED FIRST CHOICES -->
+| Lane | Shipped first choice |
+|---|---|
+| `hardest-coding` | `codex gpt-6.2-astra xhigh` |
+| `bulk-mechanical` | `codex gpt-6.2-sol medium` |
+| `triage` | `codex gpt-6-luna high` |
+| `hard-judgment` | `claude claude-fable-5-2 xhigh` |
+| `taste-final` | `claude claude-sonnet-5-5 xhigh` |
+| `consult` | `codex gpt-6.2-astra xhigh` |
+| `ui-draft` | `gemini gemini-4-carbon-medium -` |
+| `long-context` | `codex gpt-6.2-astra xhigh` |
+| `fast-agentic` | `codex gpt-6.1-sol medium` |
+| `live-search` | `grok grok-4.7 high` |
+| `coding-overflow` | `grok grok-4.7 high` |
+| `arbitrate` | `off - -` |
+<!-- END GENERATED FIRST CHOICES -->
+
 No shipped chain contains a max row. If the operator requests one, pass the
 exact vendor, model and effort explicitly; neither an override nor a higher effort
 bypasses the score ceiling or runtime proof.

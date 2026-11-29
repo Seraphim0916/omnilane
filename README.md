@@ -884,7 +884,7 @@ that tells it how to pick a lane and dispatch. Four steps, once per machine.
 | Claude Code | `claude plugin marketplace add <this repo>` then `claude plugin install omnilane@omnilane` (also gives `/route`, `/route-jobs` and the completion inbox), or link `skills/omnilane` into `~/.claude/skills/` |
 | Codex | link `skills/omnilane` into `~/.codex/skills/` |
 | Grok Build | `grok plugin install <this repo> --trust` |
-| Antigravity | `agy plugin install <this repo>` (check first with `agy plugin validate <this repo>`) |
+| Antigravity | [Build, strictly validate, and install the standalone plugin](docs/antigravity-plugin.md) |
 
 ### Step 2 — Prove, once, that each CLI selects the model it is asked for
 
@@ -1254,8 +1254,7 @@ Manual wiring:
   `skills/omnilane` into `~/.claude/skills/`.
 - **Codex**: drop/symlink `skills/omnilane` into `~/.codex/skills/`.
 - **Grok Build**: `grok plugin install <this repo> --trust`
-- **Antigravity**: `agy plugin install <this repo>` (check first with
-  `agy plugin validate <this repo>`)
+- **Antigravity**: [build, strictly validate, and install the standalone plugin](docs/antigravity-plugin.md).
 
 ### MCP server
 

@@ -2,6 +2,8 @@
 import offline_env  # Activate suite isolation for direct file execution.
 from itertools import zip_longest
 import re
+import subprocess
+import sys
 import unittest
 from pathlib import Path
 from typing import Optional
@@ -133,6 +135,17 @@ class SkillLaneTableTests(unittest.TestCase):
         for lane, row in skill_lane_rows().items():
             for model in models:
                 self.assertNotIn(model, flat(row), f"SKILL.md: lane {lane} names model {model}")
+
+    def test_skill_first_choices_match_shipped_routing(self):
+        skill = SKILL.read_text(encoding="utf-8")
+        block = re.search(r"<!-- BEGIN GENERATED FIRST CHOICES -->\n(.*?)\n"
+                          r"<!-- END GENERATED FIRST CHOICES -->", skill, re.S)
+        self.assertIsNotNone(block)
+        rows = re.findall(r"^\| `([a-z][a-z0-9-]*)` \| `([^\n`]+)` \|$", block[1], re.M)
+        self.assertEqual(rows, [(lane, " ".join(segments[0])) for lane, segments in routing_chains().items()])
+        self.assertLessEqual(len(skill.encode("utf-8")), 24_000)
+        subprocess.run([sys.executable, str(REPO / "scripts/update-skill-first-choices.py"), "--check"],
+                       check=True)
 
     def assert_table_matches(self, name: str, text: str, routing: dict):
         table = table_chains(name, text)
