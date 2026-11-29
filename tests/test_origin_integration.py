@@ -31,6 +31,8 @@ PROTECTED_BLOBS = {
 # AA snapshot proposals may update these data/pin artifacts while retaining the
 # exact historical bytes and every other protected runtime file as baselines.
 SNAPSHOT_REBASE_BASE_SHA256 = {
+    "scripts/lib/probe.py":
+        "561c129266028c3549091ce36d28581b06833c87606b4d9a43b10ce6575cd719",
     "scripts/lib/transport_compat.py":
         "3534d96a4835a43b0265b8756c139922e3b542cd4ecbdffc9c7a484fc4e99512",
     "config/transport-compatibility.json":
@@ -54,13 +56,13 @@ SNAPSHOT_REBASE_BASE_SHA256 = {
 }
 PROTECTED_SHA256 = {
     "scripts/lib/probe.py":
-        "561c129266028c3549091ce36d28581b06833c87606b4d9a43b10ce6575cd719",
+        "908a9b437b421635ad4b3d38b94c6cab028a7b684970400623493a030e87f9c4",
     "scripts/lib/probe_sweep.py":
         "5b98a7facc460e94cfab573a88c4835df06b55f56f6f56d6576d0c5975d14bc7",
     "scripts/lib/transport_compat.py":
-        "15a5fa699fb14fc92f50079e127f9a1f3347c40f0676550d8bdc4d96da469667",
+        "8a931ea39f9c62127977ecfc615b30c8937dc6a7986ef392d53ff859bb8d383f",
     "config/transport-compatibility.json":
-        "11fa34b0177c315a2d3f3b2c3d51ae8f756ff0b93e563e0a22b6b7e3e735aa92",
+        "c0ef5b791d70a94a2eba5a986d5cf43598d85b72e024a3cba9a85b7edeb0a7cd",
     "scripts/runners/run-cerebras.sh":
         "7a981da6af5cc143d9801ffd5abef4b376cbd45f31a1ee09b40999839b007b1f",
     "scripts/runners/run-claude.sh":

@@ -1,7 +1,7 @@
 """aa_rebaseline compat-entry rebuilds archive entries from transport_compat's contract functions.
 
-An entry's selectors depend on build_overlay.PROVEN, so an archived entry reproduces against
-the PROVEN of the commit that last wrote it: the history tests load that file with git show.
+Archived entries reproduce against the historical PROVEN and probe engine from the commit that
+last wrote each entry; the history tests load both through git show.
 """
 import offline_env  # Activate suite isolation for direct file execution.
 import contextlib
@@ -23,6 +23,7 @@ sys.path.insert(0, str(REPO / "scripts" / "lib"))
 sys.path.insert(0, str(REPO / "scripts"))
 import aa_rebaseline  # noqa: E402
 import build_overlay  # noqa: E402
+import transport_compat  # noqa: E402
 
 ARCHIVE = REPO / "config/transport-compatibility.json"
 # snapshot id -> (commit holding its approved registry, commit that last wrote its archive entry)
@@ -52,6 +53,11 @@ def proven_at(commit):
     return module.PROVEN
 
 
+def engine_contract_at(commit):
+    return {name: hashlib.sha256(git_show(f"{commit}:scripts/lib/{name}")).hexdigest()
+            for name in ("probe.py", "probe_sweep.py")}
+
+
 class CompatEntryTests(unittest.TestCase):
     def setUp(self):
         self.archive = json.loads(ARCHIVE.read_bytes())
@@ -65,7 +71,9 @@ class CompatEntryTests(unittest.TestCase):
         for snapshot, (registry_commit, entry_commit) in HISTORY.items():
             with self.subTest(snapshot=snapshot):
                 registry = git_show(f"{registry_commit}:config/aa-model-policy.json")
-                with patch.object(build_overlay, "PROVEN", proven_at(entry_commit)):
+                with patch.object(build_overlay, "PROVEN", proven_at(entry_commit)), \
+                        patch.object(transport_compat, "engine_contract",
+                                     return_value=engine_contract_at(entry_commit)):
                     entry = aa_rebaseline.compat_entry(registry)
                 self.assertEqual(entry, self.archive["snapshots"][snapshot])
 
