@@ -121,7 +121,7 @@ class SelectorFixture:
 
 
 class SelectorResignTests(SelectorFixture, unittest.TestCase):
-    def test_previous_approved_snapshot_installs_four_current_proofs(self):
+    def test_probe_engine_change_reprobes_previous_approved_snapshot(self):
         old = self.overlay()
         old["schema_version"] = 1
         old["snapshot_id"] = "aa-v4.3.2-2026-10-28-v1"
@@ -143,9 +143,11 @@ class SelectorResignTests(SelectorFixture, unittest.TestCase):
         manifest.write_text(json.dumps(data))
         next(e for e in old["evidence"] if not e.get("vendor"))["sha256"] = resign.sha256(manifest)
         self.live.write_text(json.dumps(old))
-        self.assertEqual(resign.verified(self.live)["gemini"], 10)
+        self.assertNotEqual(source["engine"], transport_compat.engine_contract())
+        self.assertEqual(resign.verified(self.live)["gemini"], 0)
         self.update("gemini")
         self.assertEqual(self.run_case(), 60, self.lines)
+        self.assertCountEqual(self.calls, [entry["config_id"] for entry in self.entries])
         self.assertEqual(resign.verified(self.live)["gemini"], 16)
         self.assertEqual(len(self.pending()), 6)
         self.assertEqual(self.overlay()["snapshot_id"], build_overlay.REGISTRY["snapshot"]["id"])

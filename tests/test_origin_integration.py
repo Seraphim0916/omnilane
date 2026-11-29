@@ -28,8 +28,8 @@ PROTECTED_BASE = "e662aba"
 PROTECTED_BLOBS = {
     "scripts/runners/run-kimi.sh": "8cc97136539dc2b92508386ff13f0e88bafe9121",
 }
-# AA snapshot proposals may update these data/pin artifacts while retaining the
-# exact historical bytes and every other protected runtime file as baselines.
+# AA snapshot proposals may update the listed engine, data, or pin artifacts;
+# each old blob hash and every other protected runtime file remains a baseline.
 SNAPSHOT_REBASE_BASE_SHA256 = {
     "scripts/lib/probe.py":
         "561c129266028c3549091ce36d28581b06833c87606b4d9a43b10ce6575cd719",
