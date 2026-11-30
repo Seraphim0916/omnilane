@@ -1059,6 +1059,14 @@ class WhoamiCommandTests(unittest.TestCase):
         self.assertEqual(value["inherited_ceiling"], 52)
         self.assertIn("claude/claude-opus-5-5-high", result.stderr)
 
+    def test_mythos_high_whoami_uses_its_own_identity_and_ceiling(self):
+        result = self.run_whoami("claude", "--model", "claude-mythos-5-2", "--effort", "high", via_cli=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        value = json.loads(Path(result.stdout.strip()).read_text())
+        self.assertEqual(value["caller"]["model"], "claude-mythos-5-2")
+        self.assertEqual(value["caller"]["effort"], "high")
+        self.assertEqual(value["inherited_ceiling"], 62)
+
     def test_the_omnilane_subcommand_reaches_the_same_answer(self):
         result = self.run_whoami("claude", "--model", "claude-opus-5", "--effort", "max", via_cli=True)
         self.assertEqual(result.returncode, 0, result.stderr)

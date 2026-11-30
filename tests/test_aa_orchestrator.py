@@ -99,6 +99,9 @@ class ExplicitProxyTests(unittest.TestCase):
 
 
 class DerivedCallerTests(unittest.TestCase):
+    same_model_callers = {'claude/claude-mythos-5-2' + tail
+                          for tail in ('', '-xhigh', '-high', '-medium', '-low')}
+
     def setUp(self):
         from tests.test_aa_policy import aa_policy
         self.policy = aa_policy
@@ -121,6 +124,14 @@ class DerivedCallerTests(unittest.TestCase):
                                        caller=caller, caller_sha256='fixture'),
                     self.policy.decide_inherited(self.registry, 'fixture', caller=caller,
                                                  caller_sha256='fixture')]
+                if row['id'] in self.same_model_callers:
+                    dispatch, inherited = decisions
+                    self.assertEqual(row['score_source'], 'vendor-equivalent')
+                    self.assertEqual(dispatch['allowed'], target['score'] <= row['score'])
+                    self.assertTrue(inherited['allowed'])
+                    for result in decisions:
+                        self.assertEqual(result['effective_ceiling'], row['score'])
+                    continue
                 for result in decisions:
                     self.assertFalse(result['allowed'])
                     self.assertEqual('ineligible-caller-config', result['code'])
@@ -135,6 +146,10 @@ class DerivedCallerTests(unittest.TestCase):
             with self.subTest(caller=row['id']):
                 resolved, reason = caller_identity.resolve(
                     self.registry, row['vendor'], row['model'], row['effort'])
+                if row['id'] in self.same_model_callers:
+                    self.assertEqual(row['score_source'], 'vendor-equivalent')
+                    self.assertEqual(resolved['id'], row['id'], reason)
+                    continue
                 self.assertIsNone(resolved)
                 self.assertIn('authority', reason)
                 floor = caller_identity.floor_row(self.registry, row['vendor'], row['model'])

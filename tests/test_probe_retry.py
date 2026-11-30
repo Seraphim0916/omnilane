@@ -23,9 +23,32 @@ import probe
 import probe_failure
 import probe_sweep
 import resign
+import transport_compat
 import verification_status
 
 ABSENT = object()
+
+
+def previous_engine_snapshot(overlay):
+    snapshots = transport_compat.archive()[0]["snapshots"]
+    current_engine = snapshots[overlay["snapshot_id"]]["engine"]
+    return next(s for s in reversed(snapshots.values()) if s["engine"] != current_engine)
+
+
+def old_engine_overlay(overlay, *, keep_current_additions=False):
+    historical = previous_engine_snapshot(overlay)
+    selectors = historical["selectors"]
+    # A historical host lacks later additions. A mixed-age host can have genuine
+    # current-engine proofs for them; keep those untouched when isolating a corruption check.
+    if not keep_current_additions:
+        overlay["mappings"] = [m for m in overlay["mappings"] if m["config_id"] in selectors]
+    for mapping in overlay["mappings"]:
+        selector = selectors.get(mapping["config_id"])
+        if selector is None:
+            continue
+        mapping["transport_contract_digest"] = transport_compat.digest(
+            dict(version=transport_compat.VERSION, engine=historical["engine"], selector=selector))
+    return overlay
 
 
 class RetryFixture:

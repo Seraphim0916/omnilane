@@ -74,12 +74,56 @@ class ExactAAPolicyTests(unittest.TestCase):
             caller_sha256="caller-sha",
         )
 
+    def test_mythos_cites_the_matching_fable_score_and_has_its_own_selector(self):
+        tiers = {"max": 65, "xhigh": 62, "high": 62, "medium": 56, "low": 54}
+        for effort, score in tiers.items():
+            with self.subTest(effort=effort):
+                suffix = "" if effort == "max" else "-" + effort
+                row = self.row("claude/claude-mythos-5-2" + suffix)
+                source = self.row("claude/claude-fable-5-2" + suffix)
+                self.assertEqual((row["effort"], row["score"], row["score_raw"]),
+                                 (effort, score, source["score_raw"]))
+                self.assertEqual(row["proxy_of"], [source["id"]])
+                self.assertTrue(row["estimated"])
+                self.assertIsNone(row["aa_slug"])
+                self.assertEqual(row["score_source"], "vendor-equivalent")
+                self.assertTrue(aa_policy.authority_eligible(row))
+                self.assertFalse(row["transport_mapping"]["runtime_verified"])
+                self.assertEqual(builder.PROVEN[row["id"]][:2], ("model_and_effort", row["model"]))
+
+    def test_mythos_needs_its_own_proof_and_obeys_the_inherited_ceiling(self):
+        target = "claude/claude-mythos-5-2-high"
+        self.verify_mapping("claude/claude-fable-5-2-high")
+        denied = aa_policy.decide(self.registry, "fixture-sha", vendor="claude",
+                                  model="claude-mythos-5-2", effort="high", target_config=target,
+                                  caller=self.context(target), caller_sha256="caller-sha")
+        self.assertFalse(denied["allowed"])
+        self.assertEqual(denied["failed_gate"], "target-transport")
+        accepted = self.decide(target, target)
+        self.assertTrue(accepted["allowed"], accepted)
+        self.assertTrue(accepted["target_estimated"])
+        self.assertEqual(accepted["effective_ceiling"], 62)
+        limited = self.decide(target, target, ceiling=61)
+        self.assertFalse(limited["allowed"])
+        self.assertEqual((limited["effective_ceiling"], limited["code"]),
+                         (61, "target-above-effective-ceiling"))
+
+    def test_model_equivalence_does_not_grant_authority_to_other_estimates(self):
+        other = self.row("gemini/gemini-pro-orchestrator-g1-pro")
+        self.assertFalse(aa_policy.authority_eligible(dict(other, authority_eligible=True)))
+        self.assertFalse(aa_policy.authority_eligible(dict(other, score_source="vendor-equivalent",
+                                                          authority_eligible=True)))
+        row = self.row("claude/claude-mythos-5-2-high")
+        row["score"] += 1
+        with self.assertRaisesRegex(ValueError, "equivalent"):
+            aa_policy._validate_registry(self.registry)
+
     def test_frozen_registry_coverage_and_estimates(self):
         validated = aa_policy._validate_registry(copy.deepcopy(self.real))
-        self.assertEqual(len(validated["scored_configs"]), 110)
-        self.assertEqual(sum(row["estimated"] for row in validated["scored_configs"]), 22)
+        self.assertEqual(len(validated["scored_configs"]), 115)
+        self.assertEqual(sum(row["estimated"] for row in validated["scored_configs"]), 27)
         self.assertEqual(validated["coverage"]["by_vendor"], {
-            "codex": 49, "claude": 31, "gemini": 23, "grok": 7,
+            "codex": 49, "claude": 36, "gemini": 23, "grok": 7,
         })
 
     def test_same_score_is_allowed(self):

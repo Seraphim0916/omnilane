@@ -11,7 +11,7 @@ import subprocess
 import tempfile
 import unittest
 
-from test_probe_retry import RetryFixture, ROOT
+from test_probe_retry import RetryFixture, ROOT, old_engine_overlay
 
 
 class DoctorRoutingTests(unittest.TestCase):
@@ -86,18 +86,7 @@ class DoctorDiagnosticsTests(RetryFixture, unittest.TestCase):
                               env=self.doctor_env, text=True, capture_output=True, timeout=45)
 
     def test_known_probe_engine_change_points_doctor_to_resign(self):
-        import build_overlay
-        import transport_compat
-
-        overlay = json.loads(self.live.read_text())
-        archive, _ = transport_compat.archive()
-        current_engine = archive["snapshots"][overlay["snapshot_id"]]["engine"]
-        historical_engine = next(snapshot["engine"] for snapshot in archive["snapshots"].values()
-                                 if snapshot["engine"] != current_engine)
-        for mapping in overlay["mappings"]:
-            selector = transport_compat.selector_contract(build_overlay.ROWS[mapping["config_id"]])
-            mapping["transport_contract_digest"] = transport_compat.digest(
-                dict(version=transport_compat.VERSION, engine=historical_engine, selector=selector))
+        overlay = old_engine_overlay(json.loads(self.live.read_text()))
         self.live.write_text(json.dumps(overlay))
         expected = self.live.read_bytes()
         counts = {}

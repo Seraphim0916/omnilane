@@ -60,9 +60,9 @@ PROTECTED_SHA256 = {
     "scripts/lib/probe_sweep.py":
         "5b98a7facc460e94cfab573a88c4835df06b55f56f6f56d6576d0c5975d14bc7",
     "scripts/lib/transport_compat.py":
-        "8a931ea39f9c62127977ecfc615b30c8937dc6a7986ef392d53ff859bb8d383f",
+        "41623a87582b1d0728a3bdb7b87189617907f458c828b2a0a982d26ebe642aa8",
     "config/transport-compatibility.json":
-        "c0ef5b791d70a94a2eba5a986d5cf43598d85b72e024a3cba9a85b7edeb0a7cd",
+        "26b219e8c17c97c145e92e15dbb1cbed25dd567cf6c2b06eb38a6c3ca2c222b0",
     "scripts/runners/run-cerebras.sh":
         "7a981da6af5cc143d9801ffd5abef4b376cbd45f31a1ee09b40999839b007b1f",
     "scripts/runners/run-claude.sh":

@@ -6,6 +6,9 @@ semantic version tags.
 
 ## [Unreleased]
 
+### Added
+
+- Claude Mythos 5.2 可依實際推理強度辨識呼叫者。五檔分數逐檔比照 Fable 5.2，標記為估計值。指定 Mythos 為目標時，每台主機須取得該模型的傳輸證明。[分數與核准依據](docs/reports/claude-mythos-5-2-scores.md)
 
 ## [0.63.5] - 2026-11-19
 

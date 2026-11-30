@@ -127,6 +127,7 @@
   `--model` never moves. It leads no lane. Medium and low are explicit-only.
   Without host proof from `omnilane resign` it is never dispatched, even under the
   human-operator exemption; lanes then skip it and select as before.
-- **Gemini 4 Neon：** 已核准快照 `aa-v5.0.1-2026-11-19-v2` 中 high 60、medium 55、low 44 參與評分；xhigh 61 僅保留比較，因 agy 拒絕 `gemini-4-neon-xhigh`。AA 無後綴 slug `gemini-4-neon` 對應該 XHigh 紀錄，不是可派工的模型別名。high 在十一條啟用車道接於 Hydrogen high 後，medium、low 僅供明確指定；十二條車道首選及相對順序不變。依本輪提供的官方資訊：2026-11-18 一般開放、100 萬脈絡、high 預設、Antigravity 付費訂閱可用。各檔均須主機傳輸證明，真人豁免也不跳過。`gemini-pro-orchestrator-neon` 無 AA 對應列，選單可見不代表模型呼叫端可依分數派工。
+- **Claude Mythos 5.2** 的五檔分數取自同檔 Fable，依序為 54、56、62、62、65。該主機須有 Mythos 自己的傳輸證明才能選它為目標。
+- **Gemini 4 Neon：** 已核准快照 `aa-v5.0.1-2026-11-19-v3` 中 high 60、medium 55、low 44 參與評分；xhigh 61 僅保留比較，因 agy 拒絕 `gemini-4-neon-xhigh`。AA 無後綴 slug `gemini-4-neon` 對應該 XHigh 紀錄，不是可派工的模型別名。high 在十一條啟用車道接於 Hydrogen high 後，medium、low 僅供明確指定；十二條車道首選及相對順序不變。依本輪提供的官方資訊：2026-11-18 一般開放、100 萬脈絡、high 預設、Antigravity 付費訂閱可用。各檔均須主機傳輸證明，真人豁免也不跳過。`gemini-pro-orchestrator-neon` 無 AA 對應列，選單可見不代表模型呼叫端可依分數派工。
 - **Gemini 3.1 Pro:** reference row only, kept for comparison: it has no approved
   local mapping, is in no lane and has no alias.

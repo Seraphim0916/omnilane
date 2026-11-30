@@ -189,8 +189,10 @@ class ProjectionTests(unittest.TestCase):
     def test_builder_rebinding_changes_only_pointer_and_writes_new_candidate(self):
         base = self.directory / "base.json"
         candidate = self.directory / "candidate.json"
-        build = ("build", "--base", REGISTRY, "--extract", EXTRACT, "--as-of", "2026-11-19",
-                 "--revision", "3")
+        snapshot = json.loads(REGISTRY.read_bytes())["snapshot"]
+        next_revision = int(snapshot["id"].rsplit("-v", 1)[1]) + 1
+        build = ("build", "--base", REGISTRY, "--extract", EXTRACT, "--as-of", snapshot["as_of"],
+                 "--revision", str(next_revision))
         inputs_before = {path: sha256(path.read_bytes()) for path in (REGISTRY, EXTRACT, COMPANION)}
         unbound_result = run_script(BUILDER, *build, "--out", base)
         self.assertEqual(unbound_result.returncode, 0, unbound_result.stderr.decode())

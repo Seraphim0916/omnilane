@@ -4641,6 +4641,7 @@ codex|1|2|1|gpt-6.2-sol
 codex|1|15|1|gpt-5.3-codex-spark
 claude|2|16|1|claude-haiku-5-5
 claude|2|25|1|claude-haiku-4-5-20251001
+claude|2|26|3|claude-mythos-5-2
 grok|3|3||grok-4.3-official
 gemini|4|1||gemini-4-argon-high
 gemini|4|2||gemini-4-argon-medium

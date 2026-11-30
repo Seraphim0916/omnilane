@@ -406,18 +406,8 @@ else:
 
 
 class SelectorResignTests(SelectorFixture, unittest.TestCase):
-    def engine_changed_overlay(self):
-        overlay = self.overlay()
-        archive, _ = transport_compat.archive()
-        current_engine = archive["snapshots"][overlay["snapshot_id"]]["engine"]
-        historical_engine = next(snapshot["engine"] for snapshot in archive["snapshots"].values()
-                                 if snapshot["engine"] != current_engine)
-        rows = build_overlay.ROWS
-        for mapping in overlay["mappings"]:
-            selector = transport_compat.selector_contract(rows[mapping["config_id"]])
-            mapping["transport_contract_digest"] = transport_compat.digest(
-                dict(version=transport_compat.VERSION, engine=historical_engine, selector=selector))
-        return overlay
+    def engine_changed_overlay(self, *, keep_current_additions=False):
+        return retry_fixture.old_engine_overlay(self.overlay(), keep_current_additions=keep_current_additions)
 
     def test_current_snapshot_engine_change_is_reported_for_every_affected_vendor(self):
         overlay = self.engine_changed_overlay()
@@ -428,7 +418,12 @@ class SelectorResignTests(SelectorFixture, unittest.TestCase):
             self.assertGreater(count, 0)
             self.assertTrue(report[vendor]["drifted"], report[vendor])
             self.assertEqual(report[vendor]["engine_reprobe_count"], count)
-            self.assertEqual(len(report[vendor]["unprobed"]), count)
+            saved = {m["config_id"] for m in overlay["mappings"] if m["identity"]["vendor"] == vendor}
+            self.assertEqual(set(report[vendor]["engine_reprobe_ids"]), saved)
+            self.assertEqual(set(report[vendor]["unprobed"]), {r["config_id"] for r in probe_sweep.plan(vendor)})
+        never_probed = set(report["claude"]["unprobed"]) - set(report["claude"]["engine_reprobe_ids"])
+        self.assertTrue({"claude/claude-mythos-5-2" + tail for tail in ("", "-low", "-medium", "-high", "-xhigh")}
+                        <= never_probed)
 
         self.live.write_text(json.dumps(overlay))
         self.assertEqual(self.run_case("--check", all_vendors=True), resign.EXIT_DRIFT, self.lines)
@@ -451,14 +446,14 @@ class SelectorResignTests(SelectorFixture, unittest.TestCase):
                              if entry["config_id"] not in self.failures))
 
     def test_unrecognized_contract_digest_still_returns_host_configuration_error(self):
-        overlay = self.engine_changed_overlay()
+        overlay = self.engine_changed_overlay(keep_current_additions=True)
         overlay["mappings"][0]["transport_contract_digest"] = "0" * 64
         self.live.write_text(json.dumps(overlay))
         self.assertEqual(self.run_case("--check", all_vendors=True), resign.EXIT_HOST_CONFIG, self.lines)
         self.assertEqual(self.calls, [])
 
     def test_mutation_disabling_engine_change_recognition_restores_old_failure(self):
-        overlay = self.engine_changed_overlay()
+        overlay = self.engine_changed_overlay(keep_current_additions=True)
         self.live.write_text(json.dumps(overlay))
         with patch.object(aa_policy, "_known_archived_engine_change", return_value=False):
             self.assertEqual(self.run_case("--check", all_vendors=True), resign.EXIT_HOST_CONFIG, self.lines)
@@ -467,12 +462,10 @@ class SelectorResignTests(SelectorFixture, unittest.TestCase):
                                  for report in self.summary.get("vendors", {}).values()))
 
     def assert_archive_mismatch_refused(self, mutate_snapshot, mutate_overlay=None):
-        overlay = self.engine_changed_overlay()
+        overlay = self.engine_changed_overlay(keep_current_additions=True)
         config_id = overlay["mappings"][0]["config_id"]
         archive, archive_sha = transport_compat.archive()
-        current_engine = archive["snapshots"][overlay["snapshot_id"]]["engine"]
-        historical_engine = next(snapshot["engine"] for snapshot in archive["snapshots"].values()
-                                 if snapshot["engine"] != current_engine)
+        historical_engine = retry_fixture.previous_engine_snapshot(overlay)["engine"]
         changed_archive = copy.deepcopy(archive)
         changed = 0
         for snapshot in changed_archive["snapshots"].values():
@@ -510,7 +503,7 @@ class SelectorResignTests(SelectorFixture, unittest.TestCase):
         self.assert_archive_mismatch_refused(change_row)
 
     def test_mapping_selector_must_match_source_before_old_engine_recheck(self):
-        overlay = self.engine_changed_overlay()
+        overlay = self.engine_changed_overlay(keep_current_additions=True)
         mapping = next(item for item in overlay["mappings"]
                        if item["selector_type"] == "cli_reasoning_effort")
         # Both types are valid on their own; only the archive pins which one was proved.
@@ -562,7 +555,8 @@ class SelectorResignTests(SelectorFixture, unittest.TestCase):
         self.assertEqual(counts["grok"], len(probe_sweep.plan("grok")))
 
     def test_all_unfinished_vendors_install_no_verified_old_engine_mappings(self):
-        self.live.write_text(json.dumps(self.engine_changed_overlay()))
+        original = self.engine_changed_overlay()
+        self.live.write_text(json.dumps(original))
         sweep = self.sweep
 
         def fail_every_vendor(vendor, root, **kwargs):
@@ -574,7 +568,7 @@ class SelectorResignTests(SelectorFixture, unittest.TestCase):
         with patch.object(resign, "install_pending", wraps=resign.install_pending) as install:
             self.assertEqual(self.run_case(all_vendors=True), resign.EXIT_OPERATOR, self.lines)
         self.assertTrue(install.called, "all-failed fixture must cover install_pending")
-        expected = {item["config_id"] for vendor in resign.VENDORS for item in probe_sweep.plan(vendor)}
+        expected = {m["config_id"] for m in original["mappings"]}
         self.assertEqual(set(install.call_args.kwargs["invalidated"]), expected)
         self.assertEqual(resign.verified(self.live), {vendor: 0 for vendor in resign.VENDORS})
 

@@ -2,7 +2,7 @@
 
 ### Model aliases
 
-目前的已核准快照 `aa-v5.0.1-2026-11-19-v2`：88 列實測、22 列推導分數、68 個別名、3 列比較資料；`approval.status` 為 `approved`。Neon XHigh 與 Hydrogen XHigh 僅保留比較，不進派工、別名或傳輸探測。核准依據與雜湊見 `docs/reports/aa-rebaseline-2026-11-19-v2.md`。
+目前的已核准快照 `aa-v5.0.1-2026-11-19-v3`：88 列實測、27 列推導分數、69 個別名、3 列比較資料；`approval.status` 為 `approved`。Neon XHigh 與 Hydrogen XHigh 僅保留比較，不進派工、別名或傳輸探測。五列 Mythos 5.2 分數逐檔比照 Fable 5.2，來源見 `docs/reports/claude-mythos-5-2-scores.md`。
 
 Previous approved snapshot `aa-v5.0.1-2026-11-18-v1` (2026-11-18, 86 measured rows plus 22 derived explicit-only bounds; see `docs/reports/aa-rebaseline-2026-11-18.md`):
 

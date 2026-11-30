@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "snapshot": {
-    "id": "aa-v5.0.1-2026-11-19-v2",
+    "id": "aa-v5.0.1-2026-11-19-v3",
     "benchmark": "Artificial Analysis Intelligence Index",
     "benchmark_version": "5.0.1",
     "as_of": "2026-11-19",
@@ -10,9 +10,9 @@
     "approval": {
       "status": "approved",
       "scope": "aa-v5.0.1-rebaseline",
-      "source": "docs/reports/aa-rebaseline-2026-11-19-v2.md",
+      "source": "docs/reports/claude-mythos-5-2-scores.md",
       "estimated_scores": "approved_provisional",
-      "basis": "Vincent 2026-11-19：AA基準有更新就更新／然後我核准直接做到上線"
+      "basis": "Vincent 2026-11-30：「修omnilane 把mythos加入 分數跟fable一樣 不然就去查AA」"
     },
     "automatic_refresh_grants_authority": false,
     "source": {
@@ -767,6 +767,39 @@
       "score_raw": 64.56
     },
     {
+      "id": "claude/claude-mythos-5-2",
+      "vendor": "claude",
+      "model": "claude-mythos-5-2",
+      "effort": "max",
+      "reasoning": "adaptive",
+      "fallback": "default",
+      "aa_slug": null,
+      "score": 65,
+      "estimated": true,
+      "evidence_marker": "estimated",
+      "benchmark_version": "5.0.1",
+      "as_of": "2026-11-19",
+      "source_urls": [
+        "https://platform.claude.com/docs/en/models/mythos-5-2/overview",
+        "https://artificialanalysis.ai/models/claude-fable-5-2"
+      ],
+      "evidence_report": "docs/reports/claude-mythos-5-2-scores.md",
+      "transport_mapping": {
+        "status": "unknown",
+        "runtime_verified": false,
+        "candidate_model_ids": [
+          "claude-mythos-5-2"
+        ]
+      },
+      "score_raw": 64.56,
+      "score_source": "vendor-equivalent",
+      "proxy_of": [
+        "claude/claude-fable-5-2"
+      ],
+      "authority_eligible": true,
+      "reason": "Same model per Anthropic; score from Fable at matching effort, not a Mythos AA measurement."
+    },
+    {
       "id": "claude/claude-fable-5-2-xhigh",
       "vendor": "claude",
       "model": "claude-fable-5-2",
@@ -792,6 +825,39 @@
         "reason": "AA evaluation identity is known; runtime transport identity has not been verified in this evidence snapshot"
       },
       "score_raw": 62.22
+    },
+    {
+      "id": "claude/claude-mythos-5-2-xhigh",
+      "vendor": "claude",
+      "model": "claude-mythos-5-2",
+      "effort": "xhigh",
+      "reasoning": "adaptive",
+      "fallback": "default",
+      "aa_slug": null,
+      "score": 62,
+      "estimated": true,
+      "evidence_marker": "estimated",
+      "benchmark_version": "5.0.1",
+      "as_of": "2026-11-19",
+      "source_urls": [
+        "https://platform.claude.com/docs/en/models/mythos-5-2/overview",
+        "https://artificialanalysis.ai/models/claude-fable-5-2-xhigh"
+      ],
+      "evidence_report": "docs/reports/claude-mythos-5-2-scores.md",
+      "transport_mapping": {
+        "status": "unknown",
+        "runtime_verified": false,
+        "candidate_model_ids": [
+          "claude-mythos-5-2"
+        ]
+      },
+      "score_raw": 62.22,
+      "score_source": "vendor-equivalent",
+      "proxy_of": [
+        "claude/claude-fable-5-2-xhigh"
+      ],
+      "authority_eligible": true,
+      "reason": "Same model per Anthropic; score from Fable at matching effort, not a Mythos AA measurement."
     },
     {
       "id": "codex/gpt-6-2-astra",
@@ -846,6 +912,39 @@
         "reason": "AA evaluation identity is known; runtime transport identity has not been verified in this evidence snapshot"
       },
       "score_raw": 61.82
+    },
+    {
+      "id": "claude/claude-mythos-5-2-high",
+      "vendor": "claude",
+      "model": "claude-mythos-5-2",
+      "effort": "high",
+      "reasoning": "adaptive",
+      "fallback": "default",
+      "aa_slug": null,
+      "score": 62,
+      "estimated": true,
+      "evidence_marker": "estimated",
+      "benchmark_version": "5.0.1",
+      "as_of": "2026-11-19",
+      "source_urls": [
+        "https://platform.claude.com/docs/en/models/mythos-5-2/overview",
+        "https://artificialanalysis.ai/models/claude-fable-5-2-high"
+      ],
+      "evidence_report": "docs/reports/claude-mythos-5-2-scores.md",
+      "transport_mapping": {
+        "status": "unknown",
+        "runtime_verified": false,
+        "candidate_model_ids": [
+          "claude-mythos-5-2"
+        ]
+      },
+      "score_raw": 61.82,
+      "score_source": "vendor-equivalent",
+      "proxy_of": [
+        "claude/claude-fable-5-2-high"
+      ],
+      "authority_eligible": true,
+      "reason": "Same model per Anthropic; score from Fable at matching effort, not a Mythos AA measurement."
     },
     {
       "id": "codex/gpt-6-2-astra-xhigh",
@@ -1146,6 +1245,39 @@
       "score_raw": 56.41
     },
     {
+      "id": "claude/claude-mythos-5-2-medium",
+      "vendor": "claude",
+      "model": "claude-mythos-5-2",
+      "effort": "medium",
+      "reasoning": "adaptive",
+      "fallback": "default",
+      "aa_slug": null,
+      "score": 56,
+      "estimated": true,
+      "evidence_marker": "estimated",
+      "benchmark_version": "5.0.1",
+      "as_of": "2026-11-19",
+      "source_urls": [
+        "https://platform.claude.com/docs/en/models/mythos-5-2/overview",
+        "https://artificialanalysis.ai/models/claude-fable-5-2-medium"
+      ],
+      "evidence_report": "docs/reports/claude-mythos-5-2-scores.md",
+      "transport_mapping": {
+        "status": "unknown",
+        "runtime_verified": false,
+        "candidate_model_ids": [
+          "claude-mythos-5-2"
+        ]
+      },
+      "score_raw": 56.41,
+      "score_source": "vendor-equivalent",
+      "proxy_of": [
+        "claude/claude-fable-5-2-medium"
+      ],
+      "authority_eligible": true,
+      "reason": "Same model per Anthropic; score from Fable at matching effort, not a Mythos AA measurement."
+    },
+    {
       "id": "codex/gpt-6-2-sol-xhigh",
       "vendor": "codex",
       "model": "gpt-6.2-sol",
@@ -1389,6 +1521,39 @@
         "reason": "AA evaluation identity is known; runtime transport identity has not been verified in this evidence snapshot"
       },
       "score_raw": 53.92
+    },
+    {
+      "id": "claude/claude-mythos-5-2-low",
+      "vendor": "claude",
+      "model": "claude-mythos-5-2",
+      "effort": "low",
+      "reasoning": "adaptive",
+      "fallback": "default",
+      "aa_slug": null,
+      "score": 54,
+      "estimated": true,
+      "evidence_marker": "estimated",
+      "benchmark_version": "5.0.1",
+      "as_of": "2026-11-19",
+      "source_urls": [
+        "https://platform.claude.com/docs/en/models/mythos-5-2/overview",
+        "https://artificialanalysis.ai/models/claude-fable-5-2-low"
+      ],
+      "evidence_report": "docs/reports/claude-mythos-5-2-scores.md",
+      "transport_mapping": {
+        "status": "unknown",
+        "runtime_verified": false,
+        "candidate_model_ids": [
+          "claude-mythos-5-2"
+        ]
+      },
+      "score_raw": 53.92,
+      "score_source": "vendor-equivalent",
+      "proxy_of": [
+        "claude/claude-fable-5-2-low"
+      ],
+      "authority_eligible": true,
+      "reason": "Same model per Anthropic; score from Fable at matching effort, not a Mythos AA measurement."
     },
     {
       "id": "gemini/gemini-pro-orchestrator-g1-pro",
@@ -6206,16 +6371,34 @@
       "reason": "No proven exact AA transport mapping; floating, dated, cross-provider, or missing model identity remains unresolved",
       "catalog_source": "scripts/configure.sh",
       "source_kind": "local_catalog_not_runtime_identity"
+    },
+    {
+      "catalog_vendor": "claude",
+      "catalog_model": "claude-mythos-5-2",
+      "status": "unknown",
+      "resolved_config_id": null,
+      "candidate_config_ids": [
+        "claude/claude-mythos-5-2",
+        "claude/claude-mythos-5-2-xhigh",
+        "claude/claude-mythos-5-2-high",
+        "claude/claude-mythos-5-2-medium",
+        "claude/claude-mythos-5-2-low"
+      ],
+      "implicit_default_effort": null,
+      "runtime_verified": false,
+      "reason": "Exact effort/reasoning/fallback and runtime transport verification required; candidates are not authorization",
+      "catalog_source": "scripts/configure.sh",
+      "source_kind": "local_catalog_not_runtime_identity"
     }
   ],
   "coverage": {
-    "scored_configs": 110,
+    "scored_configs": 115,
     "reference_configs": 3,
     "unknown_configs": 60,
-    "aliases": 68,
+    "aliases": 69,
     "by_vendor": {
       "codex": 49,
-      "claude": 31,
+      "claude": 36,
       "gemini": 23,
       "grok": 7
     }

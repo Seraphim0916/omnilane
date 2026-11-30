@@ -7,8 +7,8 @@ import unittest
 
 
 ROOT = Path(__file__).resolve().parents[1]
-SNAPSHOT_ID = "aa-v5.0.1-2026-11-19-v2"
-APPROVAL_BASIS = "Vincent 2026-11-19：AA基準有更新就更新／然後我核准直接做到上線"
+SNAPSHOT_ID = "aa-v5.0.1-2026-11-19-v3"
+GEMINI_APPROVAL_BASIS = "Vincent 2026-11-19：AA基準有更新就更新／然後我核准直接做到上線"
 
 
 class GeminiXHighReleaseSnapshotTests(unittest.TestCase):
@@ -20,18 +20,20 @@ class GeminiXHighReleaseSnapshotTests(unittest.TestCase):
         snapshot = self.policy["snapshot"]
         self.assertEqual(snapshot["id"], SNAPSHOT_ID)
         self.assertEqual(snapshot["approval"]["status"], "approved")
-        self.assertEqual(snapshot["approval"]["basis"], APPROVAL_BASIS)
+        self.assertEqual(snapshot["approval"]["source"], "docs/reports/claude-mythos-5-2-scores.md")
+        score_report = (ROOT / snapshot["approval"]["source"]).read_text(encoding="utf-8")
+        self.assertIn(snapshot["approval"]["basis"], score_report)
         report = (ROOT / "docs/reports/aa-gemini-evidence-2026-11-19-v2.md").read_text(encoding="utf-8")
-        self.assertIn(APPROVAL_BASIS, report)
+        self.assertIn(GEMINI_APPROVAL_BASIS, report)
 
     def test_final_snapshot_counts_and_comparison_only_xhigh(self):
         scored = self.policy["scored_configs"]
         reference = self.policy["reference_configs"]
         aliases = self.policy["aliases"]
         self.assertEqual(sum(not row.get("estimated", False) for row in scored), 88)
-        self.assertEqual(sum(bool(row.get("estimated", False)) for row in scored), 22)
+        self.assertEqual(sum(bool(row.get("estimated", False)) for row in scored), 27)
         self.assertEqual(len(reference), 3)
-        self.assertEqual(len(aliases), 68)
+        self.assertEqual(len(aliases), 69)
         for model in ("gemini-4-hydrogen", "gemini-4-neon"):
             self.assertFalse(any(row.get("vendor") == "gemini" and row.get("model") == model
                                  and row.get("effort") == "xhigh" for row in scored))
@@ -54,17 +56,17 @@ class GeminiXHighReleaseSnapshotTests(unittest.TestCase):
         self.assertIn("[Unreleased]: https://github.com/Seraphim0916/omnilane/compare/v0.63.5...HEAD", changelog)
         self.assertIn("[0.63.5]: https://github.com/Seraphim0916/omnilane/compare/v0.63.4...v0.63.5", changelog)
 
-    def test_current_snapshot_documentation_points_to_v2(self):
+    def test_current_snapshot_documentation_points_to_v3(self):
         skill = (ROOT / "skills/omnilane/SKILL.md").read_text(encoding="utf-8")
         capability = (ROOT / "docs/model-capabilities-2026-09.md").read_text(encoding="utf-8")
         coverage = json.loads((ROOT / "docs/aa-model-coverage-2026-09-05.json").read_text(encoding="utf-8"))
-        self.assertTrue(SNAPSHOT_ID in skill, "skill current snapshot must point to v2")
+        self.assertTrue(SNAPSHOT_ID in skill, "skill current snapshot must point to v3")
         skill_section = skill.split("## Notes for your main model", 1)[1].split("\n## ", 1)[0]
         ceiling_source = next((part.strip().replace("\n", " ") for part in re.split(r"\n\s*\n", skill_section)
                                if "Ceilings below are the measured AA v5.0.1 scores" in part), "")
         self.assertTrue(ceiling_source, "skill caller score-ceiling source paragraph must exist")
-        self.assertIn(SNAPSHOT_ID, ceiling_source, "skill caller score-ceiling source must point to v2")
-        self.assertIn("88 列實測、22 列推導分數、68 個別名、3 列比較", skill)
+        self.assertIn(SNAPSHOT_ID, ceiling_source, "skill caller score-ceiling source must point to v3")
+        self.assertIn("88 列實測、27 列推導分數、69 個別名、3 列比較", skill)
         self.assertIn("Gemini XHigh transport correction (approved", capability)
         self.assertIn(SNAPSHOT_ID, capability)
         self.assertIn("上一份快照", capability)
@@ -78,14 +80,14 @@ class GeminiXHighReleaseSnapshotTests(unittest.TestCase):
         lane_source = next((line.strip() for line in capability_lines[lane_heading + 1:]
                             if line.strip() and not line.lstrip().startswith("|")), "")
         self.assertTrue(lane_source, "current lane-measurement source paragraph must exist")
-        self.assertIn(SNAPSHOT_ID, lane_source, "current lane-measurement source must point to v2")
+        self.assertIn(SNAPSHOT_ID, lane_source, "current lane-measurement source must point to v3")
         reasons = [row.get("mappingReason", "") for row in coverage["catalogMappings"]]
         current = [reason for reason in reasons if "aa-v5.0.1-2026-11-19-" in reason]
         self.assertTrue(current)
         self.assertTrue(all(SNAPSHOT_ID in reason for reason in current))
         self.assertFalse(any("aa-v5.0.1-2026-11-19-v1" in reason for reason in current))
 
-    def test_five_readmes_scope_historical_xhigh_and_current_v2_lanes(self):
+    def test_five_readmes_scope_historical_xhigh_and_current_v3_lanes(self):
         headings = {
             "README.md": "## What's new in v0.63.5",
             "README.zh-TW.md": "## v0.63.5 新功能",
@@ -162,7 +164,7 @@ class GeminiXHighReleaseSnapshotTests(unittest.TestCase):
                         table_lines.append(line)
                     elif table_lines and line.strip():
                         break
-                self.assertTrue(table_lines, "the current lane table must follow the v2 preamble")
+                self.assertTrue(table_lines, "the current lane table must follow the v3 preamble")
                 current_table = "\n".join(table_lines)
                 self.assertNotIn("gemini-4-hydrogen-xhigh", current_table)
                 self.assertNotIn("gemini-4-neon-xhigh", current_table)

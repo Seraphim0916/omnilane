@@ -29,7 +29,7 @@ MAX_BYTES = 1_048_576
 # scripts/aa_rebaseline.py regenerates the registry; it never touches this pin.
 APPROVED_BENCHMARK_VERSION = "5.0.1"
 APPROVED_AS_OF = "2026-11-19"
-APPROVED_REGISTRY_SHA256 = "78670f983091212c3f090fefe369b1f22affa3abd48b212314c12f93bde293fc"
+APPROVED_REGISTRY_SHA256 = "a2c871ad44f75c0946b07746b927a231e184b9dbde7747d03c991e66b3ea90ea"
 
 # Google sells Gemini 4 Carbon only to AI Ultra / ADC sign-ins (agy 1.5.5), so an installed agy
 # says nothing about whether this host may run it. The human-operator exemption lifts the
@@ -183,6 +183,17 @@ def _validate_registry(value: dict[str, Any]) -> dict[str, Any]:
                and row["as_of"] == APPROVED_AS_OF,
                "mixed AA registry snapshot")
         _check(isinstance(row["transport_mapping"], dict), "invalid transport mapping")
+    by_id = {row["id"]: row for row in rows}
+    for row in rows:
+        if row.get("score_source") != "vendor-equivalent":
+            continue
+        _check(is_approved_equivalent(row), "invalid vendor-equivalent configuration")
+        source = by_id.get(row["proxy_of"][0], {})
+        _check(source.get("model") == "claude-fable-5-2" and source.get("estimated") is False
+               and authority_eligible(source) and not source.get("score_source")
+               and all(source.get(key) == row.get(key) for key in
+                       ("vendor", "effort", "reasoning", "fallback", "score", "score_raw")),
+               "vendor-equivalent score must match its measured Fable configuration")
     return value
 
 
@@ -542,9 +553,24 @@ def _row_identity(row: dict[str, Any]) -> dict[str, Any]:
     return {key: row[key] for key in IDENTITY_FIELDS}
 
 
+def is_approved_equivalent(row: dict[str, Any]) -> bool:
+    """Only the release-approved, same-effort Mythos/Fable 5.2 pair shares a score."""
+    effort = row.get("effort")
+    if row.get("score_source") != "vendor-equivalent" or effort not in ("low", "medium", "high", "xhigh", "max"):
+        return False
+    suffix = "" if effort == "max" else "-" + effort
+    return (row.get("authority_eligible") is True and row.get("estimated") is True
+            and row.get("aa_slug") is None and row.get("vendor") == "claude"
+            and row.get("model") == "claude-mythos-5-2" and row.get("reasoning") == "adaptive"
+            and row.get("fallback") == "default" and row.get("id") == "claude/claude-mythos-5-2" + suffix
+            and row.get("proxy_of") == ["claude/claude-fable-5-2" + suffix])
+
+
 def authority_eligible(row: dict[str, Any]) -> bool:
-    """A target bound is not evidence of the caller's own capability."""
-    return row.get("authority_eligible") is not False and not row.get("score_source")
+    """Target-only bounds and proxy scores cannot establish caller authority."""
+    if row.get("score_source"):
+        return is_approved_equivalent(row)
+    return row.get("authority_eligible") is not False
 
 
 def _ineligible_caller(base: dict[str, Any], identity: dict[str, Any]) -> dict[str, Any]:

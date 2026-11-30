@@ -50,6 +50,16 @@ class PolicyContractTests(unittest.TestCase):
                 self.assertTrue(decision["allowed"], decision)
                 self.assertEqual(decision["effective_ceiling"], row["score"])
 
+    def test_mythos_score_equivalence_obeys_native_inherited_ceiling(self):
+        row = next(row for row in self.rows if row["id"] == "claude/claude-mythos-5-2-high")
+        self.assertTrue(caller_identity.is_authority_eligible_row(row))
+        context = self.context(row)
+        context["inherited_ceiling"] = 56
+        decision = aa_policy.decide_inherited(self.registry, self.digest,
+            caller=context, caller_sha256="synthetic-context")
+        self.assertTrue(decision["allowed"], decision)
+        self.assertEqual(decision["effective_ceiling"], 56)
+
     def test_actual_derived_callers_are_refused_by_both_engines(self):
         derived = [r for r in self.rows if r.get("authority_eligible") is False]
         self.assertTrue(derived, "policy schema changed: no derived rows")

@@ -207,8 +207,10 @@ def resolve(registry: dict, vendor: str, model: str | None,
 
 
 def is_authority_eligible_row(row: dict) -> bool:
-    """True when a registry row is measured and eligible to grant caller authority."""
+    """Native identity requires a measured score or an approved same-model equivalent."""
     policy_check = getattr(aa_policy, "authority_eligible", None)
+    if row.get("score_source") == "vendor-equivalent":
+        return callable(policy_check) and policy_check(row)
     if callable(policy_check) and not policy_check(row):
         return False
     return (

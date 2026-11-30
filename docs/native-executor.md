@@ -123,6 +123,11 @@ The reason is that the desktop app changes model and effort without relaunching:
 launch flags said `--effort xhigh` while every turn ran at `max`, and a
 mid-session lowering would otherwise overstate the ceiling.
 
+Claude Mythos 5.2 keeps its own caller identity. At a recorded effort of
+`high`, its score is 62. A lower inherited ceiling still applies. The five
+scores come from Fable 5.2 at the matching effort. A Mythos target needs its
+own verified selector on the host. [Score evidence](reports/claude-mythos-5-2-scores.md)
+
 For an Antigravity Desktop caller (`antigravity-desktop`), omnilane walks up the
 process tree to `/Applications/Antigravity.app/Contents/Resources/bin/language_server`
 and requires its direct parent executable to be `/Applications/Antigravity.app/Contents/MacOS/Antigravity`

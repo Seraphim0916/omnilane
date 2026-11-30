@@ -859,7 +859,7 @@ AA `aa-v4.3.2-2026-10-27-v1`：**approved（2026-10-27 由主控依操作者當�
 
 AA `aa-v4.3.2-2026-10-08-v1`：**approved（操作者已於 2026-10-08 核准）**；2026-10-08 已由官方確認 Haiku 5.5 的 `claude-haiku-5-5` 代號與五種強度，仍待主機傳輸探測。[證據](docs/reports/aa-haiku-5-5-evidence-2026-10-08.md)。
 
-AA 快照 `aa-v5.0.1-2026-11-19-v2` 已核准（`approved`）。各主機須先取得傳輸證明才能使用 Neon。Hydrogen XHigh 與 Neon XHigh 僅供比較、不可派工；歷史分數保留。`gemini-pro-orchestrator-neon` 已列入選單，目前沒有可供模型派工的 AA 分數。
+AA 快照 `aa-v5.0.1-2026-11-19-v3` 已核准（`approved`）。各主機須先取得傳輸證明才能使用 Neon。Hydrogen XHigh 與 Neon XHigh 僅供比較、不可派工；歷史分數保留。`gemini-pro-orchestrator-neon` 已列入選單，目前沒有可供模型派工的 AA 分數。 [Mythos 5.2 分數來源](docs/reports/claude-mythos-5-2-scores.md)
 下表採用 0.63.5 隨附的 [routing.yaml](routing.yaml) 候選順序，不是上方的歷史快照。
 
 | 通道 | 首選模型 | 備選模型 | 用途 |

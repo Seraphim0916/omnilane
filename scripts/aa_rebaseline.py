@@ -459,6 +459,38 @@ PROXY_ID = "gemini/" + PROXY_MODEL
 PROXY_OF = ("gemini/gemini-4-argon", "gemini/gemini-4-hydrogen")
 EFFORT_ORDER = {effort: rank for rank, effort in enumerate(("low", "medium", "high", "xhigh", "max"))}
 
+MYTHOS_MODEL = "claude-mythos-5-2"
+MYTHOS_DOC = "https://platform.claude.com/docs/en/models/mythos-5-2/overview"
+MYTHOS_REPORT = "docs/reports/claude-mythos-5-2-scores.md"
+
+
+def mythos_rows(scored: list[dict], records: dict, version: str, as_of: str, report: str) -> list[dict]:
+    """Prefer the exact AA observation. Otherwise use only its measured Fable twin."""
+    sources = {r["effort"]: r for r in scored if r["vendor"] == "claude" and r["model"] == "claude-fable-5-2"
+               and r["reasoning"] == "adaptive" and r["fallback"] == "default"
+               and not r["estimated"] and not r.get("score_source")}
+    rows = []
+    for effort in ("max", "xhigh", "high", "medium", "low"):
+        slug = MYTHOS_MODEL + ("" if effort == "max" else "-" + effort)
+        cid = "claude/" + slug
+        record = records.get(slug)
+        if record is not None and not record["intelligenceIndexIsEstimated"]:
+            row = dict(id=cid, vendor="claude", model=MYTHOS_MODEL, effort=effort, reasoning="adaptive",
+                       fallback="default", aa_slug=slug, source_urls=[PAGE.format(slug=slug)])
+            rescore(row, record, version, as_of, report)
+        elif effort in sources:
+            source = sources[effort]
+            row = dict(source, id=cid, model=MYTHOS_MODEL, aa_slug=None, estimated=True, evidence_marker="estimated",
+                       score_source="vendor-equivalent", proxy_of=[source["id"]], authority_eligible=True,
+                       evidence_report=MYTHOS_REPORT, source_urls=[MYTHOS_DOC, *source["source_urls"]],
+                       reason="Same model per Anthropic; score from Fable at matching effort, not a Mythos AA measurement.")
+        else:
+            continue
+        row["transport_mapping"] = {"status": "unknown", "runtime_verified": False,
+                                    "candidate_model_ids": [MYTHOS_MODEL]}
+        rows.append(row)
+    return rows
+
 
 def derive_scores(scored: list[dict], unknown: list[dict],
                   comparison: list[dict] | None = None) -> tuple[list[dict], list[dict]]:
@@ -523,7 +555,9 @@ def cmd_build(args) -> int:
                 restored.pop(key, None)
             restored.update(score=None, estimated=None, status="unknown")
             old["unknown_configs"].append(restored)
-    old["scored_configs"] = [r for r in old["scored_configs"] if not r.get("score_source")]
+    # Re-evaluate Mythos each time: a previously measured score may become estimated or disappear.
+    old["scored_configs"] = [r for r in old["scored_configs"] if not r.get("score_source")
+                             and (r["vendor"], r["model"]) != ("claude", MYTHOS_MODEL)]
     new = copy.deepcopy(old)
     # a second snapshot on the same day must not reuse the first one's id or overwrite its reports
     tag = as_of if args.revision == 1 else f"{as_of}-v{args.revision}"
@@ -637,7 +671,13 @@ def cmd_build(args) -> int:
         source = copy.deepcopy(row)
         rescore(source, record, version, as_of, report(source["vendor"]))
         comparison_sources.append(source)
+    mythos = mythos_rows(scored, records, version, as_of, report("claude"))
+    covered = {r["effort"] for r in mythos}
+    unknown = [r for r in unknown if not (r["vendor"] == "claude" and r["model"] == MYTHOS_MODEL
+                                          and r["reasoning"] == "adaptive" and r["fallback"] == "default"
+                                          and r["effort"] in covered)]
     scored, unknown = derive_scores(scored, unknown, comparison_sources)
+    scored.extend(mythos)
     unavailable = [row for row in scored if row["id"] in UNAVAILABLE_AGY]
     scored = [row for row in scored if row["id"] not in UNAVAILABLE_AGY]
     scored.sort(key=lambda row: (-row["score"], -row["score_raw"], row["id"]))
@@ -699,6 +739,13 @@ def cmd_build(args) -> int:
                                              if RUNTIME_SELECTORS.get(slug, m) == model
                                              or (v == "gemini" and f"{m}-{e}" == model)]
             new["aliases"].insert(new["aliases"].index(template), clone)
+
+    # A family alias lists candidates only. Never copy Fable's transport identity.
+    new["aliases"] = [a for a in new["aliases"] if a["catalog_model"] != MYTHOS_MODEL]
+    mythos_ids = [r["id"] for r in scored if r["vendor"] == "claude" and r["model"] == MYTHOS_MODEL]
+    if mythos_ids:
+        template = next(a for a in new["aliases"] if a["catalog_model"] == "claude-fable-5-2")
+        new["aliases"].append(dict(template, catalog_model=MYTHOS_MODEL, candidate_config_ids=mythos_ids))
 
     vendors: dict[str, int] = {}
     for row in scored:

@@ -110,11 +110,10 @@ PROVEN["claude/claude-4-5-haiku-reasoning"] = (
 # Fable is listed so its failures reach unproven[] rather than vanishing. Its
 # probes were refused for quota on 2026-09-07 and again on 2026-09-09; the
 # verdict decides whether these rows become mappings or stay visible failures.
-for effort in ["max", "xhigh", "high", "medium", "low"]:
-    cid = "claude/claude-fable-5-1" + ("" if effort == "max" else f"-{effort}")
-    PROVEN[cid] = ("model_and_effort", "claude-fable-5-1", f"cl-claude-fable-5-1-{effort}")
-    cid = "claude/claude-fable-5-2" + ("" if effort == "max" else f"-{effort}")
-    PROVEN[cid] = ("model_and_effort", "claude-fable-5-2", f"cl-claude-fable-5-2-{effort}")
+for model in ("claude-fable-5-1", "claude-fable-5-2", "claude-mythos-5-2"):
+    for effort in ALL_EFFORTS:
+        cid = f"claude/{model}" + ("" if effort == "max" else f"-{effort}")
+        PROVEN[cid] = ("model_and_effort", model, f"cl-{model}-{effort}")
 
 # The same per-host overrides scripts/lib/common.sh vendor_bin() gives the runners.
 @lru_cache(maxsize=None)

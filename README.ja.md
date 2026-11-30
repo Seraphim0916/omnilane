@@ -899,7 +899,7 @@ AA `aa-v4.3.2-2026-10-27-v1`：**approved（2026-10-27、新モデルを取り�
 
 AA `aa-v4.3.2-2026-10-08-v1`：**approved（2026-10-08 に操作者が承認済み）**。Haiku 5.5 の `claude-haiku-5-5` ID と五段階の effort は 2026-10-08 に公式確認済み。ホストのトランスポート検証は引き続き必要です。[証拠](docs/reports/aa-haiku-5-5-evidence-2026-10-08.md)。
 
-AA スナップショット `aa-v5.0.1-2026-11-19-v2` は承認済み（`approved`）です。Neon を使うにはホストごとに通信の検証が必要です。Hydrogen XHigh と Neon XHigh は比較専用で、派遣対象外です。過去のスコアは保持します。`gemini-pro-orchestrator-neon` はメニューに表示されますが、モデルからの委任に使える AA スコアはありません。
+AA スナップショット `aa-v5.0.1-2026-11-19-v3` は承認済み（`approved`）です。Neon を使うにはホストごとに通信の検証が必要です。Hydrogen XHigh と Neon XHigh は比較専用で、派遣対象外です。過去のスコアは保持します。`gemini-pro-orchestrator-neon` はメニューに表示されますが、モデルからの委任に使える AA スコアはありません。 [Mythos 5.2 のスコア出典](docs/reports/claude-mythos-5-2-scores.md)
 表は上の過去のスナップショットではなく、0.63.5 の [routing.yaml](routing.yaml) に同梱されたチェーンを示します。
 
 | レーン | 第一候補 | バックアップ | 用途 |

@@ -35,7 +35,7 @@
   },
   "counts": {
     "aaRows": 643,
-    "catalogEntries": 132,
+    "catalogEntries": 133,
     "namedAliases": 18
   },
   "namedAliases": [
@@ -874,6 +874,17 @@
     {
       "vendor": "claude",
       "access": "cli",
+      "catalogModel": "claude-mythos-5-2",
+      "lifecycle": "active",
+      "disposition": "explicit-consult",
+      "routeRefs": [],
+      "mappingStatus": "no-aa-row",
+      "aaSlugs": [],
+      "mappingReason": "No independent Mythos measurement was found on 2026-11-30. The active policy uses the Fable 5.2 score at each matching effort under the Anthropic model equivalence. See docs/reports/claude-mythos-5-2-scores.md."
+    },
+    {
+      "vendor": "claude",
+      "access": "cli",
       "catalogModel": "claude-fable-5-2",
       "lifecycle": "active",
       "disposition": "default",
@@ -1564,7 +1575,7 @@
       "aaSlugs": [
         "gemini-4-neon-high"
       ],
-      "mappingReason": "AA v5.0.1 已核准快照 aa-v5.0.1-2026-11-19-v2（approved）；agy 選取器已列出，仍須主機傳輸證明。high 在 Hydrogen high 後作備援，未獲 value 選入。"
+      "mappingReason": "AA v5.0.1 已核准快照 aa-v5.0.1-2026-11-19-v3（approved）；agy 選取器已列出，仍須主機傳輸證明。high 在 Hydrogen high 後作備援，未獲 value 選入。"
     },
     {
       "vendor": "gemini",
@@ -1577,7 +1588,7 @@
       "aaSlugs": [
         "gemini-4-neon-medium"
       ],
-      "mappingReason": "AA v5.0.1 已核准快照 aa-v5.0.1-2026-11-19-v2（approved）；agy 選取器已列出，仍須主機傳輸證明。僅供明確指定，未列入預設車道。"
+      "mappingReason": "AA v5.0.1 已核准快照 aa-v5.0.1-2026-11-19-v3（approved）；agy 選取器已列出，仍須主機傳輸證明。僅供明確指定，未列入預設車道。"
     },
     {
       "vendor": "gemini",
@@ -1590,7 +1601,7 @@
       "aaSlugs": [
         "gemini-4-neon-low"
       ],
-      "mappingReason": "AA v5.0.1 已核准快照 aa-v5.0.1-2026-11-19-v2（approved）；agy 選取器已列出，仍須主機傳輸證明。僅供明確指定，未列入預設車道。"
+      "mappingReason": "AA v5.0.1 已核准快照 aa-v5.0.1-2026-11-19-v3（approved）；agy 選取器已列出，仍須主機傳輸證明。僅供明確指定，未列入預設車道。"
     },
     {
       "vendor": "gemini",

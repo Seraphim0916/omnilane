@@ -1,5 +1,9 @@
 # Model capabilities — AA routing snapshots
 
+## Claude Mythos 5.2（2026-11-30）
+
+五個推理強度沿用相同強度的 Fable 5.2 分數。快照 `aa-v5.0.1-2026-11-19-v3` 將五列標為估計值。逐檔來源、適用條件及主機驗證見[分數紀錄](reports/claude-mythos-5-2-scores.md)。
+
 ## Gemini XHigh transport correction (approved, 2026-11-19)
 
 The approved v2 snapshot keeps the Hydrogen and Neon XHigh AA measurements for comparison only. The provider rejected both XHigh selectors, so neither is a dispatch score, alias, or transport-probe target. High, Medium, and Low remain separate probe candidates. See the [snapshot report](reports/aa-rebaseline-2026-11-19-v2.md).
@@ -187,7 +191,7 @@ Generated from `docs/reports/aa-v5.0.1-extract-2026-11-13.json` with `aa_rebasel
 
 ### Current lane measurements
 
-由 `python3 scripts/aa_rebaseline.py lanes --extract docs/reports/aa-v5.0.1-extract-2026-11-19.json` 產生；對應已核准快照 `aa-v5.0.1-2026-11-19-v2`（approved）。
+由 `python3 scripts/aa_rebaseline.py lanes --extract docs/reports/aa-v5.0.1-extract-2026-11-19.json` 產生；對應已核准快照 `aa-v5.0.1-2026-11-19-v3`（approved）。
 
 **hardest-coding**
 
