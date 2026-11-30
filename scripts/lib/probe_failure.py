@@ -478,6 +478,68 @@ def any_session_allowed():
             os.environ[key] = previous
 
 
+RAW_SUFFIXES = ("json", "stdout", "stderr", "rollout", "cli_log")
+
+
+def probe_with_answer_retry(vendor, name, argv, options, answered_again, log):
+    """Use the production probe and keep one first answer when Claude misses the token."""
+    import probe_sweep
+    root = options["root"]
+    with probe_environment(vendor):
+        record = probe_sweep.probe_module.probe(name, argv, **options)
+    # Claude sometimes answers with text injected into the session (a hook's
+    # context, an MCP server's instructions) instead of the token, with the
+    # right model and exit code. Ask once more; any other failure is a finding.
+    if (vendor == "claude" and name not in answered_again and record.get("verdict") == "fail"
+            and record.get("verdict_reason") == "missing-expected-token"):
+        answered_again.add(name)
+        kept = root / "retried"
+        kept.mkdir(parents=True, exist_ok=True)
+        for suffix in RAW_SUFFIXES:
+            path = root / "evidence" / f"{name}.{suffix}"
+            if path.is_file():
+                path.replace(kept / f"{name}.first-attempt.{suffix}")
+        log(f"{name}: answered without the token; first answer kept in {kept}, asking once more")
+        with probe_environment(vendor):
+            record = probe_sweep.probe_module.probe(name, argv, **options)
+        log(f"{name}: passed on retry" if record.get("verdict") == "pass"
+            else f"{name}: failed twice ({str(record.get('verdict_reason'))[:80]})")
+    if record.get("verdict") == "fail":
+        streams = [(root / "evidence" / f"{name}.{suffix}").read_text(errors="replace")
+                   for suffix in ("stdout", "stderr")]
+        extra = {suffix: path.read_text(errors="replace") for suffix in ("rollout", "cli_log")
+                 if (path := root / "evidence" / f"{name}.{suffix}").is_file()}
+        verdict = classified_verdict((record["verdict"], record.get("verdict_reason"),
+                                      record.get("observed_model"), record.get("evidence_tier")),
+                                     record, *streams, vendor, extra)
+        record.update(zip(("verdict", "verdict_reason", "observed_model", "evidence_tier"), verdict))
+        record["last_failed_at"] = datetime.now(timezone.utc).isoformat()
+        (root / "evidence" / f"{name}.json").write_text(json.dumps(record, indent=2) + "\n")
+    return record
+
+
+def prepare_request(vendor, root, entry):
+    """Build the same vendor command for a session check or one explicit selector."""
+    import probe_sweep
+    work = root / "work"
+    work.mkdir(parents=True, exist_ok=True)
+    app_root = app_data = None
+    if vendor == "gemini":
+        home = Path.home()
+        run_name = f"preflight-{root.parent.name}" if root.name == "session-preflight" else f"probe-{root.name}"
+        app_root = home / ".omnilane" / "agy-app" / f"{run_name}-{entry['name']}"
+        prepared = prepare_agy(
+            [sys.executable, str(probe_sweep.build_overlay.REPO / "scripts/lib/prepare-agy-mode.py"),
+             "--mode", "advise", "--workdir", str(work), "--app-root", str(app_root),
+             "--gemini-dir", str(home / ".gemini")], capture_output=True, text=True)
+        if prepared.returncode != 0:
+            raise ValueError("preparation-failed")
+        app_data = prepared.stdout.strip()
+    return (probe_sweep.command(vendor, entry["model"], entry["effort"], app_data),
+            dict(root=root, vendor="agy" if vendor == "gemini" else vendor,
+                 expected_token=probe_sweep.TOKENS[vendor], app_root=app_root))
+
+
 def session_preflight(vendor: str, root: Path, entry: dict) -> str | None:
     """One unchanged probe request, separate from installable sweep evidence.
 
@@ -485,31 +547,16 @@ def session_preflight(vendor: str, root: Path, entry: dict) -> str | None:
     the non-Aqua session unprobeable. A pass says nothing about any other row.
     """
     import probe_sweep
-    preflight = root / "session-preflight"
-    work = preflight / "work"
     try:
-        work.mkdir(parents=True, exist_ok=True)
-        app_root = app_data = None
-        if vendor == "gemini":
-            home = Path.home()
-            app_root = home / ".omnilane" / "agy-app" / f"preflight-{root.name}-{entry['name']}"
-            prepared = prepare_agy(
-                [sys.executable, str(probe_sweep.build_overlay.REPO / "scripts/lib/prepare-agy-mode.py"),
-                 "--mode", "advise", "--workdir", str(work), "--app-root", str(app_root),
-                 "--gemini-dir", str(home / ".gemini")], capture_output=True, text=True)
-            if prepared.returncode != 0:
-                return "preparation-failed"
-            app_data = prepared.stdout.strip()
-        argv = probe_sweep.command(vendor, entry["model"], entry["effort"], app_data)
+        argv, options = prepare_request(vendor, root / "session-preflight", entry)
         with probe_environment(vendor):
-            record = probe_sweep.probe_module.probe(
-                entry["name"], argv, root=preflight,
-                vendor="agy" if vendor == "gemini" else vendor,
-                expected_token=probe_sweep.TOKENS[vendor], app_root=app_root)
+            record = probe_sweep.probe_module.probe(entry["name"], argv, **options)
         if record.get("verdict") == "pass":
             return None
         reason = str(record.get("verdict_reason") or "").split(":", 1)[0]
         return reason if reason in SAFE_PREFLIGHT_REASONS else "probe-failed"
+    except ValueError as error:
+        return "preparation-failed" if str(error) == "preparation-failed" else "probe-failed"
     except subprocess.TimeoutExpired:
         return "timeout"
     except OSError:
@@ -567,7 +614,7 @@ def _run_sweep(vendor: str, root: Path, *, log=print, only_missing=False,
     import probe_sweep
     entries = {entry["config_id"]: entry for entry in probe_sweep.plan(vendor)}
     by_name = {entry["name"]: entry for entry in entries.values()}
-    suffixes = ("json", "stdout", "stderr", "rollout", "cli_log")
+    suffixes = RAW_SUFFIXES
     def snapshot(name):
         return {suffix: path.read_bytes() for suffix in suffixes
                 if (path := root / "evidence" / f"{name}.{suffix}").is_file()}
@@ -601,36 +648,7 @@ def _run_sweep(vendor: str, root: Path, *, log=print, only_missing=False,
             if previous.get("verdict") == "fail" and environment_reason(previous.get("verdict_reason")):
                 log(f"{name}: environment probe already failed; unattended cooldown prevents another call")
                 return previous
-        with probe_environment(vendor):
-            record = probe_sweep.probe_module.probe(name, argv, **kwargs)
-        # Claude sometimes answers with text injected into the session (a hook's
-        # context, an MCP server's instructions) instead of the token, with the
-        # right model and exit code. Ask once more; any other failure is a finding.
-        if (vendor == "claude" and cid not in answered_again and record.get("verdict") == "fail"
-                and record.get("verdict_reason") == "missing-expected-token"):
-            answered_again.add(cid)
-            kept = root / "retried"
-            kept.mkdir(parents=True, exist_ok=True)
-            for suffix in suffixes:
-                path = root / "evidence" / f"{name}.{suffix}"
-                if path.is_file():
-                    path.replace(kept / f"{name}.first-attempt.{suffix}")
-            log(f"{name}: answered without the token; first answer kept in {kept}, asking once more")
-            with probe_environment(vendor):
-                record = probe_sweep.probe_module.probe(name, argv, **kwargs)
-            log(f"{name}: passed on retry" if record.get("verdict") == "pass"
-                else f"{name}: failed twice ({str(record.get('verdict_reason'))[:80]})")
-        if record.get("verdict") == "fail":
-            streams = [(root / "evidence" / f"{name}.{suffix}").read_text(errors="replace")
-                       for suffix in ("stdout", "stderr")]
-            extra = {suffix: path.read_text(errors="replace") for suffix in ("rollout", "cli_log")
-                     if (path := root / "evidence" / f"{name}.{suffix}").is_file()}
-            verdict = classified_verdict((record["verdict"], record.get("verdict_reason"),
-                                          record.get("observed_model"), record.get("evidence_tier")),
-                                         record, *streams, vendor, extra)
-            record.update(zip(("verdict", "verdict_reason", "observed_model", "evidence_tier"), verdict))
-            record["last_failed_at"] = datetime.now(timezone.utc).isoformat()
-            (root / "evidence" / f"{name}.json").write_text(json.dumps(record, indent=2) + "\n")
+        record = probe_with_answer_retry(vendor, name, argv, kwargs, answered_again, log)
         captured[cid] = snapshot(name)
         return record
 

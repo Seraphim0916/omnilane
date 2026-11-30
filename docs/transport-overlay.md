@@ -233,6 +233,46 @@ Run these steps separately on each host, from its signed-in desktop session.
    the migration. Confirm in `omnilane doctor` that the selectors you need
    are verified. Listed conclusive failures still require their own review.
 
+### Re-probe a single conclusive failure
+
+Use the full scored configuration ID when a previously completed probe failed for
+a specific selector, for example after Claude returned the wrong answer:
+
+```sh
+omnilane resign --vendor claude --reprobe-selector claude/claude-opus-5-5-medium
+```
+
+A controller can run this command with its usual caller context. The executable,
+runner and signer must still match the host's pins. The command re-judges the
+original negative proof and sends the production request for that selector alone.
+Claude gets its usual second attempt if its first answer misses the expected
+token. An already verified selector, a different vendor, a missing row, an
+environmental failure or an unsupported old proof is refused before probing.
+
+On a fresh pass, the command rebuilds the candidate, retains the other rows and
+their verified counts, saves a byte-for-byte backup, and verifies the installed
+selector through normal dispatch using the caller's model ceiling. Look for
+`<id> verified; exact-selector dispatch passed` and the backup path. Add
+`--json` for the evidence directory, counts before and after, and dispatch result.
+On a fresh negative result, the command reports the reason and keeps both the
+new evidence and the previous mapping. Inspect the report before initiating
+another probe.
+
+| Exit | Meaning |
+|---|---|
+| 0 | The selected row was verified and its dispatch succeeded. |
+| 20 | Ineligible selector, changed signer or executable, unavailable CLI, or a new negative result. |
+| 30 | Incomplete new evidence, changed live file, or failed dispatch. On dispatch failure the original bytes are restored if the installed candidate still owns the path. A concurrent replacement is preserved and its operator can inspect the backup. |
+| 40 | Unreadable or invalid host overlay or original evidence. |
+| 50 | Another re-sign operation holds the host lock. |
+| 2 | Invalid arguments or unconfigured overlay. |
+
+The next regular daily check refreshes its vendor-wide status separately.
+Daily maintenance never selects this action. `--retry-failed` addresses environmental
+failures and their cooldown. `--approve` is a separate operator decision about the
+executable's source. `--allow-shrink` addresses previously verified rows lost on
+a vendor-wide sweep. These actions cannot be combined with a single-row repair.
+
 ## Re-signing by hand
 
 Native Gemini 3.6/3.7 Flash high/medium/low choices are retired from configure.

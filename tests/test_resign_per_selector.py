@@ -12,6 +12,7 @@ import sys
 import unittest
 from contextlib import nullcontext, redirect_stdout
 from datetime import datetime, timedelta, timezone
+from shutil import which as system_which
 from unittest.mock import patch
 
 import test_resign as existing
@@ -118,6 +119,290 @@ class SelectorFixture:
         env["PATH"] = os.pathsep.join([str(p.parent) for p in self.bins.values()] + [env["PATH"]])
         env.pop("OMNILANE_AA_OPERATOR_ASSERTED_HUMAN", None)
         return env
+
+
+class ExplicitSelectorReprobeTests(SelectorFixture, unittest.TestCase):
+    """Exercise the maintenance entry point against a complete host-local fixture."""
+
+    cid = "claude/claude-opus-5-5-medium"
+
+    def setUp(self):
+        super().setUp()
+        self.entry = next(x for x in probe_sweep.plan("claude") if x["config_id"] == self.cid)
+        self.set_original("fail")
+        self.before = self.live.read_bytes()
+        self.answers = ["pass"]
+        self.on_probe = None
+        self.on_smoke = None
+
+    def set_original(self, outcome):
+        self.descriptor(self.sweep_root, self.entry["name"], outcome)
+        self.build(self.sweep_root)
+        self.live.write_bytes((self.sweep_root / "transport-contracts.local.json").read_bytes())
+
+    def invoke(self, cid=None, vendor="claude"):
+        def probe_stub(name, argv, *, root, **kwargs):
+            self.calls.append((name, argv))
+            if self.on_probe:
+                self.on_probe()
+            self.descriptor(root, name, self.answers.pop(0))
+            return json.loads((root / "evidence" / (name + ".json")).read_text())
+
+        def smoke_stub(vendor, overlay, path, *, config_id):
+            self.smoke_calls.append((config_id, path))
+            self.assertEqual(path, self.live)
+            self.assertEqual(overlay, self.overlay())
+            backup, = path.parent.glob(path.name + ".before-*")
+            self.assertEqual(backup.read_bytes(), self.before)
+            return self.on_smoke() if self.on_smoke else (True, "offline dispatch")
+
+        with patch.object(probe_sweep.probe_module, "probe", side_effect=probe_stub), \
+                patch.object(resign, "canary", return_value=(True, "fixture")), \
+                patch.object(resign, "smoke", side_effect=smoke_stub), \
+                patch.object(sys.stdin, "isatty", return_value=False), \
+                patch("sys.stderr", io.StringIO()) as err, redirect_stdout(io.StringIO()) as out:
+            rc = resign.main(["--vendor", vendor, "--reprobe-selector", cid or self.cid, "--json"])
+        self.output = err.getvalue()
+        self.report = json.loads(out.getvalue()) if out.getvalue() else {}
+        return rc
+
+    def test_success_checks_exact_row_and_preserves_every_sibling(self):
+        self.assertEqual(self.invoke(), 0, self.output)
+        self.assertEqual([c[0] for c in self.calls], [self.entry["name"]])
+        self.assertEqual(self.calls[0][1], probe_sweep.command("claude", self.entry["model"], self.entry["effort"]))
+        self.assertEqual(self.smoke_calls, [(self.cid, self.live)])
+        before, after = json.loads(self.before), self.overlay()
+        for key in ("mappings", "unproven"):
+            siblings = lambda obj: [r for r in obj[key] if r["config_id"] != self.cid]
+            self.assertEqual(siblings(before), siblings(after))
+        self.assertTrue(any(m["config_id"] == self.cid for m in after["mappings"]))
+        self.assertFalse(any(u["config_id"] == self.cid for u in after["unproven"]))
+        counts = self.report["verified"]
+        self.assertEqual(counts["after"], dict(counts["before"], claude=counts["before"]["claude"] + 1))
+
+    def test_claude_repeat_only_on_wrong_answer_and_retains_first_attempt(self):
+        self.answers = ["fail", "pass"]
+        self.assertEqual(self.invoke(), 0, self.output)
+        self.assertEqual([n for n, _ in self.calls], [self.entry["name"]] * 2)
+        root = existing.Path(self.report["sweep_root"])
+        self.assertTrue((root / "retried" / (self.entry["name"] + ".first-attempt.stdout")).is_file())
+
+    def test_remains_negative_after_second_failure_and_saves_reason(self):
+        self.answers = ["fail", "fail"]
+        self.assertEqual(self.invoke(), resign.EXIT_OPERATOR)
+        self.assertEqual(len(self.calls), 2)
+        self.assertEqual(self.smoke_calls, [])
+        self.assertEqual(self.live.read_bytes(), self.before)
+        root = existing.Path(self.report["sweep_root"])
+        self.assertEqual(json.loads((root / "evidence" / (self.entry["name"] + ".json")).read_text())
+                         ["verdict_reason"], "missing-expected-token")
+        self.assertIn("missing-expected-token", self.output)
+
+    def test_target_and_sibling_failure_keep_their_separate_proof(self):
+        sibling = next(e for e in probe_sweep.plan("claude") if e["config_id"] != self.cid)
+        self.descriptor(self.sweep_root, sibling["name"], "fail")
+        self.build(self.sweep_root)
+        self.live.write_bytes((self.sweep_root / self.live.name).read_bytes())
+        self.before = self.live.read_bytes()
+        before_row = next(u for u in self.overlay()["unproven"] if u["config_id"] == sibling["config_id"])
+        self.assertEqual(self.invoke(), 0, self.output)
+        after = self.overlay()
+        self.assertEqual(next(u for u in after["unproven"] if u["config_id"] == sibling["config_id"]), before_row)
+        pinned = probe_failure.pinned_failures(after)
+        self.assertIn(sibling["config_id"], pinned)
+        self.assertNotIn(self.cid, pinned)
+        import selector_reprobe
+        selected, _, _ = selector_reprobe.select(after, "claude", sibling["config_id"])
+        self.assertEqual(selected, sibling)
+
+    def test_untrusted_new_positive_claim_preserves_negative(self):
+        write = self.descriptor
+        def forged(root, name, outcome):
+            write(root, name, "fail")
+            path = root / "evidence" / (name + ".json")
+            data = json.loads(path.read_bytes())
+            data.update(verdict="pass", verdict_reason="ok")
+            path.write_text(json.dumps(data))
+        self.descriptor = forged
+        self.assertEqual(self.invoke(), resign.EXIT_ROLLED_BACK)
+        self.assertEqual(self.live.read_bytes(), self.before)
+        self.assertEqual(self.smoke_calls, [])
+
+    def test_real_smoke_pins_id_and_uses_controller_ceiling(self):
+        self.set_original("pass")
+        def capture(argv, **kwargs):
+            self.assertEqual(argv[argv.index("--target-config") + 1], self.cid)
+            self.assertNotIn("--operator-asserted-human", argv)
+            self.assertNotIn("OMNILANE_AA_OPERATOR_ASSERTED_HUMAN", kwargs["env"])
+            self.assertEqual(argv[argv.index("--effort") + 1], self.entry["effort"])
+            self.calls.append(argv)
+            return subprocess.CompletedProcess(argv, 1, "", "fixture stops before transport")
+        with patch.dict(os.environ, {"OMNILANE_AA_OPERATOR_ASSERTED_HUMAN": "1"}):
+            ok, _ = resign.smoke("claude", self.overlay(), self.live, runner=capture, config_id=self.cid)
+        self.assertFalse(ok)
+        self.assertEqual(len(self.calls), 1)
+
+    def test_unknown_or_wrong_vendor_never_probes(self):
+        for cid, vendor, diagnostic in (("claude/unknown", "claude", "unknown"), (self.cid, "gemini", "belongs")):
+            with self.subTest(vendor=vendor):
+                self.assertEqual(self.invoke(cid, vendor), resign.EXIT_OPERATOR)
+                self.assertIn(diagnostic, self.output)
+        self.assertEqual(self.calls, [])
+        self.assertEqual(self.live.read_bytes(), self.before)
+
+    def test_exact_smoke_keeps_default_or_encoded_effort_off_the_vendor_command(self):
+        for vendor, cid in (("codex", "codex/gpt-6-1-terra-non-reasoning"),
+                            ("gemini", "gemini/claude-opus-5-5-medium")):
+            with self.subTest(vendor=vendor):
+                selector_type, model, _ = build_overlay.PROVEN[cid]
+                overlay = {"mappings": [{"config_id": cid, "runtime_model": model,
+                                         "runtime_effort": None, "selector_type": selector_type}]}
+                with patch("subprocess.run") as runner:
+                    runner.return_value = subprocess.CompletedProcess([], 1, "", "offline")
+                    resign.smoke(vendor, overlay, self.live, runner=runner, config_id=cid)
+                runner.assert_called_once()
+                argv = runner.call_args.args[0]
+                self.assertIn("--effort", argv)
+                self.assertEqual(argv[argv.index("--effort") + 1], "-")
+                self.assertEqual(argv[argv.index("--target-config") + 1], cid)
+
+    def test_current_mapping_never_probes(self):
+        self.set_original("pass")
+        self.assertEqual(self.invoke(), resign.EXIT_OPERATOR)
+        self.assertIn("already", self.output)
+        self.assertEqual(self.calls, [])
+
+    def test_environment_or_never_probed_is_ineligible(self):
+        path = self.sweep_root / "evidence" / (self.entry["name"] + ".json")
+        record = json.loads(path.read_text())
+        record.update(timed_out=True, verdict_reason="timeout")
+        path.write_text(json.dumps(record))
+        for state in ("timeout", "not probed"):
+            with self.subTest(state=state):
+                if state == "not probed":
+                    path.unlink()
+                self.build(self.sweep_root)
+                self.live.write_bytes((self.sweep_root / self.live.name).read_bytes())
+                self.assertEqual(self.invoke(), resign.EXIT_OPERATOR)
+                self.assertIn("no current conclusive failure", self.output)
+                self.assertEqual(self.calls, [])
+
+    def test_changed_signer_is_rejected_without_any_probe(self):
+        self.signers["claude"] = "TEST000999"
+        self.update("claude")
+        self.assertEqual(self.invoke(), resign.EXIT_OPERATOR)
+        self.assertIn("signer", self.output.lower())
+        self.assertEqual(self.calls, [])
+        self.assertEqual(self.live.read_bytes(), self.before)
+
+    def test_probe_requires_anchored_negative_evidence(self):
+        manifest = self.sweep_root / "probe-manifest.json"
+        obj = json.loads(manifest.read_text())
+        del obj["failed_probe_runs"][self.cid]
+        manifest.write_text(json.dumps(obj))
+        overlay = self.overlay()
+        next(a for a in overlay["evidence"] if a["path"] == str(manifest))["sha256"] = resign.sha256(manifest)
+        self.live.write_text(json.dumps(overlay))
+        self.assertNotEqual(self.invoke(), 0)
+        self.assertIn("no complete anchored negative evidence", self.output)
+        self.assertEqual(self.calls, [])
+
+    def test_live_change_during_probe_is_preserved(self):
+        other = self.before + b"\n"
+        self.on_probe = lambda: self.live.write_bytes(other)
+        self.assertEqual(self.invoke(), resign.EXIT_ROLLED_BACK)
+        self.assertEqual(self.live.read_bytes(), other)
+        self.assertEqual(self.smoke_calls, [])
+
+    def test_failed_dispatch_restores_exact_original_bytes(self):
+        self.on_smoke = lambda: (False, "offline failure")
+        self.assertEqual(self.invoke(), resign.EXIT_ROLLED_BACK)
+        self.assertEqual(self.smoke_calls, [(self.cid, self.live)])
+        self.assertEqual(self.live.read_bytes(), self.before)
+
+    def test_third_party_edit_during_smoke_survives_failure(self):
+        other = self.before + b"\n\n"
+        def edit():
+            self.live.write_bytes(other)
+            return False, "offline failed"
+        self.on_smoke = edit
+        self.assertEqual(self.invoke(), resign.EXIT_ROLLED_BACK)
+        self.assertEqual(self.live.read_bytes(), other)
+
+    def test_shell_entry_to_runner_uses_only_local_fixture_programs(self):
+        with patch("shutil.which", system_which):
+            env, network_attempts = offline_env.isolated_environment(self.base / "shell", os.environ["PATH"])
+        env.update(OMNILANE_HOME=str(self.home), OMNILANE_AA_TRANSPORT_OVERLAY=str(self.live))
+        env.pop("OMNILANE_AA_OPERATOR_ASSERTED_HUMAN", None)
+        for vendor, path in self.bins.items():
+            env["AGY_BIN" if vendor == "gemini" else f"{vendor.upper()}_BIN"] = str(path)
+            path.write_text("#!/bin/sh\nexit 97\n")
+            path.chmod(0o755)
+        trace = self.base / "provider-invocations"
+        self.bins["claude"].write_text("""#!/usr/bin/env python3
+import json, re, sys
+from pathlib import Path
+argv = sys.argv[1:]
+if argv == ["--version"]:
+    print("Claude fixture 1.0.0")
+    sys.exit(0)
+model = argv[argv.index("--model") + 1]
+kind = argv[argv.index("--output-format") + 1]
+with Path(FIXTURE_TRACE_PATH).open("a") as out:
+    print(kind, model, argv[argv.index("--effort") + 1], file=out)
+if kind == "json":
+    print(json.dumps({"result": "CLAUDE_SELECTOR_OK", "modelUsage": {model: {}}}))
+elif kind == "text":
+    a, b = re.search(r"What is ([0-9]+) plus ([0-9]+)", argv[-1]).groups()
+    print(int(a) + int(b))
+else:
+    sys.exit(97)
+""".replace("FIXTURE_TRACE_PATH", repr(str(trace))))
+        caller = self.base / "caller.json"
+        registry = build_overlay.REGISTRY
+        identity = max(registry["scored_configs"], key=lambda r: r["score"])
+        caller.write_text(json.dumps(dict(schema_version=1, kind="model", snapshot_id=registry["snapshot"]["id"],
+                                           caller=aa_policy._row_identity(identity), inherited_ceiling=identity["score"])))
+        env["OMNILANE_AA_CALLER_CONTEXT"] = str(caller)
+        build = subprocess.run([sys.executable, str(ROOT / "scripts/lib/build_overlay.py"),
+                                "--root", str(self.sweep_root)], env=env, capture_output=True, text=True, timeout=20)
+        self.assertEqual(build.returncode, 0, build.stderr)
+        self.live.write_bytes((self.sweep_root / self.live.name).read_bytes())
+        result = subprocess.run(["/bin/bash", str(ROOT / "bin/omnilane"), "resign", "--vendor", "claude",
+                                 "--reprobe-selector", self.cid, "--json"], cwd=self.base, env=env,
+                                capture_output=True, text=True, timeout=55)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        data = json.loads(result.stdout)
+        self.assertTrue(data["installed"])
+        self.assertTrue(data["smoke"]["claude"]["ok"])
+        self.assertEqual(trace.read_text().splitlines(), [
+            kind + " " + self.entry["model"] + " " + self.entry["effort"] for kind in ("json", "text")])
+        self.assertFalse(network_attempts.exists())
+
+    def test_cli_requires_one_vendor_and_rejects_unattended_modes(self):
+        with patch.object(resign, "resign") as run, patch("sys.stderr", io.StringIO()):
+            for flags in ([], ["--vendor", "claude", "--vendor", "codex"],
+                          ["--vendor", "claude", "--daily"], ["--vendor", "claude", "--no-smoke"]):
+                with self.subTest(flags=flags):
+                    with self.assertRaises(SystemExit) as stopped:
+                        resign.main(["--reprobe-selector", self.cid, *flags])
+                    self.assertEqual(stopped.exception.code, 2)
+            run.assert_not_called()
+            with patch.object(verification_status, "run_daily") as daily, self.assertRaises(SystemExit) as stopped:
+                resign.main(["--daily", "--vendor", "claude", "--reprobe-selector=" + self.cid])
+            self.assertEqual(stopped.exception.code, 2)
+            daily.assert_not_called()
+
+    def test_single_row_keeps_daily_inventory_after_failure_and_success(self):
+        status = verification_status.status_path()
+        self.assertTrue(status.is_relative_to(self.base))
+        status.parent.mkdir(parents=True, exist_ok=True)
+        previous = b'{"version":1,"vendors":{"gemini":{"condition":"pending"}}}\n'
+        status.write_bytes(previous)
+        self.answers = ["fail", "fail", "pass"]
+        for expected in (resign.EXIT_OPERATOR, resign.EXIT_OK):
+            self.assertEqual(self.invoke(), expected, self.output)
+            self.assertEqual(status.read_bytes(), previous)
 
 
 class SelectorResignTests(SelectorFixture, unittest.TestCase):
