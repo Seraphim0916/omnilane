@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "snapshot_id": "aa-v5.0.1-2026-11-19-v3",
-  "registry_sha256": "f92381d3a62a26a1f23659318d7774b2bc210b8242c26f9345bf316fd3950dbb",
+  "snapshot_id": "aa-v5.0.2-2026-12-01-v1",
+  "registry_sha256": "b23b84565edde169ca29717da04aa58fec0b261ccc6aa0dbb944722a0dd0fb6e",
   "measurements": [
     {
       "lane": "hardest-coding",
@@ -9,8 +9,8 @@
       "config_id": "claude/claude-fable-5-2",
       "value": 0.595959595959596,
       "unit": "ratio",
-      "observed_at": "2026-11-18",
-      "source_ref": "docs/reports/aa-v5.0.1-extract-2026-11-19.json#/records/claude-fable-5-2/terminalBench40",
+      "observed_at": "2026-12-01",
+      "source_ref": "docs/reports/aa-v5.0.2-extract-2026-12-01.json#/records/claude-fable-5-2/terminalBench40",
       "evidence_kind": "measured",
       "missing_reason": null
     },
@@ -20,8 +20,8 @@
       "config_id": "claude/claude-fable-5-2",
       "value": 0.677083333333333,
       "unit": "ratio",
-      "observed_at": "2026-11-18",
-      "source_ref": "docs/reports/aa-v5.0.1-extract-2026-11-19.json#/records/claude-fable-5-2/scicode",
+      "observed_at": "2026-12-01",
+      "source_ref": "docs/reports/aa-v5.0.2-extract-2026-12-01.json#/records/claude-fable-5-2/scicode",
       "evidence_kind": "measured",
       "missing_reason": null
     },
@@ -31,8 +31,8 @@
       "config_id": "codex/gpt-6-2-astra",
       "value": 0.641414141414141,
       "unit": "ratio",
-      "observed_at": "2026-11-18",
-      "source_ref": "docs/reports/aa-v5.0.1-extract-2026-11-19.json#/records/gpt-6-2-astra/terminalBench40",
+      "observed_at": "2026-12-01",
+      "source_ref": "docs/reports/aa-v5.0.2-extract-2026-12-01.json#/records/gpt-6-2-astra/terminalBench40",
       "evidence_kind": "measured",
       "missing_reason": null
     },
@@ -42,8 +42,8 @@
       "config_id": "codex/gpt-6-2-astra",
       "value": null,
       "unit": "ratio",
-      "observed_at": "2026-11-18",
-      "source_ref": "docs/reports/aa-v5.0.1-extract-2026-11-19.json#/records/gpt-6-2-astra/scicode",
+      "observed_at": "2026-12-01",
+      "source_ref": "docs/reports/aa-v5.0.2-extract-2026-12-01.json#/records/gpt-6-2-astra/scicode",
       "evidence_kind": "unknown",
       "missing_reason": "The archived AA extract contains null for this field."
     }

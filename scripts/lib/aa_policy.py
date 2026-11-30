@@ -27,9 +27,9 @@ MAX_BYTES = 1_048_576
 # Approval anchor for the frozen AA source bytes. Updating these constants is a
 # governance change, never a caller argument/environment override.
 # scripts/aa_rebaseline.py regenerates the registry; it never touches this pin.
-APPROVED_BENCHMARK_VERSION = "5.0.1"
-APPROVED_AS_OF = "2026-11-19"
-APPROVED_REGISTRY_SHA256 = "a2c871ad44f75c0946b07746b927a231e184b9dbde7747d03c991e66b3ea90ea"
+APPROVED_BENCHMARK_VERSION = "5.0.2"
+APPROVED_AS_OF = "2026-12-01"
+APPROVED_REGISTRY_SHA256 = "09628a5ced4df3cec0155e63140e7ea327b8f1d55f75c3fd85d663aa4a0f2086"
 
 # Google sells Gemini 4 Carbon only to AI Ultra / ADC sign-ins (agy 1.5.5), so an installed agy
 # says nothing about whether this host may run it. The human-operator exemption lifts the

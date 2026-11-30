@@ -27,7 +27,7 @@ MINI = ("codex/gpt-5-4-mini", "codex/gpt-5-4-mini-medium",
         "codex/gpt-5-4-mini-non-reasoning")
 REASON = "HTTP 400: not supported when using Codex with a ChatGPT account"
 EXTRACT = REPO / "docs/reports/aa-v4.3.2-extract-2026-10-27.json"
-CURRENT_EXTRACT = REPO / "docs/reports/aa-v5.0.1-extract-2026-11-19.json"
+CURRENT_EXTRACT = REPO / json.loads((REPO / "config/aa-model-policy.json").read_bytes())["snapshot"]["source"]["extract"]
 TERRA = tuple(f"codex/gpt-6-1-terra{suffix}" for suffix in
               ("", "-xhigh", "-high", "-medium", "-low", "-non-reasoning"))
 
@@ -66,7 +66,7 @@ class RetiredRowTests(unittest.TestCase):
         self.assertFalse(any(entry["model"] == "gpt-5.4-mini" for entry in probe_sweep.plan("codex")))
 
     def test_build_retires_still_listed_rows_and_is_repeatable(self):
-        # gpt-5.4-mini has no AA v5.0.1 score, so the mechanism is exercised on a model AA
+        # gpt-5.4-mini has no score in the current AA corpus, so the mechanism is exercised on a model AA
         # still scores: every GPT-6.1 Terra row, which is also the whole of its alias.
         records = json.loads(CURRENT_EXTRACT.read_text())["records"]
         self.assertTrue(all(cid.split("/")[1] in records for cid in TERRA))

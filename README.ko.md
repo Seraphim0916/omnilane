@@ -893,7 +893,7 @@ AA `aa-v4.3.2-2026-10-27-v1`: **approved (2026-10-27, 새 모델을 넣으라는
 
 AA `aa-v4.3.2-2026-10-08-v1`: **approved (2026-10-08 운영자 승인)**. Haiku 5.5의 `claude-haiku-5-5` ID와 다섯 effort 단계는 2026-10-08에 공식 확인되었습니다. 호스트 전송 검증은 여전히 필요합니다. [근거](docs/reports/aa-haiku-5-5-evidence-2026-10-08.md).
 
-AA 스냅샷 `aa-v5.0.1-2026-11-19-v3`의 상태는 승인됨(`approved`)입니다. 각 호스트에서 전송을 검증한 뒤 Neon을 사용할 수 있습니다. Hydrogen XHigh와 Neon XHigh는 비교 전용이며 디스패치할 수 없습니다. 과거 점수는 유지됩니다. `gemini-pro-orchestrator-neon`은 메뉴에 표시되지만 모델이 작업을 위임할 때 사용할 AA 점수는 없습니다. [Mythos 5.2 점수 출처](docs/reports/claude-mythos-5-2-scores.md)
+AA 스냅샷 `aa-v5.0.2-2026-12-01-v1`의 상태는 승인됨(`approved`)입니다. 각 호스트에서 전송을 검증한 뒤 Neon을 사용할 수 있습니다. Hydrogen XHigh와 Neon XHigh는 비교 전용이며 디스패치할 수 없습니다. 과거 점수는 유지됩니다. `gemini-pro-orchestrator-neon`은 메뉴에 표시되지만 모델이 작업을 위임할 때 사용할 AA 점수는 없습니다. 반올림한 점수가 9개 항목에서 바뀌었습니다. 호출자 93개와 레인 11개의 조합 중 21개는 다른 모델을 먼저 선택하고, 3개는 점수 상한 이내에 선택할 모델이 없습니다. [점수와 레인 변경 내역](docs/reports/aa-rebaseline-2026-12-01.md) · [Mythos 5.2 점수 출처](docs/reports/claude-mythos-5-2-scores.md)
 표에는 위의 과거 스냅샷이 아니라 0.63.5에 포함된 [routing.yaml](routing.yaml)의 후보 순서가 나옵니다.
 
 | 레인 | 1순위 모델 | 백업 | 용도 |

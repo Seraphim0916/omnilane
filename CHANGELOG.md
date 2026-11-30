@@ -6,6 +6,10 @@ semantic version tags.
 
 ## [Unreleased]
 
+### Changed
+
+- 派工分數更新至 Artificial Analysis v5.0.2。115 個既有識別碼中有 9 列整數分數變動，影響 24 組呼叫者與車道的第一個可選目標。[逐列比對](docs/reports/aa-rebaseline-2026-12-01.md)
+
 ### Added
 
 - Claude Mythos 5.2 可依實際推理強度辨識呼叫者。五檔分數逐檔比照 Fable 5.2，標記為估計值。指定 Mythos 為目標時，每台主機須取得該模型的傳輸證明。[分數與核准依據](docs/reports/claude-mythos-5-2-scores.md)

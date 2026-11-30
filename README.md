@@ -1044,7 +1044,7 @@ AA `aa-v4.3.2-2026-10-27-v1`: **approved on 2026-10-27** (by the controller, act
 
 AA `aa-v4.3.2-2026-10-08-v1`: **approved by the operator on 2026-10-08**; Haiku 5.5's `claude-haiku-5-5` ID and five effort levels were officially confirmed on 2026-10-08; host transport probes are still pending. [Evidence](docs/reports/aa-haiku-5-5-evidence-2026-10-08.md).
 
-AA snapshot `aa-v5.0.1-2026-11-19-v3` is `approved`. Each host needs transport proof before it can use Neon. Hydrogen XHigh and Neon XHigh are comparison-only and not dispatchable; their historical scores are retained. The `gemini-pro-orchestrator-neon` selector appears in the menu but has no AA score for model-initiated dispatch. [Mythos 5.2 score source](docs/reports/claude-mythos-5-2-scores.md)
+AA snapshot `aa-v5.0.2-2026-12-01-v1` is `approved`. Each host needs transport proof before it can use Neon. Hydrogen XHigh and Neon XHigh are comparison-only and not dispatchable; their historical scores are retained. The `gemini-pro-orchestrator-neon` selector appears in the menu but has no AA score for model-initiated dispatch. Nine dispatch scores changed after rounding. Across 93 callers and 11 lanes, 21 combinations select a different first target and 3 have no target within the score ceiling. [Score and routing changes](docs/reports/aa-rebaseline-2026-12-01.md) · [Mythos 5.2 score source](docs/reports/claude-mythos-5-2-scores.md)
 The table uses the shipped 0.63.5 chains in [routing.yaml](routing.yaml), not the historical snapshots above.
 
 | Lane | First choice | Backup | When |

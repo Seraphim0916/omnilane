@@ -14,7 +14,7 @@ from pathlib import Path
 
 VERSION = 1
 ARCHIVE = Path(__file__).resolve().parents[2] / "config/transport-compatibility.json"
-APPROVED_ARCHIVE_SHA256 = "26b219e8c17c97c145e92e15dbb1cbed25dd567cf6c2b06eb38a6c3ca2c222b0"
+APPROVED_ARCHIVE_SHA256 = "2cf43f285cc075fdac8c145932934d807f0d6ff194ccb481220ffd6412f0f7f0"
 SCORE_FIELDS = frozenset(("score", "score_raw", "estimated", "benchmark_version", "as_of",
                           "aa_slug", "source_urls", "evidence_report", "evidence_marker"))
 

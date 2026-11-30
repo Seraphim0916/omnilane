@@ -269,8 +269,11 @@ class VendorPinSkipsUnprovenRowsTests(unittest.TestCase):
         self.assertEqual(0, dry.returncode, dry.stdout + dry.stderr)
         self.assertIn("model=gemini-3.8-flash-medium\n", dry.stdout)
         self.assertIn(self.candidate("hardest-coding", "gemini gemini-3.8-flash-medium -"), dry.stdout)
-        for score in (60, 54, 51, 50):
-            self.assertIn(f"score {score} is above the caller ceiling 49", dry.stderr)
+        for model, score in (("gemini-4-carbon-high", 60), ("gemini-4-carbon-low", 54),
+                             ("gemini-4-argon-high", 51), ("gemini-4-hydrogen-high", 51)):
+            self.assertIn(f"(gemini {model} -): score {score} is above the caller ceiling 49",
+                          dry.stderr)
+        self.assertEqual(4, dry.stderr.count(self.CEILING))
 
     def test_ceiling_49_without_a_usable_row_reports_the_first_refusal(self):
         env, caller = self.model_caller(self.overlay(*self.PROVEN[:4]), "claude/claude-fable-5-1")

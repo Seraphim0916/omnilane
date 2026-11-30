@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Offline contract tests for GPT-6.2 Astra and GPT-6.2 Sol in AA v5.0.1 (2026-11-18)."""
+"""Offline contract tests for GPT-6.2 Astra and GPT-6.2 Sol in the approved AA snapshot."""
 
 from __future__ import annotations
 
@@ -22,18 +22,18 @@ import probe_sweep  # noqa: E402
 
 
 EXPECTED_ASTRA_62 = {
-    "codex/gpt-6-2-astra": ("max", 62.14, 62),
-    "codex/gpt-6-2-astra-xhigh": ("xhigh", 61.56, 62),
-    "codex/gpt-6-2-astra-high": ("high", 60.09, 60),
-    "codex/gpt-6-2-astra-medium": ("medium", 57.0, 57),
+    "codex/gpt-6-2-astra": ("max", 62.19, 62),
+    "codex/gpt-6-2-astra-xhigh": ("xhigh", 61.76, 62),
+    "codex/gpt-6-2-astra-high": ("high", 60.29, 60),
+    "codex/gpt-6-2-astra-medium": ("medium", 57.05, 57),
     "codex/gpt-6-2-astra-low": ("low", 45.65, 46),
 }
 
 EXPECTED_SOL_62 = {
     "codex/gpt-6-2-sol": ("max", 57.26, 57),
-    "codex/gpt-6-2-sol-xhigh": ("xhigh", 55.74, 56),
-    "codex/gpt-6-2-sol-high": ("high", 54.89, 55),
-    "codex/gpt-6-2-sol-medium": ("medium", 52.68, 53),
+    "codex/gpt-6-2-sol-xhigh": ("xhigh", 55.63, 56),
+    "codex/gpt-6-2-sol-high": ("high", 54.84, 55),
+    "codex/gpt-6-2-sol-medium": ("medium", 52.43, 52),
     "codex/gpt-6-2-sol-low": ("low", 40.55, 41),
 }
 
@@ -50,9 +50,9 @@ class GPT62AstraSolTests(unittest.TestCase):
                 cls.lanes[match.group(1)] = [item.strip() for item in match.group(2).split("|")]
 
     def test_snapshot_identity_and_counts(self) -> None:
-        self.assertEqual(self.registry["snapshot"]["id"], "aa-v5.0.1-2026-11-19-v3")
-        self.assertEqual(self.registry["snapshot"]["benchmark_version"], "5.0.1")
-        self.assertEqual(self.registry["snapshot"]["as_of"], "2026-11-19")
+        self.assertEqual(self.registry["snapshot"]["id"], "aa-v5.0.2-2026-12-01-v1")
+        self.assertEqual(self.registry["snapshot"]["benchmark_version"], "5.0.2")
+        self.assertEqual(self.registry["snapshot"]["as_of"], "2026-12-01")
         self.assertEqual(len(self.registry["scored_configs"]), 115)
         self.assertEqual(self.registry["coverage"]["by_vendor"], {
             "codex": 49, "claude": 36, "gemini": 23, "grok": 7,
@@ -111,7 +111,7 @@ class GPT62AstraSolTests(unittest.TestCase):
             ("codex/gpt-6-astra-medium", 52),
             ("codex/gpt-6-1-sol-xhigh", 52),
             ("codex/gpt-6-1-sol-medium", 46),
-            ("codex/gpt-6-1-terra-high", 42),
+            ("codex/gpt-6-1-terra-high", 43),
             ("codex/gpt-6-luna-high", 21),
         ):
             self.assertEqual(self.rows[cid]["score"], score)

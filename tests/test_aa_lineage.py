@@ -115,7 +115,7 @@ if '-o' in sys.argv:
         child=Path(plan['worker_contract']['caller_context_path'])
         self.assertEqual(json.loads(child.read_text())['caller']['model'],'gpt-6.1-terra')
         self.assertFalse(self.marker.exists())
-        self.assertEqual(plan['aa_policy']['target_score'],42)
+        self.assertEqual(plan['aa_policy']['target_score'],43)
 
     def test_native_upward_denied_before_provider_or_job(self):
         r=self.run_dispatch('--executor','native','--vendor','codex','--model','gpt-6-astra','--effort','xhigh')
@@ -272,7 +272,7 @@ if '-o' in sys.argv:
         self.assertEqual(before,digest)
         self.assertEqual(before,hashlib.sha256(self.policy.read_bytes()).hexdigest())
         row=next(r for r in registry['scored_configs'] if r['id']=='codex/gpt-6-1-terra-high')
-        self.assertEqual(row['score'],42)
+        self.assertEqual(row['score'],43)
         self.assertFalse(row['transport_mapping']['upstream_identity_verified'])
 
     def test_overlay_host_mismatch_fails_closed(self):

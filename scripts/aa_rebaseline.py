@@ -465,7 +465,7 @@ MYTHOS_REPORT = "docs/reports/claude-mythos-5-2-scores.md"
 
 
 def mythos_rows(scored: list[dict], records: dict, version: str, as_of: str, report: str) -> list[dict]:
-    """Prefer the exact AA observation. Otherwise use only its measured Fable twin."""
+    """Prefer an exact AA observation, then the approved same-effort Fable score."""
     sources = {r["effort"]: r for r in scored if r["vendor"] == "claude" and r["model"] == "claude-fable-5-2"
                and r["reasoning"] == "adaptive" and r["fallback"] == "default"
                and not r["estimated"] and not r.get("score_source")}
@@ -483,7 +483,8 @@ def mythos_rows(scored: list[dict], records: dict, version: str, as_of: str, rep
             row = dict(source, id=cid, model=MYTHOS_MODEL, aa_slug=None, estimated=True, evidence_marker="estimated",
                        score_source="vendor-equivalent", proxy_of=[source["id"]], authority_eligible=True,
                        evidence_report=MYTHOS_REPORT, source_urls=[MYTHOS_DOC, *source["source_urls"]],
-                       reason="Same model per Anthropic; score from Fable at matching effort, not a Mythos AA measurement.")
+                       reason=("Anthropic documents the same specifications and pricing as Fable 5.2 "
+                               "for verified organizations. The score uses Fable at matching effort."))
         else:
             continue
         row["transport_mapping"] = {"status": "unknown", "runtime_verified": False,
@@ -773,7 +774,8 @@ def cmd_build(args) -> int:
         id=f"aa-v{version}-{as_of}-v{args.revision}", benchmark_version=version, as_of=as_of,
         source=source, approval=approval)
     new.setdefault("schema_notes", {})["score_rounding"] = (
-        "score is score_raw rounded half-up to an integer; score_raw is the AA index to two decimals")
+        "For an AA measurement, score is the full-precision index rounded half-up to an integer; "
+        "score_raw displays the index to two decimals. Derived scores follow their specified source.")
     # A rebuilt snapshot cannot inherit a pointer bound to the previous payload.
     new["snapshot"].pop("domain_strength", None)
     if domain_strength is not None:

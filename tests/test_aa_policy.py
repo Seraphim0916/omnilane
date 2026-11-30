@@ -127,10 +127,10 @@ class ExactAAPolicyTests(unittest.TestCase):
         })
 
     def test_same_score_is_allowed(self):
-        result = self.decide("codex/gpt-6-astra", "claude/claude-opus-5-5-xhigh")
+        result = self.decide("codex/gpt-6-2-sol-medium", "claude/claude-opus-5-5-high")
         self.assertTrue(result["allowed"])
         self.assertEqual(result["code"], "same-score-allowed")
-        self.assertEqual(result["target_score"], 57)
+        self.assertEqual(result["target_score"], 52)
 
     def test_unknown_model_lists_vendor_selectors_without_resign(self):
         for stale in (False, True):

@@ -329,9 +329,9 @@ start|status|url|stop` runs a read-only board of jobs; it cannot dispatch.
 These never widen what you may execute yourself. With no matching row, use the
 lane table; do not assume an older model is equivalent.
 
-Ceilings below are the measured AA v5.0.1 scores in `aa-v5.0.1-2026-11-19-v3`
-(measurement date 2026-11-19). On 2026-11-30, the snapshot added Mythos 5.2
-using Fable's same-effort scores. Derived target-only bounds cannot authorize
+Ceilings below use AA v5.0.2 scores in `aa-v5.0.2-2026-12-01-v1`
+(captured 2026-12-01). The five Mythos 5.2 ceilings use the approved scores
+from Fable 5.2 at matching effort. Derived target-only bounds cannot authorize
 caller ceilings.
 They are score-only: an inherited ceiling, a failed host probe or a vendor quota
 can still move the chain further down.
@@ -340,6 +340,6 @@ See [model and ceiling notes](references/model-notes.md).
 
 ## Reference
 
-目前的已核准快照 `aa-v5.0.1-2026-11-19-v3`：88 列實測、27 列推導分數、69 個別名、3 列比較資料；`approval.status` 為 `approved`。Neon XHigh 與 Hydrogen XHigh 僅保留比較，不進派工、別名或傳輸探測。五列 Mythos 5.2 分數逐檔比照 Fable 5.2，來源見 `docs/reports/claude-mythos-5-2-scores.md`。
+目前的已核准快照 `aa-v5.0.2-2026-12-01-v1`：88 列實測、27 列推導分數、69 個別名、3 列比較資料；`approval.status` 為 `approved`。Neon XHigh 與 Hydrogen XHigh 僅保留比較，不進派工、別名或傳輸探測。五列 Mythos 5.2 分數逐檔比照 Fable 5.2，來源見 `docs/reports/claude-mythos-5-2-scores.md`。
 
 Read the [routing reference](references/routing-reference.md) for exact aliases, caller identity, context, job records and operator-only settings.

@@ -843,7 +843,7 @@ AA `aa-v4.3.2-2026-10-27-v1`：**approved（2026-10-27 由主控按操作者当�
 
 AA `aa-v4.3.2-2026-10-08-v1`：**approved（操作者已于 2026-10-08 批准）**；2026-10-08 已由官方确认 Haiku 5.5 的 `claude-haiku-5-5` 代号与五种强度，仍待主机传输探测。[证据](docs/reports/aa-haiku-5-5-evidence-2026-10-08.md)。
 
-AA 快照 `aa-v5.0.1-2026-11-19-v3` 已批准（`approved`）。各主机须先取得传输证明才能使用 Neon。Hydrogen XHigh 与 Neon XHigh 仅供比较、不可派工；历史分数保留。菜单中可以选择 `gemini-pro-orchestrator-neon`，但它没有可供模型调度使用的 AA 分数。 [Mythos 5.2](docs/reports/claude-mythos-5-2-scores.md)
+AA 快照 `aa-v5.0.2-2026-12-01-v1` 已批准（`approved`）。各主机须先取得传输证明才能使用 Neon。Hydrogen XHigh 与 Neon XHigh 仅供比较、不可派工；历史分数保留。菜单中可以选择 `gemini-pro-orchestrator-neon`，但它没有可供模型调度使用的 AA 分数。 9 项调度分数取整后发生变化。在 93 个主控与 11 条通道的组合中，21 组会改选其他模型，另有 3 组在分数上限内找不到候选。 [分数与通道变化](docs/reports/aa-rebaseline-2026-12-01.md) · [Mythos 5.2](docs/reports/claude-mythos-5-2-scores.md)
 下表使用 0.63.5 随包提供的 [routing.yaml](routing.yaml) 候选顺序，不是上面的历史快照。
 
 | 通道 | 首选模型 | 备选模型 | 用途 |

@@ -613,6 +613,13 @@ class InitialEnvironmentTests(unittest.TestCase):
 
 
 class ResolveTests(unittest.TestCase):
+    def test_vendor_equivalent_requires_an_approved_pair_for_caller_authority(self):
+        approved = next(row for row in registry()["scored_configs"]
+                        if row["id"] == "claude/claude-mythos-5-2-high")
+        self.assertTrue(caller_identity.is_authority_eligible_row(approved))
+        mismatched = dict(approved, proxy_of=["claude/claude-fable-5-2-low"])
+        self.assertFalse(caller_identity.is_authority_eligible_row(mismatched))
+
     @classmethod
     def setUpClass(cls):
         cls.registry = registry()

@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 CLI = ROOT / "scripts/aa_domain_projection.py"
 REGISTRY = ROOT / "config/aa-model-policy.json"
 COMPANION = ROOT / "config/aa-domain-strength.json"
-EXTRACT = ROOT / "docs/reports/aa-v5.0.1-extract-2026-11-19.json"
+EXTRACT = ROOT / json.loads(REGISTRY.read_bytes())["snapshot"]["source"]["extract"]
 BUILDER = ROOT / "scripts/aa_rebaseline.py"
 
 

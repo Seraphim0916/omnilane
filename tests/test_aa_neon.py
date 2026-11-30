@@ -40,8 +40,8 @@ class NeonTests(unittest.TestCase):
         rows = {r["id"]: r for r in self.registry["scored_configs"]}
         aliases = {a["catalog_model"]: a for a in self.registry["aliases"]}
         planned = {p["model"] for p in probe_sweep.plan("gemini")}
-        for effort, raw, score in (("high", 59.62, 60),
-                                   ("medium", 54.86, 55), ("low", 44.08, 44)):
+        for effort, raw, score in (("high", 59.82, 60),
+                                   ("medium", 54.91, 55), ("low", 44.08, 44)):
             cid = "gemini/gemini-4-neon-" + effort
             selector = "gemini-4-neon-" + effort
             with self.subTest(effort=effort):
@@ -60,7 +60,7 @@ class NeonTests(unittest.TestCase):
         planned = {p["model"] for p in probe_sweep.plan("gemini")}
         aliases = {a["catalog_model"] for a in self.registry["aliases"]}
         chains = aa.lane_table(ROOT / "routing.yaml")
-        for family, score in (("hydrogen", 54), ("neon", 61)):
+        for family, score in (("hydrogen", 54), ("neon", 62)):
             model = "gemini-4-" + family
             cid, selector = "gemini/" + model, model + "-xhigh"
             row = refs[cid]
