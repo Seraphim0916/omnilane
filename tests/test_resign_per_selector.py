@@ -58,9 +58,9 @@ class SelectorFixture:
             if only_missing and path.is_file():
                 continue
             self.calls.append(entry["config_id"])
-            self.descriptor(root, entry["name"], "pass")
             kind = self.failures.get(entry["config_id"])
-            if kind:
+            self.descriptor(root, entry["name"], "fail" if kind == "missing-token" else "pass")
+            if kind and kind != "missing-token":
                 record = json.loads(path.read_text())
                 stdout = (path.with_suffix(".stdout")).read_text()
                 stderr = QUOTA if kind == "quota" else ""
@@ -224,6 +224,17 @@ class SelectorResignTests(SelectorFixture, unittest.TestCase):
 
         self.assert_archive_mismatch_refused(change_row)
 
+    def test_mapping_selector_must_match_source_before_old_engine_recheck(self):
+        overlay = self.engine_changed_overlay()
+        mapping = next(item for item in overlay["mappings"]
+                       if item["selector_type"] == "cli_reasoning_effort")
+        # Both types are valid on their own; only the archive pins which one was proved.
+        mapping["selector_type"] = "model_and_effort"
+        self.live.write_text(json.dumps(overlay))
+        self.assertEqual(self.run_case("--check", all_vendors=True),
+                         resign.EXIT_HOST_CONFIG, self.lines)
+        self.assertEqual(self.calls, [])
+
     def test_held_old_engine_vendors_are_unverified_and_visible_to_check_and_doctor(self):
         self.live.write_text(json.dumps(self.engine_changed_overlay()))
         self.assertEqual(self.run_case(), resign.EXIT_PARTIAL, self.lines)
@@ -299,6 +310,37 @@ class SelectorResignTests(SelectorFixture, unittest.TestCase):
         self.assertEqual(self.run_case("--check", all_vendors=True), resign.EXIT_OK, self.lines)
         self.assertFalse(any(entry.get("engine_reprobe_count")
                              for entry in self.summary["vendors"].values()))
+
+    def test_vendor_sequence_keeps_preexisting_conclusive_failures_unverified(self):
+        failures = {
+            "claude": set(),
+            "codex": {"codex/gpt-oss-120b/low/reasoning"},
+            "gemini": {"gemini/gemini-pro-orchestrator-g1-pro"},
+            "grok": {f"grok/grok-4.6/{effort}/reasoning" for effort in ("low", "medium", "high")},
+        }
+        self.failures = {cid: "missing-token" for ids in failures.values() for cid in ids}
+        for vendor, ids in failures.items():
+            for entry in probe_sweep.plan(vendor):
+                if entry["config_id"] in ids:
+                    self.descriptor(self.sweep_root, entry["name"], "fail")
+        self.build(self.sweep_root)
+        self.live.write_bytes((self.sweep_root / "transport-contracts.local.json").read_bytes())
+        original = self.engine_changed_overlay()
+        self.assertEqual(set(selector_recheck.deterministic_rows(original)), set(self.failures))
+        self.live.write_text(json.dumps(original))
+
+        expected = dict.fromkeys(resign.VENDORS, 0)
+        for vendor in ("grok", "claude", "codex", "gemini"):
+            with self.subTest(vendor=vendor):
+                self.assertEqual(self.run_case("--vendor", vendor, all_vendors=True),
+                                 resign.EXIT_OK, self.lines)
+                self.assertTrue(self.summary["installed"])
+                expected[vendor] = len(probe_sweep.plan(vendor)) - len(failures[vendor])
+                self.assertEqual(resign.verified(self.live), expected)
+                self.assertEqual(set(selector_recheck.deterministic_rows(self.overlay(), vendor)),
+                                 failures[vendor])
+        self.assertEqual(self.run_case("--check", all_vendors=True), resign.EXIT_OK, self.lines)
+        self.assertEqual(set(selector_recheck.deterministic_rows(self.overlay())), set(self.failures))
 
     def test_probe_engine_change_reprobes_previous_approved_snapshot(self):
         old = self.overlay()

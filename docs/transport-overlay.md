@@ -205,11 +205,33 @@ logged in" into the evidence; run it from the GUI session. Doctor now also
 reports a CLI that was updated *beside* its old executable (codex and grok
 install per-version files), which the hash check alone never saw.
 
-When `omnilane resign --vendor VENDOR` limits a run to one vendor, any other
-vendor with an old-engine proof remains unverified and unavailable for dispatch.
-Run a separate `omnilane resign --vendor VENDOR` for each remaining affected
-vendor; dispatch resumes for each vendor only after its fresh evidence is
-installed.
+### Re-sign one vendor at a time after a probe-engine change
+
+A change to the probe engine invalidates the affected selectors across vendors.
+A CLI-only update to one vendor preserves other vendors' current proofs.
+Run these steps separately on each host, from its signed-in desktop session.
+
+1. Run `omnilane resign --check --json`. Record each affected vendor's known
+   conclusive failures. From the repository root, count its planned selectors
+   with `python3 scripts/lib/probe_sweep.py --plan --root . --vendor VENDOR | wc -l`.
+   Choose the vendor whose lanes you need first.
+2. For each affected vendor, run `omnilane resign --vendor VENDOR` and check
+   the result before continuing. Expect an `installed` line naming the backup
+   and a `smoke passed` line for a vendor with verified selectors. Run
+   `omnilane doctor` and `omnilane resign --check --json`. If the only gaps
+   are known conclusive failures, the step can exit 0. The vendor's verified
+   count should then equal its planned rows minus those failures. Only vendors
+   still to be re-signed should have migration-related `engine_reprobe_count`
+   or `unprobed` entries. Exit 60 indicates a partial result. Inspect the
+   pending selectors before continuing.
+   If a signer needs review, stop that vendor for the operator. If the smoke
+   test fails, check the reported rollback before another attempt. Each install
+   backs up the overlay as it stood immediately before that step, including
+   vendors already re-signed.
+3. After the last vendor, run `omnilane resign --check --json` for the whole
+   host. Expect exit 0 with no remaining engine-reprobe or unprobed rows from
+   the migration. Confirm in `omnilane doctor` that the selectors you need
+   are verified. Listed conclusive failures still require their own review.
 
 ## Re-signing by hand
 
