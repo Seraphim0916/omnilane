@@ -205,6 +205,12 @@ logged in" into the evidence; run it from the GUI session. Doctor now also
 reports a CLI that was updated *beside* its old executable (codex and grok
 install per-version files), which the hash check alone never saw.
 
+When `omnilane resign --vendor VENDOR` limits a run to one vendor, any other
+vendor with an old-engine proof remains unverified and unavailable for dispatch.
+Run a separate `omnilane resign --vendor VENDOR` for each remaining affected
+vendor; dispatch resumes for each vendor only after its fresh evidence is
+installed.
+
 ## Re-signing by hand
 
 Native Gemini 3.6/3.7 Flash high/medium/low choices are retired from configure.

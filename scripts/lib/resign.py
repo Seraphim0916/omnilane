@@ -1046,7 +1046,7 @@ def _resign(args, live: Path, anchors, log) -> int:
                     entry["operator_trust"] = old["operator_trust"]
                     entry["operator_trust_recorded_at"] = old.get("operator_trust_recorded_at")
         pending = retain_held(staged, overlay, pins_kept, hold_reasons, summary["checked_at"],
-                              invalidated=invalidated)
+                              invalidated=stale_proofs)
         unattempted = {cid for v in proceed for cid in selector_recheck.pending_rows(overlay, v)
                        if cid not in set(sweeps[v]["passed"]) | set(sweeps[v]["failed"])}
         selector_recheck.retain_pending(staged, overlay, proceed, summary["checked_at"],
@@ -1180,7 +1180,7 @@ def _resign(args, live: Path, anchors, log) -> int:
                     + (" (this run also skipped the smoke dispatch)" if args.no_smoke else ""))
     if held and not proceed and outcome == EXIT_OK:
         outcome, pending = install_pending(live, overlay, hold_reasons, root,
-                                           summary["checked_at"], log, invalidated=invalidated)
+                                           summary["checked_at"], log, invalidated=stale_proofs)
         installed = outcome == EXIT_OK
     if deferred and outcome in (EXIT_OK, EXIT_PARTIAL):
         current = json.loads(live.read_text())

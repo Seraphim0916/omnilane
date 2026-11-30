@@ -181,6 +181,125 @@ class SelectorResignTests(SelectorFixture, unittest.TestCase):
             self.assertFalse(any(report.get("engine_reprobe_count")
                                  for report in self.summary.get("vendors", {}).values()))
 
+    def assert_archive_mismatch_refused(self, mutate_snapshot, mutate_overlay=None):
+        overlay = self.engine_changed_overlay()
+        config_id = overlay["mappings"][0]["config_id"]
+        archive, archive_sha = transport_compat.archive()
+        current_engine = archive["snapshots"][overlay["snapshot_id"]]["engine"]
+        historical_engine = next(snapshot["engine"] for snapshot in archive["snapshots"].values()
+                                 if snapshot["engine"] != current_engine)
+        changed_archive = copy.deepcopy(archive)
+        changed = 0
+        for snapshot in changed_archive["snapshots"].values():
+            if snapshot.get("engine") == historical_engine:
+                mutate_snapshot(snapshot, config_id)
+                changed += 1
+        self.assertGreater(changed, 0)
+        if mutate_overlay is not None:
+            mutate_overlay(overlay, changed_archive, historical_engine, config_id)
+        self.live.write_text(json.dumps(overlay))
+        with patch.object(transport_compat, "archive", return_value=(changed_archive, archive_sha)):
+            self.assertEqual(self.run_case("--check", all_vendors=True),
+                             resign.EXIT_HOST_CONFIG, self.lines)
+        self.assertEqual(self.calls, [])
+
+    def test_archived_selector_mismatch_is_refused_without_probe(self):
+        def change_selector(snapshot, config_id):
+            snapshot["selectors"][config_id]["runtime_model"] += "-mismatch"
+
+        def match_mutated_archive_digest(overlay, archive, engine, config_id):
+            selector = next(snapshot["selectors"][config_id]
+                            for snapshot in archive["snapshots"].values()
+                            if snapshot.get("engine") == engine)
+            mapping = next(item for item in overlay["mappings"] if item["config_id"] == config_id)
+            mapping["transport_contract_digest"] = transport_compat.digest(
+                dict(version=transport_compat.VERSION, engine=engine, selector=selector))
+
+        self.assert_archive_mismatch_refused(change_selector, match_mutated_archive_digest)
+
+    def test_archived_row_contract_mismatch_is_refused_without_probe(self):
+        def change_row(snapshot, config_id):
+            row = next(row for row in snapshot["rows"] if row["id"] == config_id)
+            row["model"] += "-mismatch"
+
+        self.assert_archive_mismatch_refused(change_row)
+
+    def test_held_old_engine_vendors_are_unverified_and_visible_to_check_and_doctor(self):
+        self.live.write_text(json.dumps(self.engine_changed_overlay()))
+        self.assertEqual(self.run_case(), resign.EXIT_PARTIAL, self.lines)
+        counts = resign.verified(self.live)
+        self.assertEqual(counts["claude"], 0)
+        self.assertEqual(counts["codex"], 0)
+        self.assertEqual(counts["grok"], 0)
+        self.assertEqual(counts["gemini"], len(probe_sweep.plan("gemini")) - len(self.failures))
+
+        self.assertEqual(self.run_case("--check", all_vendors=True), resign.EXIT_DRIFT, self.lines)
+        for vendor in ("claude", "codex", "grok"):
+            row = self.summary["vendors"][vendor]
+            self.assertEqual(len(row["unprobed"]), len(probe_sweep.plan(vendor)), row)
+            self.assertNotIn("engine_reprobe_count", row)
+            self.assertTrue(any("never probed on this host" in reason for reason in row["reasons"]))
+
+        self.doctor_env = self.cli_environment()
+        doctor = self.doctor("omnilane doctor", "--json")
+        text = doctor.stdout + doctor.stderr
+        self.assertIn("recorded unproven", text)
+        self.assertIn("omnilane resign --vendor claude", text)
+        self.assertNotIn("verified mappings: claude 31", text)
+
+    def test_unfinished_vendor_loses_old_engine_verified_count(self):
+        self.live.write_text(json.dumps(self.engine_changed_overlay()))
+        sweep = self.sweep
+
+        def fail_claude(vendor, root, **kwargs):
+            result = sweep(vendor, root, **kwargs)
+            if vendor == "claude":
+                result.update(outcome="failed", detail="fixture: sweep failed", passed=[], failed=[])
+            return result
+
+        self.sweep = fail_claude
+        self.assertEqual(self.run_case(all_vendors=True), resign.EXIT_OPERATOR, self.lines)
+        counts = resign.verified(self.live)
+        self.assertEqual(counts["claude"], 0)
+        self.assertEqual(counts["codex"], len(probe_sweep.plan("codex")))
+        self.assertEqual(counts["gemini"], len(probe_sweep.plan("gemini")) - len(self.failures))
+        self.assertEqual(counts["grok"], len(probe_sweep.plan("grok")))
+
+    def test_all_unfinished_vendors_install_no_verified_old_engine_mappings(self):
+        self.live.write_text(json.dumps(self.engine_changed_overlay()))
+        sweep = self.sweep
+
+        def fail_every_vendor(vendor, root, **kwargs):
+            result = sweep(vendor, root, **kwargs)
+            result.update(outcome="failed", detail="fixture: sweep failed", passed=[], failed=[])
+            return result
+
+        self.sweep = fail_every_vendor
+        with patch.object(resign, "install_pending", wraps=resign.install_pending) as install:
+            self.assertEqual(self.run_case(all_vendors=True), resign.EXIT_OPERATOR, self.lines)
+        self.assertTrue(install.called, "all-failed fixture must cover install_pending")
+        expected = {item["config_id"] for vendor in resign.VENDORS for item in probe_sweep.plan(vendor)}
+        self.assertEqual(set(install.call_args.kwargs["invalidated"]), expected)
+        self.assertEqual(resign.verified(self.live), {vendor: 0 for vendor in resign.VENDORS})
+
+    def test_vendors_can_be_resigned_one_at_a_time_after_being_held(self):
+        self.failures = {}
+        self.live.write_text(json.dumps(self.engine_changed_overlay()))
+        completed = set()
+        for vendor in resign.VENDORS:
+            before = len(self.calls)
+            result = self.run_case("--vendor", vendor, all_vendors=True)
+            completed.add(vendor)
+            self.assertCountEqual(self.calls[before:],
+                                  [item["config_id"] for item in probe_sweep.plan(vendor)])
+            expected = {name: (len(probe_sweep.plan(name)) if name in completed else 0)
+                        for name in resign.VENDORS}
+            self.assertEqual(resign.verified(self.live), expected, (vendor, result, self.lines))
+
+        self.assertEqual(self.run_case("--check", all_vendors=True), resign.EXIT_OK, self.lines)
+        self.assertFalse(any(entry.get("engine_reprobe_count")
+                             for entry in self.summary["vendors"].values()))
+
     def test_probe_engine_change_reprobes_previous_approved_snapshot(self):
         old = self.overlay()
         old["schema_version"] = 1
