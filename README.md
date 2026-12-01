@@ -69,6 +69,13 @@ In this table, replace `VENDOR` and `MODEL` with the names in your diagnostic. R
 | Exit 60: `partially-re-signed` | Verified selectors are installed; retained selectors are pending re-check and cannot dispatch. Exit 20 holds take precedence. | `omnilane resign --vendor VENDOR` — after the pending cause clears |
 | Exit 20: `operator-or-login-needed`, or next step includes `--approve`, `--allow-shrink`, `--record-signers` or a trust/revoke flag | This is an operator decision, not permission for an assistant to approve itself. | `omnilane doctor` — a human reviews the evidence and runs the indicated action in a terminal |
 
+## What's new in v0.64.0
+
+- **AA Intelligence Index v5.0.2 & Claude Mythos 5.2:** updates the approved scoring table to AA v5.0.2 (9 integer score changes affecting 24 caller/lane first choices), adds `claude-mythos-5-2` (scored on par with Fable 5.2), and introduces versioned domain-strength metadata (`g11` T1).
+- **In-place re-pinning & dispatch confirmation:** `omnilane resign` re-pins unchanged transports in place after CLI/runner updates and verifies models from real dispatches; `--reprobe-selector` re-tests individual failed selectors, with fail-closed confirmation tracking and no automatic retry on Grok timeouts.
+- **Packaging & CI:** ships standalone Antigravity plugin packaging, aligned five-locale READMEs, hardlinked cancel output provenance, and parallel macOS CI gates.
+- Upgrade: `npm i -g omnilane@0.64.0`.
+
 ## What's new in v0.63.5
 
 - After upgrading, run `omnilane resign` on each host to refresh transport proofs for the approved v2 snapshot.

@@ -6,17 +6,25 @@ semantic version tags.
 
 ## [Unreleased]
 
-### Changed
-
-- 命令列工具換版、執行器（runner）改動、探測引擎改版，只要來源仍在已核准範圍，`omnilane resign` 與每日排程改為就地重新釘選，不發任何模型請求；該家已驗證的列照常可派，標成「沿用自前一版工具、待派工確認」。每次真實派工完成後，依探測同一套證據讀實際模型：相符就記為確認；不符就停用那一列、這次結果不交回；讀不到模型就維持待確認。Claude 與 Grok（`modelUsage`）、Codex 工作模式（rollout）、Gemini（`cli.log`）可確認；Grok 單次派工改向命令列要 JSON，成功時 `out.txt` 內容與原本純文字輸出逐位元組相同；失敗時寫入錯誤物件帶的部分回答（依 Grok 文件）。Grok 單次呼叫逾時（結束碼 124、142、143）不再重跑同一題，逾時時不留部分答案（原本純文字模式會留下已印出的部分；只有 Grok 在被停下前來得及印出結束物件時才留得到）；回應裡除了要求的模型（或其 `-build` 計費名）還出現別的模型時，這次結果不交回，該列維持待確認。想整家重驗可用 `omnilane resign --vendor VENDOR --full`。簽章者或安裝來源改變仍須操作者核准。[說明](docs/transport-overlay.md)
-
-- 派工確認補強：確認程式本身出錯時，結果照常交回、該列維持待確認，但會記下來，`doctor` 與 `resign` 顯示警告，直到該家下一次派工判定完成；已被拒的列不再同時算成已確認；不符紀錄已寫成、只有帳本寫不進去時，訊息改說「拒派已記錄」；名為 `*` 的紀錄檔會讓全部列暫停，`doctor` 改為點名那個檔，不再說成目錄讀不到；Grok 呼叫被 TERM 停下（結束碼 143）時訊息寫「被停止」，不再寫「逾時」；拆分程式失敗時不留暫存文字檔。英文 README 改正「執行檔一換就要整家探測」的舊說法。[說明](docs/transport-overlay.md)
-
-- 派工分數更新至 Artificial Analysis v5.0.2。115 個既有識別碼中有 9 列整數分數變動，影響 24 組呼叫者與車道的第一個可選目標。[逐列比對](docs/reports/aa-rebaseline-2026-12-01.md)
+## [0.64.0] - 2026-12-02
 
 ### Added
 
 - Claude Mythos 5.2 可依實際推理強度辨識呼叫者。五檔分數逐檔比照 Fable 5.2，標記為估計值。指定 Mythos 為目標時，每台主機須取得該模型的傳輸證明。[分數與核准依據](docs/reports/claude-mythos-5-2-scores.md)
+- 新增版本化領域強度中繼資料與投影（`g11` T1），並拒絕同一觀測值出現衝突分數。
+- 新增 `omnilane resign --reprobe-selector CONFIG_ID` 以單獨重測明確失敗的選取器，跨快照變更僅重驗受影響項目並保留已通過證明。
+- 新增獨立 Antigravity 外掛打包腳本與結構／閉包測試（`scripts/build-antigravity-plugin.py`、`scripts/antigravity-release-files.txt`）。
+
+### Changed
+
+- 命令列工具換版、執行器（runner）改動、探測引擎改版，只要來源仍在已核准範圍，`omnilane resign` 與每日排程改為就地重新釘選，不發任何模型請求；該家已驗證的列照常可派，標成「沿用自前一版工具、待派工確認」。每次真實派工完成後，依探測同一套證據讀實際模型：相符就記為確認；不符就停用那一列、這次結果不交回；讀不到模型就維持待確認。Claude 與 Grok（`modelUsage`）、Codex 工作模式（rollout）、Gemini（`cli.log`）可確認；Grok 單次派工改向命令列要 JSON，成功時 `out.txt` 內容與原本純文字輸出逐位元組相同；失敗時寫入錯誤物件帶的部分回答（依 Grok 文件）。Grok 單次呼叫逾時（結束碼 124、142、143）不再重跑同一題，逾時時不留部分答案（原本純文字模式會留下已印出的部分；只有 Grok 在被停下前來得及印出結束物件時才留得到）；回應裡除了要求的模型（或其 `-build` 計費名）還出現別的模型時，這次結果不交回，該列維持待確認。想整家重驗可用 `omnilane resign --vendor VENDOR --full`。簽章者或安裝來源改變仍須操作者核准。[說明](docs/transport-overlay.md)
+- 派工確認補強：確認程式本身出錯時，結果照常交回、該列維持待確認，但會記下來，`doctor` 與 `resign` 顯示警告，直到該家下一次派工判定完成；已被拒的列不再同時算成已確認；不符紀錄已寫成、只有帳本寫不進去時，訊息改說「拒派已記錄」；名為 `*` 的紀錄檔會讓全部列暫停，`doctor` 改為點名那個檔，不再說成目錄讀不到；Grok 呼叫被 TERM 停下（結束碼 143）時訊息寫「被停止」，不再寫「逾時」；拆分程式失敗時不留暫存文字檔。英文 README 改正「執行檔一換就要整家探測」的舊說法。[說明](docs/transport-overlay.md)
+- 派工分數更新至 Artificial Analysis v5.0.2。115 個既有識別碼中有 9 列整數分數變動，影響 24 組呼叫者與車道的第一個可選目標。[逐列比對](docs/reports/aa-rebaseline-2026-12-01.md)
+- 取消指令保留硬連結正式輸出與來源標記；macOS 持續整合拆分為並行作業並加上嚴格彙總閘門（#212）；五語系 README 同步對齊。
+
+### Fixed
+
+- 修正 Codex 探測異常錯誤形狀解析、`configure.sh` 強制覆寫（`mv -f`）、`doctor` 傳輸警告與可選 UI 說明。
 
 ## [0.63.5] - 2026-11-19
 
@@ -2021,7 +2029,8 @@ work to the wrong model, and records the evidence behind the shipped defaults.
 - Initial shared routing table, cross-vendor dispatcher, runners, installer,
   and baseline lint fixes.
 
-[Unreleased]: https://github.com/Seraphim0916/omnilane/compare/v0.63.5...HEAD
+[Unreleased]: https://github.com/Seraphim0916/omnilane/compare/v0.64.0...HEAD
+[0.64.0]: https://github.com/Seraphim0916/omnilane/compare/v0.63.5...v0.64.0
 [0.63.5]: https://github.com/Seraphim0916/omnilane/compare/v0.63.4...v0.63.5
 [0.63.4]: https://github.com/Seraphim0916/omnilane/compare/v0.63.3...v0.63.4
 [0.63.3]: https://github.com/Seraphim0916/omnilane/compare/v0.63.2...v0.63.3

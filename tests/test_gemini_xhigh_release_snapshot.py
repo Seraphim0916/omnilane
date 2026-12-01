@@ -46,7 +46,9 @@ class GeminiXHighReleaseSnapshotTests(unittest.TestCase):
 
     def test_xhigh_correction_belongs_to_0635_and_links_match(self):
         changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
-        unreleased = changelog.split("## [Unreleased]", 1)[1].split("## [0.63.5]", 1)[0]
+        current_version = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
+        after_unreleased = changelog.split("## [Unreleased]", 1)[1]
+        unreleased = re.split(r"(?m)^## \[", after_unreleased, maxsplit=1)[0]
         release = changelog.split("## [0.63.5]", 1)[1].split("## [0.63.4]", 1)[0]
         self.assertNotRegex(unreleased, re.compile(r"Hydrogen.*XHigh|Neon.*XHigh", re.IGNORECASE))
         self.assertIn("88 列實測", release)
@@ -54,7 +56,7 @@ class GeminiXHighReleaseSnapshotTests(unittest.TestCase):
         self.assertIn("68 個別名", release)
         self.assertIn("3 列比較資料", release)
         self.assertRegex(release, re.compile(r"Hydrogen.*Neon.*XHigh|Neon.*Hydrogen.*XHigh", re.IGNORECASE))
-        self.assertIn("[Unreleased]: https://github.com/Seraphim0916/omnilane/compare/v0.63.5...HEAD", changelog)
+        self.assertIn(f"[Unreleased]: https://github.com/Seraphim0916/omnilane/compare/v{current_version}...HEAD", changelog)
         self.assertIn("[0.63.5]: https://github.com/Seraphim0916/omnilane/compare/v0.63.4...v0.63.5", changelog)
 
     def test_current_snapshot_documentation_points_to_the_approved_registry(self):

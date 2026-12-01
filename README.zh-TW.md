@@ -69,6 +69,13 @@ omnilane jobs result JOB_ID
 | 結束碼 60：`partially-re-signed` | 通過的選擇參數已安裝；保留項目待重查，不能派工。需要處理的結束碼 20 優先。 | `omnilane resign --vendor VENDOR` — 待原因解除後執行 |
 | 結束碼 20：`operator-or-login-needed`，或下一步包含 `--approve`、`--allow-shrink`、`--record-signers` 或信任／撤銷旗標 | 這是操作者決策，不是助理可自行核准的權限。 | `omnilane doctor` — 由真人檢查證據，再於終端機執行指定動作 |
 
+## v0.64.0 新功能
+
+- **AA Intelligence Index v5.0.2 與 Claude Mythos 5.2：**將評分表重定基準至 AA v5.0.2（9 列整數分數變動，影響 24 組呼叫者／車道首選）、新增 `claude-mythos-5-2`（比照 Fable 5.2 計分），並加入版本化領域強度中繼資料（`g11` T1）。
+- **就地重簽與真實派工確認：**工具或執行器改版後 `omnilane resign` 可就地重釘選並以真實派工確認模型；新增 `--reprobe-selector` 局部重驗、fail-closed 確認帳本，以及 Grok 逾時不重試。
+- **封裝與 CI：**新增獨立 Antigravity 外掛打包、五語系 README 同步、取消指令硬連結輸出證據與 macOS 並行 CI 閘門。
+- 升級：`npm i -g omnilane@0.64.0`。
+
 ## v0.63.5 新功能
 
 - 升級後請在各機執行 `omnilane resign`，更新已核准 v2 快照的傳輸證明。

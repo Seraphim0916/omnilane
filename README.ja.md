@@ -69,6 +69,13 @@ omnilane jobs result JOB_ID
 | 終了コード 60：`partially-re-signed` | 合格したセレクターは導入済みです。保持された行は再確認待ちで、ディスパッチできません。終了コード 20 の保留が優先されます。 | `omnilane resign --vendor VENDOR` — 待機原因の解決後に実行 |
 | 終了コード 20：`operator-or-login-needed`、または次の手順に `--approve`、`--allow-shrink`、`--record-signers`、信頼／取消フラグがある | 操作者の判断が必要であり、アシスタントが自己承認してよいという意味ではありません。 | `omnilane doctor` — 人間が証拠を確認してから、指定操作をターミナルで実行 |
 
+## v0.64.0 の新機能
+
+- **AA Intelligence Index v5.0.2 と Claude Mythos 5.2：**スコア表を AA v5.0.2 に再基準化（9 行の整数スコア変更、24 組の呼び出し元／レーン第一候補に影響）、`claude-mythos-5-2`（Fable 5.2 同等スコア）を追加し、バージョン付きドメイン強度メタデータ（`g11` T1）を導入しました。
+- **インプレース再署名と実ディスパッチ確認：**CLI／ランナー更新後に `omnilane resign` が変更なしトランスポートをインプレース再ピン留めし、実ディスパッチでモデルを確認します。`--reprobe-selector` による個別再検証、fail-closed 確認台帳、Grok タイムアウト時のリトライ停止を追加しました。
+- **パッケージングと CI：**独立した Antigravity プラグインパッケージング、5 言語 README の同期、キャンセル出力のハードリンク証跡保持、並列 macOS CI ゲートを備えました。
+- アップグレード：`npm i -g omnilane@0.64.0`。
+
 ## v0.63.5 の新機能
 
 - アップグレード後、各ホストで `omnilane resign` を実行し、承認済み v2 スナップショットの転送証明を更新してください。

@@ -69,6 +69,13 @@ omnilane jobs result JOB_ID
 | 종료 코드 60: `partially-re-signed` | 통과한 선택자는 설치되었습니다. 보존된 행은 재확인 대기 중이며 디스패치할 수 없습니다. 종료 코드 20에 해당하는 보류가 우선합니다. | `omnilane resign --vendor VENDOR` — 대기 원인이 해결된 뒤 실행 |
 | 종료 코드 20: `operator-or-login-needed`, 또는 다음 단계에 `--approve`, `--allow-shrink`, `--record-signers` 또는 신뢰／철회 플래그가 있음 | 운영자의 판단 사항이며 어시스턴트가 자신을 승인할 수 있다는 뜻이 아닙니다. | `omnilane doctor` — 사람이 증거를 검토하고 지정된 동작을 터미널에서 실행 |
 
+## v0.64.0 새 기능
+
+- **AA Intelligence Index v5.0.2 및 Claude Mythos 5.2:** 점수표를 AA v5.0.2로 재기준화(정수 점수 9개 행 변경, 24개 호출자/레인 1순위 영향), `claude-mythos-5-2`(Fable 5.2 기준 추정) 추가, 버전화된 도메인 강도 메타데이터(`g11` T1)를 도입했습니다.
+- **인플레이스 재서명 및 실제 디스패치 확인:** CLI/러너 변경 후 `omnilane resign`이 변경되지 않은 트랜스포트를 제자리에서 재고정하고 실제 디스패치에서 모델을 검증합니다. `--reprobe-selector` 개별 재검증, fail-closed 확인 저장소, Grok 타임아웃 재시도 중단을 추가했습니다.
+- **패키징 및 CI:** 독립 Antigravity 플러그인 패키징, 5개 언어 README 동기화, 취소 출력 하드링크 증적 유지, 병렬 macOS CI 게이트를 포함합니다.
+- 업그레이드: `npm i -g omnilane@0.64.0`.
+
 ## v0.63.5 새 기능
 
 - 업그레이드 후 각 호스트에서 `omnilane resign`을 실행해 승인된 v2 스냅샷의 전송 검증 결과를 갱신하세요.
