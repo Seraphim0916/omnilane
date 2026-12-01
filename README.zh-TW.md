@@ -28,7 +28,7 @@ env OMNILANE_AA_OPERATOR_ASSERTED_HUMAN=1 \
   omnilane route --mode advise --workdir "$PWD" consult "整理這個專案的用途，不要修改檔案"
 ```
 
-初始化成功、doctor 顯示所需目標可用後，再繼續派工。`--init` 會建立第一份本機覆蓋檔（記錄 CLI 選擇參數實際對應哪個模型的驗證證據），完成驗證、記錄首次信任的簽署者，並先備份 `local.sh` 再登錄；已有覆蓋檔時會拒絕執行。升級既有安裝請改用 `omnilane resign`。初始化需要互動式終端機，不能核准已變更或不安全的簽署者；本機自簽 CLI 仍須另由真人檢查。
+初始化成功、doctor 顯示所需目標可用後，再繼續派工。`--init` 會建立第一份本機覆蓋檔（記錄 CLI 選擇參數實際對應哪個模型的驗證證據），完成驗證、記錄首次信任的簽署者，並先備份 `local.sh` 再登錄；已有覆蓋檔時會拒絕執行。面對 CLI 更新、runner 變更或探測引擎變更，`omnilane resign`（或每日排程作業）會在已核准的來源下重新釘住新工具，**不送出任何模型請求**；已驗證條目會以「待派工確認」狀態繼續派工，每次實際派工再依 CLI 回報的模型確認或拒絕該條目（見 `docs/transport-overlay.md` 的 "After a tool change"）。只有從未探測、已過期或已變更的條目才需要花費探測請求。若仍要重新驗證整家供應商，可執行 `omnilane resign --vendor VENDOR --full`。簽署者或安裝來源變更時仍須由你核准。初始化需要互動式終端機，不能核准已變更或不安全的簽署者；本機自簽 CLI 仍須另由真人檢查。
 
 這個環境變數代表**你本人在終端機操作**。AI 助理必須使用自己的呼叫端身分，不能自行設定它或使用 `--operator-asserted-human`；設定方式見後方參考資料。不必安裝所有供應商：系統會略過不可用的候選，並繼續檢查呼叫端分數上限與本機驗證。 這個範例的環境變數只套用到該行指令。
 
@@ -737,7 +737,7 @@ omnilane resign --init
 
 ### 第 3 步：讓這份證明自己保持最新，不用你動手
 
-覆蓋檔是用雜湊值釘住每個 CLI 執行檔的，而**這些 CLI 會自己更新**，常常一週一次。更新之後，那一家的通道就會被拒，直到覆蓋檔重簽為止。`omnilane resign` 一個指令做完全部：找出哪裡變了、只重新探測那一家、檢查結果、換上新檔、送一筆真實派工確認，失敗就自動還原舊檔。 來源通道只允許啟動補測，不會直接放行派工。
+覆蓋檔是用雜湊值釘住每個 CLI 執行檔的，而**這些 CLI 會自己更新**，常常一週一次。更新之後，那一家的通道就會被拒，直到覆蓋檔重簽為止。請先執行 `omnilane resign --check --json`，查看下一次執行預計對每家供應商送出多少次請求。執行檔變更時需要對該供應商執行整批掃描。已核准的登錄表更新可延續有效證明，包含對修訂後分數說明的本機複核回應。新的請求參數或 effort 須各自獨立探測。`omnilane resign` 在發布暫存覆蓋檔前會先以一筆真實派工驗證。遷移中斷後，符合條件的通過證明可在 20 小時內重複使用。[請求次數與重試規則](docs/transport-overlay.md#request-budget-and-resumption)
 
 `--init` 已自動記錄首次信任的簽署者；只有較舊的覆蓋檔需要由操作者另外執行 `omnilane resign --record-signers`。舊有團隊紀錄會形成原廠通道，目前的檔仍須通過 Apple 憑證鏈、團隊、識別名稱與解析後安裝位置的比對。只有自簽紀錄、沒有操作者信任的舊檔，不會因升級而新增信任。
 
@@ -783,7 +783,7 @@ launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/dev.omnilane.resign.plis
 | 0 | 沒有東西變動，或變動的都已重簽 | 不用做 |
 | 10 | 只有 `--check` 會出現：有東西變了 | 執行 `omnilane resign` |
 | 20 | 來源、登入或驗證需要處理 | 依該類訊息操作；核准不能豁免壞簽章、無簽章或無法查驗 |
-| 30 | 重簽後的覆蓋檔沒通過真實派工，已還原成前一份 | 沒有東西壞掉，讀紀錄即可 |
+| 30 | 候選驗證或派工失敗，或線上檔案在驗證期間遭到修改 | 檢查報告以及是否有並行改動後再重試 |
 | 2 | 沒有設定覆蓋檔 | 做第 2 步 |
 | 40 (`EXIT_HOST_CONFIG`) | 主機設定載入失敗，或已設定的覆蓋檔無法讀取、JSON 不合法；不做變更 | 修正 stderr 指出的路徑與原因；每日工作的通知方式由負責人決定 |
 | 50 (`EXIT_BUSY`) | 這台主機已有另一個 `omnilane resign` 在跑；不讀也不寫 | 等它跑完再執行這一次 |
@@ -800,12 +800,12 @@ argparse 的用法錯誤也回傳 2；已設定但讀不到的覆蓋檔回傳 40
 | `failed_gate` | 白話 | 怎麼修 |
 |---|---|---|
 | `caller-identity` | omnilane 看不出是哪個模型在問 | 讓它把 `omnilane whoami` 當成那次工具呼叫裡的**唯一一條指令**。Codex 尤其如此：後面接了 `; echo $?`、`&&` 或管線就讀不到 |
-| `target-transport` | 這台機器還沒證明過那個目標，或 CLI 之後更新過 | `omnilane resign`（第 3 步） |
+| `target-transport` | 這台機器還沒證明過那個目標、CLI 之後更新過（已核准的更新可用 `omnilane resign` 零請求重新釘住），或某次派工由其他模型作答（`dispatch-model-mismatch`） | `omnilane resign`（第 3 步）；若為模型不符，重新探測該條目 |
 | `downward-ceiling` | 目標模型的分數比發問的模型高；模型只能平派或往下派 | 從拒絕訊息列出的 `eligible_lanes` 挑一條，或用更高的強度啟動助理 |
 
 Codex 的排程喚醒既有對話串時不會記錄強度。omnilane 這時會把該呼叫者限制在它那個模型的最低分，而不是直接拒絕：便宜的通道照常可用，貴的通道會告訴你要哪個強度才派得動。
 
-完成的派工會在 `$OMNILANE_HOME/inbox/` 寫入私有完成紀錄。Claude Code 外掛的 `SessionStart` 會將掛鉤提供的主控工作階段編號綁定到仍在執行的程序祖先；`UserPromptSubmit` 在主控下一次提示時，以原子方式交付最多十筆屬於該工作階段的紀錄。沒有工作階段編號的舊紀錄仍依原派工的 `workdir` 判定範圍；取用後移到 `inbox/consumed/`。派工時設定 `OMNILANE_INBOX=0` 可停用紀錄建立，預設啟用；僅連結技能不會安裝外掛通知流程。 另見[完成通知的 SessionStart／UserPromptSubmit 掛鉤](README.md#foreman-completion-inbox)。
+完成通知與 `$OMNILANE_HOME/inbox/` 的工作階段綁定及投遞細節，請見[Foreman 完成收件匣](#foreman-完成收件匣)（僅連結技能不會安裝外掛通知流程）。
 
 ## 🧭 運作方式
 
@@ -983,6 +983,10 @@ omnilane ui stop     # 正常停止
 
 Live Board、呼叫端身分辨識與傳輸重簽都需要 Python 3.9 以上。一般安裝與派工不能只靠 Bash 入口。
 
+### Foreman 完成收件匣
+
+已完成的派工會在 `$OMNILANE_HOME/inbox/` 寫入私有完成紀錄。Claude Code 的 `SessionStart` 掛鉤會將各 Foreman 由掛鉤提供的工作階段 ID 綁定至其執行中行程樹，隨附的 `UserPromptSubmit` 掛鉤則會在 Foreman 下一次輸入提示時，原子投遞最多十筆屬於該工作階段的紀錄。不含工作階段 ID 的舊紀錄仍沿用原派工的 `workdir` 範圍；已認領的紀錄會移至 `inbox/consumed/`。派工時設定 `OMNILANE_INBOX=0` 可停用紀錄建立，預設為啟用。
+
 ## 📦 安裝
 
 前置需求:想路由到的廠商 CLI(`codex`、`claude`、`grok`、`agy`,另可選
@@ -997,6 +1001,14 @@ Live Board、呼叫端身分辨識與傳輸重簽都需要 Python 3.9 以上。�
 標記、可逆的區塊(`~/.claude/CLAUDE.md`、`~/.codex/AGENTS.md`、
 `~/.grok/Agents.md`、`~/.gemini/GEMINI.md`——路徑可能隨 CLI 版本不同),
 讓主迴圈記得查路由表;非互動安裝可帶 `OMNILANE_HOOKS=all|none|claude,codex`。
+
+領班完工通知需要安裝 Claude Code 外掛；只用技能符號連結的方式不會投遞完工通知。從這份版本庫檢出目錄安裝外掛：
+
+```bash
+claude plugin marketplace add <path to this repo>
+claude plugin install omnilane@omnilane
+```
+
 重裝時會在原位置替換既有標記區塊，保留前後位元組；沒有區塊才附加到檔尾。
 短版提示只在需要委派時引導讀取 `SKILL.md`，生效路由則查 `omnilane list`。
 
@@ -1150,7 +1162,18 @@ codex/claude/grok/gemini 自選 1-4 個評審。開了之後,同一個問題丟�
 
 ### 確認取消或整份工作逾時後的收尾
 
-取消指令結束不代表沒有殘留行程。用 `omnilane jobs --json status JOB_ID` 檢查實際結束碼（通常取消是 143、整份工作逾時是 124）與 `leftovers.remaining`。0 代表監督行程最後一次掃描時沒有殘留；缺值、`unknown` 或非零都不能當成 0。收尾會在兩秒內重新掃描，最後一次 KILL 前會再次核對 PID 與啟動時間。[驗證指令與限制](README.md#verify-cleanup-after-cancellation-or-whole-job-timeout)。
+取消指令結束不代表沒有殘留行程。請針對個別工作逐項確認，不要只憑取消指令的結束碼判斷所有輔助行程皆已停止：
+
+```sh
+JOB_ID='<the-job-id>'
+omnilane jobs cancel "$JOB_ID"
+omnilane jobs --json status "$JOB_ID"
+JOB_DIR="${OMNILANE_HOME:-$HOME/.omnilane}/jobs/$JOB_ID"
+WORKER_PID="$(cat "$JOB_DIR/pid")"
+ps -o pid=,ppid=,pgid=,lstart=,stat= -p "$WORKER_PID"
+```
+
+用 `omnilane jobs --json status JOB_ID` 檢查實際結束碼（通常取消是 143、整份工作逾時是 124）與 `leftovers.remaining`。若已啟用完成收件匣紀錄，該工作的收件匣收據必須回報同一個結果；收據只記錄結果，不能單獨當成行程已靜止的證明。0 代表監督行程最後一次掃描時沒有殘留；缺值、`unknown` 或非零都不能當成 0。收尾會在兩秒內重新掃描，最後一次 KILL 前會再次核對 PID 與啟動時間。[驗證指令與限制](README.md#verify-cleanup-after-cancellation-or-whole-job-timeout)。
 
 ## 🎭 模式
 
@@ -1369,7 +1392,7 @@ scripts/dispatch.sh --dry-run hardest-coding "…"   # 完整解析後的計畫,
 overlay 釘住每家的執行檔與 runner 腳本雜湊，而 Codex 與 Claude 的證據路徑內嵌
 版本目錄，升級後是檔案消失而非雜湊改變。帶標籤的證據只降級自己那一家；
 未標籤的證據（例如探測清單）仍會關閉整個閘門。doctor 會指名檔案與廠商，
-重簽流程寫在派工技能裡。
+來源已核准時 `omnilane resign` 會以零請求重新釘住（接著由派工逐條確認），重簽流程寫在派工技能裡。
 
 `target-above-effective-ceiling`——沒有東西壞掉，只是目標的分數高於呼叫端。
 `required_caller_effort` 會寫出呼叫端這個對話需要的推理強度；標有 `caller_degraded`

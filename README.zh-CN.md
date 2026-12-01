@@ -28,7 +28,7 @@ env OMNILANE_AA_OPERATOR_ASSERTED_HUMAN=1 \
   omnilane route --mode advise --workdir "$PWD" consult "概述这个项目的用途，不要修改文件"
 ```
 
-初始化成功、doctor 显示所需目标可用后，再继续派发任务。`--init` 会创建第一份本地覆盖文件（记录 CLI 选择参数实际对应哪个模型的验证证据），完成验证、记录首次信任的签名者，并先备份 `local.sh` 再登记；已有覆盖文件时会拒绝运行。升级现有安装请改用 `omnilane resign`。初始化需要交互式终端，不能批准已变更或不安全的签名者；本地自签 CLI 仍需另外由人工检查。
+初始化成功、doctor 显示所需目标可用后，再继续派发任务。`--init` 会创建第一份本地覆盖文件（记录 CLI 选择参数实际对应哪个模型的验证证据），完成验证、记录首次信任的签名者，并先备份 `local.sh` 再登记；已有覆盖文件时会拒绝运行。面对 CLI 更新、runner 变更或探针引擎变更，`omnilane resign`（或每日定时任务）会在已批准的来源下重新钉住新工具，**不发送任何模型请求**；已验证条目会以“待派工确认”状态继续派发，每次实际派工再依 CLI 回报的模型确认或拒绝对应条目（见 `docs/transport-overlay.md` 的 “After a tool change”）。只有从未探测、已过期或已变更的条目才需要消耗探针。如仍需重新验证整家供应商，可执行 `omnilane resign --vendor VENDOR --full`。签名者或安装来源变更时仍需由你批准。初始化需要交互式终端，不能批准已变更或不安全的签名者；本地自签 CLI 仍需另外由人工检查。
 
 这个环境变量代表**你本人在终端操作**。AI 助手必须使用自己的调用方身份，不能自行设置它或使用 `--operator-asserted-human`；设置方法见后面的参考资料。不必安装所有供应商：系统会跳过不可用的候选，并继续检查调用方分数上限与本地验证。 这个示例的环境变量只对该命令生效。
 
@@ -723,7 +723,7 @@ omnilane resign --init
 
 ### 第 3 步：让这份证明自己保持最新，不用你动手
 
-覆盖文件用哈希值钉住每个 CLI 可执行文件，而**这些 CLI 会自己更新**，常常一周一次。更新之后，那一家的通道就会被拒绝，直到覆盖文件重新签署为止。`omnilane resign` 一条命令做完全部：找出哪里变了、只重新探测那一家、检查结果、换上新文件、发一笔真实派工确认，失败就自动恢复旧文件。 来源通道只允许开始补测，不会直接放行调度。
+覆盖文件用哈希值钉住每个 CLI 可执行文件，而**这些 CLI 会自己更新**，常常一周一次。更新之后，那一家的通道就会被拒绝，直到覆盖文件重新签署为止。先运行 `omnilane resign --check --json`，查看下一次运行预计对每家供应商发送多少次请求。可执行文件发生变更时需要对该供应商进行整批扫描。已批准的注册表更新可将有效证明延续下去，包括对修订后分数说明的本地复核结果。新的请求参数或 effort 需要各自独立探测。`omnilane resign` 在发布暂存覆盖文件前会先以一笔真实派工验证。迁移中断后，符合条件的通过证明可在 20 小时内复用。[请求次数与重试规则](docs/transport-overlay.md#request-budget-and-resumption)
 
 `--init` 已自动记录首次信任的签名者；只有旧覆盖文件需要由人工操作者另外运行 `omnilane resign --record-signers`。原有团队记录会形成官方通道，但当前文件仍须通过 Apple 证书链、团队、标识名称和解析后安装位置的检查。只有自签记录、没有操作者信任的旧文件，不会因升级而新增信任。
 
@@ -769,7 +769,7 @@ launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/dev.omnilane.resign.plis
 | 0 | 没有东西变动，或变动的都已重签 | 不用做 |
 | 10 | 只有 `--check` 会出现：有东西变了 | 执行 `omnilane resign` |
 | 20 | 来源、登录或验证需要处理 | 按对应消息操作；批准不能豁免损坏签名、未签名或无法验证的情况 |
-| 30 | 重签后的覆盖文件没通过真实派工，已恢复为前一份 | 没有东西损坏，读日志即可 |
+| 30 | 候选验证或派工失败，或线上文件在验证期间被修改 | 检查报告以及是否有并发改动后再重试 |
 | 2 | 没有配置覆盖文件 | 做第 2 步 |
 | 40 (`EXIT_HOST_CONFIG`) | 主机配置加载失败，或已配置的覆盖文件无法读取、JSON 无效；不做更改 | 修正 stderr 指出的路径与原因；每日任务的通知方式由负责人决定 |
 | 50 (`EXIT_BUSY`) | 这台主机已有另一个 `omnilane resign` 在运行；不读也不写 | 等它运行完再执行这一次 |
@@ -786,12 +786,12 @@ argparse usage errors also return 2; a configured but unreadable overlay returns
 | `failed_gate` | 白话 | 怎么修 |
 |---|---|---|
 | `caller-identity` | omnilane 看不出是哪个模型在问 | 让它把 `omnilane whoami` 作为那次工具调用里的**唯一一条命令**。Codex 尤其如此：后面接了 `; echo $?`、`&&` 或管道就读不到 |
-| `target-transport` | 这台机器还没证明过那个目标，或 CLI 之后更新过 | `omnilane resign`（第 3 步） |
+| `target-transport` | 这台机器还没证明过那个目标、CLI 之后更新过（已批准的更新可用 `omnilane resign` 零请求重新钉住），或某次派工由其他模型作答（`dispatch-model-mismatch`） | `omnilane resign`（第 3 步）；若为模型不符，重新探测该条目 |
 | `downward-ceiling` | 目标模型的分数比提问的模型高；模型只能平派或向下派 | 从拒绝消息列出的 `eligible_lanes` 里挑一条，或用更高的强度启动助手 |
 
 Codex 的定时任务唤醒已有会话时不会记录强度。omnilane 这时会把该调用者限制在它那个模型的最低分，而不是直接拒绝：便宜的通道照常可用，贵的通道会告诉你需要哪个强度才派得动。
 
-完成的任务会在 `$OMNILANE_HOME/inbox/` 写入私有完成记录。Claude Code 插件的 `SessionStart` 会将钩子提供的主控会话编号绑定到仍在运行的进程祖先；`UserPromptSubmit` 在主控下一次提示时，以原子方式交付最多十条属于该会话的记录。没有会话编号的旧记录仍按原任务的 `workdir` 判断范围；取用后移到 `inbox/consumed/`。派发任务时设置 `OMNILANE_INBOX=0` 可以禁用记录创建，默认启用；仅链接技能不会安装插件通知流程。 也可查看[完成通知的 SessionStart／UserPromptSubmit 钩子](README.md#foreman-completion-inbox)。
+完成通知与 `$OMNILANE_HOME/inbox/` 的会话绑定及投递细节，请见[领班完工收件箱](#领班完工收件箱)（仅链接技能不会安装插件通知流程）。
 
 ## 🧭 工作原理
 
@@ -964,6 +964,10 @@ Esc。服务器发送事件(SSE)会实时更新，又不会重建当前聚焦的
 
 Live Board、调用方身份识别及传输重签都需要 Python 3.9 或更高版本。只有 Bash 入口不足以完成一般安装和派发。
 
+### 领班完工收件箱
+
+已完成的派工会把私密完工记录写入 `$OMNILANE_HOME/inbox/`。Claude Code 的 `SessionStart` 钩子会将各领班由钩子提供的会话 ID 绑定到其活跃进程树，随附的 `UserPromptSubmit` 钩子则会在领班下一次输入提示时，原子投递最多十条属于该会话的记录。不含会话 ID 的旧记录仍沿用原派工的 `workdir` 范围；已认领的记录会移至 `inbox/consumed/`。在派工时设置 `OMNILANE_INBOX=0` 可关闭记录写入，默认为开启。
+
 ## 📦 安装
 
 前置需求:想路由到的厂商 CLI(`codex`、`claude`、`grok`、`agy`,另可选
@@ -977,7 +981,14 @@ Live Board、调用方身份识别及传输重签都需要 Python 3.9 或更高�
 强制)。另提供可选的各 CLI **常驻路由提示**:在各 CLI 指令文件中加入一段简短、带
 标记、可逆的区块(`~/.claude/CLAUDE.md`、`~/.codex/AGENTS.md`、
 `~/.grok/Agents.md`、`~/.gemini/GEMINI.md`——路径可能随 CLI 版本不同);
-非交互安装可带 `OMNILANE_HOOKS=all|none|claude,codex`。手动接线:
+非交互安装可带 `OMNILANE_HOOKS=all|none|claude,codex`。
+
+领班完工通知需要通过 Claude Code 插件安装；仅用技能符号链接的方式不会投递完工通知。从此代码检出目录安装插件：
+
+```bash
+claude plugin marketplace add <path to this repo>
+claude plugin install omnilane@omnilane
+```
 
 重新安装会原位替换已有标记区块，保留前后字节；没有区块时才追加到文件末尾。
 简短提示仅在需要委派时指引读取 `SKILL.md`，生效路由通过 `omnilane list` 查询。
@@ -1111,7 +1122,18 @@ Bash、Zsh 和 Fish 补全包含文档中的顶层命令、目标命令和作业
 
 ### 在取消或整项任务超时后确认清理
 
-取消命令退出不代表没有残留进程。用 `omnilane jobs --json status JOB_ID` 查看实际退出码（通常取消为 143、整项超时为 124）以及 `leftovers.remaining`。0 表示监督程序最后一次扫描没有发现残留；缺失、`unknown` 或非零都不能当作 0。清理在两秒窗口内重新扫描，最后一次 KILL 前再次核对 PID 与启动时间。[验证命令及限制](README.md#verify-cleanup-after-cancellation-or-whole-job-timeout)。
+取消命令退出不代表没有残留进程。请针对具体任务逐项检查，不要只凭取消命令的退出码判断所有辅助进程均已停止：
+
+```sh
+JOB_ID='<the-job-id>'
+omnilane jobs cancel "$JOB_ID"
+omnilane jobs --json status "$JOB_ID"
+JOB_DIR="${OMNILANE_HOME:-$HOME/.omnilane}/jobs/$JOB_ID"
+WORKER_PID="$(cat "$JOB_DIR/pid")"
+ps -o pid=,ppid=,pgid=,lstart=,stat= -p "$WORKER_PID"
+```
+
+用 `omnilane jobs --json status JOB_ID` 查看实际退出码（通常取消为 143、整项超时为 124）以及 `leftovers.remaining`。若已启用完成收件箱记录，该任务的收件箱收据必须报告同一结果；收据仅记录结果，本身不能作为进程已静止的证明。0 表示监督程序最后一次扫描没有发现残留；缺失、`unknown` 或非零都不能当作 0。清理在两秒窗口内重新扫描，最后一次 KILL 前再次核对 PID 与启动时间。[验证命令及限制](README.md#verify-cleanup-after-cancellation-or-whole-job-timeout)。
 
 `jobs recommend` 只读取已验证的公开元数据与退出码，按成功率、样本数、名称排序；默认至少三个已完成任务，不读任务或结果正文，也不改路由。`doctor --probe V` 才会实际发出一次有时限的 advise 调用，只报告可用性、模型、耗时与响应字节数；不加 `--probe` 就保持离线。`benchmark` 使用 `benchmarks/workloads.tsv`，默认只预演；`--run` 才会调用供应商，成本只按你提供的 `--cost-per-call` 估算。
 
@@ -1335,7 +1357,7 @@ scripts/dispatch.sh --dry-run hardest-coding "…"   # 完整解析后的计划,
 overlay 钉住每家的可执行文件与 runner 脚本哈希，而 Codex 与 Claude 的证据路径
 内嵌版本目录，升级后是文件消失而非哈希改变。带标签的证据只降级自己那一家；
 未标签的证据（例如探测清单）仍会关闭整个闸门。doctor 会指出文件与厂商，
-重签流程写在派工技能里。
+来源已批准时 `omnilane resign` 会以零请求重新钉住（随后由派工逐条确认），重签流程写在派工技能里。
 
 `target-above-effective-ceiling`——没有坏掉的东西。目标的分数高于调用方。
 `required_caller_effort` 会写出调用会话需要的推理强度；标有 `caller_degraded`

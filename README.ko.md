@@ -28,7 +28,7 @@ env OMNILANE_AA_OPERATOR_ASSERTED_HUMAN=1 \
   omnilane route --mode advise --workdir "$PWD" consult "파일을 변경하지 말고 이 프로젝트의 용도를 요약하세요"
 ```
 
-초기화가 성공하고 doctor에서 필요한 대상이 사용 가능하다고 확인된 뒤 디스패치를 계속하세요. `--init`은 최초 로컬 오버레이(CLI 선택자가 실제로 어떤 모델에 도달하는지 보여 주는 검증 기록)를 만들고 검증한 다음, 최초 신뢰 서명자를 기록하고 `local.sh`를 백업한 후 등록합니다. 기존 오버레이가 있으면 거절하므로 업그레이드 시에는 `omnilane resign`을 사용하세요. 초기화에는 대화형 터미널이 필요하며, 변경되었거나 안전하지 않은 서명자를 승인할 수 없습니다. 로컬 자체 서명 CLI는 사람이 별도로 검토해야 합니다.
+초기화가 성공하고 doctor에서 필요한 대상이 사용 가능하다고 확인된 뒤 디스패치를 계속하세요. `--init`은 최초 로컬 오버레이(CLI 선택자가 실제로 어떤 모델에 도달하는지 보여 주는 검증 기록)를 만들고 검증한 다음, 최초 신뢰 서명자를 기록하고 `local.sh`를 백업한 후 등록하며, 기존 오버레이가 있으면 거절합니다. CLI 업데이트, runner 변경, 또는 프로브 엔진 변경의 경우 `omnilane resign`(또는 일일 작업)은 이미 승인된 출처 아래에서 새 도구를 **모델 요청을 전혀 보내지 않고** 다시 고정합니다. 검증된 행은 "디스패치 확인 대기(pending dispatch confirmation)" 상태로 계속 디스패치되며, 각 실제 디스패치가 CLI가 보고한 모델로 해당 행을 확인하거나 거절합니다(`docs/transport-overlay.md`의 "After a tool change" 참고). 한 번도 프로브하지 않았거나 만료·변경된 행만 프로브를 소비합니다. 그래도 벤더 전체를 다시 검증하려면 `omnilane resign --vendor VENDOR --full`을 실행하세요. 서명자나 설치 출처가 변경된 경우에는 여전히 승인이 필요합니다. 초기화에는 대화형 터미널이 필요하며, 변경되었거나 안전하지 않은 서명자를 승인할 수 없습니다. 로컬 자체 서명 CLI는 사람이 별도로 검토해야 합니다.
 
 이 환경 변수는 **터미널을 직접 조작하는 사람이라는 선언**입니다. AI 어시스턴트는 자신의 호출자 정보를 사용해야 하며, 이 변수나 `--operator-asserted-human`을 스스로 지정하면 안 됩니다. 설정 방법은 뒤의 참고 자료에 있습니다. 모든 벤더가 필요한 것은 아닙니다. 사용할 수 없는 후보는 건너뛰며, 호출자의 점수 상한과 로컬 검증도 적용됩니다. 이 예의 환경 변수는 해당 명령에만 적용됩니다.
 
@@ -770,7 +770,7 @@ omnilane resign --init
 
 ### 3단계: 증명을 손대지 않고 최신으로 유지하기
 
-오버레이는 각 CLI 실행 파일을 해시로 고정합니다. 그리고 **CLI 는 스스로 업데이트됩니다**. 일주일에 한 번인 경우도 흔합니다. 업데이트 뒤에는 오버레이가 다시 서명될 때까지 그 벤더의 레인이 거부됩니다. `omnilane resign` 이 이 일을 전부 합니다. 바뀐 것을 찾고, 그 벤더만 다시 프로브하고, 결과를 확인하고, 교체하고, 실제 디스패치 한 건으로 확인하고, 실패하면 이전 파일로 되돌립니다. 출처 채널은 프로브만 허용하며 디스패치를 직접 허용하지 않습니다.
+오버레이는 각 CLI 실행 파일을 해시로 고정합니다. 그리고 **CLI 는 스스로 업데이트됩니다**. 일주일에 한 번인 경우도 흔합니다. 업데이트 뒤에는 오버레이가 다시 서명될 때까지 그 벤더의 레인이 거부됩니다. 먼저 `omnilane resign --check --json`을 실행해 다음 실행에서 벤더별로 몇 건의 공급자 요청이 예정되어 있는지 확인하세요. 실행 파일이 바뀌면 벤더 전체 스윕이 필요합니다. 승인된 레지스트리 업데이트는 개정된 점수 설명에 대한 로컬 재검증 응답을 포함해 유효한 증명을 이어갈 수 있습니다. 새로운 요청이나 effort에는 별도 프로브가 필요합니다. `omnilane resign`은 스테이징된 오버레이를 게시하기 전에 실제 디스패치로 확인합니다. 마이그레이션이 중단된 뒤 조건을 충족하는 통과 증명은 최대 20시간까지 재사용할 수 있습니다. [요청 횟수 및 재시도 규칙](docs/transport-overlay.md#request-budget-and-resumption)
 
 `--init`가 최초 신뢰 서명자를 자동으로 기록합니다. 이전 오버레이에만 사람이 별도로 `omnilane resign --record-signers`를 실행하세요. 기존 팀 기록은 Developer ID 채널이 되지만 현재 파일은 Apple 인증서 체인, 팀, 식별자와 실제 설치 위치를 통과해야 합니다. 명시적인 신뢰가 없는 기존 adhoc 기록에는 업그레이드로 신뢰가 추가되지 않습니다.
 
@@ -816,7 +816,7 @@ launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/dev.omnilane.resign.plis
 | 0 | 바뀐 것이 없거나, 바뀐 것이 모두 재서명됨 | 없음 |
 | 10 | `--check` 전용: 무언가 바뀜 | `omnilane resign` 실행 |
 | 20 | 출처, 로그인 또는 검증에 조치 필요 | 해당 안내를 따른다. 승인으로 손상된 서명, 미서명 또는 검증 불가를 우회할 수 없다 |
-| 30 | 재서명한 오버레이가 실제 디스패치에 실패해 이전 것으로 복원됨 | 망가진 것은 없다. 로그를 읽는다 |
+| 30 | 후보 검증이나 디스패치가 실패했거나, 검증 도중 운영 파일이 변경됨 | 보고서와 동시 변경 여부를 확인한 뒤 재시도한다 |
 | 2 | 오버레이가 설정되지 않음 | 2단계를 한다 |
 | 40 (`EXIT_HOST_CONFIG`) | 호스트 설정 로드 실패 또는 설정된 오버레이를 읽을 수 없거나 JSON 이 잘못됨; 변경 없음 | stderr 의 경로와 원인을 수정; 일일 작업 알림 정책은 관리자가 결정 |
 | 50 (`EXIT_BUSY`) | 이 호스트에서 다른 `omnilane resign`이 실행 중; 읽기·쓰기 없음 | 그것이 끝난 뒤 실행 |
@@ -833,12 +833,12 @@ argparse 사용법 오류도 2 를 반환합니다. 설정되었지만 읽을 �
 | `failed_gate` | 쉽게 말하면 | 고치는 법 |
 |---|---|---|
 | `caller-identity` | 어떤 모델이 요청하는지 omnilane 이 알 수 없음 | `omnilane whoami` 를 그 도구 호출의 **유일한 명령**으로 실행하게 한다. 특히 Codex 는 `; echo $?`, `&&`, 파이프 뒤에서는 읽을 수 없다 |
-| `target-transport` | 이 머신이 그 대상을 증명하지 않았거나, 그 뒤 CLI 가 업데이트됨 | `omnilane resign`(3단계) |
+| `target-transport` | 이 머신이 그 대상을 증명하지 않았거나, 그 뒤 CLI 가 업데이트되었거나(승인된 업데이트는 `omnilane resign` 으로 요청 0건으로 재고정 가능), 디스패치가 다른 모델로 응답함(`dispatch-model-mismatch`) | `omnilane resign`(3단계); 불일치인 경우 해당 행을 다시 프로브 |
 | `downward-ceiling` | 대상 모델의 점수가 요청하는 모델보다 높음. 모델은 옆이나 아래로만 위임할 수 있음 | 거부 메시지의 `eligible_lanes` 중 하나를 고르거나, 더 높은 effort 로 어시스턴트를 시작한다 |
 
 기존 스레드를 깨우는 Codex 자동화는 effort 를 기록하지 않습니다. omnilane 은 그 호출자를 거부하는 대신 해당 모델의 최저 점수로 제한합니다. 저렴한 레인은 계속 동작하고, 비싼 레인은 어떤 effort 면 닿는지 알려 줍니다.
 
-완료된 디스패치는 `$OMNILANE_HOME/inbox/`에 비공개 완료 기록을 저장합니다. Claude Code 플러그인의 `SessionStart`는 훅이 제공한 컨트롤러 세션 ID를 실행 중인 프로세스 조상에 연결합니다. `UserPromptSubmit`은 다음 프롬프트에서 해당 세션 소유의 기록을 최대 열 개까지 원자적으로 전달합니다. 세션 ID가 없는 이전 기록은 원래 디스패치의 `workdir` 범위를 사용하며, 가져온 기록은 `inbox/consumed/`로 이동합니다. 디스패치에 `OMNILANE_INBOX=0`을 지정하면 기록 생성을 끌 수 있고 기본값은 활성화입니다. 스킬 링크만으로는 플러그인 알림 기능이 설치되지 않습니다. [완료 알림의 SessionStart／UserPromptSubmit 훅](README.md#foreman-completion-inbox)도 참조하세요.
+완료 알림과 `$OMNILANE_HOME/inbox/`의 세션 연결 및 전달 세부 사항은 [포어맨(Foreman) 완료 받은편지함](#포어맨foreman-완료-받은편지함)을 참고하세요(스킬 링크만으로는 플러그인 알림 기능이 설치되지 않습니다).
 
 ## 🧭 동작 방식
 
@@ -1021,6 +1021,10 @@ omnilane ui stop     # 정상 중지
 
 Live Board, 호출자 식별, 전송 재서명에는 Python 3.9 이상이 필요합니다. 일반 설치와 디스패치에 Bash 래퍼만으로는 충분하지 않습니다.
 
+### 포어맨(Foreman) 완료 받은편지함
+
+완료된 디스패치는 `$OMNILANE_HOME/inbox/` 아래에 비공개 완료 기록을 남깁니다. Claude Code의 `SessionStart` 훅은 각 포어맨의 훅 제공 세션 ID를 실행 중인 프로세스 트리에 연결하고, 포함된 `UserPromptSubmit` 훅은 포어맨의 다음 프롬프트에서 해당 세션 소유의 기록을 최대 10건까지 원자적으로 전달합니다. 세션 ID가 없는 이전 기록은 원래 디스패치의 `workdir` 범위를 그대로 사용하며, 수령된 기록은 `inbox/consumed/`로 이동합니다. 디스패치 시 `OMNILANE_INBOX=0`을 설정하면 기록 생성을 끌 수 있으며 기본값은 활성화입니다.
+
 ## 📦 설치
 
 전제: 라우팅할 벤더 CLI(`codex`, `claude`, `grok`, `agy`, 선택적으로
@@ -1035,7 +1039,14 @@ Live Board, 호출자 식별, 전송 재서명에는 Python 3.9 이상이 필요
 또한 각 CLI 지침 파일(`~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`,
 `~/.grok/Agents.md`, `~/.gemini/GEMINI.md` — 경로는 CLI 버전에 따라 다를
 수 있음)에 마커로 감싼 짧고 가역적인 **상시 라우팅 리마인더**를 선택 설치할 수
-있습니다. 비대화형 설치는 `OMNILANE_HOOKS=all|none|claude,codex`. 수동 연결:
+있습니다. 비대화형 설치는 `OMNILANE_HOOKS=all|none|claude,codex`.
+
+포어맨(Foreman) 완료 알림을 받으려면 Claude Code 플러그인 설치가 필요합니다. 스킬 심볼릭 링크만으로는 완료 알림이 전달되지 않습니다. 이 체크아웃에서 플러그인을 설치하려면 다음을 실행하세요:
+
+```bash
+claude plugin marketplace add <path to this repo>
+claude plugin install omnilane@omnilane
+```
 
 다시 설치하면 기존 마커 구간을 같은 위치에서 교체하며 앞뒤 바이트를 보존합니다.
 구간이 없을 때만 파일 끝에 추가합니다. 짧은 안내는 위임이 필요할 때 `SKILL.md`를
@@ -1171,7 +1182,18 @@ CLI 를 사용할 수 없음, `5` 1라운드 성공 투표자 부족, `6` 2라�
 
 ### 취소 또는 전체 작업 시간 초과 후 정리 확인
 
-취소 명령의 종료 코드만으로 잔여 프로세스가 없다고 판단하지 마세요. `omnilane jobs --json status JOB_ID`에서 실제 종료 코드(보통 취소는 143, 전체 작업 시간 초과는 124)와 `leftovers.remaining`을 확인하세요. 0은 감독 프로세스의 마지막 검사에서 남은 프로세스가 없다는 뜻이며, 값이 없거나 `unknown`이면 0이 아닙니다. 2초 동안 다시 검사하고, 마지막 KILL 전에 PID와 시작 시간을 재확인합니다. [확인 명령과 제한 사항](README.md#verify-cleanup-after-cancellation-or-whole-job-timeout).
+취소 명령의 종료 코드만으로 잔여 프로세스가 없다고 판단하지 마세요. 개별 작업에 대해 아래 항목을 모두 확인하세요:
+
+```sh
+JOB_ID='<the-job-id>'
+omnilane jobs cancel "$JOB_ID"
+omnilane jobs --json status "$JOB_ID"
+JOB_DIR="${OMNILANE_HOME:-$HOME/.omnilane}/jobs/$JOB_ID"
+WORKER_PID="$(cat "$JOB_DIR/pid")"
+ps -o pid=,ppid=,pgid=,lstart=,stat= -p "$WORKER_PID"
+```
+
+`omnilane jobs --json status JOB_ID`에서 실제 종료 코드(보통 취소는 143, 전체 작업 시간 초과는 124)와 `leftovers.remaining`을 확인하세요. 완료 받은편지함 기록이 활성화된 경우 작업의 받은편지함 수령증도 동일한 결과를 보고해야 합니다. 수령증은 결과를 기록할 뿐, 그 자체로 프로세스 정지의 증명은 아닙니다. 0은 감독 프로세스의 마지막 검사에서 남은 프로세스가 없다는 뜻이며, 값이 없거나 `unknown`이면 0이 아닙니다. 2초 동안 다시 검사하고, 마지막 KILL 전에 PID와 시작 시간을 재확인합니다. [확인 명령과 제한 사항](README.md#verify-cleanup-after-cancellation-or-whole-job-timeout).
 
 `jobs recommend`는 검증된 공개 메타데이터와 종료 코드만 읽고 성공률, 표본 수, 이름 순서로 정렬합니다. 기본값은 완료 작업 최소 세 개이며 작업／결과 본문을 읽거나 라우팅을 바꾸지 않습니다. `doctor --probe V`만 시간 제한이 있는 advise 호출을 한 번 보내며 가용성, 모델, 소요 시간, 응답 바이트 수만 반환합니다. `--probe`가 없으면 오프라인입니다. `benchmark`는 `benchmarks/workloads.tsv`를 사용하고 기본값은 예행 실행입니다. `--run`에서만 벤더를 호출하며 비용은 제공한 `--cost-per-call`만으로 추정합니다.
 
@@ -1404,7 +1426,7 @@ work 는 지정한 디렉터리 안의 변경만 허용하며 모델 연결은 �
 고정하며, Codex와 Claude의 증거 경로에는 버전 디렉터리가 포함되어 업그레이드 시
 다이제스트가 바뀌는 대신 파일이 사라집니다. 태그가 있는 증거는 해당 벤더만
 강등시키고, 프로브 매니페스트처럼 태그가 없는 증거는 게이트 전체를 닫습니다.
-doctor가 파일과 벤더를 지목하며, 재서명 절차는 디스패치 스킬에 있습니다.
+doctor가 파일과 벤더를 지목하며, 출처가 승인된 경우 `omnilane resign`이 요청 0건으로 재고정하고(이후 디스패치가 각 행을 확인), 재서명 절차는 디스패치 스킬에 있습니다.
 
 `target-above-effective-ceiling`——고장 난 곳은 없습니다. 타깃의 점수가 호출자보다
 높을 뿐입니다. `required_caller_effort` 에는 호출한 세션에 필요한 effort 가
