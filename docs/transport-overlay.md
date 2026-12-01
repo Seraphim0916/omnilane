@@ -156,9 +156,13 @@ probe's own evidence:
   under the new pin (`$OMNILANE_HOME/dispatch-confirmation/ledger.jsonl`). Other
   billed models (helper calls) are recorded; one the AA registry scores above
   the requested model withholds that job's answer without failing the row.
-  Grok accepts nothing beside the requested model or its `-build` name, as its
-  probe does: runs carry `--no-subagents`, so another billed model withholds
-  the answer (`unexpected-model`) and the row stays pending, not refused.
+  Grok accepts nothing beside the requested model or its `-build` name: runs
+  carry `--no-subagents`, so another billed model withholds the answer
+  (`unexpected-model`) and the row stays pending, not refused. One difference
+  from the probe remains: when `modelUsage` holds both `<model>` and
+  `<model>-build`, dispatch counts it as a match (both names are the requested
+  model), while the probe (`scripts/lib/probe.py`) accepts exactly one key and
+  would fail that answer.
 - Another model answered: the row is refused from then on
   (`dispatch-model-mismatch`, one file per row under
   `dispatch-confirmation/mismatch/`), the job fails and its answer is moved to
@@ -182,14 +186,28 @@ A Grok call that times out (exit 124 from `timeout`, 142 from the supervised
 watchdog or the perl alarm, 143 from a TERM) is not run again: Grok prints its
 JSON only when a run ends, so such a call keeps no partial answer (only if Grok
 manages to print its cancelled object before it is stopped is that text kept;
-the supervised watchdog's one-second grace leaves no time for it), and the same
+the supervised watchdog's one-second grace usually leaves no time for it), and the same
 task usually times out again. The plain-output runner kept what had been
 printed so far, and it retried a call that timed out before printing anything;
 both are gone. The job fails with the call's exit code, and
-`out.txt.stderr.log` says it timed out rather than that Grok gave no output.
+`out.txt.stderr.log` says the call timed out (124, 142) or was stopped (143)
+rather than that Grok gave no output.
 
 A damaged ledger line is ignored, so a row falls back to pending; an unreadable
-mismatch file still refuses its row. Dispatch never writes the host overlay.
+mismatch file still refuses its row. A refusal record whose name decodes to `*`
+names no row and refuses every row, as an unlistable store does; `doctor` names
+that file. Dispatch never writes the host overlay.
+
+If the confirmation helper itself fails (an unexpected error, not a model
+answer), the job is still delivered and its rows stay pending: a broken helper
+must not refuse answers. The failure is kept per vendor in
+`$OMNILANE_HOME/dispatch-confirmation/failure/VENDOR.json`, and `doctor` (and
+`resign`) report it as a warning, "dispatch confirmation itself failed for …",
+until the next judged dispatch for that vendor clears it (removing that file
+clears it too). If the helper cannot run at all (a syntax, import or interpreter
+error), no record can be written; `doctor` then warns that "the dispatch
+confirmation helper could not run". A refused row is never also counted as
+confirmed.
 
 Still costs requests: rows never probed, expired or damaged evidence, changed
 request contracts, environment-failed rows, and `--full`. A changed signer or

@@ -911,8 +911,12 @@ unverified; the others work.
 The overlay pins each CLI executable by hash, and **the CLIs update themselves**,
 often weekly. After an update that vendor's lanes are refused until the overlay
 is re-signed. Run `omnilane resign --check --json` first to see how many provider
-requests the next run plans for each vendor. A changed executable requires a vendor
-sweep. An approved registry update can carry valid proofs forward, including
+requests the next run plans for each vendor. A changed executable from an approved
+source is re-pinned without any model request; its rows stay dispatchable as
+"pending dispatch confirmation" until real dispatches confirm the model they
+report. A changed signer or install source still needs the operator, and
+`omnilane resign --vendor VENDOR --full` re-probes a whole vendor on request.
+An approved registry update can carry valid proofs forward, including
 locally rechecked responses for revised score explanations. A new request or effort
 needs its own probe. `omnilane resign` checks a real dispatch against the staged
 overlay before publishing it. After an interrupted migration, eligible passing

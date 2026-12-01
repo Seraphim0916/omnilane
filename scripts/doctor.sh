@@ -471,6 +471,10 @@ else
     else
       report PASS dispatch-confirmation "$confirm_line"
     fi
+  elif [[ "$confirm_rc" -ne 0 ]]; then
+    # The helper could not even start (syntax, import, interpreter): every
+    # dispatch is delivered unconfirmed, and no failure record can be written.
+    report WARN dispatch-confirmation "the dispatch confirmation helper could not run (exit $confirm_rc), so dispatch answers are delivered unconfirmed; run: python3 $REPO/scripts/lib/dispatch_confirmation.py status $overlay_path / 派工確認程式無法執行，派工結果未經確認即交回"
   fi
 fi
 

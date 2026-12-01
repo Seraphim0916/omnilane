@@ -296,8 +296,12 @@ def record(job_dir: Path, rc: int, root: Path | None = None) -> tuple[str, str]:
         if status not in WITHHELD:
             raise
         unrecorded = error.__class__.__name__
-    note = (f" The confirmation store could not be written ({unrecorded}); this result was not recorded."
-            if unrecorded else "")
+    if not unrecorded:
+        note = ""
+    elif marked:
+        note = f" The refusal was recorded, but its ledger line could not be written ({unrecorded})."
+    else:
+        note = f" The confirmation store could not be written ({unrecorded}); this result was not recorded."
     if status == MISMATCH:
         outcome = ("the row is refused until it is re-probed "
                    f"(omnilane resign --vendor {vendor} --full)." if marked else
@@ -317,6 +321,61 @@ def record(job_dir: Path, rc: int, root: Path | None = None) -> tuple[str, str]:
         return status, (f"omnilane: {row['config_id']} model not confirmed: {observed.get('source')}; "
                         "the row stays pending confirmation")
     return status, ""
+
+
+# ------------------------------------------------------- helper failures
+# The helper never blocks a finished job (a broken parser must not refuse
+# answers), so its own failures are kept per vendor where status and doctor
+# show them. A later judgment for that vendor clears its entry.
+
+def failure_path(vendor: str, root: Path | None = None) -> Path:
+    return store(root) / "failure" / (urllib.parse.quote(vendor, safe="") + ".json")
+
+
+def _vendor_of(job_dir: Path) -> str:
+    try:
+        vendor = json.loads((Path(job_dir) / "meta.json").read_text()).get("vendor")
+    except (OSError, ValueError, AttributeError):
+        vendor = None
+    return vendor if isinstance(vendor, str) and vendor else "_unknown"
+
+
+def note_failure(job_dir: Path, error: BaseException, root: Path | None = None) -> None:
+    vendor = _vendor_of(job_dir)
+    path = failure_path(vendor, root)
+    path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+    tmp = path.with_name(path.name + f".{os.getpid()}.tmp")
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w") as stream:
+        json.dump(dict(recorded_at=_now(), vendor=vendor, job_id=Path(job_dir).name,
+                       error=error.__class__.__name__, detail=str(error)[:200]), stream)
+    os.replace(tmp, path)
+
+
+def clear_failure(vendor: str, root: Path | None = None) -> None:
+    for key in {vendor, "_unknown"}:
+        try:
+            failure_path(key, root).unlink()
+        except FileNotFoundError:
+            pass
+
+
+def failures(root: Path | None = None) -> list[dict]:
+    directory = store(root) / "failure"
+    try:
+        names = sorted(n for n in os.listdir(directory) if n.endswith(".json"))
+    except OSError:
+        return []
+    found = []
+    for name in names:
+        try:
+            item = json.loads((directory / name).read_text())
+            if not isinstance(item, dict):
+                raise ValueError
+        except (OSError, ValueError):
+            item = dict(vendor=urllib.parse.unquote(name[:-len(".json")]), error="unreadable record")
+        found.append(item)
+    return found
 
 
 # -------------------------------------------------------------------- reading
@@ -386,23 +445,35 @@ def status(overlay: dict, root: Path | None = None) -> dict[str, dict]:
     verified = {m.get("config_id"): m.get("verified_at") for m in overlay.get("mappings", [])
                 if isinstance(m, dict)}
     report = {}
+    broken = failures(root)
+    if broken:
+        report["_helper_failures"] = dict(mismatched=[], items=broken)
     for vendor, item in sorted(carried.items()):
         if not isinstance(item, dict):
             continue
         since = _stamp(item.get("since"))
         pin = item.get("cli_sha256")
         ids = [cid for cid in item.get("config_ids", []) if isinstance(cid, str)]
+        refused_ids = sorted(cid for cid in ids if refused(cid, verified.get(cid), failed))
+        # A refused row is refused, whatever an earlier dispatch confirmed.
         confirmed = sorted({r["config_id"] for r in records
                             if r.get("status") == MATCH and r.get("config_id") in ids
                             and r.get("cli_sha256") == pin and since
-                            and (_stamp(r.get("recorded_at")) or since) >= since})
-        refused_ids = sorted(cid for cid in ids if refused(cid, verified.get(cid), failed))
+                            and (_stamp(r.get("recorded_at")) or since) >= since} - set(refused_ids))
         pending = sorted(set(ids) - set(confirmed) - set(refused_ids))
         report[vendor] = dict(reason=item.get("reason"), since=item.get("since"),
                               confirmable=vendor in SUPPORTED, carried=len(ids),
                               confirmed=confirmed, pending=pending, mismatched=refused_ids)
     if UNREADABLE in failed:
-        report["_store_unreadable"] = dict(mismatched=[], path=str(store(root) / "mismatch"))
+        directory = store(root) / "mismatch"
+        try:
+            # Listable: the marker came from a record file whose name decodes to "*".
+            stray = sorted(n for n in os.listdir(directory) if n.endswith(".json")
+                           and urllib.parse.unquote(n[:-len(".json")]) == UNREADABLE)
+        except OSError:
+            stray = []
+        report["_store_unreadable"] = dict(mismatched=[], path=str(directory),
+                                           stray=[str(directory / n) for n in stray])
         return report
     others = sorted(cid for cid in failed if refused(cid, verified.get(cid), failed)
                     and not any(cid in v.get("mismatched", []) for v in report.values()))
@@ -415,8 +486,21 @@ def describe(report: dict) -> list[str]:
     lines = []
     for vendor, item in report.items():
         if vendor == "_store_unreadable":
-            lines.append(f"omnilane: cannot list {item['path']}; every mapped row is refused until it is "
-                         "readable again (restore its permissions, e.g. chmod 700) / 無法讀取派工確認紀錄，全部列暫停派工")
+            if item.get("stray"):
+                lines.append(f"omnilane: {', '.join(item['stray'])} is a refusal record named '*', which names no "
+                             "row and refuses every mapped row; remove it if you did not create it "
+                             "/ 派工確認紀錄裡有名為 * 的檔，全部列暫停派工")
+            else:
+                lines.append(f"omnilane: cannot list {item['path']}; every mapped row is refused until it is "
+                             "readable again (restore its permissions, e.g. chmod 700) / 無法讀取派工確認紀錄，全部列暫停派工")
+            continue
+        if vendor == "_helper_failures":
+            for failure in item["items"]:
+                lines.append(f"omnilane: dispatch confirmation itself failed for {failure.get('vendor')} "
+                             f"({failure.get('error')}) at {failure.get('recorded_at', '?')} in job "
+                             f"{failure.get('job_id', '?')}; such jobs were delivered unconfirmed and their rows "
+                             "stay pending; see that job's model-confirmation.txt "
+                             "/ 派工確認程式本身出錯，該次結果未經確認即交回")
             continue
         if vendor.startswith("_"):
             lines.append("omnilane: dispatch found a different model for: " + ", ".join(item["mismatched"]))
@@ -440,7 +524,12 @@ def main(argv: list[str] | None = None) -> int:
             outcome, message = record(Path(argv[1]), int(argv[2]))
         except Exception as error:  # noqa: BLE001 - confirmation must never break a finished job
             print(f"omnilane: dispatch model confirmation skipped ({error.__class__.__name__})", file=sys.stderr)
+            with contextlib.suppress(Exception):
+                note_failure(Path(argv[1]), error)  # visible to status and doctor
             return 0
+        if outcome != "skipped":
+            with contextlib.suppress(Exception):
+                clear_failure(_vendor_of(Path(argv[1])))
         if message:
             print(message, file=sys.stderr)
         return 3 if outcome in WITHHELD else 0
@@ -453,7 +542,8 @@ def main(argv: list[str] | None = None) -> int:
         lines = describe(report)
         if lines:
             print("; ".join(line.removeprefix("omnilane: ") for line in lines))
-        return 1 if any(item.get("mismatched") for item in report.values()) or "_store_unreadable" in report else 0
+        return 1 if any(item.get("mismatched") for item in report.values()) \
+            or "_store_unreadable" in report or "_helper_failures" in report else 0
     print("usage: dispatch_confirmation.py record JOB_DIR RC | status OVERLAY", file=sys.stderr)
     return 2
 

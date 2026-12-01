@@ -216,7 +216,9 @@ while [[ "$attempt" -le "$MAX_ATTEMPTS" ]]; do
       TIMED_OUT=1
       kept="no partial answer was kept"
       grep -q '[^[:space:]]' "${OUTPUT_FILE}.tmp" 2>/dev/null && kept="the partial answer Grok printed as it stopped is kept"
-      echo "omnilane: grok call timed out after ${RUN_TIMEOUT}s (exit $RC); not retried. Json output is printed only when a run ends; $kept" >> "${OUTPUT_FILE}.stderr.log"
+      what="timed out after ${RUN_TIMEOUT}s"
+      [[ "$RC" -eq 143 ]] && what="was stopped"
+      echo "omnilane: grok call $what (exit $RC); not retried. Json output is printed only when a run ends; $kept" >> "${OUTPUT_FILE}.stderr.log"
       break
       ;;
   esac

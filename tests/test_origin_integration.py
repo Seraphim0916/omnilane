@@ -83,7 +83,7 @@ PROTECTED_SHA256 = {
     # confirmation; out.txt still holds the text plain output prints. A
     # timed-out call is not retried.
     "scripts/runners/run-grok.sh":
-        "e0dc9387d310d58be9a33e1dd28606db040bd8e1522dde098df094d03941a4d4",
+        "1ecf196f9e33698bad1de6c251093ba382f403cccc8697a065d0f7a57c612cb0",
     "scripts/runners/run-groq.sh":
         "29f741cdbe62535ed029e53ae9ee7cb8647fdb1a71179715e7e60ff21707237f",
     # Comment-only Kimi update with the official URL; runtime behavior is unchanged.

@@ -55,12 +55,16 @@ def split(output: Path, raw: Path, rc: int) -> bool:
     # judgment that would not match out.txt (the runner removed the old one).
     tmp = output.with_name(output.name + ".text")
     fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-    with os.fdopen(fd, "w", encoding="utf-8") as stream:
-        stream.write(text)
-    fd = os.open(raw, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-    with os.fdopen(fd, "wb") as stream:
-        stream.write(data)
-    os.replace(tmp, output)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as stream:
+            stream.write(text)
+        fd = os.open(raw, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        with os.fdopen(fd, "wb") as stream:
+            stream.write(data)
+        os.replace(tmp, output)
+    except BaseException:
+        tmp.unlink(missing_ok=True)  # leave no half-written text behind
+        raise
     return True
 
 

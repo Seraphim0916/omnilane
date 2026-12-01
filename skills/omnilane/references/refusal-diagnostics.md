@@ -26,7 +26,8 @@ operator's rules say a reroute needs their approval.
 | `caller-identity` · `invalid-degraded-caller` | a context file is marked `effort_unverified` but is not its model's lowest row | use the file `whoami` writes; do not edit it |
 | `downward-ceiling` · `target-above-effective-ceiling` | the target scores above you | a fitting lane from `eligible_lanes`, or report `required_caller_effort` to the operator |
 | `target-transport` · `runtime-mapping-unverified` / `unknown-target-runtime` | you are identified; this host has not (or no longer) proven that target. Usually a vendor CLI updated itself | tell the operator to run `omnilane resign` (an approved update is re-pinned with zero model requests); meanwhile a fitting lane from `eligible_lanes` whose `transport_verified` is true |
-| `target-transport` · `dispatch-model-mismatch` | an earlier dispatch on this row was answered by a different model, so the row is refused until it is re-probed | a fitting lane from `eligible_lanes`; tell the operator the row; lifting it takes a newer probe (`omnilane resign --vendor VENDOR --full`) |
+| `target-transport` · `runtime-mapping-unverified` with `dispatch_mismatch_config_ids` and a reason that says the row "was answered by a different model" | an earlier dispatch on this row was answered by a different model (`dispatch-model-mismatch`), so the row is refused until it is re-probed | a fitting lane from `eligible_lanes`; tell the operator the row; lifting it takes a newer probe (`omnilane resign --vendor VENDOR --full`) |
+| `target-transport` · `runtime-mapping-unverified` with a reason that says "the dispatch confirmation store cannot be listed" (`next_command`: `omnilane doctor`) | `~/.omnilane/dispatch-confirmation/mismatch` exists but cannot be listed (permissions), or holds a record named `*`; no model answered wrongly, but every mapped row is refused until it is fixed. `dispatch_mismatch_config_ids` lists every row here too | tell the operator to run `omnilane doctor` and restore the directory (for example `chmod 700`) or remove the stray record; a re-probe does not help |
 | `target-transport` · `selector-pending-recheck` | this selector previously passed but is now retained without dispatch authority after an environment failure | inspect the bounded failure/reset hint; retry `omnilane resign --vendor VENDOR` when the cause clears |
 | `lane-disabled` · `lane-disabled` | the lane's whole chain is `off` (for example `arbitrate` by default); nothing is wrong with you or the transport | pick another lane that fits, or tell the operator the lane has to be enabled in `routing.local.yaml`; `omnilane resign` does not help |
 | `native-capability` · `native-inherit-unavailable` | your capability file does not allow the inherited worker; `reason` says why | fix the file (`omnilane native-context …`) or drop the CLI-only flag named in `reason` |
@@ -68,7 +69,13 @@ stay dispatchable as "pending dispatch confirmation" (`沿用自前一版工具�
 which `resign --check` and `doctor` show and do not count as a failure. Each
 real dispatch reads the model the CLI reports: the requested model confirms the
 row, another model refuses it (`dispatch-model-mismatch`) and withholds that
-job's answer, missing model information leaves it pending. Do not ask the
+job's answer, missing model information leaves it pending. A Grok dispatch that
+also billed a model other than the requested one (or its `-build` name) is
+neither: the job fails (exit 1) with `out.txt` saying the row "also billed
+MODEL, which its probe does not accept", its answer is kept in
+`out.txt.withheld` (the ledger records `unexpected-model`), and the
+row stays dispatchable and pending, not refused. Treat that job as failed;
+retry or pick another lane, and report the extra model to the operator. Do not ask the
 operator for a whole-vendor re-probe because a tool updated; that is
 `omnilane resign --vendor VENDOR --full`, an explicit operator choice.
 
