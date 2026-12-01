@@ -475,7 +475,7 @@ print("fixture")
                             "plan" if mode == "advise" else "acceptEdits", "--tools",
                             "Bash,Read,Glob,Grep,WebSearch,WebFetch" if mode == "advise" else
                             "Bash,Read,Glob,Grep,Edit,Write,NotebookEdit"]
-                    expected += ["--output-format", "text", "-p", "--",
+                    expected += ["--output-format", "json", "-p", "--",
                                  Path(str(prompt) + ".worker").read_text().rstrip("\n")]
                     self.assertEqual(argv, expected)
 

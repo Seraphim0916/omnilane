@@ -461,6 +461,17 @@ else
       *) report WARN transport-overlay "unreadable overlay health output: $overlay_line" ;;
     esac
   done <<< "$overlay_line"
+  # Rows carried across a tool change are not failures; dispatch confirms them.
+  confirm_line="$(OMNILANE_HOME="$OMNILANE_HOME" \
+    python3 "$REPO/scripts/lib/dispatch_confirmation.py" status "$overlay_path" 2>/dev/null)"
+  confirm_rc=$?
+  if [[ -n "$confirm_line" ]]; then
+    if [[ "$confirm_rc" -eq 1 ]]; then
+      report WARN dispatch-confirmation "$confirm_line"
+    else
+      report PASS dispatch-confirmation "$confirm_line"
+    fi
+  fi
 fi
 
 if [[ -n "$PROBE_VENDOR" ]]; then

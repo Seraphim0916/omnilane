@@ -55,6 +55,8 @@ import selector_recheck  # noqa: E402
 import resign_plan  # noqa: E402
 import resign_checkpoint  # noqa: E402
 import transport_compat  # noqa: E402
+import tool_carry  # noqa: E402
+import dispatch_confirmation  # noqa: E402
 from overlay_diagnostics import recovery_guidance  # noqa: E402
 from evidence_integrity import INVALIDATED_REASON, FAILED_INVALIDATED_REASON  # noqa: E402
 
@@ -861,6 +863,71 @@ def resign(args, log=print) -> int:
         return finish_resign(args, _resign(args, live, anchors, log), log)
 
 
+def full_vendors(args, wanted):
+    """--full applies to every selected vendor; callers may name a subset."""
+    value = getattr(args, "full", False)
+    if isinstance(value, (list, tuple, set)):
+        return set(value) & set(wanted)
+    return set(wanted) if value else set()
+
+
+def carry_tool_changes(args, live, overlay, report, anchors, wanted, transition, log):
+    """Re-pin changed tools of an approved source without a model request.
+
+    Returns None when nothing was carried, an exit code on failure, or the new
+    overlay with its bytes. --check computes the same result in memory only.
+    """
+    full = full_vendors(args, wanted)
+    vendors, new = {}, overlay
+    for vendor in wanted:
+        entry = report[vendor]
+        why = None if vendor in full else tool_carry.reason(vendor, entry, not transition)
+        if not why:
+            continue
+        allowed, _ = gate(entry, vendor in (args.approve or []))
+        if not allowed:
+            continue  # Held below with the source guidance it already prints.
+        known = entry.get("canary")
+        alive, detail = (known["ok"], known["detail"]) if known else canary(entry["cli"])
+        entry["canary"] = {"ok": alive, "detail": detail}
+        if not alive:
+            continue
+        if not args.check and entry["cli_changed"] and vendor in (args.approve or []) \
+                and entry.get("origin_reason") != "origin-approved":
+            try:
+                origin_policy.preserve_before_override(vendor, entry["recorded_codesign"],
+                                                       entry["recorded_cli_path"])
+            except (origin_policy.OriginError, OSError) as error:
+                log(f"omnilane: cannot preserve prior source channels ({error}); live overlay untouched")
+                return EXIT_ROLLED_BACK
+        new = tool_carry.repin(new, vendor, entry, anchors[vendor], why, detail if entry["cli_changed"] else
+                               resign_plan.source_pin(overlay, vendor, entry["cli"]).get("cli_version"))
+        vendors[vendor] = dict(reason=why, config_ids=new[tool_carry.KEY][vendor]["config_ids"],
+                               real_requests=0)
+    if not vendors:
+        return None
+    data = tool_carry.dump(new)
+    for vendor, item in vendors.items():
+        log(f"omnilane: {vendor}: {item['reason']} under an approved source; "
+            f"{'would re-pin' if args.check else 're-pinned'} {len(item['config_ids'])} verified row(s) "
+            "without probing (0 real requests); they stay dispatchable, pending dispatch confirmation "
+            "/ 沿用自前一版工具、待派工確認")
+    if args.check:
+        return dict(overlay=new, bytes=live.read_bytes(), vendors=vendors)
+    backup = live.with_name(live.name + ".before-carry-" + datetime.now().strftime("%Y%m%d-%H%M%S"))
+    shutil.copy2(live, backup)
+    previous = live.read_bytes()
+    aa_policy.atomic_bytes(live, data)
+    try:
+        verified(live)
+    except (aa_policy.PolicyError, OSError, ValueError, KeyError, TypeError) as error:
+        aa_policy.atomic_bytes(live, previous)
+        log(f"omnilane: the re-pinned overlay does not load ({error}); previous overlay restored")
+        return EXIT_ROLLED_BACK
+    log(f"omnilane: re-pinned {live} (backup {backup})")
+    return dict(overlay=new, bytes=data, vendors=vendors)
+
+
 def reprobe_selector(args, live, original, overlay, anchors, report, log):
     """An explicit one-row repair under the normal host-local resign lock."""
     import selector_reprobe
@@ -1042,6 +1109,29 @@ def _resign(args, live: Path, anchors, log) -> int:
     for vendor in wanted:
         entry = report[vendor]
         inspect_pinned_cli(overlay, entry, entry["drifted"] and (transition or vendor in checkpoint_vendors))
+    carried = carry_tool_changes(args, live, overlay, report, anchors, wanted, transition, log)
+    if isinstance(carried, int):
+        return carried
+    if carried:
+        overlay, original = carried["overlay"], carried["bytes"]
+        carry_proofs = {}
+        report = detect(overlay, anchors, carry_proofs=carry_proofs) if transition else detect(overlay, anchors)
+        for vendor in wanted:
+            entry = report[vendor]
+            inspect_pinned_cli(overlay, entry, entry["drifted"] and (transition or vendor in checkpoint_vendors))
+            if vendor in carried["vendors"]:
+                entry["carried_from_tool"] = carried["vendors"][vendor]
+        if args.check:
+            origin_status(report)
+            for vendor in wanted:
+                report[vendor].update(resign_plan.request_budget(vendor, 0, False))
+    for vendor in sorted(full_vendors(args, wanted)):
+        entry = report[vendor]
+        if entry["cli"]:
+            entry.update(drifted=True, only_missing=False, snapshot_only=False)
+            entry["reasons"].append("operator requested a full re-verification (--full)")
+    for line in dispatch_confirmation.describe(dispatch_confirmation.status(overlay)):
+        log(line)
     drifted = [vendor for vendor in wanted if report[vendor]["drifted"]]
     summary = {"host": overlay.get("host"), "checked_at": datetime.now(timezone.utc).isoformat(),
                "live_overlay": str(live), "live_sha256": hashlib.sha256(original).hexdigest(), "vendors": report}
@@ -1051,6 +1141,9 @@ def _resign(args, live: Path, anchors, log) -> int:
     args.status_summary = summary
     if getattr(args, "reprobe_selector", None) is not None:
         return reprobe_selector(args, live, original, overlay, anchors, report, log)
+    if not drifted and carried and args.check:
+        log("omnilane: run `omnilane resign` to re-pin the changed tool (0 real requests)")
+        return EXIT_DRIFT
     if not drifted:
         try:
             verified(live)
@@ -1312,6 +1405,7 @@ def _resign(args, live: Path, anchors, log) -> int:
         staged["unproven"] = [u for u in staged.get("unproven", []) if u["config_id"] not in lost_failures]
         staged["unproven"] += [dict(config_id=cid, verdict_reason=FAILED_INVALIDATED_REASON,
                                     observed_model=None, probed_at=None) for cid in sorted(lost_failures)]
+        tool_carry.retain(staged, overlay, {v: sweeps[v]["passed"] for v in proceed})
         staged_path.write_text(json.dumps(staged, indent=2, ensure_ascii=False) + "\n")
         try:
             try:
@@ -1531,6 +1625,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--no-smoke", action="store_true",
                         help="skip ordinary single-snapshot smoke (unavailable for migration, resumption or daily use)")
     parser.add_argument("--json", action="store_true", help="print the full report as JSON")
+    parser.add_argument("--full", action="store_true",
+                        help="re-probe every configuration of each --vendor even when its tool "
+                             "change could be carried (costs that vendor's whole probe plan)")
     parser.add_argument("--daily", action="store_true",
                         help="persist unresolved verification for doctor and preserve failure exit status")
     try:
@@ -1544,6 +1641,11 @@ def main(argv: list[str] | None = None) -> int:
                               args.trust_origin, args.trust_location, args.revoke_origin,
                               args.record_signers, args.allow_shrink, args.no_smoke)):
             parser.error("--init cannot be combined with daily, check, retry, approval or smoke-skipping actions")
+        if args.full and (not args.vendor or any((args.daily, args.init, args.reprobe_selector is not None,
+                                                    args.record_signers, args.trust_adhoc, args.trust_origin,
+                                                    args.trust_location, args.revoke_origin))):
+            parser.error("--full requires --vendor and cannot combine with daily, init, single-row "
+                         "or source actions")
         if args.team is not None and not args.trust_origin:
             parser.error("--team requires --trust-origin")
         if any((args.trust_origin, args.trust_location, args.revoke_origin)) and any((args.check, args.daily, args.trust_adhoc, args.record_signers, args.approve)):

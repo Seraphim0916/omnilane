@@ -28,7 +28,7 @@ env OMNILANE_AA_OPERATOR_ASSERTED_HUMAN=1 \
   omnilane route --mode advise --workdir "$PWD" consult "Summarize this project without changing files"
 ```
 
-Continue to dispatch only after initialization succeeds and doctor reports the targets you need as ready. `--init` creates the first local transport overlay (proof of which model each CLI selector reaches), verifies it, records first-trust signers and backs up `local.sh` before registering it; it refuses an existing overlay. For upgrades or probe-engine changes, use `omnilane resign`. After a probe-engine change, each affected vendor needs fresh proofs. If you re-sign one vendor at a time with `omnilane resign --vendor VENDOR`, selectors that still have old-engine proofs stay unavailable until their vendor is re-signed. A CLI-only update to one vendor preserves other vendors' current proofs. Initialization requires an interactive terminal; it cannot approve changed or unsafe signers, and locally self-signed CLIs require separate human review.
+Continue to dispatch only after initialization succeeds and doctor reports the targets you need as ready. `--init` creates the first local transport overlay (proof of which model each CLI selector reaches), verifies it, records first-trust signers and backs up `local.sh` before registering it; it refuses an existing overlay. For CLI updates, runner changes or probe-engine changes, `omnilane resign` (or the daily job) re-pins the new tool under the already approved source **without sending any model request**; the verified rows keep dispatching as "pending dispatch confirmation", and each real dispatch confirms or refuses its row from the model the CLI reports (docs/transport-overlay.md, "After a tool change"). Only never-probed, expired or changed rows cost probes. To re-verify a whole vendor anyway, run `omnilane resign --vendor VENDOR --full`. A changed signer or install source still needs your approval. Initialization requires an interactive terminal; it cannot approve changed or unsafe signers, and locally self-signed CLIs require separate human review.
 
 The environment flag identifies **you, a human at the terminal**, for that command only. An AI assistant must use its own caller identity, never this flag or `--operator-asserted-human`. See the assistant setup in the reference below. You do not need every vendor: unavailable candidates are skipped, subject to the caller's score ceiling and local verification.
 
@@ -982,7 +982,7 @@ If it is refused, the refusal says which check failed and what to do:
 | `failed_gate` | In plain words | Fix |
 |---|---|---|
 | `caller-identity` | omnilane could not tell which model is asking | have it run `omnilane whoami` **as the only command** in that tool call. Codex in particular is unreadable behind `; echo $?`, `&&` or a pipe |
-| `target-transport` | this machine has not proven that target, or a CLI updated since | `omnilane resign` (Step 3) |
+| `target-transport` | this machine has not proven that target, or a CLI updated since (`omnilane resign` re-pins an approved update at zero requests), or a dispatch answered with another model (`dispatch-model-mismatch`) | `omnilane resign` (Step 3); for a mismatch, re-probe that row |
 | `downward-ceiling` | the target model scores higher than the model asking; a model may only delegate sideways or down | pick one of the `eligible_lanes` the refusal lists, or start the assistant at a higher effort |
 
 A Codex automation that wakes an existing thread records no effort. omnilane
@@ -1748,7 +1748,7 @@ and runner-script hash, and Codex and Claude evidence paths embed version
 directories, so an upgrade removes the file rather than changing its digest.
 Tagged evidence degrades only its own vendor; untagged evidence, such as the
 probe manifest, still closes the whole gate. Doctor names the file and the
-vendor; `omnilane resign` re-probes and re-signs it, and the dispatch skill
+vendor; `omnilane resign` re-pins it at zero requests when the source is approved (dispatch then confirms each row), and the dispatch skill
 carries the runbook behind that command.
 
 `target-above-effective-ceiling` — nothing is broken. The target scores above the

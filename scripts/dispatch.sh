@@ -1776,6 +1776,26 @@ finish_job() {
   FINISHED_RC="$rc"
 }
 
+confirm_dispatch_model() {
+  # Read the model the CLI reports for this job with the probe's own judgment.
+  # A different model means this answer is not that row's work: withhold it,
+  # fail the job, and let the row be refused until it is re-probed. Missing
+  # model information or a helper error never fails the job.
+  # mode-notice.txt is single-line public metadata; this note gets its own file.
+  local rc="$1" verdict=0 kept="$JOB_DIR/out.txt.withheld" note="$JOB_DIR/model-confirmation.txt"
+  [[ "$rc" -eq 0 ]] || return 0
+  (umask 077; python3 "$OMNILANE_REPO/scripts/lib/dispatch_confirmation.py" record "$JOB_DIR" "$rc" \
+    2> "$note") || verdict=$?
+  [[ -s "$note" ]] || rm "$note" 2>/dev/null || true
+  [[ "$verdict" -eq 3 ]] || return 0
+  if [[ -f "$JOB_DIR/out.txt" ]]; then
+    mv "$JOB_DIR/out.txt" "$kept" || true
+  fi
+  (umask 077; cat "$note" > "$JOB_DIR/out.txt") || true
+  cat "$note" >&2 || true
+  return 1
+}
+
 run_job() {
   local rc=0 entry_shell_options="$-"
   if ! write_current_pid_file "$JOB_DIR/pid"; then
@@ -1814,6 +1834,7 @@ run_job() {
     echo "omnilane: Codex work in a non-Git directory timed out after ${TIMEOUT}s; the supervised process group was terminated" >&2
     rc=124
   fi
+  confirm_dispatch_model "$rc" || rc=1
   finish_job "$rc"
   # Keep finalization strict, then let a foreground +e caller capture failure
   # and print the stored public output before returning the job status.

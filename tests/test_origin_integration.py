@@ -65,8 +65,10 @@ PROTECTED_SHA256 = {
         "2cf43f285cc075fdac8c145932934d807f0d6ff194ccb481220ffd6412f0f7f0",
     "scripts/runners/run-cerebras.sh":
         "7a981da6af5cc143d9801ffd5abef4b376cbd45f31a1ee09b40999839b007b1f",
+    # Single-shot Claude keeps its JSON (modelUsage) for dispatch confirmation;
+    # out.txt still holds only the answer text.
     "scripts/runners/run-claude.sh":
-        "df7f0c623b412bd9912b00a6d0d9d2ab8104ce8ed32b9ccbc7caa4e7a1e86e8b",
+        "100c31b8dc7a43a1c5ec836ab0e3e7c486eb913dffdf404c03eed8deba4e230b",
     # Manual EOF continuation tracks the exact job marker in tool children.
     "scripts/runners/run-codex.sh":
         "41df8f843ca9f73aabc42e78b5d6d1b505d26203feb8410d7efe66caecf73107",
@@ -74,8 +76,9 @@ PROTECTED_SHA256 = {
         "8aaf03eaeb3fc1c8d6a8ce7d2db2cf4dfb5a098b014a0cad73a91fb645b8b064",
     "scripts/runners/run-exec.sh":
         "bd44a523b02884d8d350197516fb1ef2d7e5ae98fbd726bd6d04def00d32ef9a",
+    # Gemini records its private app root so dispatch can read the resolved model.
     "scripts/runners/run-gemini.sh":
-        "09188c48bd68fae91cda519dbf34ddbdcc428b16463de8430323e4af10d3748d",
+        "946c46f2598b03413ba506ee1ad49b625951d5bf14a7d150ff47be4de891ff43",
     "scripts/runners/run-grok.sh":
         "5e511923150d786df33c99f200534f3db06332d51d26a6bf424ad7edf31df79f",
     "scripts/runners/run-groq.sh":
@@ -271,7 +274,9 @@ class IntegrationTests(unittest.TestCase):
         old = self.pinned("claude")
         anchors_before = [e for e in json.loads(self.live.read_text())["evidence"] if e.get("vendor") == "claude"]
         self.bins["claude"].write_text("updated executable")
-        self.assertEqual(self.command("omnilane resign --vendor claude", outcome="unprobeable"), 20)
+        # The default carries an approved update without a probe; a whole-vendor
+        # re-verification that fails must still leave the old pin in place.
+        self.assertEqual(self.command("omnilane resign --vendor claude --full", outcome="unprobeable"), 20)
         self.assertEqual(self.pinned("claude"), old)
         self.assertEqual([e for e in json.loads(self.live.read_text())["evidence"] if e.get("vendor") == "claude"], anchors_before)
         self.assertFalse(self.permitted())
@@ -286,7 +291,8 @@ class IntegrationTests(unittest.TestCase):
         self.assertFalse(self.permitted())
         self.assertEqual(self.command("omnilane resign --vendor claude"), 0)
         self.assertTrue(self.permitted())
-        self.assertEqual(self.sweeps, ["claude", "claude"])
+        # Both updates pass the source gate and are carried; neither costs a probe.
+        self.assertEqual(self.sweeps, [])
 
     def test_case44_manual_daily_and_phase2_gate_agree(self):
         self.assertEqual(self.command("omnilane resign --trust-adhoc claude"), 0)

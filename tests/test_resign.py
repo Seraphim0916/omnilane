@@ -7,6 +7,7 @@ dispatch are all replaced, and every file lives under the suite's default tempor
 from __future__ import annotations
 
 import offline_env  # Activate suite isolation for direct file execution.
+import copy
 import fcntl
 import hashlib
 import json
@@ -22,6 +23,7 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts/lib"))
+import aa_policy  # noqa: E402
 import build_overlay  # noqa: E402
 import cli_provenance  # noqa: E402
 import probe_sweep  # noqa: E402
@@ -273,6 +275,10 @@ class ResignTests(unittest.TestCase):
         which.start()
         self.addCleanup(which.stop)
         self.sweeps = []
+        # Tests written for whole-vendor re-probing after an update now drive
+        # that path through `resign --full`; tests of the default carry set this.
+        self.carry_updates = False
+        self.updated = set()
         self.only_missing = {}
         self.probed = {}
         self.build(self.sweep_root)
@@ -308,6 +314,7 @@ class ResignTests(unittest.TestCase):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(f"{vendor} {version}\n")
         self.bins[vendor] = path
+        self.updated.add(vendor)
         return path
 
     def run_resign(self, *, outcome="done", outcomes=None, smoke=(True, "ok"), failing=(), canary=(True, "v"), _argv=None, **flags):
@@ -333,6 +340,8 @@ class ResignTests(unittest.TestCase):
                          record_signers=False, allow_shrink=False)
         for key, value in flags.items():
             setattr(args, key, value)
+        if not getattr(self, "carry_updates", True) and getattr(self, "updated", None) and "full" not in flags:
+            args.full = sorted(self.updated)
         self.lines = []
         with patch.object(probe_sweep, "sweep", sweep), \
                 patch.object(resign, "canary", lambda cli: canary), \
@@ -340,6 +349,8 @@ class ResignTests(unittest.TestCase):
                 patch("builtins.print") as output:
             result = resign.main(_argv) if _argv is not None else resign.resign(args, log=self.lines.append)
             self.printed = [str(call.args[0]) for call in output.call_args_list if call.args]
+            if result == resign.EXIT_OK and getattr(self, "updated", None) and not args.check:
+                self.updated.clear()
             return result
 
     def missing_cli(self, vendor):
@@ -861,6 +872,77 @@ class ResignTests(unittest.TestCase):
         self.assertEqual(self.sweeps, ["grok"])
         self.assertEqual(self.pinned("grok"), str(new))
         self.assertEqual(len(list(self.home.glob("transport-contracts.local.json.before-*"))), 1)
+
+    def test_an_update_from_an_approved_source_is_carried_without_any_probe(self):
+        self.carry_updates = True
+        rows = sorted(m["config_id"] for m in self.vendor_mappings("grok"))
+        new = self.update("grok")
+        self.assertEqual(self.run_resign(), resign.EXIT_OK, self.lines)
+        self.assertEqual(self.sweeps, [])
+        self.assertEqual(self.pinned("grok"), str(new))
+        overlay = json.loads(self.live.read_text())
+        pending = overlay["dispatch_confirmation"]["grok"]
+        self.assertEqual((pending["reason"], pending["config_ids"]), ("cli-changed", rows))
+        self.assertEqual(sorted(m["config_id"] for m in self.vendor_mappings("grok")), rows)
+        self.assertEqual(resign.verified(self.live)["grok"], len(rows))
+        self.assertEqual(len(list(self.home.glob("transport-contracts.local.json.before-carry-*"))), 1)
+        self.assertTrue(any("待派工確認" in line for line in self.lines), self.lines)
+        # The next run has nothing to do and still shows the state, not as a failure.
+        self.assertEqual(self.run_resign(), resign.EXIT_OK, self.lines)
+        self.assertEqual(self.sweeps, [])
+        self.assertTrue(any("pending dispatch confirmation" in line for line in self.lines), self.lines)
+
+    def test_check_predicts_a_carry_at_zero_requests_and_writes_nothing(self):
+        self.carry_updates = True
+        self.update("claude")
+        before = digest(self.live)
+        self.assertEqual(self.run_resign(check=True, json=True), resign.EXIT_DRIFT, self.lines)
+        self.assertEqual((digest(self.live), self.sweeps), (before, []))
+        self.assertTrue(any("would re-pin" in line and "0 real requests" in line for line in self.lines))
+
+    def test_full_re_probes_the_whole_vendor_and_clears_its_pending_rows(self):
+        self.carry_updates = True
+        self.update("grok")
+        self.assertEqual(self.run_resign(), resign.EXIT_OK, self.lines)
+        self.assertEqual(self.run_resign(check=True, full=True, vendor=["grok"]), resign.EXIT_DRIFT, self.lines)
+        self.assertEqual(self.sweeps, [])
+        self.assertTrue(any("將對 grok 發" in line for line in self.lines), self.lines)
+        self.assertEqual(self.run_resign(full=True, vendor=["grok"]), resign.EXIT_OK, self.lines)
+        self.assertEqual(self.sweeps, ["grok"])
+        self.assertEqual(sorted(self.probed["grok"]),
+                         sorted(e["config_id"] for e in probe_sweep.plan("grok")))
+        self.assertNotIn("dispatch_confirmation", json.loads(self.live.read_text()))
+
+    def test_another_vendors_re_probe_keeps_carried_rows_pending(self):
+        self.carry_updates = True
+        self.update("grok")
+        self.assertEqual(self.run_resign(), resign.EXIT_OK, self.lines)
+        self.assertEqual(self.run_resign(full=True, vendor=["codex"]), resign.EXIT_OK, self.lines)
+        self.assertIn("grok", json.loads(self.live.read_text())["dispatch_confirmation"])
+
+    def test_a_new_signer_is_still_held_and_approval_carries_without_probes(self):
+        self.carry_updates = True
+        old = self.pinned("codex")
+        new = self.update("codex")
+        self.signers["codex"] = "TEST000009"
+        self.assertEqual(self.run_resign(), resign.EXIT_OPERATOR)
+        self.assertEqual((self.sweeps, self.pinned("codex")), ([], old))
+        self.assertEqual(self.run_resign(approve=["codex"]), resign.EXIT_OK, self.lines)
+        self.assertEqual((self.sweeps, self.pinned("codex")), ([], str(new)))
+
+    def test_a_dispatch_mismatch_refuses_only_that_row_until_a_newer_probe(self):
+        import dispatch_confirmation
+        cid = sorted(m["config_id"] for m in self.vendor_mappings("grok"))[0]
+        count = resign.verified(self.live)["grok"]
+        dispatch_confirmation.write_mismatch(dict(config_id=cid, recorded_at=dispatch_confirmation._now()))
+        self.assertEqual(resign.verified(self.live)["grok"], count - 1)
+        registry = copy.deepcopy(build_overlay.REGISTRY)
+        aa_policy.validate_transport_overlay(registry, json.loads(self.live.read_text()), "test")
+        self.assertEqual(registry["_transport_unverified"][cid], "dispatch-model-mismatch")
+        self.run_resign(check=True)
+        self.assertTrue(any("dispatch found a different model for: " + cid in line for line in self.lines),
+                        self.lines)
+        # Lifting needs a probe newer than the failure (unit-tested in test_dispatch_confirmation).
 
     def test_a_new_signer_is_held_for_the_operator(self):
         old = self.pinned("codex")

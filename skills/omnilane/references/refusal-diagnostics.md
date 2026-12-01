@@ -25,7 +25,8 @@ operator's rules say a reroute needs their approval.
 | `caller-identity` · `missing-caller-context` (other) | no usable caller context reached the gate | follow `next_command`; run `omnilane whoami` alone to inspect the remaining identity problem |
 | `caller-identity` · `invalid-degraded-caller` | a context file is marked `effort_unverified` but is not its model's lowest row | use the file `whoami` writes; do not edit it |
 | `downward-ceiling` · `target-above-effective-ceiling` | the target scores above you | a fitting lane from `eligible_lanes`, or report `required_caller_effort` to the operator |
-| `target-transport` · `runtime-mapping-unverified` / `unknown-target-runtime` | you are identified; this host has not (or no longer) proven that target. Usually a vendor CLI updated itself | tell the operator to run `omnilane resign`; meanwhile a fitting lane from `eligible_lanes` whose `transport_verified` is true |
+| `target-transport` · `runtime-mapping-unverified` / `unknown-target-runtime` | you are identified; this host has not (or no longer) proven that target. Usually a vendor CLI updated itself | tell the operator to run `omnilane resign` (an approved update is re-pinned with zero model requests); meanwhile a fitting lane from `eligible_lanes` whose `transport_verified` is true |
+| `target-transport` · `dispatch-model-mismatch` | an earlier dispatch on this row was answered by a different model, so the row is refused until it is re-probed | a fitting lane from `eligible_lanes`; tell the operator the row; lifting it takes a newer probe (`omnilane resign --vendor VENDOR --full`) |
 | `target-transport` · `selector-pending-recheck` | this selector previously passed but is now retained without dispatch authority after an environment failure | inspect the bounded failure/reset hint; retry `omnilane resign --vendor VENDOR` when the cause clears |
 | `lane-disabled` · `lane-disabled` | the lane's whole chain is `off` (for example `arbitrate` by default); nothing is wrong with you or the transport | pick another lane that fits, or tell the operator the lane has to be enabled in `routing.local.yaml`; `omnilane resign` does not help |
 | `native-capability` · `native-inherit-unavailable` | your capability file does not allow the inherited worker; `reason` says why | fix the file (`omnilane native-context …`) or drop the CLI-only flag named in `reason` |
@@ -61,10 +62,22 @@ the affected evidence path and offers known-good backup restoration or explicit
 fresh probing into a new directory. Follow those recovery steps; do not edit
 digests or remove integrity fields, and preserve the existing signer approvals.
 
-Source channels allow re-probing only; they do not authorize dispatch. `resign --check`
+After a CLI update, runner change or probe-engine change from an approved
+source, `omnilane resign` re-pins the vendor without any model request. Its rows
+stay dispatchable as "pending dispatch confirmation" (`沿用自前一版工具、待派工確認`),
+which `resign --check` and `doctor` show and do not count as a failure. Each
+real dispatch reads the model the CLI reports: the requested model confirms the
+row, another model refuses it (`dispatch-model-mismatch`) and withholds that
+job's answer, missing model information leaves it pending. Do not ask the
+operator for a whole-vendor re-probe because a tool updated; that is
+`omnilane resign --vendor VENDOR --full`, an explicit operator choice.
+
+Source channels decide whether a changed executable may be carried or probed; they
+do not by themselves authorize dispatch. `resign --check`
 and `doctor` show executable kind, channels and observed team/identifier. Developer ID
 sources require Apple's chain, team, identifier family and resolved installation
 family. An independent adhoc channel permits new adhoc files at that location, but
-cannot prove who produced them. Each changed file still needs its own probes.
+cannot prove who produced them. Each changed file passes the source check again
+before it is carried.
 Invalid, unsigned macOS or unverifiable files always stop, including with
 `--approve`. Source failures are distinct from login failures.

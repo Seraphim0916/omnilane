@@ -179,7 +179,9 @@ if [[ -n "$THREAD_MODE" ]]; then
   ARGS+=(--verbose --output-format stream-json)
   ARGS+=("${THREAD_ARGS[@]}")
 else
-  ARGS+=(--output-format text)
+  # JSON keeps modelUsage, the probe's billed-model evidence; out.txt still gets
+  # only the answer text, exactly as --output-format text would print it.
+  ARGS+=(--output-format json)
 fi
 ARGS+=(-p -- "$(cat "$PROMPT_FILE")")
 
@@ -240,6 +242,11 @@ PY
     cat "${OUTPUT_FILE}.stderr.log" >&2
     cat "${OUTPUT_FILE}.stderr.log" > "${OUTPUT_FILE}.tmp"
   fi
+fi
+if [[ -z "$THREAD_MODE" && -f "${OUTPUT_FILE}.tmp" ]]; then
+  # A JSON object with a string result becomes that text plus the newline text
+  # mode prints; anything else (a crash message, no JSON) is kept byte for byte.
+  python3 "$OMNILANE_REPO/scripts/lib/claude_json_output.py" "${OUTPUT_FILE}.tmp" "${OUTPUT_FILE}.result.json" || true
 fi
 [[ -f "${OUTPUT_FILE}.tmp" ]] && mv "${OUTPUT_FILE}.tmp" "$OUTPUT_FILE"
 [[ -s "${OUTPUT_FILE}.stderr.log" ]] || rm "${OUTPUT_FILE}.stderr.log" 2>/dev/null || true

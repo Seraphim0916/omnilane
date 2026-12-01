@@ -25,6 +25,7 @@ import probe
 import probe_sweep
 import probe_failure
 import resign
+import tool_carry
 import selector_recheck
 import verification_status
 import transport_compat
@@ -88,7 +89,12 @@ class SelectorFixture:
             return (True, "offline smoke") if smoke is None else smoke
         output = io.StringIO()
         clock_context = patch.object(probe_failure, "datetime", wraps=datetime) if now else nullcontext()
-        with patch.object(probe_sweep, "sweep", self.sweep), \
+        # These cases exercise the whole-vendor re-probe machinery that a tool
+        # change used to trigger and `resign --full` still uses; with the carry
+        # disabled resign takes exactly that path. Default-carry tests opt in.
+        full_context = (patch.object(tool_carry, "reason", lambda *a: None)
+                        if not self.carry_updates else nullcontext())
+        with patch.object(probe_sweep, "sweep", self.sweep), full_context, \
                 patch.object(resign, "canary", return_value=(True, "fixture version")), \
                 patch.object(resign, "smoke", side_effect=checked_smoke), \
                 patch.object(sys.stdin, "isatty", return_value=interactive), \
@@ -364,12 +370,13 @@ kind = argv[argv.index("--output-format") + 1]
 with Path(FIXTURE_TRACE_PATH).open("a") as out:
     effort = argv[argv.index("--effort") + 1] if "--effort" in argv else "-"
     print(kind, model, effort, file=out)
-if kind == "json":
+# Probes and dispatches both ask for JSON now; a dispatch is the smoke sum.
+asked = re.search(r"What is ([0-9]+) plus ([0-9]+)", argv[-1])
+if kind == "json" and asked:
+    print(json.dumps({"result": str(int(asked.group(1)) + int(asked.group(2))), "modelUsage": {model: {}}}))
+elif kind == "json":
     observed = "other-fixture-model" if (model, effort) == FIXTURE_WRONG_SELECTOR else model
     print(json.dumps({"result": "CLAUDE_SELECTOR_OK", "modelUsage": {observed: {}}}))
-elif kind == "text":
-    a, b = re.search(r"What is ([0-9]+) plus ([0-9]+)", argv[-1]).groups()
-    print(int(a) + int(b))
 else:
     sys.exit(97)
 """.replace("FIXTURE_TRACE_PATH", repr(str(trace))).replace("FIXTURE_WRONG_SELECTOR", repr(wrong_selector)))
@@ -395,8 +402,13 @@ else:
         self.assertTrue(data["installed"])
         self.assertTrue(data["smoke"]["claude"]["ok"])
         self.assertEqual(trace.read_text().splitlines(), [
-            kind + " " + self.entry["model"] + " " + self.entry["effort"] for kind in ("json", "text")])
+            kind + " " + self.entry["model"] + " " + self.entry["effort"] for kind in ("json", "json")])
         self.assertFalse(network_attempts.exists())
+        # The smoke dispatch went through dispatch.sh and confirmed its row's model.
+        ledger = [json.loads(line) for line in
+                  (self.home / "dispatch-confirmation" / "ledger.jsonl").read_text().splitlines()]
+        self.assertEqual([(r["status"], r["requested_model"], r["evidence_tier"]) for r in ledger],
+                         [("match", self.entry["model"], "billed-model")])
 
     def install_historical_overlay(self, env):
         self.descriptor(self.sweep_root, self.entry["name"], "pass")
@@ -437,7 +449,7 @@ build_overlay.main(["--root", sys.argv[2]])
         self.assertEqual(result["verified"]["after"]["claude"], 36)
         self.assertTrue(result["smoke"]["claude"]["ok"])
         self.assertEqual(self.overlay()["snapshot_id"], build_overlay.REGISTRY["snapshot"]["id"])
-        self.assertEqual([line.split()[0] for line in trace.read_text().splitlines()], ["text"])
+        self.assertEqual([line.split()[0] for line in trace.read_text().splitlines()], ["json"])
         self.assertFalse(network_attempts.exists())
 
     def test_executable_installs_new_verified_rows_and_records_wrong_model(self):
@@ -471,7 +483,7 @@ build_overlay.main(["--root", sys.argv[2]])
                 calls = trace.read_text().splitlines()[len(before_trace):]
                 self.assertEqual(len(calls), budget["planned_real_requests"])
                 self.assertLessEqual(len(calls), budget["max_real_requests"])
-                self.assertCountEqual([line.split()[0] for line in calls], ["json"] * 5 + ["text"] if expected_requests else [])
+                self.assertCountEqual([line.split()[0] for line in calls], ["json"] * 6 if expected_requests else [])
                 mappings = {m["config_id"] for m in self.overlay()["mappings"] if m["identity"]["vendor"] == "claude"}
                 self.assertEqual(len(mappings), 35)
                 self.assertNotIn(failed["config_id"], mappings)
@@ -527,6 +539,26 @@ class SelectorResignTests(SelectorFixture, unittest.TestCase):
         self.assertEqual(self.run_case("--check", all_vendors=True), resign.EXIT_DRIFT, self.lines)
         for vendor, count in counts.items():
             self.assertEqual(self.summary["vendors"][vendor]["engine_reprobe_count"], count)
+
+    def test_default_engine_change_carries_saved_proofs_and_probes_only_new_rows(self):
+        # The new engine already re-judged every saved raw proof when the overlay
+        # loaded; only rows that never had a proof cost a request.
+        self.carry_updates = True
+        overlay = self.engine_changed_overlay()
+        report = resign.detect(overlay, resign.current_anchors())
+        carried = {v: set(report[v]["engine_reprobe_ids"]) for v in resign.VENDORS}
+        never = {cid for v in resign.VENDORS for cid in set(report[v]["unprobed"]) - carried[v]}
+        self.live.write_text(json.dumps(overlay))
+        self.assertEqual(self.run_case("--check", all_vendors=True), resign.EXIT_DRIFT, self.lines)
+        for vendor in resign.VENDORS:
+            self.assertNotIn("engine_reprobe_count", self.summary["vendors"][vendor])
+        self.assertEqual(self.overlay(), overlay)
+        self.run_case(all_vendors=True)
+        self.assertCountEqual(set(self.calls), never)
+        pending = self.overlay()["dispatch_confirmation"]
+        for vendor in resign.VENDORS:
+            self.assertIn("engine-changed", pending[vendor]["reason"])
+            self.assertEqual(set(pending[vendor]["config_ids"]) & carried[vendor], carried[vendor])
 
     def test_no_flag_engine_change_reprobes_and_installs_fixture_overlay(self):
         overlay = self.engine_changed_overlay()

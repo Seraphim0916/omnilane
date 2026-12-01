@@ -60,6 +60,9 @@ AGY_APP_DATA_REL="$(python3 "$AGY_PREPARE" \
   exit 2
 }
 APP_DATA_ARGS=("--app_data_dir=$AGY_APP_DATA_REL")
+# Record where this run's cli.log goes so dispatch can read the resolved model
+# without re-deriving the hash; the file's mtime bounds which logs count.
+(umask 077; printf '%s\n' "$AGY_APP_ROOT" > "${OUTPUT_FILE}.agy-app-root") || true
 AGY_WORK_ENV=()
 if [[ "$MODE" == "work" ]]; then
   agy_cleanup_workspace_policy() {

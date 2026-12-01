@@ -127,7 +127,10 @@ class RetryFixture:
             setattr(self.args, key, value)
         self.lines = []
         self.smoke = smoke or Mock(return_value=(True, "offline smoke"))
+        # Updates here exercise the re-probe machinery `resign --full` uses, so
+        # the default zero-request carry is disabled for this fixture.
         with patch.object(probe_sweep.probe_module, "probe", self.prober), \
+                patch.object(resign.tool_carry, "reason", lambda *a: None), \
                 patch.object(resign, "canary", return_value=(True, "offline version")), \
                 patch.object(resign, "smoke", self.smoke), \
                 patch.object(sys.stdin, "isatty", return_value=interactive), patch("builtins.print"):

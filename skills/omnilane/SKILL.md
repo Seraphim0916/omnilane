@@ -256,6 +256,13 @@ sources, refuses locally adhoc-signed samples and publishes trust only with
 successful verified setup. Existing trust is not overwritten, and upgrades do not
 silently trust scripts or non-macOS binaries.
 
+A vendor CLI update, runner change or probe-engine change does **not** need a
+re-probe: `omnilane resign` (or the daily job) re-pins an approved source at zero
+model requests, and real dispatches confirm each row from the model the CLI
+reports ("pending dispatch confirmation" in `resign --check` and `doctor` is not
+a failure). Do not propose `omnilane resign --vendor VENDOR --full` (a whole-vendor
+re-probe) unless the operator asks for fresh proofs.
+
 After two failed attempts at a task, reassess the scope; an upward move needs the human. On vendor quota exhaustion (429, "stream disconnected", usage limit) send mid-tier coding through `coding-overflow`; never silently downgrade `hardest-coding` — wait or escalate.
 
 ## Step 5 — Collect, verify, close

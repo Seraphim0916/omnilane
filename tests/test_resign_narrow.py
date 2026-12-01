@@ -74,7 +74,8 @@ class NarrowResignTests(RetryFixture, unittest.TestCase):
 
         def smoke(vendor, overlay, path):
             self.assertNotEqual(path, self.live)
-            self.assertEqual(self.live.read_bytes(), before)
+            if not self.carry_updates:  # A carry re-pins live before any probe.
+                self.assertEqual(self.live.read_bytes(), before)
             self.smokes.append(vendor)
             if during_smoke:
                 during_smoke()
@@ -89,6 +90,8 @@ class NarrowResignTests(RetryFixture, unittest.TestCase):
         with patch.object(probe_sweep.probe_module, "probe", probe), \
                 patch.object(resign, "canary", side_effect=lambda cli: (True, self.version)), \
                 patch.object(resign, "smoke", side_effect=smoke), \
+                patch.object(resign.tool_carry, "reason",
+                             resign.tool_carry.reason if self.carry_updates else lambda *a: None), \
                 patch.object(sys.stdin, "isatty", return_value=False):
             check = "--check" in flags
             code, self.summary, self.log = run(command if check else [*command, "--check"])
@@ -470,6 +473,24 @@ class NarrowResignTests(RetryFixture, unittest.TestCase):
         self.assertCountEqual(self.status["resumed_config_ids"], self.all_rows - {cid})
         self.assertEqual(self.invoke(), resign.EXIT_OK, self.log)
         self.assertEqual((self.calls, self.smokes), ([cid], ["claude"]))
+
+    def test_default_carry_with_a_snapshot_move_probes_only_the_changed_contracts(self):
+        # PR 230 narrowing still holds when a CLI update arrives with a snapshot
+        # move: the update is carried at zero requests and only rows whose request
+        # contract changed are probed, never the whole vendor.
+        self.carry_updates = True
+        self.changed_contracts()
+        self.version = "2.0.0 (Claude Code)"
+        self.update("claude")
+        self.assertEqual(self.invoke("--check"), resign.EXIT_DRIFT, self.log)
+        self.assertNotEqual(set(self.status["probe_config_ids"]), self.all_rows)
+        self.assertLessEqual(set(self.status["probe_config_ids"]), self.mythos)
+        self.assertIn("would re-pin", self.log)
+        self.assertEqual(self.invoke(), resign.EXIT_OK, self.log)
+        self.assertLessEqual(set(self.calls), self.mythos)
+        pins = [e["path"] for e in json.loads(self.live.read_text())["evidence"]
+                if e.get("vendor") == "claude" and not e["path"].endswith(".sh")]
+        self.assertEqual(pins, [str(self.bins["claude"])])
 
     def test_engine_or_runner_change_disables_reuse(self):
         self.interrupt_batch()

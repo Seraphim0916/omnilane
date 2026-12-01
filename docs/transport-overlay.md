@@ -123,10 +123,60 @@ run for a day.
 
 The overlay names its source score snapshot. Unchanged request-selector proofs carry
 over automatically to an approved new snapshot; a score or date change alone requires
-no re-signing, login or network call. Only new or changed request contracts and changed
-executables need probing, using `omnilane resign --vendor VENDOR`. Doctor reports how
+no re-signing, login or network call. Only new or changed request contracts need
+probing, using `omnilane resign --vendor VENDOR`; changed executables are carried
+(see "After a tool change"). Doctor reports how
 many rows carried over and how many are new and unprobed. Unknown source snapshots,
 expired evidence and changed contracts still fail their existing checks.
+
+## After a tool change: carry, then confirm on dispatch
+
+A tool change no longer costs a probe sweep. When a vendor CLI changes version,
+path or bytes, a runner script changes, or the probe engine changes while every
+saved raw proof still passes the new engine's judgment, `omnilane resign` (the
+daily job included) checks the source as before and then **re-pins the new
+executable in place without sending a model request**. The vendor's verified
+rows keep dispatching and are listed under `dispatch_confirmation` as "carried
+from the previous tool, pending dispatch confirmation" (`沿用自前一版工具、待派工確認`).
+`resign`, `resign --daily`, `resign --check` and `doctor` all show that state;
+none of them treats it as a failure. `resign --check` reports such a vendor as
+drift with a zero-request plan ("would re-pin … 0 real requests").
+
+Every real dispatch then reads the model the CLI reports for that job, with the
+probe's own evidence:
+
+| Vendor | Evidence read after a dispatch | Tier |
+|---|---|---|
+| Claude | `modelUsage` from the single-shot JSON (`out.txt.result.json`) or a thread/live `result` event | billed-model |
+| Codex | the rollout of the job's thread (work mode; advise runs `--ephemeral` and keeps none) | client-echo |
+| Gemini (agy) | `Resolving model …` in the `cli.log` under the app root the runner records in `out.txt.agy-app-root` | client-echo |
+| Grok | none: plain output names no model, so Grok rows stay pending | — |
+
+- The requested model is present: the job counts as confirmation for that row
+  under the new pin (`$OMNILANE_HOME/dispatch-confirmation/ledger.jsonl`). Other
+  billed models (helper calls) are recorded; one the AA registry scores above
+  the requested model withholds that job's answer without failing the row.
+- Another model answered: the row is refused from then on
+  (`dispatch-model-mismatch`, one file per row under
+  `dispatch-confirmation/mismatch/`), the job fails and its answer is moved to
+  `out.txt.withheld`; `out.txt` carries the reason. Only a probe newer than the
+  mismatch lifts the refusal: `omnilane resign --vendor VENDOR --full` (the row
+  still holds a mapping, so the single-row `--reprobe-selector` path does not apply).
+- No model information (missing field, unreadable log): never a confirmation;
+  the row stays pending and a pending row's job leaves `model-confirmation.txt`.
+- Provider errors, quota, timeouts and other non-zero exits are not judged.
+
+A damaged ledger line is ignored, so a row falls back to pending; an unreadable
+mismatch file still refuses its row. Dispatch never writes the host overlay.
+
+Still costs requests: rows never probed, expired or damaged evidence, changed
+request contracts, environment-failed rows, and `--full`. A changed signer or
+install source still needs the operator exactly as before; once approved, the
+change is carried the same way.
+
+**Manual whole-vendor re-verification**: `omnilane resign --vendor VENDOR --full`
+re-probes every configuration of that vendor (the old behavior after an update),
+including the staged smoke dispatch. `--check --json` previews its budget.
 
 ## Re-signing with `omnilane resign`
 
@@ -172,14 +222,15 @@ at all, the run updates these marks in place and rebuilds nothing.
 an operator (or a daily job in the operator's GUI session) runs when doctor
 reports a stale or moved vendor. `omnilane resign --check` only reports. It
 also detects a probe-engine contract change recorded in the release-pinned
-compatibility archive. In that case doctor and `resign --check --json` name the
-affected vendors and mapping counts; the saved proofs are not reusable, so a
-no-flag `omnilane resign` re-probes them. Runtime dispatch remains refused until
-fresh evidence is installed. The existing signer gate still applies: when the
+compatibility archive. The new engine re-judges every saved raw proof whenever
+the overlay loads; when they all still pass, a no-flag `omnilane resign` carries
+the rows at zero requests (see "After a tool change"). Runtime dispatch remains
+refused until that re-pin is installed. The existing signer gate still applies: when the
 CLI source or signer is not already trusted, `--approve VENDOR` is an explicit
 operator step and must not be supplied by an unattended caller. For executable
-drift, it re-probes unattended only when the executable still carries the signer
-the live overlay recorded and still sits in the same install location; then it
+drift it carries the vendor unattended (no probe, no smoke) only when the
+executable still carries the signer the live overlay recorded and still sits in
+the same install location. With `--full` it instead
 builds into a staging root, loads the staged overlay, backs up the live file and
 runs one real dispatch for each vendor with verified work. After the required
 checks pass it atomically publishes the candidate. A failed dispatch leaves the
@@ -195,7 +246,7 @@ looking. `--record-signers` is the operator adopting the signers of the
 executables an older overlay already pins. An operator who re-signs a vendor's
 executable adhoc on purpose (a local post-update patch step, for instance) runs
 `omnilane resign --trust-adhoc VENDOR` once; from then on an adhoc update of that
-vendor **in the same install directory** is re-probed unattended like a
+vendor **in the same install directory** is carried unattended like a
 same-signer one, while an unsigned executable, an adhoc one in another
 directory, or a different vendor still stops at exit 20. The trust is recorded
 on the vendor's overlay entry (`operator_trust`), survives later re-signs, and
@@ -226,7 +277,8 @@ under `locally_reverified_config_ids`, unchanged proofs under `carried_config_id
 and fresh requests under `probe_config_ids`. For example, five revised explanations
 on an otherwise unchanged 36-selector vendor need zero probes and one smoke.
 Five changed request contracts need five probes and one smoke. A different CLI
-path, executable, version, signer or runner precludes this shortcut. Existing
+path, executable, version or runner is first carried at zero requests, and a
+changed signer still needs the operator; checkpoint reuse never spans executables. Existing
 source approval and dispatch policy still apply.
 
 If a previously verified selector now conclusively fails during migration, the
@@ -247,7 +299,11 @@ pass before publication. Ordinary per-selector maintenance can still report exit
 
 ### Re-sign one vendor at a time after a probe-engine change
 
-A change to the probe engine invalidates the affected selectors across vendors.
+Usually nothing is needed: a no-flag `omnilane resign` carries rows whose saved
+proofs the new engine still accepts. The steps below apply when an operator wants
+fresh proofs anyway (`--full`) or when the new engine rejects saved proofs, in
+which case the overlay does not load until those rows are re-probed.
+A change to the probe engine can invalidate the affected selectors across vendors.
 A CLI-only update to one vendor preserves other vendors' current proofs.
 Run these steps separately on each host, from its signed-in desktop session.
 
@@ -255,7 +311,7 @@ Run these steps separately on each host, from its signed-in desktop session.
    conclusive failures. From the repository root, count its planned selectors
    with `python3 scripts/lib/probe_sweep.py --plan --root . --vendor VENDOR | wc -l`.
    Choose the vendor whose lanes you need first.
-2. For each affected vendor, run `omnilane resign --vendor VENDOR` and check
+2. For each affected vendor, run `omnilane resign --vendor VENDOR --full` and check
    the result before continuing. Expect an `installed` line naming the backup
    and a `smoke passed` line for a vendor with verified selectors. Run
    `omnilane doctor` and `omnilane resign --check --json`. If the only gaps

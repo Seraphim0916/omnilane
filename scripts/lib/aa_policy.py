@@ -347,6 +347,10 @@ def _validate_transport_overlay(registry: dict[str, Any], overlay: dict[str, Any
     audit = []
     unverified = {}
     engine_changed = {}
+    # A dispatch that answered with another model refuses its row until a newer
+    # probe; an unreadable record refuses too (dispatch_confirmation.py).
+    import dispatch_confirmation
+    dispatch_failures = dispatch_confirmation.mismatches()
     archived_snapshots = None
     seen = set()
     tiers: dict[str, str] = {}
@@ -412,6 +416,9 @@ def _validate_transport_overlay(registry: dict[str, Any], overlay: dict[str, Any
         mapping_expired = compat.expired(mapping.get("expires_at"))
         if cid in invalidated:
             unverified[cid] = "evidence-invalidated"
+            continue
+        if dispatch_confirmation.refused(cid, mapping.get("verified_at"), dispatch_failures):
+            unverified[cid] = "dispatch-model-mismatch"
             continue
         if cid in engine_changed:
             unverified[cid] = "engine-contract-changed"
