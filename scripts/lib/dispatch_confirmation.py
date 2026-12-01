@@ -143,9 +143,17 @@ def _row(job_dir: Path, vendor: str, model: str, effort: str):
     except (OSError, ValueError):
         return None, None, False
     wanted = None if effort in ("", "-") else effort
-    rows = [m for m in overlay.get("mappings", []) if isinstance(m, dict)
-            and m.get("identity", {}).get("vendor") == vendor and m.get("runtime_model") == model
-            and (vendor == "gemini" or m.get("runtime_effort") == wanted)]
+    mapped = [m for m in overlay.get("mappings", []) if isinstance(m, dict)
+              and m.get("identity", {}).get("vendor") == vendor and m.get("runtime_model") == model]
+    try:
+        target = json.loads((job_dir / "aa-decision.json").read_text()).get("target_config_id")
+    except (OSError, ValueError, AttributeError):
+        target = None
+    # The gate's own row first; then model and effort; then a model mapped by one row
+    # only (an operator dispatch may pass an effort the row's selector does not use).
+    rows = [m for m in mapped if m.get("config_id") == target] if target else []
+    rows = rows or [m for m in mapped if vendor == "gemini" or m.get("runtime_effort") == wanted]
+    rows = rows if len(rows) == 1 else (mapped if len(mapped) == 1 else rows)
     pin = next((e.get("sha256") for e in overlay.get("evidence", [])
                 if e.get("vendor") == vendor and Path(str(e.get("path"))).name
                 and not str(e.get("path")).endswith(".sh")), None)

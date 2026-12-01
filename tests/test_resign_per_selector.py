@@ -359,7 +359,7 @@ class ExplicitSelectorReprobeTests(SelectorFixture, unittest.TestCase):
             path.chmod(0o755)
         trace = self.base / "provider-invocations"
         self.bins["claude"].write_text("""#!/usr/bin/env python3
-import json, re, sys
+import json, os, re, sys
 from pathlib import Path
 argv = sys.argv[1:]
 if argv == ["--version"]:
@@ -373,7 +373,8 @@ with Path(FIXTURE_TRACE_PATH).open("a") as out:
 # Probes and dispatches both ask for JSON now; a dispatch is the smoke sum.
 asked = re.search(r"What is ([0-9]+) plus ([0-9]+)", argv[-1])
 if kind == "json" and asked:
-    print(json.dumps({"result": str(int(asked.group(1)) + int(asked.group(2))), "modelUsage": {model: {}}}))
+    billed = os.environ.get("FIXTURE_DISPATCH_MODEL") or model
+    print(json.dumps({"result": str(int(asked.group(1)) + int(asked.group(2))), "modelUsage": {billed: {}}}))
 elif kind == "json":
     observed = "other-fixture-model" if (model, effort) == FIXTURE_WRONG_SELECTOR else model
     print(json.dumps({"result": "CLAUDE_SELECTOR_OK", "modelUsage": {observed: {}}}))
@@ -409,6 +410,46 @@ else:
                   (self.home / "dispatch-confirmation" / "ledger.jsonl").read_text().splitlines()]
         self.assertEqual([(r["status"], r["requested_model"], r["evidence_tier"]) for r in ledger],
                          [("match", self.entry["model"], "billed-model")])
+
+    def test_a_dispatch_answered_by_another_model_is_withheld_and_refuses_the_row(self):
+        env, network_attempts, trace = self.offline_dispatch_environment()
+        build = subprocess.run([sys.executable, str(ROOT / "scripts/lib/build_overlay.py"),
+                                "--root", str(self.sweep_root)], env=env, capture_output=True, text=True, timeout=20)
+        self.assertEqual(build.returncode, 0, build.stderr)
+        self.live.write_bytes((self.sweep_root / self.live.name).read_bytes())
+        mapping = next(m for m in self.overlay()["mappings"] if m["identity"]["vendor"] == "claude"
+                       and m["runtime_effort"] and m["config_id"] != self.cid)
+        command = ["bash", str(ROOT / "scripts/dispatch.sh"), "--target-config", mapping["config_id"],
+                   "--transport-overlay", str(self.live), "--timeout", "30",
+                   "--vendor", "claude", "--model", mapping["runtime_model"], "--effort", mapping["runtime_effort"],
+                   "consult", "What is 2 plus 3? Answer with the number only."]
+        first = subprocess.run(command, env=dict(env, FIXTURE_DISPATCH_MODEL="other-fixture-model"),
+                               cwd=self.base, capture_output=True, text=True, timeout=60)
+        self.assertNotEqual(first.returncode, 0, first.stderr)
+        job = max((self.home / "jobs").iterdir(), key=lambda p: p.name)
+        self.assertEqual((job / "exit").read_text().strip(), "1")
+        self.assertEqual((job / "out.txt.withheld").read_text(), "5\n")
+        self.assertIn("answered as other-fixture-model", (job / "out.txt").read_text())
+        self.assertNotIn("5\n", (job / "out.txt").read_text())
+        # Writer and gate resolve the same OMNILANE_HOME.
+        import dispatch_confirmation
+        with patch.dict(os.environ, {"OMNILANE_HOME": str(self.home)}):
+            self.assertIn(mapping["config_id"], dispatch_confirmation.mismatches())
+            os.environ["OMNILANE_AA_TRANSPORT_OVERLAY"] = str(self.live)
+            os.environ.pop("OMNILANE_AA_OVERLAY_SHA256", None)
+            registry, digest = aa_policy.load_registry(ROOT / "config/aa-model-policy.json")
+            caller = max(registry["scored_configs"], key=lambda r: r["score"])
+            refusal = aa_policy.decide(registry, digest, vendor="claude", model=mapping["runtime_model"],
+                                       effort=mapping["runtime_effort"],
+                                       caller={"caller": aa_policy._row_identity(caller), "inherited_ceiling": 100},
+                                       caller_sha256="offline")
+        self.assertFalse(refusal["allowed"])
+        self.assertEqual(refusal["dispatch_mismatch_config_ids"], [mapping["config_id"]])
+        self.assertEqual(refusal["next_command"], "omnilane resign --vendor claude --full")
+        second = subprocess.run(command, env=env, cwd=self.base, capture_output=True, text=True, timeout=60)
+        self.assertNotEqual(second.returncode, 0)
+        self.assertEqual(len(trace.read_text().splitlines()), 1, "the refused row must not reach the CLI")
+        self.assertFalse(network_attempts.exists())
 
     def install_historical_overlay(self, env):
         self.descriptor(self.sweep_root, self.entry["name"], "pass")

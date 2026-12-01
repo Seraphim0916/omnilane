@@ -725,6 +725,16 @@ def _transport_refusal(base: dict[str, Any], registry: dict[str, Any], vendor: s
         reason = f"{count} row(s) invalidated by missing or changed probe evidence for {vendor}"
         base.update(reason=reason, message=reason, invalidated_config_ids=affected,
                     next_command=f"omnilane resign --vendor {vendor}")
+    unverified = registry.get("_transport_unverified", {})
+    mismatched = sorted(cid for cid in detail.get("candidate_config_ids", [])
+                        if unverified.get(cid) == "dispatch-model-mismatch")
+    if mismatched:
+        # Only a newer probe lifts this; an ordinary resign would carry it unchanged.
+        reason = (f"a dispatch on {', '.join(mismatched)} was answered by a different model; "
+                  "the row is refused until it is re-probed")
+        base.update(reason=reason, message=reason, dispatch_mismatch_config_ids=mismatched,
+                    message_zh_tw=f"{'、'.join(mismatched)} 先前派工回報的是別的模型，重新探測前停用。",
+                    next_command=f"omnilane resign --vendor {vendor} --full")
     return base
 
 

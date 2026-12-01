@@ -887,10 +887,24 @@ class ResignTests(unittest.TestCase):
         self.assertEqual(resign.verified(self.live)["grok"], len(rows))
         self.assertEqual(len(list(self.home.glob("transport-contracts.local.json.before-carry-*"))), 1)
         self.assertTrue(any("待派工確認" in line for line in self.lines), self.lines)
+        self.assertFalse(any(". Next: " in line for line in self.lines), self.lines)
         # The next run has nothing to do and still shows the state, not as a failure.
         self.assertEqual(self.run_resign(), resign.EXIT_OK, self.lines)
         self.assertEqual(self.sweeps, [])
         self.assertTrue(any("pending dispatch confirmation" in line for line in self.lines), self.lines)
+        self.assertFalse(any(". Next: " in line for line in self.lines), self.lines)
+
+    def test_a_daily_carry_leaves_nothing_pending_for_doctor(self):
+        import verification_status
+        self.carry_updates = True
+        self.update("claude")
+        self.assertEqual(self.run_resign(_argv=["--daily"]), resign.EXIT_OK, self.printed)
+        self.assertEqual(self.sweeps, [])
+        self.assertEqual(verification_status.pending_summary(), "")
+        overlay = json.loads(self.live.read_text())
+        import dispatch_confirmation
+        line = " ".join(dispatch_confirmation.describe(dispatch_confirmation.status(overlay)))
+        self.assertIn("carried from the previous tool", line)
 
     def test_check_predicts_a_carry_at_zero_requests_and_writes_nothing(self):
         self.carry_updates = True
