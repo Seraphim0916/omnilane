@@ -18,6 +18,8 @@ RAW_JSON left by an earlier attempt is removed so it never describes a
 different answer than out.txt; the runner also removes it before each attempt,
 so a crash here leaves none.
 """
+from __future__ import annotations
+
 import json
 import os
 import sys
