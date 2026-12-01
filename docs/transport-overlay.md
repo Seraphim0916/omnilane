@@ -168,10 +168,12 @@ probe's own evidence:
   (a Grok `{"type": "error", …}` object included).
 
 Claude and Grok single-shot runs ask the CLI for JSON and write only its answer
-text to `out.txt`, byte for byte what text/plain output printed: Claude's
-`result` plus one newline; Grok's `text` plus the one newline plain output ends a
-completed run with, or the partial `text` with no newline when the run failed.
-Anything that is not such an object reaches `out.txt` unchanged.
+text to `out.txt`. For a completed run that is byte for byte what text/plain
+output printed: Claude's `result` plus one newline; Grok's `text` plus the one
+newline plain output ends a completed run with. A failed Grok run writes the
+partial `text` its error object carries, with no newline, which Grok's headless
+documentation describes as the reply plain output had printed so far. Anything
+that is not such an object reaches `out.txt` unchanged.
 
 A damaged ledger line is ignored, so a row falls back to pending; an unreadable
 mismatch file still refuses its row. Dispatch never writes the host overlay.

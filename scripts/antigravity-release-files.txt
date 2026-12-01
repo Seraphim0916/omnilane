@@ -51,15 +51,18 @@ scripts/lib/build_overlay.py
 scripts/lib/call-timeout.pl
 scripts/lib/caller_identity.py
 scripts/lib/cancel_output.py
+scripts/lib/claude_json_output.py
 scripts/lib/cli_provenance.py
 scripts/lib/codex_resume.py
 scripts/lib/codex_worker_setup.py
 scripts/lib/common.sh
+scripts/lib/dispatch_confirmation.py
 scripts/lib/evidence_integrity.py
 scripts/lib/goal-loop.sh
 scripts/lib/goal_budget.py
 scripts/lib/goal_dispatch.py
 scripts/lib/grok-work.sh
+scripts/lib/grok_json_output.py
 scripts/lib/host_context.py
 scripts/lib/i18n.sh
 scripts/lib/job-timeout.pl
@@ -87,6 +90,7 @@ scripts/lib/resign_plan.py
 scripts/lib/resign_init.py
 scripts/lib/selector_recheck.py
 scripts/lib/self_exec.py
+scripts/lib/tool_carry.py
 scripts/lib/transport_compat.py
 scripts/lib/verification_status.py
 scripts/provider-probe.sh
