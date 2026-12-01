@@ -910,9 +910,13 @@ unverified; the others work.
 
 The overlay pins each CLI executable by hash, and **the CLIs update themselves**,
 often weekly. After an update that vendor's lanes are refused until the overlay
-is re-signed. `omnilane resign` does the whole job: finds what changed, re-probes
-only that vendor, checks the result, swaps it in, sends one real dispatch to
-confirm, and restores the old file if that fails. A source channel only permits probing; it never authorizes dispatch by itself.
+is re-signed. Run `omnilane resign --check --json` first to see how many provider
+requests the next run plans for each vendor. A changed executable requires a vendor
+sweep. An approved registry update can carry valid proofs forward, including
+locally rechecked responses for revised score explanations. A new request or effort
+needs its own probe. `omnilane resign` checks a real dispatch against the staged
+overlay before publishing it. After an interrupted migration, eligible passing
+proofs can be reused for up to 20 hours. [Request counts and retry rules](docs/transport-overlay.md#request-budget-and-resumption)
 
 `--init` already records first-trust signers; only older overlays need the separate human-operator `omnilane resign --record-signers` step. Existing team records imply a Developer ID channel, now requiring Apple's certificate chain as well as the team, product identifier and resolved installation location. An old adhoc record without explicit operator trust grants no channel.
 
@@ -959,7 +963,7 @@ What `omnilane resign` exits with:
 | 0 | nothing had changed, or everything that changed was re-signed | nothing |
 | 10 | `--check` only: something changed | run `omnilane resign` |
 | 20 | source review, login or verification needs attention | follow the source-specific or login-specific message; approval cannot waive invalid, unsigned or unverifiable signatures |
-| 30 | the re-signed overlay failed its real dispatch and the previous one was restored | nothing is broken; read the log |
+| 30 | candidate validation or dispatch failed, or the live file changed during verification | inspect the report and any concurrent change before retrying |
 | 2 | no overlay is configured | do Step 2 |
 | 40 (`EXIT_HOST_CONFIG`) | dispatch's host configuration could not load, or the configured overlay is unreadable or invalid JSON; nothing read/staged/written after a shell failure | fix the path/error on stderr; daily-job owners decide notification policy |
 | 50 (`EXIT_BUSY`) | another `omnilane resign` is already running on this host; nothing read or written | let it finish, then run this one |

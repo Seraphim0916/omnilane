@@ -12,6 +12,7 @@ import sys
 import unittest
 from contextlib import nullcontext, redirect_stdout
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 from shutil import which as system_which
 from unittest.mock import patch
 
@@ -140,7 +141,7 @@ class ExplicitSelectorReprobeTests(SelectorFixture, unittest.TestCase):
         self.build(self.sweep_root)
         self.live.write_bytes((self.sweep_root / "transport-contracts.local.json").read_bytes())
 
-    def invoke(self, cid=None, vendor="claude"):
+    def invoke(self, cid=None, vendor="claude", *, check=False):
         def probe_stub(name, argv, *, root, **kwargs):
             self.calls.append((name, argv))
             if self.on_probe:
@@ -150,9 +151,10 @@ class ExplicitSelectorReprobeTests(SelectorFixture, unittest.TestCase):
 
         def smoke_stub(vendor, overlay, path, *, config_id):
             self.smoke_calls.append((config_id, path))
-            self.assertEqual(path, self.live)
-            self.assertEqual(overlay, self.overlay())
-            backup, = path.parent.glob(path.name + ".before-*")
+            self.assertNotEqual(path, self.live)
+            self.assertEqual(overlay, json.loads(path.read_bytes()))
+            self.assertEqual(self.live.read_bytes(), self.before)
+            backup, = self.live.parent.glob(self.live.name + ".before-*")
             self.assertEqual(backup.read_bytes(), self.before)
             return self.on_smoke() if self.on_smoke else (True, "offline dispatch")
 
@@ -161,7 +163,8 @@ class ExplicitSelectorReprobeTests(SelectorFixture, unittest.TestCase):
                 patch.object(resign, "smoke", side_effect=smoke_stub), \
                 patch.object(sys.stdin, "isatty", return_value=False), \
                 patch("sys.stderr", io.StringIO()) as err, redirect_stdout(io.StringIO()) as out:
-            rc = resign.main(["--vendor", vendor, "--reprobe-selector", cid or self.cid, "--json"])
+            flags = ["--vendor", vendor, "--reprobe-selector", cid or self.cid, "--json"]
+            rc = resign.main(flags + (["--check"] if check else []))
         self.output = err.getvalue()
         self.report = json.loads(out.getvalue()) if out.getvalue() else {}
         return rc
@@ -170,7 +173,7 @@ class ExplicitSelectorReprobeTests(SelectorFixture, unittest.TestCase):
         self.assertEqual(self.invoke(), 0, self.output)
         self.assertEqual([c[0] for c in self.calls], [self.entry["name"]])
         self.assertEqual(self.calls[0][1], probe_sweep.command("claude", self.entry["model"], self.entry["effort"]))
-        self.assertEqual(self.smoke_calls, [(self.cid, self.live)])
+        self.assertEqual(self.smoke_calls, [(self.cid, Path(self.report["sweep_root"]) / self.live.name)])
         before, after = json.loads(self.before), self.overlay()
         for key in ("mappings", "unproven"):
             siblings = lambda obj: [r for r in obj[key] if r["config_id"] != self.cid]
@@ -179,6 +182,16 @@ class ExplicitSelectorReprobeTests(SelectorFixture, unittest.TestCase):
         self.assertFalse(any(u["config_id"] == self.cid for u in after["unproven"]))
         counts = self.report["verified"]
         self.assertEqual(counts["after"], dict(counts["before"], claude=counts["before"]["claude"] + 1))
+
+    def test_read_only_preview_prices_probe_dispatch_and_possible_retry(self):
+        original_dirs = sorted(self.home.rglob("*"))
+        self.assertEqual(self.invoke(check=True), resign.EXIT_DRIFT, self.output)
+        budget = self.report["vendors"]["claude"]
+        self.assertEqual((budget["planned_probe_requests"], budget["planned_smoke_requests"],
+                          budget["planned_real_requests"], budget["max_real_requests"]), (1, 1, 2, 3))
+        self.assertEqual((self.calls, self.smoke_calls), ([], []))
+        self.assertEqual(sorted(self.home.rglob("*")), original_dirs)
+        self.assertEqual(self.live.read_bytes(), self.before)
 
     def test_claude_repeat_only_on_wrong_answer_and_retains_first_attempt(self):
         self.answers = ["fail", "pass"]
@@ -314,10 +327,10 @@ class ExplicitSelectorReprobeTests(SelectorFixture, unittest.TestCase):
         self.assertEqual(self.live.read_bytes(), other)
         self.assertEqual(self.smoke_calls, [])
 
-    def test_failed_dispatch_restores_exact_original_bytes(self):
+    def test_failed_staged_dispatch_leaves_exact_original_bytes(self):
         self.on_smoke = lambda: (False, "offline failure")
         self.assertEqual(self.invoke(), resign.EXIT_ROLLED_BACK)
-        self.assertEqual(self.smoke_calls, [(self.cid, self.live)])
+        self.assertEqual(self.smoke_calls, [(self.cid, Path(self.report["sweep_root"]) / self.live.name)])
         self.assertEqual(self.live.read_bytes(), self.before)
 
     def test_third_party_edit_during_smoke_survives_failure(self):
@@ -329,7 +342,7 @@ class ExplicitSelectorReprobeTests(SelectorFixture, unittest.TestCase):
         self.assertEqual(self.invoke(), resign.EXIT_ROLLED_BACK)
         self.assertEqual(self.live.read_bytes(), other)
 
-    def test_shell_entry_to_runner_uses_only_local_fixture_programs(self):
+    def offline_dispatch_environment(self):
         with patch("shutil.which", system_which):
             env, network_attempts = offline_env.isolated_environment(self.base / "shell", os.environ["PATH"])
         env.update(OMNILANE_HOME=str(self.home), OMNILANE_AA_TRANSPORT_OVERLAY=str(self.live))
@@ -344,12 +357,13 @@ import json, re, sys
 from pathlib import Path
 argv = sys.argv[1:]
 if argv == ["--version"]:
-    print("Claude fixture 1.0.0")
+    print("1.0.0 (Claude Code)")
     sys.exit(0)
 model = argv[argv.index("--model") + 1]
 kind = argv[argv.index("--output-format") + 1]
 with Path(FIXTURE_TRACE_PATH).open("a") as out:
-    print(kind, model, argv[argv.index("--effort") + 1], file=out)
+    effort = argv[argv.index("--effort") + 1] if "--effort" in argv else "-"
+    print(kind, model, effort, file=out)
 if kind == "json":
     print(json.dumps({"result": "CLAUDE_SELECTOR_OK", "modelUsage": {model: {}}}))
 elif kind == "text":
@@ -364,6 +378,10 @@ else:
         caller.write_text(json.dumps(dict(schema_version=1, kind="model", snapshot_id=registry["snapshot"]["id"],
                                            caller=aa_policy._row_identity(identity), inherited_ceiling=identity["score"])))
         env["OMNILANE_AA_CALLER_CONTEXT"] = str(caller)
+        return env, network_attempts, trace
+
+    def test_shell_entry_to_runner_uses_only_local_fixture_programs(self):
+        env, network_attempts, trace = self.offline_dispatch_environment()
         build = subprocess.run([sys.executable, str(ROOT / "scripts/lib/build_overlay.py"),
                                 "--root", str(self.sweep_root)], env=env, capture_output=True, text=True, timeout=20)
         self.assertEqual(build.returncode, 0, build.stderr)
@@ -377,6 +395,44 @@ else:
         self.assertTrue(data["smoke"]["claude"]["ok"])
         self.assertEqual(trace.read_text().splitlines(), [
             kind + " " + self.entry["model"] + " " + self.entry["effort"] for kind in ("json", "text")])
+        self.assertFalse(network_attempts.exists())
+
+    def test_executable_migrates_old_registry_with_just_one_offline_dispatch(self):
+        env, network_attempts, trace = self.offline_dispatch_environment()
+        self.descriptor(self.sweep_root, self.entry["name"], "pass")
+        # Build the historical fixture with the same fake CLI and platform
+        # signing facts that the unmocked CLI below will see.
+        bootstrap = """
+import sys
+sys.path.insert(0, sys.argv[1])
+import build_overlay, transport_compat
+snapshot = "aa-v5.0.1-2026-11-19-v3"
+rows = transport_compat.archive()[0]["snapshots"][snapshot]["rows"]
+build_overlay.REGISTRY = dict(build_overlay.REGISTRY, snapshot={"id": snapshot}, scored_configs=rows)
+build_overlay.ROWS = {row["id"]: row for row in rows}
+build_overlay.main(["--root", sys.argv[2]])
+"""
+        build = subprocess.run([sys.executable, "-c", bootstrap, str(ROOT / "scripts/lib"),
+                                str(self.sweep_root)], env=env, capture_output=True, text=True, timeout=20)
+        self.assertEqual(build.returncode, 0, build.stderr)
+        original = (self.sweep_root / self.live.name).read_bytes()
+        self.live.write_bytes(original)
+        command = ["/bin/bash", str(ROOT / "bin/omnilane"), "resign", "--vendor", "claude", "--json"]
+        preview = subprocess.run(command + ["--check"], env=env, cwd=self.base, capture_output=True, text=True, timeout=30)
+        self.assertEqual(preview.returncode, resign.EXIT_DRIFT, preview.stderr)
+        budget = json.loads(preview.stdout)["vendors"]["claude"]
+        self.assertEqual((len(budget["locally_reverified_config_ids"]), len(budget["carried_config_ids"]),
+                          budget["planned_probe_requests"], budget["planned_real_requests"]), (5, 31, 0, 1))
+        self.assertFalse(trace.exists())
+        self.assertEqual(self.live.read_bytes(), original)
+        run = subprocess.run(command, env=env, cwd=self.base, capture_output=True, text=True, timeout=55)
+        self.assertEqual(run.returncode, 0, run.stderr)
+        result = json.loads(run.stdout)
+        self.assertTrue(result["installed"])
+        self.assertEqual(result["verified"]["after"]["claude"], 36)
+        self.assertTrue(result["smoke"]["claude"]["ok"])
+        self.assertEqual(self.overlay()["snapshot_id"], build_overlay.REGISTRY["snapshot"]["id"])
+        self.assertEqual([line.split()[0] for line in trace.read_text().splitlines()], ["text"])
         self.assertFalse(network_attempts.exists())
 
     def test_cli_requires_one_vendor_and_rejects_unattended_modes(self):

@@ -6,8 +6,8 @@ routine traffic, and every lane of that vendor is then refused. This finds the
 drift and, when it is safe to, repairs it without an operator:
 
     detect drift -> check the signer -> canary -> re-probe into a staging root
-    -> build and load the staging overlay -> replace the live one atomically
-    -> one real dispatch per re-probed vendor -> restore the old one on failure
+    -> build and load the staged overlay -> one smoke dispatch per re-probed vendor
+    -> atomically publish the verified candidate
 
 A changed executable is re-probed only through a matching host-local source
 channel: a verified Developer ID or an explicitly trusted installation kind and
@@ -52,6 +52,9 @@ import origin_policy  # noqa: E402
 import probe_sweep  # noqa: E402
 import probe_failure  # noqa: E402
 import selector_recheck  # noqa: E402
+import resign_plan  # noqa: E402
+import resign_checkpoint  # noqa: E402
+import transport_compat  # noqa: E402
 from overlay_diagnostics import recovery_guidance  # noqa: E402
 from evidence_integrity import INVALIDATED_REASON, FAILED_INVALIDATED_REASON  # noqa: E402
 
@@ -78,7 +81,7 @@ def current_anchors() -> dict[str, dict[str, Path]]:
     return anchors
 
 
-def detect(overlay: dict, anchors: dict[str, dict[str, Path]]) -> dict[str, dict]:
+def detect(overlay: dict, anchors: dict[str, dict[str, Path]], *, carry_proofs=None) -> dict[str, dict]:
     """Per vendor: what no longer matches the live overlay, and the signer it recorded."""
     report = {}
     registry_snapshot = build_overlay.REGISTRY["snapshot"]["id"]
@@ -86,11 +89,27 @@ def detect(overlay: dict, anchors: dict[str, dict[str, Path]]) -> dict[str, dict
     compatible, expired_ids, invalidated_ids, verified_counts = set(), set(), set(), {}
     validated_invalidated_ids = set()
     engine_changed_ids = set()
+    contract_changes = set()
+    annotations = {}
+    source_engine_matches = False
     candidate = copy.deepcopy(build_overlay.REGISTRY)
     try:
         aa_policy.validate_transport_overlay(candidate, overlay, "maintenance-inspection",
                                              allow_known_engine_change=True)
         compatible = {item["config_id"] for item in candidate["_transport_carry_forward"]}
+        if carry_proofs is not None:
+            carry_proofs.update({item["config_id"]: item["evidence_refs"]
+                                 for item in candidate["_transport_carry_forward"]})
+        if cross_snapshot:
+            source_rows, source, _ = transport_compat.source_rows(overlay, build_overlay.REGISTRY)
+            source_engine_matches = bool(source and source["engine"] == transport_compat.engine_contract())
+            contract_changes = {cid for cid, reason in candidate["_transport_unverified"].items()
+                                if reason == "request-contract-changed"}
+            if source_engine_matches:
+                annotations = resign_plan.annotation_proofs(overlay, source_rows, source, contract_changes,
+                                                           candidate["_stale_transport_vendors"])
+                if carry_proofs is not None:
+                    carry_proofs.update(annotations)
         expired_ids = {cid for cid, reason in candidate["_transport_unverified"].items()
                        if reason == "evidence-expired"}
         invalidated_ids = set(candidate.get("_transport_invalidated_evidence", {}))
@@ -121,7 +140,7 @@ def detect(overlay: dict, anchors: dict[str, dict[str, Path]]) -> dict[str, dict
             reasons.append(f"{cli} changed")
         if recorded_runner is None or not runner.is_file():
             reasons.append(f"{runner_name} is not pinned")
-        elif sha256(runner) != recorded_runner["sha256"]:
+        elif str(runner) != recorded_runner["path"] or sha256(runner) != recorded_runner["sha256"]:
             reasons.append(f"{runner_name} changed")
         cli_changed = any(runner_name not in reason for reason in reasons)
         executables_unchanged = not reasons
@@ -130,9 +149,14 @@ def detect(overlay: dict, anchors: dict[str, dict[str, Path]]) -> dict[str, dict
                    and m["config_id"] not in compatible | expired_ids | invalidated_ids] if cross_snapshot else []
         engine_reprobe = sorted(cid for cid in engine_changed_ids
                                 if build_overlay.ROWS.get(cid, {}).get("vendor") == vendor)
-        snapshot_only = False
-        if changed:
-            reasons.append(f"{len(changed)} request contract(s) need verification after the score registry "
+        snapshot_only = (bool(changed) and executables_unchanged and source_engine_matches
+                         and str(runner) == recorded_runner["path"] and not engine_reprobe
+                         and set(changed) <= contract_changes)
+        notes = set(changed).intersection(annotations)
+        if notes:
+            reasons.append(f"{len(notes)} verified selector(s) have revised score explanations")
+        if set(changed) - notes:
+            reasons.append(f"{len(set(changed) - notes)} request contract(s) need verification after the score registry "
                            f"moved from {overlay.get('snapshot_id')} to {registry_snapshot}")
         reprobe_ids = invalidated_ids | engine_changed_ids
         missing = (unprobed(overlay, vendor, invalidated=reprobe_ids) if reprobe_ids
@@ -182,6 +206,11 @@ def detect(overlay: dict, anchors: dict[str, dict[str, Path]]) -> dict[str, dict
             "recorded_cli_path": recorded_cli["path"] if recorded_cli else None,
             "recorded_codesign": recorded_signer(recorded_cli),
         }
+        if source_engine_matches and (set(changed) & contract_changes or report[vendor]["only_missing"]):
+            report[vendor]["snapshot_only"] = snapshot_only or report[vendor]["only_missing"]
+            report[vendor]["changed_request_contracts"] = sorted((set(changed) & contract_changes) - notes)
+            if notes:
+                report[vendor]["metadata_only_config_ids"] = sorted(notes)
         if invalidated:
             report[vendor]["invalidated_evidence"] = invalidated
         if engine_reprobe:
@@ -242,7 +271,7 @@ def gate(vendor_report: dict, approved: bool) -> tuple[bool, str]:
         return True, "the executable is unchanged; probing only missing or environment-failed configurations"
     if not vendor_report["cli_changed"]:
         return True, "CLI unchanged; re-verify the changed request or runner contracts"
-    current = cli_provenance.facts(vendor_report["cli"])
+    current = vendor_report.get("codesign") or cli_provenance.facts(vendor_report["cli"])
     vendor_report["codesign"] = current
     allowed, reason = origin_policy.gate(
         vendor_report.get("vendor"), vendor_report["recorded_codesign"],
@@ -304,7 +333,7 @@ def keep_failed_output(source: Path, target: Path, name: str) -> list[Path]:
     return kept
 
 
-def verified(overlay_path: Path) -> dict[str, int]:
+def verified(overlay_path: Path, *, required=(), exact=None) -> dict[str, int]:
     """Load an overlay the way dispatch does and count what it verifies per vendor."""
     saved = {key: os.environ.get(key) for key in
              ("OMNILANE_AA_TRANSPORT_OVERLAY", "OMNILANE_AA_OVERLAY_SHA256")}
@@ -320,10 +349,16 @@ def verified(overlay_path: Path) -> dict[str, int]:
                 os.environ[key] = value
     counts = {vendor: 0 for vendor in VENDORS}
     stale = set(registry.get("_stale_transport_vendors", []))
+    missing = set(required)
     for row in registry["scored_configs"]:
         if row["vendor"] in counts and row["vendor"] not in stale \
                 and row["transport_mapping"].get("runtime_verified") is True:
             counts[row["vendor"]] += 1
+            missing.discard(row["id"])
+            if exact and row["vendor"] in exact and row["id"] not in exact[row["vendor"]]:
+                raise aa_policy.PolicyError("unplanned selector gained verification: " + row["id"])
+    if missing:
+        raise aa_policy.PolicyError("required selectors remain unverified: " + ", ".join(sorted(missing)))
     return counts
 
 
@@ -331,7 +366,7 @@ def smoke(vendor: str, overlay: dict, overlay_path: Path, timeout: int = 300,
           runner=subprocess.run, *, config_id=None) -> tuple[bool, str]:
     """Dispatch through the runner on the requested selector, or the cheapest by default.
 
-    Explicit repairs keep the caller's ordinary model ceiling and pin the exact registry ID.
+    Explicit repairs and callers with a model context keep their ordinary score ceiling.
     """
     rows = [(build_overlay.ROWS[m["config_id"]], m) for m in overlay["mappings"]
             if build_overlay.ROWS[m["config_id"]]["vendor"] == vendor
@@ -348,21 +383,22 @@ def smoke(vendor: str, overlay: dict, overlay_path: Path, timeout: int = 300,
     expected = str(left + right)
     # Dispatch reloads local.sh before parsing arguments. An explicit overlay
     # argument therefore wins over both that file and the inherited environment.
-    authority = ["--target-config", config_id] if config_id else ["--operator-asserted-human"]
+    caller_bound = config_id is not None or bool(os.environ.get("OMNILANE_AA_CALLER_CONTEXT"))
+    authority = ["--target-config", row["id"]] if caller_bound else ["--operator-asserted-human"]
     command = ["bash", str(build_overlay.REPO / "scripts/dispatch.sh"), *authority,
                "--transport-overlay", str(overlay_path),
                "--background", "--single-shot", "--timeout", str(timeout), "--vendor", vendor,
                "--model", mapping["runtime_model"]]
     if mapping["selector_type"] != "model_id_encoded_effort" and mapping["runtime_effort"]:
         command += ["--effort", mapping["runtime_effort"]]
-    elif config_id is not None:
+    elif caller_bound:
         # An empty override would inherit the consult lane's effort. The runners
         # interpret the routing table's literal dash as no separate effort flag.
         command += ["--effort", "-"]
     command += ["consult", f"What is {left} plus {right}? Answer with the number only. Do not use tools."]
     env = dict(os.environ, OMNILANE_AA_TRANSPORT_OVERLAY=str(overlay_path))
     env.pop("OMNILANE_AA_OVERLAY_SHA256", None)
-    if config_id is not None:
+    if caller_bound:
         env.pop("OMNILANE_AA_OPERATOR_ASSERTED_HUMAN", None)
     try:
         started = runner(command, capture_output=True, text=True, timeout=120, env=env,
@@ -571,6 +607,34 @@ def public_summary(value):
     if isinstance(value, list):
         return [public_summary(item) for item in value]
     return value
+
+
+def inspect_pinned_cli(overlay, entry, reusing):
+    """Check the signing identity and any pinned version before declaring a vendor current."""
+    if not entry["cli"] or entry["cli_changed"]:
+        return
+    pin = resign_plan.source_pin(overlay, entry["vendor"], entry["cli"])
+    # Legacy pins lack an explicit version and can predate signature channels.
+    # Preserve their ordinary continuity rules. Rebinding proofs across a
+    # snapshot or resuming an interrupted run always requires a fresh comparison.
+    if not pin.get("codesign") or not (pin.get("cli_version") or reusing):
+        return
+    actual = entry.get("codesign") or cli_provenance.facts(entry["cli"])
+    entry["codesign"] = actual
+    if actual != pin["codesign"]:
+        reason = "the executable signer changed"
+    elif pin.get("cli_version"):
+        okay, version = canary(entry["cli"])
+        entry["canary"] = {"ok": okay, "detail": version}
+        if okay and pin["cli_version"] == version:
+            return
+        reason = "the pinned CLI version changed" if okay else "the pinned CLI version could not be confirmed"
+    else:
+        return
+    entry.update(cli_changed=True, drifted=True, only_missing=False, snapshot_only=False)
+    entry["reasons"].append(reason)
+    if "stale" in entry:
+        entry["stale"] = True
 
 
 def load_host_configuration(*, inherit_overlay: bool = True) -> tuple[str, dict]:
@@ -810,6 +874,8 @@ def reprobe_selector(args, live, original, overlay, anchors, report, log):
         okay, reason = gate(entry, approved=False)
         if not okay:
             raise selector_reprobe.Ineligible(f"signer gate refused: {reason}")
+        if entry["cli_changed"]:
+            raise selector_reprobe.Ineligible("CLI path, version or signer changed; ordinary resign is required")
         if overlay.get("snapshot_id") != build_overlay.REGISTRY["snapshot"]["id"]:
             raise selector_reprobe.Ineligible("registry snapshot changed; ordinary resign is required first")
         pins = {Path(e["path"]): e for e in overlay["evidence"] if e.get("vendor") == vendor}
@@ -836,10 +902,14 @@ def reprobe_selector(args, live, original, overlay, anchors, report, log):
         log(f"omnilane: host or existing evidence failed validation ({error}); no probe started")
         return EXIT_HOST_CONFIG
 
-    okay, detail = canary(report[vendor]["cli"])
+    okay, version_before_probe = canary(report[vendor]["cli"])
     if not okay:
-        log(f"omnilane: {vendor} version check failed ({detail}); no probe started")
+        log(f"omnilane: {vendor} version check failed ({version_before_probe}); no probe started")
         return EXIT_OPERATOR
+    report[vendor].update(resign_plan.request_budget(vendor, 1, True, single=True))
+    log(resign_plan.budget_line(vendor, report[vendor]))
+    if args.check:
+        return EXIT_DRIFT
     home = Path(os.environ.get("OMNILANE_HOME") or Path.home() / ".omnilane")
     evidence_dir = home / "transport-evidence"
     evidence_dir.mkdir(parents=True, exist_ok=True)
@@ -870,23 +940,18 @@ def reprobe_selector(args, live, original, overlay, anchors, report, log):
         summary["backup"] = str(backup)
         if backup.read_bytes() != original or live.read_bytes() != original:
             raise ValueError("live overlay changed before installation")
+        okay, detail = smoke(vendor, staged, path, config_id=cid)
+        summary["smoke"] = {vendor: {"ok": okay, "detail": detail}}
+        if live.read_bytes() != original or path.read_bytes() != installed:
+            raise ValueError(f"preserved a concurrent change; original is at {backup}")
+        if not okay:
+            raise ValueError("staged dispatch failed: " + detail)
+        host_unchanged()
+        if (canary(report[vendor]["cli"]) != (True, version_before_probe)
+                or verified(path, required=(cid,)) != after or live.read_bytes() != original
+                or path.read_bytes() != installed):
+            raise ValueError("host or evidence changed during dispatch")
         aa_policy.atomic_bytes(live, installed)
-        confirmed = False
-        try:
-            okay, detail = smoke(vendor, staged, live, config_id=cid)
-            summary["smoke"] = {vendor: {"ok": okay, "detail": detail}}
-            if not okay:
-                raise ValueError("post-install dispatch failed: " + detail)
-            if live.read_bytes() != installed:
-                raise ValueError("live overlay changed during dispatch")
-            confirmed = True
-        finally:
-            if not confirmed:
-                if live.read_bytes() == installed:
-                    aa_policy.atomic_bytes(live, original)
-                    log(f"omnilane: restored {backup}")
-                else:
-                    log(f"omnilane: preserved a concurrent change; original is at {backup}")
     except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as error:
         log(f"omnilane: {cid}: {error}; evidence: {root}")
         return EXIT_ROLLED_BACK
@@ -898,6 +963,37 @@ def reprobe_selector(args, live, original, overlay, anchors, report, log):
     return EXIT_OK
 
 
+def confirm_plan(vendor, plan, live, original, entry):
+    if live.read_bytes() != original:
+        raise ValueError("the live overlay changed during verification")
+    anchors = current_anchors()[vendor]
+    facts = cli_provenance.facts(anchors["cli"]) if anchors["cli"] else {}
+    identity = resign_checkpoint.binding(vendor, live, hashlib.sha256(original).hexdigest(),
+        anchors, facts, plan.version, entry["recorded_codesign"], entry["recorded_cli_path"])
+    if not identity or identity != plan.checkpoint.identity:
+        raise ValueError(f"{vendor} verification inputs changed during the sweep")
+    # Execute --version only after rechecking the executable and signer.
+    if canary(str(anchors["cli"])) != (True, plan.version):
+        raise ValueError(f"{vendor} version changed during the sweep")
+    if plan.saved != plan.checkpoint.validated(plan.saved, {}):
+        raise ValueError(f"{vendor} checkpoint changed or expired during verification")
+
+
+def save_passes(plans, sweeps, root, live, original, report, log):
+    for vendor, result in sweeps.items():
+        plan = plans[vendor]
+        fresh = plan.fresh.intersection(result["passed"])
+        if not fresh or not plan.checkpoint.identity:
+            continue
+        try:
+            confirm_plan(vendor, plan, live, original, report[vendor])
+            resign_plan.remember_version(root, vendor, fresh, report[vendor]["cli"],
+                                         plan.cli_digest, plan.version, plan.checkpoint.identity)
+            plan.checkpoint.save(root, fresh, plan.saved)
+        except (OSError, ValueError, KeyError, TypeError) as error:
+            log(f"omnilane: could not checkpoint {vendor} proofs ({error}); a later retry may need more probes")
+
+
 def _resign(args, live: Path, anchors, log) -> int:
     try:
         original = live.read_bytes()
@@ -906,12 +1002,14 @@ def _resign(args, live: Path, anchors, log) -> int:
         log(f"omnilane: cannot read the live overlay {live}: {error}")
         return EXIT_HOST_CONFIG
     try:
-        report = detect(overlay, anchors)
+        carry_proofs = {}
+        transition = overlay.get("snapshot_id") != build_overlay.REGISTRY["snapshot"]["id"]
+        report = detect(overlay, anchors, carry_proofs=carry_proofs) if transition else detect(overlay, anchors)
     except (OSError, ValueError, KeyError, TypeError) as error:
         log(f"omnilane: failed probe evidence did not validate ({error}); live overlay untouched. "
             + recovery_guidance(build_overlay.REPO, live))
         return EXIT_HOST_CONFIG
-    wanted = args.vendor or list(VENDORS)
+    wanted = list(dict.fromkeys(args.vendor or VENDORS))
     if args.record_signers:
         return record_signers(live, overlay, report, wanted, log)
     if args.trust_adhoc:
@@ -927,6 +1025,7 @@ def _resign(args, live: Path, anchors, log) -> int:
         origin_status(report)
         for vendor in wanted:
             entry = report[vendor]
+            entry.update(resign_plan.request_budget(vendor, 0, False))
             if skip_not_installed(vendor, entry, log):
                 continue
             log(f"omnilane: {vendor}: kind={entry['codesign'].get('kind')}, "
@@ -938,6 +1037,11 @@ def _resign(args, live: Path, anchors, log) -> int:
                 from verification_status import origin_guidance
                 guidance = origin_guidance(vendor, entry["origin_reason"], entry["codesign"])
                 log(guidance["message"] + " / " + guidance["message_zh_tw"])
+    home = Path(os.environ.get("OMNILANE_HOME") or Path.home() / ".omnilane")
+    checkpoint_vendors = {v for v in wanted if (home / ("resign-checkpoint-" + v + ".json")).is_file()}
+    for vendor in wanted:
+        entry = report[vendor]
+        inspect_pinned_cli(overlay, entry, entry["drifted"] and (transition or vendor in checkpoint_vendors))
     drifted = [vendor for vendor in wanted if report[vendor]["drifted"]]
     summary = {"host": overlay.get("host"), "checked_at": datetime.now(timezone.utc).isoformat(),
                "live_overlay": str(live), "live_sha256": hashlib.sha256(original).hexdigest(), "vendors": report}
@@ -961,6 +1065,67 @@ def _resign(args, live: Path, anchors, log) -> int:
         if report[vendor].get("pending_count") and not report[vendor]["stale"]:
             label = "partially re-signed" if report[vendor]["verified_count"] else "pending re-check"
         log(f"omnilane: {vendor} {label}: " + "; ".join(report[vendor]["reasons"]))
+    # The retry flag only bypasses the cost cooldown, never the signer gate.
+    interactive = sys.stdin.isatty() and not getattr(args, "daily", False)
+    immediate = getattr(args, "retry_failed", False) or interactive
+    deferred = {}
+    plans = {}
+    for vendor in drifted:
+        pending_rows = selector_recheck.pending_rows(overlay, vendor)
+        if args.check and not isinstance(report[vendor]["failed_environment"], dict):
+            # Legacy status summaries can record a count without identifying
+            # a single eligible row. They cannot authorize a probe budget.
+            report[vendor].update(cooldown={}, retry_failed=[])
+            continue
+        cooling = resign_plan.cooldowns(report[vendor], pending_rows, interactive, immediate)
+        if cooling:
+            deferred[vendor] = cooling
+            retry_hint = (f"run `omnilane resign --vendor {vendor}` in an interactive terminal to retry now"
+                          if set(cooling) & set(pending_rows) else
+                          f"run `omnilane resign --retry-failed --vendor {vendor}` to retry now")
+            log(f"omnilane: {vendor}: {len(cooling)} failed configuration(s) deferred by the "
+                "20-hour non-interactive retry cooldown or provider reset time; "
+                + retry_hint)
+    if not args.check and any(report[vendor]["failed_environment"] for vendor in drifted):
+        try:
+            verified(live)
+        except (aa_policy.PolicyError, OSError, ValueError, KeyError, TypeError) as error:
+            log(f"omnilane: local transport evidence did not validate ({error}); live overlay untouched")
+            return EXIT_HOST_CONFIG
+    proceed, held = [], []
+    hold_reasons, pending = {}, {}
+    installed = False
+    for vendor in drifted:
+        entry = report[vendor]
+        pin = resign_plan.source_pin(overlay, vendor, entry["cli"])
+        if entry["only_missing"] and not (entry["unprobed"] or entry["retry_failed"] or entry["expired"]
+                                         or args.allow_shrink and entry.get("pending_count")):
+            continue
+        allowed, reason = gate(entry, vendor in (args.approve or []))
+        entry["gate"] = {"allowed": allowed, "reason": reason}
+        detail = ""
+        if allowed and (not args.check or entry["snapshot_only"] or pin.get("cli_version") or vendor in checkpoint_vendors):
+            known = entry.get("canary")
+            alive, detail = (known["ok"], known["detail"]) if known else canary(entry["cli"])
+            entry["canary"] = {"ok": alive, "detail": detail}
+            allowed, reason = (allowed, reason) if alive else (False, f"canary failed: {detail}")
+        if allowed:
+            plans[vendor] = resign_plan.plan(vendor, entry, overlay, anchors[vendor], live,
+                summary["live_sha256"], home, detail, carry_proofs, args.no_smoke)
+            if args.no_smoke and ("changed_request_contracts" in entry or plans[vendor].saved):
+                entry.update(resign_plan.request_budget(vendor, 0, False))
+                log(f"omnilane: {vendor}: snapshot carry-forward and resumed evidence require a smoke dispatch")
+                return EXIT_OPERATOR
+        (proceed if allowed else held).append(vendor)
+        if not allowed:
+            hold_reasons[vendor] = ("CLI not found" if not report[vendor]["cli"] else
+                                    "canary failed" if report[vendor].get("canary", {}).get("ok") is False
+                                    else "signer gate refused")
+        if not args.check:
+            log(f"omnilane: {vendor}: {'re-probing' if allowed else 'NOT re-signing'} - {reason}")
+
+    for vendor in proceed:
+        log(resign_plan.budget_line(vendor, report[vendor]))
     if args.check:
         selector_pending = selector_recheck.partial_summary(
             overlay, {v: report[v].get("verified_count", 0) for v in VENDORS}, wanted)
@@ -977,61 +1142,7 @@ def _resign(args, live: Path, anchors, log) -> int:
                                         report[v]["failed_environment"], report[v].get("pending_selectors", {}))
                                     for v in drifted) else EXIT_DRIFT)
 
-    # The retry flag only bypasses the cost cooldown, never the signer gate.
-    interactive = sys.stdin.isatty() and not getattr(args, "daily", False)
-    immediate = getattr(args, "retry_failed", False) or interactive
-    deferred = {}
-    for vendor in drifted:
-        failed = report[vendor]["failed_environment"]
-        pending_rows = selector_recheck.pending_rows(overlay, vendor)
-        retry, cooling = [], {}
-        for cid, failure in failed.items():
-            blocked, until = (probe_failure.pending_cooldown(pending_rows[cid])
-                              if cid in pending_rows and not failure.get("evidence_invalidated") else
-                              probe_failure.cooldown(failure["last_failed_at"]))
-            bypass = interactive if cid in pending_rows else immediate
-            if blocked and not bypass:
-                cooling[cid] = until
-            else:
-                retry.append(cid)
-        report[vendor].update(retry_failed=retry, cooldown=cooling)
-        if cooling:
-            deferred[vendor] = cooling
-            retry_hint = (f"run `omnilane resign --vendor {vendor}` in an interactive terminal to retry now"
-                          if set(cooling) & set(pending_rows) else
-                          f"run `omnilane resign --retry-failed --vendor {vendor}` to retry now")
-            log(f"omnilane: {vendor}: {len(cooling)} failed configuration(s) deferred by the "
-                "20-hour non-interactive retry cooldown or provider reset time; "
-                + retry_hint)
-    if any(report[vendor]["failed_environment"] for vendor in drifted):
-        try:
-            verified(live)
-        except (aa_policy.PolicyError, OSError, ValueError, KeyError, TypeError) as error:
-            log(f"omnilane: local transport evidence did not validate ({error}); live overlay untouched")
-            return EXIT_HOST_CONFIG
-    proceed, held = [], []
-    hold_reasons, pending = {}, {}
-    installed = False
-    for vendor in drifted:
-        if report[vendor]["only_missing"] and not (report[vendor]["unprobed"] or
-                                                    report[vendor]["retry_failed"] or report[vendor]["expired"]
-                                                    or args.allow_shrink and report[vendor].get("pending_count")):
-            continue
-        allowed, reason = gate(report[vendor], vendor in (args.approve or []))
-        report[vendor]["gate"] = {"allowed": allowed, "reason": reason}
-        if allowed and report[vendor]["cli"]:
-            alive, detail = canary(report[vendor]["cli"])
-            report[vendor]["canary"] = {"ok": alive, "detail": detail}
-            allowed, reason = (allowed, reason) if alive else (False, f"canary failed: {detail}")
-        (proceed if allowed else held).append(vendor)
-        if not allowed:
-            hold_reasons[vendor] = ("CLI not found" if not report[vendor]["cli"] else
-                                    "canary failed" if report[vendor].get("canary", {}).get("ok") is False
-                                    else "signer gate refused")
-        log(f"omnilane: {vendor}: {'re-probing' if allowed else 'NOT re-signing'} - {reason}")
-
     sweep_id = "resign-" + datetime.now().strftime("%Y%m%d-%H%M%S")
-    home = Path(os.environ.get("OMNILANE_HOME") or Path.home() / ".omnilane")
     if (home / "transport-evidence" / sweep_id).exists():
         sweep_id += "-" + os.urandom(2).hex()  # two runs in one second
     root = home / "transport-evidence" / sweep_id
@@ -1064,19 +1175,20 @@ def _resign(args, live: Path, anchors, log) -> int:
                     saved.mkdir(exist_ok=True)
                     path.rename(saved / path.name)
         shutil.copy2(live, root / "live-overlay.BEFORE.json")
-        sweeps = {vendor: probe_failure.run_sweep(vendor, root, log=log,
-                                           only_missing=report[vendor]["only_missing"],
-                                           retry_failed=[cid for cid in report[vendor]["retry_failed"]
-                                                         if cid not in invalidated],
-                                           refresh_invalidated=[cid for cid in report[vendor]["retry_failed"]
-                                                                if cid in invalidated],
-                                           refresh_expired=report[vendor]["expired"],
-                                           skip_configs=report[vendor]["cooldown"], retry_now=immediate,
-                                           per_selector=not report[vendor]["only_missing"]
-                                           or bool(report[vendor].get("pending_selectors")))
-                  for vendor in proceed}
-        summary["sweeps"] = sweeps
+        sweeps = {}
+        for vendor in proceed:
+            try:
+                sweeps[vendor] = plans[vendor].run(root, vendor, report[vendor], invalidated, immediate, log)
+            except (OSError, subprocess.SubprocessError, KeyboardInterrupt):
+                save_passes(plans, {**sweeps, vendor: {"passed": plans[vendor].observed}},
+                            root, live, original, report, log)
+                raise
+            except (ValueError, TypeError, KeyError) as error:
+                log(f"omnilane: staged selector evidence failed validation ({error}); live overlay untouched")
+                return EXIT_ROLLED_BACK
+        summary.update(sweeps=sweeps, sweep_root=str(root))
         unfinished = [vendor for vendor, result in sweeps.items() if result["outcome"] != "done"]
+        interrupted = [v for v in unfinished if plans[v].saved or sweeps[v]["passed"]]
         for vendor in unfinished:
             log(f"omnilane: {vendor}: {sweeps[vendor]['outcome']} - {sweeps[vendor]['detail']}")
         for vendor, result in sweeps.items():
@@ -1088,6 +1200,19 @@ def _resign(args, live: Path, anchors, log) -> int:
                     expired=set(report[vendor]["expired"]) | stale_proofs,
                     deferred=report[vendor]["cooldown"])
                 probe_failure.validate_retry_results(root, vendor, list(environmental), result)
+                # A snapshot migration (or resumption) is one verification
+                # transaction. Existing same-snapshot per-selector maintenance
+                # keeps its independent pending-row contract.
+                if "changed_request_contracts" in report[vendor] or plans[vendor].saved:
+                    failed_rows = set(result["failed"]) - set(report[vendor]["cooldown"])
+                    if environmental or any(probe_failure.environment_reason(
+                        json.loads((root / "evidence" / (build_overlay.PROVEN[cid][2] + ".json")).read_bytes())
+                        .get("verdict_reason")) for cid in failed_rows):
+                        interrupted.append(vendor)
+                fresh_passes = plans[vendor].fresh.intersection(result["passed"])
+                resign_plan.remember_version(root, vendor, fresh_passes, report[vendor]["cli"],
+                                            plans[vendor].cli_digest, plans[vendor].version,
+                                            plans[vendor].checkpoint.identity)
             except (OSError, ValueError, KeyError, TypeError) as error:
                 log(f"omnilane: selector evidence did not validate ({error}); live overlay untouched")
                 return EXIT_ROLLED_BACK
@@ -1100,6 +1225,11 @@ def _resign(args, live: Path, anchors, log) -> int:
                 log(f"omnilane: {vendor}: {len(lost)} selector(s) the live overlay verifies failed "
                     f"this time ({', '.join(cid + ': ' + conclusive[cid] for cid in lost)}); keeping the old pin. Retry later, or pass "
                     "--allow-shrink if they are really gone")
+        if interrupted:
+            save_passes(plans, sweeps, root, live, original, report, log)
+            summary.update(held=interrupted, re_signed=[], installed=False)
+            log("omnilane: environmental interruption; live overlay untouched. Retry resign after recovery")
+            return EXIT_OPERATOR
         if unfinished:
             held += unfinished
             hold_reasons.update({vendor: "regressed" if sweeps[vendor].get("regressed")
@@ -1136,6 +1266,12 @@ def _resign(args, live: Path, anchors, log) -> int:
                                 f"re-probed: {', '.join(proceed)}"])
         staged_path = root / "transport-contracts.local.json"
         staged = json.loads(staged_path.read_text())
+        fresh_ids = {cid for v in proceed for cid in sweeps[v]["passed"]}
+        old_expiries = {m["config_id"]: m["expires_at"] for m in overlay.get("mappings", [])
+                        if m.get("expires_at") and m["config_id"] not in fresh_ids}
+        for mapping in staged["mappings"]:
+            if mapping["config_id"] in old_expiries:
+                mapping["expires_at"] = old_expiries[mapping["config_id"]]
         # Only a re-probed vendor gets a new pin; every other drifted one keeps the
         # pin it had, because its new executable was never probed.
         pins_kept = [vendor for vendor in VENDORS if report[vendor]["drifted"] and vendor not in proceed]
@@ -1209,11 +1345,26 @@ def _resign(args, live: Path, anchors, log) -> int:
             log(f"omnilane: cannot preserve prior source channels ({error}); live overlay untouched")
             return EXIT_ROLLED_BACK
         shutil.copy2(live, backup)
-        retrying = any(report[v]["retry_failed"] or report[v]["expired"] for v in proceed)
-        if not retrying:
-            aa_policy.atomic_bytes(live, staged_path.read_bytes())
-            installed = True
-            log(f"omnilane: installed {staged_path} over {live} (backup {backup})")
+        protected = [v for v in proceed if "changed_request_contracts" in report[v] or plans[v].saved]
+        required = {cid for v in protected for cid in plans[v].eligible.union(plans[v].carry)}
+        exact = {v: plans[v].eligible.union(plans[v].carry) for v in protected if report[v]["snapshot_only"]}
+        staged_bytes = staged_path.read_bytes()
+
+        def confirm_staged():
+            if backup.read_bytes() != original or live.read_bytes() != original or staged_path.read_bytes() != staged_bytes:
+                raise ValueError("overlay changed before publication")
+            for v in protected:
+                if plans[v].checkpoint.identity:
+                    confirm_plan(v, plans[v], live, original, report[v])
+            if protected:
+                # Reload the proofs, including their expiry, after a long sweep/smoke.
+                if verified(staged_path, required=required, exact=exact) != after:
+                    raise ValueError("staged evidence changed before publication")
+        try:
+            confirm_staged()
+        except (OSError, ValueError, KeyError, TypeError) as error:
+            log(f"omnilane: {error}; live overlay untouched")
+            return EXIT_ROLLED_BACK
         failures = []
         try:
             if not args.no_smoke:
@@ -1222,27 +1373,28 @@ def _resign(args, live: Path, anchors, log) -> int:
                         continue
                     # Retry proofs stay staged until smoke completes, including
                     # when SIGTERM/SIGKILL prevents Python cleanup from running.
-                    ok, detail = smoke(vendor, staged, staged_path if retrying else live)
+                    ok, detail = smoke(vendor, staged, staged_path)
                     summary.setdefault("smoke", {})[vendor] = {"ok": ok, "detail": detail}
                     log(f"omnilane: {vendor}: smoke {'passed' if ok else 'FAILED'} - {detail}")
                     if not ok:
                         failures.append(vendor)
         except BaseException:
-            if installed:
-                aa_policy.atomic_bytes(live, backup.read_bytes())
+            save_passes(plans, {v: sweeps[v] for v in proceed}, root, live, original, report, log)
             log("omnilane: smoke interrupted; previous overlay preserved")
             raise
         if failures:
-            if installed:
-                aa_policy.atomic_bytes(live, backup.read_bytes())
-            log(f"omnilane: smoke failed for {', '.join(failures)}; restored {backup}")
+            save_passes(plans, {v: sweeps[v] for v in proceed}, root, live, original, report, log)
+            log(f"omnilane: smoke failed for {', '.join(failures)}; previous overlay preserved (backup {backup})")
             outcome = EXIT_ROLLED_BACK
-            installed = False
         else:
-            if retrying:
-                aa_policy.atomic_bytes(live, staged_path.read_bytes())
-                installed = True
-                log(f"omnilane: installed {staged_path} over {live} (backup {backup})")
+            try:
+                confirm_staged()
+            except (OSError, ValueError, KeyError, TypeError) as error:
+                log(f"omnilane: {error}; live overlay untouched")
+                return EXIT_ROLLED_BACK
+            aa_policy.atomic_bytes(live, staged_bytes)
+            installed = True
+            log(f"omnilane: installed {staged_path} over {live} (backup {backup})")
             summary["still_failed_environment"] = {v: rows for v, rows in remaining.items() if rows}
             deterministic = {v: rows for v in wanted if (rows := selector_recheck.deterministic_rows(staged, v))}
             if deterministic:
@@ -1290,6 +1442,10 @@ def _resign(args, live: Path, anchors, log) -> int:
                     f"unprobed and will be refused: {', '.join(rows)}. Run omnilane resign "
                     f"--vendor {vendor} from a session that can reach its login"
                     + (" (this run also skipped the smoke dispatch)" if args.no_smoke else ""))
+    if transition and held and not proceed and outcome == EXIT_OK:
+        # Pending metadata on an old snapshot cannot describe the new request
+        # contracts. Keep the live overlay byte-for-byte until a sweep succeeds.
+        outcome = EXIT_OPERATOR
     if held and not proceed and outcome == EXIT_OK:
         outcome, pending = install_pending(live, overlay, hold_reasons, root,
                                            summary["checked_at"], log, invalidated=stale_proofs)
@@ -1368,14 +1524,14 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--allow-shrink", action="store_true",
                         help="install even when a selector the live overlay verifies failed this time")
     parser.add_argument("--no-smoke", action="store_true",
-                        help="skip the real dispatch after installing (not for unattended use)")
+                        help="skip ordinary single-snapshot smoke (unavailable for migration, resumption or daily use)")
     parser.add_argument("--json", action="store_true", help="print the full report as JSON")
     parser.add_argument("--daily", action="store_true",
                         help="persist unresolved verification for doctor and preserve failure exit status")
     try:
         args = parser.parse_args(argv)
         if args.reprobe_selector is not None and (len(args.vendor or ()) != 1 or any((
-                args.daily, args.check, args.init, args.retry_failed, args.approve, args.allow_shrink,
+                args.daily, args.init, args.retry_failed, args.approve, args.allow_shrink,
                 args.trust_adhoc, args.trust_origin, args.trust_location, args.revoke_origin,
                 args.record_signers, args.no_smoke))):
             parser.error("--reprobe-selector requires exactly one --vendor and cannot combine with other actions")

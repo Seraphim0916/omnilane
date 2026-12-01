@@ -986,12 +986,12 @@ class ResignTests(unittest.TestCase):
         self.assertIn("marked pending", held[0])
         self.assertTrue(any("omnilane resign --vendor grok" in l for l in self.lines))
 
-    def test_a_failed_smoke_restores_the_previous_overlay(self):
+    def test_a_failed_smoke_preserves_the_previous_overlay(self):
         self.update("grok")
         before = digest(self.live)
         self.assertEqual(self.run_resign(smoke=(False, "no token")), resign.EXIT_ROLLED_BACK)
         self.assertEqual(digest(self.live), before)
-        self.assertTrue(any("restored" in line for line in self.lines), self.lines)
+        self.assertTrue(any("previous overlay preserved" in line for line in self.lines), self.lines)
 
     def test_no_configured_overlay_is_not_an_error_to_retry(self):
         with patch.dict(os.environ, {"OMNILANE_AA_TRANSPORT_OVERLAY": ""}):

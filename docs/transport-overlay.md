@@ -142,7 +142,7 @@ JSON or empty). A missing vendor CLI retains the existing drift/held behavior.
 | 0 | nothing changed, or re-signed and verified |
 | 10 | `--check` found drift |
 | 20 | drift needs an operator |
-| 30 | attempted and rolled back |
+| 30 | candidate validation or staged dispatch failed, or an input changed before publication |
 | 40 (`EXIT_HOST_CONFIG`) | host configuration failed, or configured overlay could not be read as JSON |
 | 50 (`EXIT_BUSY`) | another resign holds this host's resign lock; nothing read or written |
 | 60 | verified selectors are installed; only retained selectors remain pending re-check (`omnilane doctor` explains; `omnilane resign` retries) |
@@ -180,13 +180,14 @@ CLI source or signer is not already trusted, `--approve VENDOR` is an explicit
 operator step and must not be supplied by an unattended caller. For executable
 drift, it re-probes unattended only when the executable still carries the signer
 the live overlay recorded and still sits in the same install location; then it
-builds into a staging root, loads the staged overlay, replaces the live one
-atomically, runs one real dispatch per re-probed vendor, and restores the backup
-if that dispatch fails. Two separate things are proven there, and neither
+builds into a staging root, loads the staged overlay, backs up the live file and
+runs one real dispatch for each vendor with verified work. After the required
+checks pass it atomically publishes the candidate. A failed dispatch leaves the
+previous mapping in place. Two separate things are proven there, and neither
 impersonates a model: loading the staged overlay the way dispatch does proves the
-mapping gate now verifies the vendor, and the dispatch — sent under the human
-assertion, which skips the score ceiling and nothing else — proves the runner and
-the CLI still answer. An adhoc or unsigned executable (a locally patched
+mapping gate now verifies the vendor, and the dispatch proves the runner and
+CLI still answer. A supplied model caller context keeps its score ceiling. An
+ordinary operator run uses the established human maintenance assertion. An adhoc or unsigned executable (a locally patched
 `claude`, for instance), a new signer, a new install directory, or an overlay that
 never recorded a signer all stop at exit 20 with the exact
 `omnilane resign --vendor V --approve V` line for the operator to run after
@@ -204,6 +205,39 @@ from an ssh login, so a sweep there reports `unprobeable` instead of writing "no
 logged in" into the evidence; run it from the GUI session. Doctor now also
 reports a CLI that was updated *beside* its old executable (codex and grok
 install per-version files), which the hash check alone never saw.
+
+### Request budget and resumption
+
+`omnilane resign --check --json` previews each selected vendor without sending
+a model request. `vendors[VENDOR].planned_real_requests` counts one call per fresh
+selector, any required session preflight, and the staged smoke dispatch on success.
+The same breakdown is printed before probes start. `max_real_requests` includes
+Omnilane's bounded retries. An early stop can use less; a vendor CLI's internal
+network retries and billing are outside this count. A stable daily run or a held
+source has a budget of zero. An eligible environmental retry or expired selector
+uses one probe per affected row plus the smoke. A non-GUI macOS session may need
+one additional preflight for each keychain-backed vendor with fresh probes.
+
+For an approved registry transition, Omnilane compares the archived request and
+the row's policy contract. A score or date change alone needs no action. If only
+the score explanation changed, maintenance re-judges the pinned raw response
+against the exact current model, effort and arguments. The JSON lists these rows
+under `locally_reverified_config_ids`, unchanged proofs under `carried_config_ids`,
+and fresh requests under `probe_config_ids`. For example, five revised explanations
+on an otherwise unchanged 36-selector vendor need zero probes and one smoke.
+Five changed request contracts need five probes and one smoke. A different CLI
+path, executable, version, signer or runner precludes this shortcut. Existing
+source approval and dispatch policy still apply.
+
+After an environmental interruption or a failed staged smoke, successful probes
+from an unfinished batch can be reused for less than 20 hours. `resumed_config_ids`
+lists the accepted rows. Reuse checks the host, exact live overlay, target snapshot,
+executables, signer, source channels, contract and original proof files. Both the
+probe time and the saved result must be within the window. Updated, expired or
+incomplete evidence needs fresh verification. The checkpoint grants no dispatch
+authority. On a resumed migration all required rows and the staged smoke must
+pass before publication. Ordinary per-selector maintenance can still report exit
+60 with its remaining selectors explicitly pending.
 
 ### Re-sign one vendor at a time after a probe-engine change
 
@@ -225,7 +259,7 @@ Run these steps separately on each host, from its signed-in desktop session.
    or `unprobed` entries. Exit 60 indicates a partial result. Inspect the
    pending selectors before continuing.
    If a signer needs review, stop that vendor for the operator. If the smoke
-   test fails, check the reported rollback before another attempt. Each install
+   test fails, inspect the evidence and the unchanged live mapping before retrying. Each install
    backs up the overlay as it stood immediately before that step, including
    vendors already re-signed.
 3. After the last vendor, run `omnilane resign --check --json` for the whole
@@ -239,6 +273,7 @@ Use the full scored configuration ID when a previously completed probe failed fo
 a specific selector, for example after Claude returned the wrong answer:
 
 ```sh
+omnilane resign --check --json --vendor claude --reprobe-selector claude/claude-opus-5-5-medium
 omnilane resign --vendor claude --reprobe-selector claude/claude-opus-5-5-medium
 ```
 
@@ -250,8 +285,9 @@ token. An already verified selector, a different vendor, a missing row, an
 environmental failure or an unsupported old proof is refused before probing.
 
 On a fresh pass, the command rebuilds the candidate, retains the other rows and
-their verified counts, saves a byte-for-byte backup, and verifies the installed
-selector through normal dispatch using the caller's model ceiling. Look for
+their verified counts, saves a byte-for-byte backup, and dispatches the exact
+staged selector using the caller's model ceiling. It publishes the candidate
+after that dispatch passes and the candidate and live inputs are checked again. Look for
 `<id> verified; exact-selector dispatch passed` and the backup path. Add
 `--json` for the evidence directory, counts before and after, and dispatch result.
 On a fresh negative result, the command reports the reason and keeps both the
@@ -261,8 +297,9 @@ another probe.
 | Exit | Meaning |
 |---|---|
 | 0 | The selected row was verified and its dispatch succeeded. |
+| 10 | The read-only preview found an eligible selector and reported its request budget. |
 | 20 | Ineligible selector, changed signer or executable, unavailable CLI, or a new negative result. |
-| 30 | Incomplete new evidence, changed live file, or failed dispatch. On dispatch failure the original bytes are restored if the installed candidate still owns the path. A concurrent replacement is preserved and its operator can inspect the backup. |
+| 30 | Incomplete new evidence, changed live file, or failed staged dispatch. A concurrent edit is preserved. The report names the backup if one was created. |
 | 40 | Unreadable or invalid host overlay or original evidence. |
 | 50 | Another re-sign operation holds the host lock. |
 | 2 | Invalid arguments or unconfigured overlay. |

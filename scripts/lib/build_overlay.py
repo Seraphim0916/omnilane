@@ -205,6 +205,7 @@ def main(argv: list[str] | None = None) -> None:
     # Evidence written before 0.42.6 carries no tier; it proved the selector and
     # nothing about who answered, which is exactly what selector-only records.
     tiers: dict[str, str] = {}
+    versions = {}
     for cid, (_, _, ev) in sorted(PROVEN.items()):
         entry = {}
         for suffix in ("json", "stdout", "stderr", "rollout", "cli_log"):
@@ -241,6 +242,12 @@ def main(argv: list[str] | None = None) -> None:
         if tier not in ("billed-model", "client-echo", "selector-only"):
             raise SystemExit(f"unknown evidence tier for {cid}: {tier}")
         tiers[cid] = tier
+        observation = descriptor.get("resign_cli")
+        if (row and isinstance(observation, dict)
+                and all(isinstance(observation.get(k), str) for k in ("path", "sha256", "version"))
+                and 0 < len(observation["version"]) <= 80):
+            key = (row["vendor"], observation["path"], observation["sha256"])
+            versions.setdefault(key, set()).add(observation["version"])
         manifest["probe_runs"][cid] = entry
     manifest_path = root / "probe-manifest.json"
     manifest_path.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n")
@@ -280,6 +287,9 @@ def main(argv: list[str] | None = None) -> None:
         if path.name != RUNNERS[vendor]:
             # The signer an unattended re-sign is later held to; see cli_provenance.
             anchor["codesign"] = cli_provenance.facts(path)
+            matching = versions.get((vendor, str(path), anchor["sha256"]), set())
+            if len(matching) == 1:
+                anchor["cli_version"] = next(iter(matching))
         evidence.append(anchor)
     evidence.append({"path": str(manifest_path), "sha256": sha256(manifest_path)})
 

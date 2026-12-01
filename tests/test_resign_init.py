@@ -96,6 +96,9 @@ class InitTests(unittest.TestCase):
         self.assertEqual(self.dispatch_results[0].returncode, 0)
         summary = json.loads(self.output.getvalue())
         self.assertTrue(summary["installed"])
+        budget = summary["vendors"]["codex"]
+        self.assertEqual(budget["planned_real_requests"], len(fixtures.probe_sweep.plan("codex")) + 1)
+        self.assertIn(f"將對 codex 發 {budget['planned_real_requests']} 個真實請求", self.errors.getvalue())
         self.assertIn("answered", summary["smoke"]["codex"]["detail"])
         self.assertEqual(self.local.read_bytes(), before)
         self.assertEqual((Path(summary["sweep_root"]) / "local.sh.BEFORE").read_bytes(), before)

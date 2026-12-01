@@ -16,6 +16,8 @@ import build_overlay
 import cli_provenance
 import origin_policy
 import probe_failure
+import probe_sweep
+import resign_plan
 
 
 def initialize(args, configured, log):
@@ -74,7 +76,8 @@ def _initialize(args, home, live, log):
     for vendor in wanted:
         cli = anchors[vendor]["cli"]
         facts = cli_provenance.facts(cli) if cli else {}
-        entry = dict(vendor=vendor, cli=str(cli) if cli else None, codesign=facts, drifted=True)
+        entry = dict(vendor=vendor, cli=str(cli) if cli else None, codesign=facts, drifted=True,
+                     **resign_plan.request_budget(vendor, 0, False))
         summary["vendors"][vendor] = entry
         if not cli:
             allowed, reason = False, "cli-not-installed"
@@ -95,13 +98,14 @@ def _initialize(args, home, live, log):
             summary["sweeps"][vendor] = dict(outcome="canary-failed", detail=detail)
             summary["held"].append(vendor)
             continue
+        entry.update(resign_plan.request_budget(vendor, len(probe_sweep.plan(vendor)), True))
+        log(resign_plan.budget_line(vendor, entry))
         result = probe_failure.run_sweep(vendor, root, log=log)
         summary["sweeps"][vendor] = result
         if result["outcome"] != "done":
             summary["held"].append(vendor)
     # A failed whole-vendor sweep must not publish any earlier passing records.
     # Keep them for diagnosis outside the builder's evidence directory.
-    import probe_sweep
     for vendor in summary["held"]:
         for entry in probe_sweep.plan(vendor):
             for path in (root / "evidence").glob(entry["name"] + ".*"):

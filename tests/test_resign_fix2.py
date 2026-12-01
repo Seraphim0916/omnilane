@@ -558,7 +558,18 @@ class MissingCliGuidanceTests(unittest.TestCase):
                         # All proof and policy bytes still match; only report fields are additive.
                         self.assertEqual(comparable_files(new[3]), comparable_files(old[3]))
                         self.assertEqual(new[4], old[4])
-                        self.assertEqual(without_usability_summary(new[5][0]), without_usability_summary(old[5][0]))
+                        preview = without_usability_summary(new[5][0])
+                        # Every CLI in this no-probe/held scenario has a zero budget.
+                        # Keep comparing all of the original status and live state.
+                        for entry in preview["vendors"].values():
+                            for field in ("planned_probe_requests", "planned_preflight_requests",
+                                          "planned_smoke_requests", "planned_real_requests", "max_real_requests"):
+                                self.assertEqual(entry.pop(field), 0)
+                        held = preview["vendors"]["grok"]
+                        self.assertEqual(held.pop("gate"), {"allowed": False, "reason": "the CLI is not installed"})
+                        self.assertEqual(held.pop("retry_failed"), [])
+                        self.assertEqual(held.pop("cooldown"), {})
+                        self.assertEqual(preview, without_usability_summary(old[5][0]))
                         self.assertEqual(without_usability_lines(new[5][1]), without_usability_lines(old[5][1]))
                         expected = old[2]
                         if scenario == "first_missing":

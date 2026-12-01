@@ -568,18 +568,19 @@ def session_preflight(vendor: str, root: Path, entry: dict) -> str | None:
 
 def run_sweep(vendor: str, root: Path, *, log=print, only_missing=False,
               retry_failed=(), refresh_expired=(), skip_configs=(), retry_now=False,
-              per_selector=False, refresh_invalidated=()) -> dict:
+              per_selector=False, refresh_invalidated=(), selected=None, on_pass=None) -> dict:
     """Test actual reachability before rejecting a non-Aqua session heuristic."""
     import probe_sweep
     options = dict(log=log, only_missing=only_missing, retry_failed=retry_failed,
                    refresh_expired=refresh_expired, skip_configs=skip_configs, retry_now=retry_now,
-                   per_selector=per_selector, refresh_invalidated=refresh_invalidated)
+                   per_selector=per_selector, refresh_invalidated=refresh_invalidated,
+                   selected=selected, on_pass=on_pass)
     if (vendor in probe_sweep.KEYCHAIN_VENDORS and sys.platform == "darwin"
             and os.environ.get("OMNILANE_PROBE_ANY_SESSION") != "1"):
         manager = probe_sweep.session_manager()
         if manager and manager != "Aqua":
             entries = [entry for entry in probe_sweep.plan(vendor)
-                       if entry["config_id"] not in skip_configs and
+                       if (selected is None or entry["config_id"] in selected) and entry["config_id"] not in skip_configs and
                        (not only_missing or entry["config_id"] in (*retry_failed, *refresh_expired, *refresh_invalidated)
                         or not (root / "evidence" / f"{entry['name']}.json").is_file())]
             if entries:
@@ -601,7 +602,7 @@ def run_sweep(vendor: str, root: Path, *, log=print, only_missing=False,
 
 def _run_sweep(vendor: str, root: Path, *, log=print, only_missing=False,
               retry_failed=(), refresh_expired=(), skip_configs=(), retry_now=False,
-              per_selector=False, refresh_invalidated=()) -> dict:
+              per_selector=False, refresh_invalidated=(), selected=None, on_pass=None) -> dict:
     """Reuse the pinned sweep engine, exposing only eligible staged gaps to it.
 
     The original live evidence never changes. The pinned engine's handling of a
@@ -654,9 +655,12 @@ def _run_sweep(vendor: str, root: Path, *, log=print, only_missing=False,
 
     def run_probe(name, argv, **kwargs):
         nonlocal authenticated
-        if by_name[name]["config_id"] in skipped:
+        cid = by_name[name]["config_id"]
+        if cid in skipped or selected is not None and cid not in selected:
             return {"verdict": "fail", "verdict_reason": "deferred-by-cooldown"}
         record = real_probe(name, argv, **kwargs)
+        if on_pass is not None and record.get("verdict") == "pass":
+            on_pass(cid)
         if record.get("verdict") == "fail" and str(record.get("verdict_reason", "")).split(":", 1)[0] in CONCLUSIVE_REASONS:
             # The engine also searches raw streams for login/transient phrases.
             # A model mismatch must not acquire those classifications from noise.
@@ -678,6 +682,8 @@ def _run_sweep(vendor: str, root: Path, *, log=print, only_missing=False,
     try:
         with controlled_preparation(vendor):
             result = probe_sweep.sweep(vendor, root, log=log, only_missing=only_missing, run_probe=run_probe)
+        if selected is not None:
+            result["failed"] = [cid for cid in result["failed"] if cid in selected]
         if (per_selector and result.get("detail") == "no selector of this vendor passed"
                 and result["failed"] and all(cid in captured and environment_reason(
                     json.loads(captured[cid]["json"]).get("verdict_reason")) for cid in result["failed"])):

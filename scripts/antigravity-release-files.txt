@@ -82,6 +82,8 @@ scripts/lib/quota-preflight.sh
 scripts/lib/quota_preflight.py
 scripts/lib/refusal_evidence.py
 scripts/lib/resign.py
+scripts/lib/resign_checkpoint.py
+scripts/lib/resign_plan.py
 scripts/lib/resign_init.py
 scripts/lib/selector_recheck.py
 scripts/lib/self_exec.py
