@@ -461,6 +461,8 @@ if [[ "$UNINSTALL" != "--uninstall" ]]; then
   else
     bash "$REPO/scripts/dispatch.sh" --list
   fi
+  echo
+  echo "$(msg first_time_next)"
   if [[ "$DRY_RUN" -eq 0 && -t 0 && -t 1 ]]; then
     echo
     read -rp "$(msg customize_prompt)" ans || ans=""

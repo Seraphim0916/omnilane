@@ -73,6 +73,16 @@ def _initialize(args, home, live, log):
                    live_overlay=str(live), first_trust=[])
     args.status_summary = summary
     fingerprints = {}
+    # Estimate only (gates and canaries below may still hold a vendor), printed
+    # before any request so the person sees the whole cost first.
+    estimate = {}
+    for vendor in wanted:
+        cli = anchors[vendor]["cli"]
+        if cli and cli_provenance.facts(cli).get("kind") != "adhoc":
+            estimate[vendor] = resign_plan.request_budget(vendor, len(probe_sweep.plan(vendor)), True)
+    total = resign_plan.total_budget_line(estimate)
+    if total:
+        log(total)
     for vendor in wanted:
         cli = anchors[vendor]["cli"]
         facts = cli_provenance.facts(cli) if cli else {}
@@ -86,6 +96,11 @@ def _initialize(args, home, live, log):
         else:
             # Use the normal first-use enrollment and gate on a staged policy only.
             # Existing vendor channels are never replaced by record_first_use.
+            if vendor not in old_policy["vendors"]:
+                log(f"omnilane: first trust for {vendor}: kind={facts.get('kind')}, "
+                    f"team={facts.get('signer')}, identifier={facts.get('identifier')}, path={cli} / "
+                    f"首次信任 {vendor}：種類 {facts.get('kind')}、團隊 {facts.get('signer')}、"
+                    f"識別名稱 {facts.get('identifier')}、路徑 {cli}")
             origin_policy.record_first_use(vendor, facts, str(cli), path=policy_candidate)
             allowed, reason = origin_policy.gate(vendor, None, None, facts, str(cli), path=policy_candidate)
         entry.update(origin_reason=reason, gate=dict(allowed=allowed, reason=reason))

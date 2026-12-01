@@ -182,7 +182,7 @@ def main() -> None:
         import resign
         report = resign.detect(overlay, resign.current_anchors())
         resign.origin_status(report)
-        from verification_status import origin_guidance, team_wide_notices
+        from verification_status import origin_guidance, team_wide_notices, first_time_vendor
         for vendor, entry in report.items():
             if not entry["cli"]:
                 extra += f"; {vendor} not installed; skipped / 沒有安裝，略過"
@@ -192,7 +192,8 @@ def main() -> None:
             for notice in team_wide_notices(vendor, entry["origin_channels"]):
                 extra += "; " + notice
             if entry["cli_changed"] and not entry["origin_allowed"]:
-                guidance = origin_guidance(vendor, entry["origin_reason"], entry["codesign"])
+                guidance = origin_guidance(vendor, entry["origin_reason"], entry["codesign"],
+                                           first_time=first_time_vendor(entry))
                 extra += "; " + guidance["message"] + " / " + guidance["message_zh_tw"]
         for vendor, entry in report.items():
             if (entry["cli"] and entry["recorded_cli_path"]

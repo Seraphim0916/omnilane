@@ -69,6 +69,7 @@ def without_usability_summary(text):
 def without_usability_lines(text):
     return [line for line in text.splitlines(keepends=True)
             if not line.startswith("omnilane: installed: ")
+            and not line.startswith("omnilane: ready to dispatch: ")
             and not any(line.startswith(vendor + ": ") and ". Next: " in line for vendor in VENDORS)]
 
 

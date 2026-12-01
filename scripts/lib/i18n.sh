@@ -102,6 +102,8 @@ msg() { # key -> localized string ({} = placeholder, see msgf)
       case "$L" in zh-TW) echo "沒有變更。";; zh-CN) echo "没有变更。";; ja) echo "変更なし。";; ko) echo "변경 없음.";; *) echo "no changes.";; esac ;;
     cfg_wrote)
       case "$L" in zh-TW) echo "已寫入 {} ——目前生效路由:";; zh-CN) echo "已写入 {} ——当前生效路由:";; ja) echo "{} に書き込みました — 現在の実効ルーティング:";; ko) echo "{} 에 기록됨 — 현재 실효 라우팅:";; *) echo "wrote {} — effective routing now:";; esac ;;
+    first_time_next)
+      case "$L" in zh-TW) echo "下一步(首次):在已登入該 CLI 的桌面終端機,每個已安裝的 CLI 各執行一次 omnilane resign --init --vendor <廠商>(claude、codex、gemini 即 agy、grok);設定完成前派工都會被拒絕。";; zh-CN) echo "下一步(首次):在已登录该 CLI 的桌面终端,为每个已安装的 CLI 各执行一次 omnilane resign --init --vendor <厂商>(claude、codex、gemini 即 agy、grok);完成设置前派工都会被拒绝。";; ja) echo "次の手順(初回):その CLI にログイン済みのデスクトップ端末で、インストール済みの CLI ごとに omnilane resign --init --vendor <provider> を一度ずつ実行(claude、codex、gemini=agy、grok)。設定完了までディスパッチは拒否されます。";; ko) echo "다음 단계(처음): 해당 CLI 에 로그인된 데스크톱 터미널에서 설치된 CLI 마다 omnilane resign --init --vendor <provider> 를 한 번씩 실행(claude, codex, gemini=agy, grok). 설정 전에는 디스패치가 거부됩니다.";; *) echo "Next (first time): in a desktop terminal signed in to that CLI, run omnilane resign --init --vendor <provider> once per installed CLI (claude, codex, gemini for agy, grok); dispatch is refused until then.";; esac ;;
     *) echo "$1" ;;
   esac
 }

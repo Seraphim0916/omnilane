@@ -72,7 +72,14 @@ def team_wide_notices(vendor, channels):
             if channel.get("kind") == "developer-id" and channel.get("identifier_family") == ""]
 
 
-def origin_guidance(vendor, reason, current=None):
+def first_time_vendor(entry):
+    """A CLI this host has never pinned or approved: it is being added, not changed."""
+    entry = _mapping(entry)
+    return bool(entry.get("cli")) and entry.get("recorded_cli_path") is None \
+        and not entry.get("recorded_codesign") and not entry.get("origin_channels")
+
+
+def origin_guidance(vendor, reason, current=None, *, first_time=False):
     """Source failures never suggest login or treat approval as signature repair."""
     vendor = vendor if vendor in VENDORS else "VENDOR"
     current = current or {}
@@ -107,6 +114,18 @@ def origin_guidance(vendor, reason, current=None):
     if isinstance(current.get("observed_team"), str):
         observed["signer"] = current["observed_team"]
     detail = json.dumps(observed, ensure_ascii=True)
+    if first_time and reason == "origin-unapproved" and command == f"omnilane resign --trust-origin {vendor}":
+        # Same gate and same typed confirmation; only the wording says this is an addition.
+        return dict(
+            next_command=command,
+            message=(f"{vendor}: not set up on this host yet; its source has no approved channel, so this "
+                     f"attempt did not execute the CLI. Observed: {detail}. To add it, a human runs in a "
+                     f"terminal: (1) {command}: it shows the signing team; type TRUST {vendor} <team> "
+                     f"only if that is the publisher you expect; (2) omnilane resign --vendor {vendor}."),
+            message_zh_tw=(f"{vendor}：這台還沒設定過這個 CLI，它的來源尚未核准通道，這次沒有執行該執行檔。"
+                           f"觀察值：{detail}。要加入時，請由真人在終端機執行：(1) {command}："
+                           f"它會顯示簽署團隊，確認是預期的發行者才輸入 TRUST {vendor} <團隊碼>；"
+                           f"(2) omnilane resign --vendor {vendor}。"))
     message = f"{vendor}: {en}. This attempt did not execute the CLI. Observed: {detail}. "
     message_zh = f"{vendor}：{zh}。這次沒有執行該執行檔。觀察值：{detail}。"
     if reason == "identifier-changed" and isinstance(current.get("identifier"), str):
@@ -231,7 +250,8 @@ def attention(code, summary):
         command = f"omnilane resign --vendor {vendor}"
         sweep = _mapping(summary.get("sweeps", {}).get(vendor, {}))
         if reason == "review-executable-source":
-            command = origin_guidance(vendor, report.get("origin_reason"), report.get("codesign"))["next_command"] or "omnilane doctor"
+            command = origin_guidance(vendor, report.get("origin_reason"), report.get("codesign"),
+                                      first_time=first_time_vendor(report))["next_command"] or "omnilane doctor"
         elif reason in ("cli-not-installed", "deterministic-probe-failure") or summary.get("evidence_missing"):
             command = "omnilane doctor"
         elif sweep.get("regressed"):
@@ -249,7 +269,13 @@ def attention(code, summary):
                        else "omnilane resign --init")
         operator_only = any(flag in command for flag in (
             "--approve", "--record-signers", "--trust-adhoc", "--allow-shrink", "--trust-origin"))
-        if operator_only:
+        adding = (operator_only and command == f"omnilane resign --trust-origin {vendor}"
+                  and report.get("origin_reason") == "origin-unapproved" and first_time_vendor(report))
+        if adding:
+            command += (f" (adding this CLI to this host for the first time: a human runs it in a terminal, "
+                        f"checks the signing team it shows and types TRUST {vendor} <team>; "
+                        f"then run omnilane resign --vendor {vendor})")
+        elif operator_only:
             command += " (for the human operator to run in a terminal after reviewing the source or loss)"
         elif reason == "needs-login-session":
             command += " (in a desktop terminal signed in to this CLI)"

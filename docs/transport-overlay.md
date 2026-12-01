@@ -129,6 +129,24 @@ probing, using `omnilane resign --vendor VENDOR`; changed executables are carrie
 many rows carried over and how many are new and unprobed. Unknown source snapshots,
 expired evidence and changed contracts still fail their existing checks.
 
+### Automatic silent in-place re-pin on dispatch (`0.65.0+`)
+
+When `omnilane dispatch` / `omnilane route` (excluding read-only `--dry-run`,
+`--json`, `--explain`, `--list`, `--validate`, `omnilane doctor`, and
+`omnilane resign --check`) encounters a stale vendor (`cli-changed` or
+`runner-changed`), it attempts a **0-request in-place re-pin** before refusing,
+provided all safety gates pass:
+
+1. Not disabled via `OMNILANE_AUTO_REPIN=0` or `--no-auto-repin` (and no `OMNILANE_AA_OVERLAY_SHA256` pin is active).
+2. The host `resign` lock is acquired cleanly.
+3. Existing raw probe evidence and `probe-manifest.json` pass integrity validation.
+4. The new executable passes the same signer and approved install-origin gate as `omnilane resign` (without `--approve`) and `--version` canary check.
+
+If all checks pass, the overlay is atomically re-pinned with a `.before-carry-*`
+backup, verified rows are marked as carried pending dispatch confirmation, one
+status line is written to `stderr` (keeping `stdout` clean), and the dispatch
+continues seamlessly. Any failed gate fails closed without modifying the overlay.
+
 ## After a tool change: carry, then confirm on dispatch
 
 A tool change no longer costs a probe sweep. When a vendor CLI changes version,

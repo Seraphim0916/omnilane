@@ -6,6 +6,18 @@ semantic version tags.
 
 ## [Unreleased]
 
+## [0.65.0] - 2026-12-02
+
+### Added
+
+- 派工時自動重新釘選：`omnilane route`／`omnilane dispatch` 遇到過期的供應商（`cli-changed`、`runner-changed`），只要簽章者與安裝來源仍在已核准範圍，會先就地重新釘選覆蓋檔再決定是否拒絕：不發任何模型請求、保留 `.before-carry-*` 備份、在 `stderr` 印一行後繼續派工。必須同時通過：未關閉（`--no-auto-repin`、`OMNILANE_AUTO_REPIN=0`，或已設 `OMNILANE_AA_OVERLAY_SHA256`）、取得主機 `resign` 鎖、既有原始證據與 `probe-manifest.json` 完整、新執行檔通過與 `omnilane resign`（不帶 `--approve`）相同的簽章者／來源閘門與 `--version` 檢查；任一不過就照原樣拒絕，覆蓋檔不動。唯讀指令（`--dry-run`、`--json`、`--explain`、`--list`、`--validate`、`doctor`、`resign --check`）不會觸發。[說明](docs/transport-overlay.md)
+- 新增 `docs/UPGRADING.md`：日常命令列工具升級說明與 `v0.63.5` 以前的版本說明；已列入 npm 套件與 Antigravity 發版清單。
+
+### Changed
+
+- 首次設定體驗：沒有覆蓋檔時，拒絕訊息的下一步改為 `omnilane resign --init`（拒絕與結束碼不變）；`resign --init` 在第一個探測前先印出全部供應商的預計總請求數（估計值），各家預算行改為英文在前、中文在後；`omnilane help` 與 `install.sh` 顯示首次步驟（五種語言）；第一次加入某家 Developer ID 簽章的命令列工具時，指引改為兩步驟說明（`TRUST <vendor> <team>` 親手確認不變），首次信任時印出簽署者；重簽成功後多印一行「可派工／待處理／未安裝」總結。
+- 五語系 README 精簡：只留最近三版（`v0.65.0`、`v0.64.0`、`v0.63.5`）的版本說明，`v0.63.4` 以前的版本說明與升級指南移到 `docs/UPGRADING.md`。
+
 ## [0.64.0] - 2026-12-02
 
 ### Added
@@ -2029,7 +2041,8 @@ work to the wrong model, and records the evidence behind the shipped defaults.
 - Initial shared routing table, cross-vendor dispatcher, runners, installer,
   and baseline lint fixes.
 
-[Unreleased]: https://github.com/Seraphim0916/omnilane/compare/v0.64.0...HEAD
+[Unreleased]: https://github.com/Seraphim0916/omnilane/compare/v0.65.0...HEAD
+[0.65.0]: https://github.com/Seraphim0916/omnilane/compare/v0.64.0...v0.65.0
 [0.64.0]: https://github.com/Seraphim0916/omnilane/compare/v0.63.5...v0.64.0
 [0.63.5]: https://github.com/Seraphim0916/omnilane/compare/v0.63.4...v0.63.5
 [0.63.4]: https://github.com/Seraphim0916/omnilane/compare/v0.63.3...v0.63.4

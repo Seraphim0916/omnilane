@@ -112,10 +112,25 @@ def request_budget(vendor, probes, smoke, *, single=False):
 
 
 def budget_line(vendor, entry):
-    return (f"omnilane: 將對 {vendor} 發 {entry['planned_real_requests']} 個真實請求 "
+    return (f"omnilane: {vendor}: {entry['planned_real_requests']} real request(s) planned "
             f"({entry['planned_probe_requests']} selector probes, {entry['planned_preflight_requests']} session preflight, "
             f"{entry['planned_smoke_requests']} smoke on success, up to "
-            f"{entry['max_real_requests']} requests including retries)")
+            f"{entry['max_real_requests']} requests including retries) / "
+            f"將對 {vendor} 發 {entry['planned_real_requests']} 個真實請求"
+            f"（含重試最多 {entry['max_real_requests']} 個）")
+
+
+def total_budget_line(entries):
+    """One line before the first probe: the whole run's request budget."""
+    if not entries:
+        return None
+    planned = sum(entry["planned_real_requests"] for entry in entries.values())
+    ceiling = sum(entry["max_real_requests"] for entry in entries.values())
+    names = ", ".join(entries)
+    return (f"omnilane: this run will send {planned} real request(s) in total to {names} "
+            f"(up to {ceiling} including retries); each vendor's line follows / "
+            f"這次共將對 {'、'.join(entries)} 發 {planned} 個真實請求（含重試最多 {ceiling} 個），"
+            "各家明細如下")
 
 
 @dataclass

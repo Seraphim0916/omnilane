@@ -1,6 +1,6 @@
 {
   "name": "omnilane",
-  "version": "0.64.0",
+  "version": "0.65.0",
   "description": "One routing table, every harness — classify subtasks into lanes and delegate each lane through a compatible caller-owned native agent or vendor CLI.",
   "bin": {
     "omnilane": "bin/omnilane"
@@ -31,6 +31,8 @@
     "docs/native-executor.md",
     "docs/completion-wakeup.md",
     "docs/release-notes-0.42.5.md",
+    "docs/transport-overlay.md",
+    "docs/UPGRADING.md",
     "hooks/",
     "skills/",
     ".claude-plugin/",

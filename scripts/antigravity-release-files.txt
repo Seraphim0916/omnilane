@@ -31,6 +31,7 @@ docs/reports/aa-v5.0.2-extract-2026-12-01.json
 docs/reports/claude-mythos-5-2-scores.md
 docs/task-transport.md
 docs/transport-overlay.md
+docs/UPGRADING.md
 local.sh.example
 plugin.json
 routing.local.yaml.example
@@ -47,6 +48,7 @@ scripts/lib/aa_domain_metadata.py
 scripts/lib/aa_lanes.py
 scripts/lib/aa_policy.py
 scripts/lib/aa_retry.py
+scripts/lib/auto_repin.py
 scripts/lib/build_overlay.py
 scripts/lib/call-timeout.pl
 scripts/lib/caller_identity.py

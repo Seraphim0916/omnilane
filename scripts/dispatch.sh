@@ -76,6 +76,8 @@ AA_CALLER_CONTEXT="${OMNILANE_AA_CALLER_CONTEXT:-}"
 AA_OPERATOR_ASSERTED_HUMAN="${OMNILANE_AA_OPERATOR_ASSERTED_HUMAN:-0}"
 AA_TARGET_CONFIG=""; AA_POLICY_ACTIVE=0; AA_EXPLICIT_TARGET=0
 AA_LAST_DECISION=""; AA_SELECTED_DECISION=""; AA_VOTE_PREFLIGHT=0
+AUTO_REPIN_TRIED_VENDORS=""
+CALLER_PINNED_OVERLAY_SHA256="${OMNILANE_AA_OVERLAY_SHA256:-}"
 
 usage_error() {
   echo 'usage: dispatch.sh [--background] [--dry-run] [--thread NAME] [flags] LANE "TASK" | [--json] --list|--validate [--json] | [--json] --explain LANE [--json] | --help' >&2
@@ -121,6 +123,8 @@ flags:
   --job-timeout SECONDS  cap the whole dispatch (lock wait plus all calls)
   --no-resume            compatibility flag; Codex never resumes automatically
                         (also OMNILANE_NO_RESUME=1; use jobs resume ID explicitly)
+  --no-auto-repin        disable silent zero-request overlay re-pin on dispatch
+                        (also OMNILANE_AUTO_REPIN=0)
 
 read-only queries (no provider call, no job state; --json for one envelope):
   --list                 effective routing table (local overrides win)
@@ -504,6 +508,18 @@ aa_policy_decide() {
     args+=(--caller-context "$AA_CALLER_CONTEXT")
   fi
   AA_LAST_DECISION="$(python3 "$OMNILANE_REPO/scripts/lib/aa_policy.py" "${args[@]}")" || rc=$?
+  if [[ "$rc" -ne 0 && "$DRY_RUN" -eq 0 && "${JSON_INSPECTION:-0}" -eq 0 && "${OMNILANE_AUTO_REPIN:-1}" != "0" ]] &&
+     [[ -n "${OMNILANE_AA_TRANSPORT_OVERLAY:-}" && -z "$CALLER_PINNED_OVERLAY_SHA256" ]] &&
+     [[ " $AUTO_REPIN_TRIED_VENDORS " != *" $vendor "* ]] &&
+     python3 -c 'import json,sys; sys.exit(0 if json.loads(sys.argv[1]).get("code") in ("unknown-target-runtime","runtime-mapping-unverified") else 1)' "$AA_LAST_DECISION" 2>/dev/null; then
+    AUTO_REPIN_TRIED_VENDORS="$AUTO_REPIN_TRIED_VENDORS $vendor"
+    if env -u OMNILANE_AA_OVERLAY_SHA256 python3 "$OMNILANE_REPO/scripts/lib/auto_repin.py" --vendor "$vendor" --overlay "$OMNILANE_AA_TRANSPORT_OVERLAY"; then
+      OMNILANE_AA_OVERLAY_SHA256="$(file_sha256 "$OMNILANE_AA_TRANSPORT_OVERLAY")"
+      export OMNILANE_AA_OVERLAY_SHA256
+      rc=0
+      AA_LAST_DECISION="$(python3 "$OMNILANE_REPO/scripts/lib/aa_policy.py" "${args[@]}")" || rc=$?
+    fi
+  fi
   return "$rc"
 }
 
@@ -895,6 +911,7 @@ while [[ $# -gt 0 ]]; do
     --list|--explain|--validate|--json) usage_error ;;
     --background) BACKGROUND=1; shift ;;
     --no-resume) NO_RESUME=1; shift ;;
+    --no-auto-repin) export OMNILANE_AUTO_REPIN=0; shift ;;
     --live)
       [[ "$SESSION_REQUEST" != "single-shot" ]] || {
         echo "omnilane: --live and --single-shot are mutually exclusive" >&2; exit 2

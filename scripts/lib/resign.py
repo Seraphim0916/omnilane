@@ -282,8 +282,9 @@ def gate(vendor_report: dict, approved: bool) -> tuple[bool, str]:
     if not allowed and approved and reason not in ("invalid", "unsigned", "unverifiable", "policy-invalid"):
         return True, f"approved by operator ({reason})"
     if not allowed:
-        from verification_status import origin_guidance
-        guidance = origin_guidance(vendor_report.get("vendor"), reason, current)
+        from verification_status import origin_guidance, first_time_vendor
+        guidance = origin_guidance(vendor_report.get("vendor"), reason, current,
+                                   first_time=first_time_vendor(vendor_report))
         return False, guidance["message"] + " / " + guidance["message_zh_tw"]
     return True, reason
 def canary(cli: str, runner=subprocess.run) -> tuple[bool, str]:
@@ -798,6 +799,48 @@ def resign_lock(live: Path):
         os.close(fd)
 
 
+def readiness_line(summary):
+    """One plain-language line: which vendors dispatch now, which wait, which are absent."""
+    counts = _mapping_counts(summary)
+    if counts is None:
+        return None
+    attention = {item["vendor"]: item["reason"] for item in summary.get("attention", [])}
+    missing = [v for v in VENDORS if attention.get(v) == "cli-not-installed"]
+    pending = [v for v in VENDORS if v in attention and v not in missing]
+    ready = [v for v in VENDORS if counts.get(v) and v not in attention]
+    optional = [v for v in missing if not counts.get(v)]
+    vanished = [v for v in missing if counts.get(v)]
+
+    def rows(vendor, zh=False):
+        return f"{vendor}（{counts[vendor]} 列）" if zh else f"{vendor} ({counts[vendor]} rows)"
+
+    en = ["ready to dispatch: " + (", ".join(rows(v) for v in ready) or "none")]
+    zh = ["可派工：" + ("、".join(rows(v, True) for v in ready) or "無")]
+    if pending:
+        en.append("needs attention (see above): " + ", ".join(pending))
+        zh.append("待處理（見上方）：" + "、".join(pending))
+    if vanished:
+        en.append("CLI missing but previously verified: " + ", ".join(vanished))
+        zh.append("先前驗證過但 CLI 不見了：" + "、".join(vanished))
+    if optional:
+        en.append("not installed (optional): " + ", ".join(optional))
+        zh.append("未安裝（選用）：" + "、".join(optional))
+    return "omnilane: " + "; ".join(en) + " / " + "；".join(zh)
+
+
+def _mapping_counts(summary):
+    after = summary.get("verified", {}).get("after") if isinstance(summary.get("verified"), dict) else None
+    if isinstance(after, dict):
+        return {v: after.get(v, 0) for v in VENDORS}
+    live = summary.get("live_overlay")
+    if not live:
+        return None
+    try:
+        return verified(Path(live))
+    except (OSError, ValueError, KeyError, TypeError, aa_policy.PolicyError):
+        return None
+
+
 def finish_resign(args, code, log):
     """Publish one consistent result for interactive, JSON and daily consumers."""
     from verification_status import attention
@@ -811,6 +854,9 @@ def finish_resign(args, code, log):
         log(f"{item['vendor']}: {item['reason']}. Next: {item['next_command']}")
     if summary["installed"]:
         log("omnilane: installed: true" + ("; some rows are still outstanding" if summary["attention"] else ""))
+        line = readiness_line(summary)
+        if line:
+            log(line)
     if summary.get("sweep_root"):
         (Path(summary["sweep_root"]) / "resign-report.json").write_text(
             json.dumps(summary, ensure_ascii=False, indent=2, default=str) + "\n")
@@ -1101,8 +1147,9 @@ def _resign(args, live: Path, anchors, log) -> int:
             for notice in team_wide_notices(vendor, entry["origin_channels"]):
                 log("omnilane: " + notice)
             if entry["cli_changed"] and not entry["origin_allowed"]:
-                from verification_status import origin_guidance
-                guidance = origin_guidance(vendor, entry["origin_reason"], entry["codesign"])
+                from verification_status import origin_guidance, first_time_vendor
+                guidance = origin_guidance(vendor, entry["origin_reason"], entry["codesign"],
+                                           first_time=first_time_vendor(entry))
                 log(guidance["message"] + " / " + guidance["message_zh_tw"])
     home = Path(os.environ.get("OMNILANE_HOME") or Path.home() / ".omnilane")
     checkpoint_vendors = {v for v in wanted if (home / ("resign-checkpoint-" + v + ".json")).is_file()}
@@ -1586,8 +1633,9 @@ def _resign(args, live: Path, anchors, log) -> int:
             if not report[vendor]["cli"]:
                 log(NOT_INSTALLED_MESSAGE.format(vendor=vendor))
             else:
-                from verification_status import origin_guidance
-                guidance = origin_guidance(vendor, report[vendor].get("origin_reason"), report[vendor].get("codesign"))
+                from verification_status import origin_guidance, first_time_vendor
+                guidance = origin_guidance(vendor, report[vendor].get("origin_reason"), report[vendor].get("codesign"),
+                                           first_time=first_time_vendor(report[vendor]))
                 log(guidance["message"] + " / " + guidance["message_zh_tw"])
     summary["pending_recheck"] = pending
     summary.update(re_signed=[v for v in proceed if summary.get("verified", {}).get("after", {}).get(v)]

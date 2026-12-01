@@ -221,6 +221,8 @@ def apply_transport_overlay(registry: dict[str, Any]) -> None:
     _reset_transport_overlay(registry)
     path = os.environ.get("OMNILANE_AA_TRANSPORT_OVERLAY")
     if not path:
+        # Guidance only: a refusal on this host should point at first-time setup.
+        registry["_transport_overlay_absent"] = True
         return
     overlay, digest = _read_json(path)
     expected = os.environ.get("OMNILANE_AA_OVERLAY_SHA256")
@@ -745,6 +747,22 @@ def _transport_refusal(base: dict[str, Any], registry: dict[str, Any], vendor: s
         base.update(reason=reason, message=reason, dispatch_mismatch_config_ids=unreadable,
                     message_zh_tw="無法讀取派工確認紀錄，全部列暫停派工，修好權限後恢復。",
                     next_command="omnilane doctor")
+    if registry.get("_transport_overlay_absent"):
+        # No overlay is configured at all, so `resign --vendor` would only stop at
+        # exit 2; send the person straight to first-time setup. Still a refusal.
+        reason = ("this host has not finished first-time setup: no transport overlay is "
+                  "configured, so every model target is refused")
+        base.update(
+            reason=reason,
+            message=(f"{reason}. A human runs `omnilane resign --init --vendor VENDOR` in a desktop "
+                     "terminal signed in to that CLI, once for each installed CLI "
+                     "(claude, codex, gemini for agy, grok)."),
+            message_zh_tw=("這台還沒完成首次設定：尚未設定傳輸覆蓋檔，所有模型目標都會被拒絕。"
+                           "請由真人在已登入該 CLI 的桌面終端機執行 "
+                           "`omnilane resign --init --vendor 廠商`，每個已安裝的 CLI 各一次"
+                           "（claude、codex、gemini 即 agy、grok）。"),
+            next_command="omnilane resign --init",
+            requires_gui_session=True)
     return base
 
 
