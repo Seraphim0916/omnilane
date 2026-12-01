@@ -342,7 +342,7 @@ class ExplicitSelectorReprobeTests(SelectorFixture, unittest.TestCase):
         self.assertEqual(self.invoke(), resign.EXIT_ROLLED_BACK)
         self.assertEqual(self.live.read_bytes(), other)
 
-    def offline_dispatch_environment(self):
+    def offline_dispatch_environment(self, *, wrong_selector=None):
         with patch("shutil.which", system_which):
             env, network_attempts = offline_env.isolated_environment(self.base / "shell", os.environ["PATH"])
         env.update(OMNILANE_HOME=str(self.home), OMNILANE_AA_TRANSPORT_OVERLAY=str(self.live))
@@ -365,13 +365,14 @@ with Path(FIXTURE_TRACE_PATH).open("a") as out:
     effort = argv[argv.index("--effort") + 1] if "--effort" in argv else "-"
     print(kind, model, effort, file=out)
 if kind == "json":
-    print(json.dumps({"result": "CLAUDE_SELECTOR_OK", "modelUsage": {model: {}}}))
+    observed = "other-fixture-model" if (model, effort) == FIXTURE_WRONG_SELECTOR else model
+    print(json.dumps({"result": "CLAUDE_SELECTOR_OK", "modelUsage": {observed: {}}}))
 elif kind == "text":
     a, b = re.search(r"What is ([0-9]+) plus ([0-9]+)", argv[-1]).groups()
     print(int(a) + int(b))
 else:
     sys.exit(97)
-""".replace("FIXTURE_TRACE_PATH", repr(str(trace))))
+""".replace("FIXTURE_TRACE_PATH", repr(str(trace))).replace("FIXTURE_WRONG_SELECTOR", repr(wrong_selector)))
         caller = self.base / "caller.json"
         registry = build_overlay.REGISTRY
         identity = max(registry["scored_configs"], key=lambda r: r["score"])
@@ -397,8 +398,7 @@ else:
             kind + " " + self.entry["model"] + " " + self.entry["effort"] for kind in ("json", "text")])
         self.assertFalse(network_attempts.exists())
 
-    def test_executable_migrates_old_registry_with_just_one_offline_dispatch(self):
-        env, network_attempts, trace = self.offline_dispatch_environment()
+    def install_historical_overlay(self, env):
         self.descriptor(self.sweep_root, self.entry["name"], "pass")
         # Build the historical fixture with the same fake CLI and platform
         # signing facts that the unmocked CLI below will see.
@@ -417,6 +417,11 @@ build_overlay.main(["--root", sys.argv[2]])
         self.assertEqual(build.returncode, 0, build.stderr)
         original = (self.sweep_root / self.live.name).read_bytes()
         self.live.write_bytes(original)
+        return original
+
+    def test_executable_migrates_old_registry_with_just_one_offline_dispatch(self):
+        env, network_attempts, trace = self.offline_dispatch_environment()
+        original = self.install_historical_overlay(env)
         command = ["/bin/bash", str(ROOT / "bin/omnilane"), "resign", "--vendor", "claude", "--json"]
         preview = subprocess.run(command + ["--check"], env=env, cwd=self.base, capture_output=True, text=True, timeout=30)
         self.assertEqual(preview.returncode, resign.EXIT_DRIFT, preview.stderr)
@@ -433,6 +438,43 @@ build_overlay.main(["--root", sys.argv[2]])
         self.assertTrue(result["smoke"]["claude"]["ok"])
         self.assertEqual(self.overlay()["snapshot_id"], build_overlay.REGISTRY["snapshot"]["id"])
         self.assertEqual([line.split()[0] for line in trace.read_text().splitlines()], ["text"])
+        self.assertFalse(network_attempts.exists())
+
+    def test_executable_installs_new_verified_rows_and_records_wrong_model(self):
+        mythos = [entry for entry in probe_sweep.plan("claude") if "mythos" in entry["config_id"]]
+        self.assertEqual(len(mythos), 5)
+        failed = mythos[0]
+        env, network_attempts, trace = self.offline_dispatch_environment(
+            wrong_selector=(failed["model"], failed["effort"]))
+        unused = self.base / "unused-fixture-proofs"
+        unused.mkdir()
+        for entry in mythos:
+            for path in (self.sweep_root / "evidence").glob(entry["name"] + ".*"):
+                path.rename(unused / path.name)
+        self.install_historical_overlay(env)
+        command = ["/bin/bash", str(ROOT / "bin/omnilane"), "resign", "--vendor", "claude", "--json"]
+        for flags, expected_requests in (([], 6), (["--allow-shrink"], 0)):
+            with self.subTest(flags=flags):
+                before_trace = trace.read_text().splitlines() if trace.exists() else []
+                preview = subprocess.run(command + flags + ["--check"], env=env, cwd=self.base,
+                                         capture_output=True, text=True, timeout=30)
+                self.assertEqual(preview.returncode, resign.EXIT_DRIFT if expected_requests else resign.EXIT_OK,
+                                 preview.stderr)
+                budget = json.loads(preview.stdout)["vendors"]["claude"]
+                self.assertEqual(budget["planned_real_requests"], expected_requests)
+                run = subprocess.run(command + flags, env=env, cwd=self.base,
+                                     capture_output=True, text=True, timeout=55)
+                self.assertEqual(run.returncode, resign.EXIT_OK, run.stderr)
+                result = json.loads(run.stdout)
+                self.assertEqual(result["installed"], bool(expected_requests))
+                self.assertIn(failed["config_id"], result["deterministic_failures"]["claude"])
+                calls = trace.read_text().splitlines()[len(before_trace):]
+                self.assertEqual(len(calls), budget["planned_real_requests"])
+                self.assertLessEqual(len(calls), budget["max_real_requests"])
+                self.assertCountEqual([line.split()[0] for line in calls], ["json"] * 5 + ["text"] if expected_requests else [])
+                mappings = {m["config_id"] for m in self.overlay()["mappings"] if m["identity"]["vendor"] == "claude"}
+                self.assertEqual(len(mappings), 35)
+                self.assertNotIn(failed["config_id"], mappings)
         self.assertFalse(network_attempts.exists())
 
     def test_cli_requires_one_vendor_and_rejects_unattended_modes(self):

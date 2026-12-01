@@ -979,7 +979,7 @@ def confirm_plan(vendor, plan, live, original, entry):
         raise ValueError(f"{vendor} checkpoint changed or expired during verification")
 
 
-def save_passes(plans, sweeps, root, live, original, report, log):
+def save_passes(plans, sweeps, root, live, original, report, log, *, preserve=False):
     for vendor, result in sweeps.items():
         plan = plans[vendor]
         fresh = plan.fresh.intersection(result["passed"])
@@ -989,7 +989,7 @@ def save_passes(plans, sweeps, root, live, original, report, log):
             confirm_plan(vendor, plan, live, original, report[vendor])
             resign_plan.remember_version(root, vendor, fresh, report[vendor]["cli"],
                                          plan.cli_digest, plan.version, plan.checkpoint.identity)
-            plan.checkpoint.save(root, fresh, plan.saved)
+            plan.checkpoint.save(root, fresh, plan.saved, preserve=preserve)
         except (OSError, ValueError, KeyError, TypeError) as error:
             log(f"omnilane: could not checkpoint {vendor} proofs ({error}); a later retry may need more probes")
 
@@ -1231,6 +1231,9 @@ def _resign(args, live: Path, anchors, log) -> int:
             log("omnilane: environmental interruption; live overlay untouched. Retry resign after recovery")
             return EXIT_OPERATOR
         if unfinished:
+            regressed = {v: sweeps[v] for v in unfinished if sweeps[v].get("regressed")
+                         and ("changed_request_contracts" in report[v] or plans[v].saved)}
+            save_passes(plans, regressed, root, live, original, report, log, preserve=True)
             held += unfinished
             hold_reasons.update({vendor: "regressed" if sweeps[vendor].get("regressed")
                                  else "sweep unfinished" for vendor in unfinished})
@@ -1346,8 +1349,10 @@ def _resign(args, live: Path, anchors, log) -> int:
             return EXIT_ROLLED_BACK
         shutil.copy2(live, backup)
         protected = [v for v in proceed if "changed_request_contracts" in report[v] or plans[v].saved]
-        required = {cid for v in protected for cid in plans[v].eligible.union(plans[v].carry)}
-        exact = {v: plans[v].eligible.union(plans[v].carry) for v in protected if report[v]["snapshot_only"]}
+        expected = {v: set(plans[v].carry) | plans[v].eligible.intersection(sweeps[v]["passed"])
+                    for v in protected}
+        required = set().union(*expected.values())
+        exact = {v: ids for v, ids in expected.items() if report[v]["snapshot_only"]}
         staged_bytes = staged_path.read_bytes()
 
         def confirm_staged():

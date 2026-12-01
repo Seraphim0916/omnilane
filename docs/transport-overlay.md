@@ -229,10 +229,16 @@ Five changed request contracts need five probes and one smoke. A different CLI
 path, executable, version, signer or runner precludes this shortcut. Existing
 source approval and dispatch policy still apply.
 
-After an environmental interruption or a failed staged smoke, successful probes
-from an unfinished batch can be reused for less than 20 hours. `resumed_config_ids`
+If a previously verified selector now conclusively fails during migration, the
+old overlay stays installed until `--allow-shrink` is given or that selector
+passes again. Successful sibling probes are saved. A new selector that
+conclusively fails is recorded as unproven while its passing siblings can be
+installed after smoke. A stable rerun then makes zero requests.
+
+After a held migration, an environmental interruption or a failed staged smoke,
+successful probes from an unfinished batch can be reused for less than 20 hours. `resumed_config_ids`
 lists the accepted rows. Reuse checks the host, exact live overlay, target snapshot,
-executables, signer, source channels, contract and original proof files. Both the
+executables, signer, source channels, contract, verification code and original proof files. Both the
 probe time and the saved result must be within the window. Updated, expired or
 incomplete evidence needs fresh verification. The checkpoint grants no dispatch
 authority. On a resumed migration all required rows and the staged smoke must

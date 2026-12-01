@@ -1,4 +1,5 @@
 """End-to-end maintenance against the archived registry and offline provider fixtures."""
+import offline_env  # noqa: F401
 import contextlib
 import copy
 import io
@@ -12,10 +13,12 @@ from unittest.mock import patch
 
 from test_probe_retry import RetryFixture
 from test_resign import fixture_install_path
+import aa_policy
 import build_overlay
 import probe_failure
 import probe_sweep
 import resign
+import resign_checkpoint
 import resign_plan
 import transport_compat
 
@@ -59,7 +62,16 @@ class NarrowResignTests(RetryFixture, unittest.TestCase):
     def invoke(self, *flags, smoke_result=True, during_smoke=None):
         self.calls.clear()
         self.smokes.clear()
+        self.preflights = []
         before = self.live.read_bytes()
+
+        def probe(name, argv, *, root, vendor, **kwargs):
+            if root.name == "session-preflight":
+                entry = next(e for e in probe_sweep.plan(vendor) if e["name"] == name)
+                self.preflights.append(entry["config_id"])
+                return self.write_probe(root, entry, self.behavior.get(entry["config_id"], "pass"), vendor=vendor)
+            return self.prober(name, argv, root=root, vendor=vendor, **kwargs)
+
         def smoke(vendor, overlay, path):
             self.assertNotEqual(path, self.live)
             self.assertEqual(self.live.read_bytes(), before)
@@ -67,15 +79,35 @@ class NarrowResignTests(RetryFixture, unittest.TestCase):
             if during_smoke:
                 during_smoke()
             return smoke_result, "fixture smoke"
-        with patch.object(probe_sweep.probe_module, "probe", self.prober), \
+        command = ["--vendor", "claude", "--json", *flags]
+
+        def run(args):
+            with contextlib.redirect_stdout(io.StringIO()) as out, contextlib.redirect_stderr(io.StringIO()) as err:
+                code = resign.main(args)
+            return code, json.loads(out.getvalue()), err.getvalue()
+
+        with patch.object(probe_sweep.probe_module, "probe", probe), \
                 patch.object(resign, "canary", side_effect=lambda cli: (True, self.version)), \
                 patch.object(resign, "smoke", side_effect=smoke), \
-                patch.object(sys.stdin, "isatty", return_value=False), \
-                contextlib.redirect_stdout(io.StringIO()) as out, contextlib.redirect_stderr(io.StringIO()) as err:
-            code = resign.main(["--vendor", "claude", "--json", *flags])
-        self.summary = json.loads(out.getvalue())
+                patch.object(sys.stdin, "isatty", return_value=False):
+            check = "--check" in flags
+            code, self.summary, self.log = run(command if check else [*command, "--check"])
+            self.assertEqual((self.calls, self.preflights, self.smokes), ([], [], []))
+            if not check:
+                budget = self.summary["vendors"]["claude"]
+                try:
+                    code, self.summary, self.log = run(command)
+                finally:
+                    total = len(self.calls) + len(self.smokes) + len(self.preflights)
+                    self.assertLessEqual(total, budget["max_real_requests"])
+                if len(self.calls) == len(set(self.calls)):
+                    # The published estimate includes the smoke on success. A
+                    # rejected transaction can stop before that one request.
+                    expected = budget["planned_real_requests"]
+                    if code != resign.EXIT_OK and not self.smokes:
+                        expected -= budget["planned_smoke_requests"]
+                    self.assertEqual(total, expected)
         self.status = self.summary["vendors"]["claude"]
-        self.log = err.getvalue()
         return code
 
     def interrupt_batch(self):
@@ -146,13 +178,16 @@ class NarrowResignTests(RetryFixture, unittest.TestCase):
         self.assertEqual(self.invoke(), resign.EXIT_OK, self.log)
         self.assertEqual(self.calls, [cid])
 
-    def test_migration_containing_only_new_rows_still_requires_a_smoke(self):
+    def with_new_rows(self):
         missing = self.base / "uninstalled-selector-proofs"
         missing.mkdir()
         for cid in self.mythos:
             for path in (self.sweep_root / "evidence").glob(build_overlay.PROVEN[cid][2] + ".*"):
                 path.rename(missing / path.name)
         self.install_old_fixture()
+
+    def test_migration_containing_only_new_rows_still_requires_a_smoke(self):
+        self.with_new_rows()
         original = self.live.read_bytes()
         self.assertEqual(self.invoke("--check"), resign.EXIT_DRIFT, self.log)
         self.assertCountEqual(self.status["probe_config_ids"], self.mythos)
@@ -161,6 +196,65 @@ class NarrowResignTests(RetryFixture, unittest.TestCase):
         self.assertEqual((self.calls, self.smokes, self.live.read_bytes()), ([], [], original))
         self.assertEqual(self.invoke(), resign.EXIT_OK, self.log)
         self.assertCountEqual(self.calls, self.mythos)
+
+    def assert_deterministic_install(self, failed):
+        overlay = self.overlay()
+        self.assertEqual(overlay["snapshot_id"], build_overlay.REGISTRY["snapshot"]["id"])
+        self.assertEqual(resign.verified(self.live)["claude"], 35)
+        ids = {m["config_id"] for m in overlay["mappings"] if m["identity"]["vendor"] == "claude"}
+        self.assertEqual(ids, self.all_rows - {failed})
+        self.assertIn(failed, self.summary["deterministic_failures"]["claude"])
+        self.assertIn(failed, {u["config_id"] for u in overlay["unproven"]})
+
+    def test_e1a_regressed_row_requires_consent_and_saves_positive_proofs(self):
+        self.changed_contracts()
+        failed = min(self.mythos)
+        self.behavior[failed] = "wrong-model"
+        original = self.live.read_bytes()
+        self.assertEqual(self.invoke(), resign.EXIT_OPERATOR, self.log)
+        self.assertEqual(self.live.read_bytes(), original)
+        self.assertCountEqual(self.calls, self.mythos)
+        self.assertFalse(self.smokes)
+        self.assertEqual(self.invoke("--check"), resign.EXIT_DRIFT)
+        self.assertCountEqual(self.status["resumed_config_ids"], self.mythos - {failed})
+        self.assertEqual(self.status["probe_config_ids"], [failed])
+        self.assertEqual(self.status["planned_real_requests"], 2)
+        self.assertEqual(self.invoke(), resign.EXIT_OPERATOR, self.log)
+        self.assertEqual((self.calls, self.smokes), ([failed], []))
+        self.assertEqual(self.live.read_bytes(), original)
+
+    def test_e1b_explicit_shrink_after_hold_rechecks_only_the_failed_row(self):
+        self.changed_contracts()
+        failed = min(self.mythos)
+        self.behavior[failed] = "wrong-model"
+        self.assertEqual(self.invoke(), resign.EXIT_OPERATOR, self.log)
+        self.assertEqual(self.invoke("--allow-shrink"), resign.EXIT_OK, self.log)
+        self.assertEqual((self.calls, self.smokes), ([failed], ["claude"]))
+        self.assert_deterministic_install(failed)
+        self.assertEqual(self.invoke(), resign.EXIT_OK, self.log)
+        self.assertEqual((self.calls, self.smokes), ([], []))
+
+    def test_e2a_new_wrong_model_is_outstanding_while_its_siblings_install(self):
+        self.with_new_rows()
+        failed = min(self.mythos)
+        self.behavior[failed] = "wrong-model"
+        self.assertEqual(self.invoke(), resign.EXIT_OK, self.log)
+        self.assertTrue(self.summary["installed"])
+        self.assertCountEqual(self.calls, self.mythos)
+        self.assertEqual(self.smokes, ["claude"])
+        self.assert_deterministic_install(failed)
+
+    def test_e2b_followup_after_new_wrong_model_costs_zero(self):
+        self.with_new_rows()
+        failed = min(self.mythos)
+        self.behavior[failed] = "wrong-model"
+        self.assertEqual(self.invoke(), resign.EXIT_OK, self.log)
+        installed = self.live.read_bytes()
+        self.assertEqual(self.invoke("--allow-shrink"), resign.EXIT_OK, self.log)
+        self.assertEqual((self.calls, self.smokes), ([], []))
+        self.assertFalse(self.summary["installed"])
+        self.assertEqual(self.live.read_bytes(), installed)
+        self.assert_deterministic_install(failed)
 
     def test_partial_batch_resumes_only_failed_row(self):
         self.interrupt_batch()
@@ -171,6 +265,19 @@ class NarrowResignTests(RetryFixture, unittest.TestCase):
         self.assertEqual(self.calls, [self.failed])
         self.assertEqual(self.smokes, ["claude"])
         self.assertEqual(resign.verified(self.live)["claude"], 36)
+
+    def test_recovery_with_an_answer_retry_stays_within_the_preview_limit(self):
+        self.interrupt_batch()
+        self.behavior[self.failed] = "missing-token"
+
+        def recover(root, entry, record):
+            self.behavior.pop(entry["config_id"], None)
+
+        self.hook = recover
+        self.assertEqual(self.invoke("--check"), resign.EXIT_DRIFT)
+        self.assertEqual((self.status["planned_real_requests"], self.status["max_real_requests"]), (2, 4))
+        self.assertEqual(self.invoke(), resign.EXIT_OK, self.log)
+        self.assertEqual((self.calls, self.smokes, self.preflights), ([self.failed, self.failed], ["claude"], []))
 
     def test_failed_smoke_reuses_all_rows_but_still_requires_smoke(self):
         self.changed_contracts()
@@ -193,6 +300,100 @@ class NarrowResignTests(RetryFixture, unittest.TestCase):
         path.write_text(json.dumps(checkpoint))
         self.assertEqual(self.invoke("--check"), resign.EXIT_DRIFT)
         self.assertCountEqual(self.status["probe_config_ids"], self.mythos)
+
+    def test_checkpoint_requires_private_file_mode(self):
+        self.interrupt_batch()
+        path = self.home / "resign-checkpoint-claude.json"
+        data = json.loads(path.read_bytes())
+        checkpoint = resign_checkpoint.Checkpoint(self.home, "claude", data["binding"])
+        self.assertEqual(checkpoint._read(), data["rows"])
+        path.chmod(0o644)
+        self.assertEqual(checkpoint._read(), {})
+        self.assertEqual(self.invoke("--check"), resign.EXIT_DRIFT)
+        self.assertCountEqual(self.status["probe_config_ids"], self.mythos)
+
+    def test_checkpoint_requires_binding_inside_each_descriptor(self):
+        self.interrupt_batch()
+        data = json.loads((self.home / "resign-checkpoint-claude.json").read_bytes())
+        cid, row = next(iter(data["rows"].items()))
+        entry = next(e for e in probe_sweep.plan("claude") if e["config_id"] == cid)
+        root = self.home / "transport-evidence" / row["sweep"]
+        now = datetime.now(timezone.utc)
+        self.assertTrue(resign_checkpoint.proven_pass(root, entry, "claude", data["binding"], now, "selector-only"))
+        self.assertFalse(resign_checkpoint.proven_pass(root, entry, "claude", "another-binding", now, "selector-only"))
+
+    def test_annotation_rejects_hash_matched_evidence_with_negative_verdict(self):
+        overlay = self.overlay()
+        rows, source, _ = transport_compat.source_rows(overlay, build_overlay.REGISTRY)
+        cid = min(self.mythos)
+        mapping = next(m for m in overlay["mappings"] if m["config_id"] == cid)
+        files = mapping["evidence_refs"]
+        self.assertIn(cid, resign_plan.annotation_proofs(overlay, rows, source, {cid}, set()))
+        stdout = Path(files["stdout"]["path"])
+        stdout.write_text(json.dumps({"result": "unrelated response", "modelUsage": {"fixture-model": {}}}))
+        files["stdout"]["sha256"] = aa_policy.evidence_digest(str(stdout))
+        for ref in files.values():
+            self.assertEqual(aa_policy.evidence_digest(ref["path"]), ref["sha256"])
+        row = build_overlay.ROWS[cid]
+        record = json.loads(Path(files["json"]["path"]).read_bytes())
+        actual = transport_compat.checked_descriptor(row, transport_compat.selector_contract(row), files, record)
+        self.assertEqual(actual["verdict"], "fail")
+        self.assertEqual(actual["probed_at"], mapping["verified_at"])
+        mapping["evidence_tier"] = actual["evidence_tier"]
+        self.assertNotIn(cid, resign_plan.annotation_proofs(overlay, rows, source, {cid}, set()))
+
+    def assert_annotation_refused(self, suffix, update):
+        overlay = self.overlay()
+        rows, source, _ = transport_compat.source_rows(overlay, build_overlay.REGISTRY)
+        cid = min(self.mythos)
+        mapping = next(m for m in overlay["mappings"] if m["config_id"] == cid)
+
+        def accepted():
+            return set(resign_plan.annotation_proofs(overlay, rows, source, self.mythos, set()))
+
+        self.assertEqual(accepted(), self.mythos)
+        ref = mapping["evidence_refs"][suffix]
+        path = Path(ref["path"])
+        data = json.loads(path.read_bytes())
+        update(data)
+        path.write_text(json.dumps(data))
+        ref["sha256"] = aa_policy.evidence_digest(str(path))
+        descriptor = json.loads(Path(mapping["evidence_refs"]["json"]["path"]).read_bytes())
+        self.assertEqual(descriptor["verdict"], "pass")
+        self.assertEqual(descriptor["evidence_tier"], mapping["evidence_tier"])
+        self.assertEqual(descriptor["probed_at"], mapping["verified_at"])
+        self.assertEqual(accepted(), self.mythos - {cid})
+
+    def test_annotation_rejudges_the_model_in_the_raw_response(self):
+        self.assert_annotation_refused("stdout", lambda out: out.update(modelUsage={"other-fixture-model": {}}))
+
+    def test_annotation_rejudges_the_effort_in_the_recorded_command(self):
+        def different_effort(record):
+            command = record["command"]
+            index = command.index("--effort") + 1
+            command[index] = "low" if command[index] != "low" else "high"
+
+        self.assert_annotation_refused("json", different_effort)
+
+    def test_annotation_rejects_expired_descriptor(self):
+        expired = (datetime.now(timezone.utc) - timedelta(hours=1)).isoformat()
+        self.assert_annotation_refused("json", lambda record: record.update(expires_at=expired))
+
+    def test_changes_to_resign_or_policy_code_invalidate_checkpoint(self):
+        self.interrupt_batch()
+        self.assertEqual(self.invoke("--check"), resign.EXIT_DRIFT)
+        self.assertEqual(len(self.status["resumed_config_ids"]), 4)
+        sha256 = build_overlay.sha256
+        for name in ("resign.py", "resign_plan.py", "resign_checkpoint.py", "aa_policy.py"):
+            changed = Path(resign_checkpoint.__file__).with_name(name)
+
+            def changed_digest(path):
+                return "0" * 64 if Path(path) == changed else sha256(path)
+
+            with self.subTest(module=name), patch.object(build_overlay, "sha256", side_effect=changed_digest):
+                self.assertEqual(self.invoke("--check"), resign.EXIT_DRIFT)
+                self.assertEqual(self.status["resumed_config_ids"], [])
+                self.assertCountEqual(self.status["probe_config_ids"], self.mythos)
 
     def test_another_target_snapshot_cannot_use_checkpoint(self):
         self.interrupt_batch()
@@ -290,16 +491,16 @@ class NarrowResignTests(RetryFixture, unittest.TestCase):
     def test_non_aqua_preflight_counts_and_uses_a_fresh_selector(self):
         self.interrupt_batch()
         with patch.dict(os.environ), patch.object(sys, "platform", "darwin"), \
-                patch.object(probe_sweep, "session_manager", return_value="Background"), \
-                patch.object(probe_failure, "session_preflight", return_value=None) as preflight:
+                patch.object(probe_sweep, "session_manager", return_value="Background"):
             os.environ.pop("OMNILANE_PROBE_ANY_SESSION")
             self.assertEqual(self.invoke("--check"), resign.EXIT_DRIFT)
-            preflight.assert_not_called()
+            self.assertEqual(self.preflights, [])
             self.assertEqual((self.status["planned_preflight_requests"], self.status["planned_real_requests"],
                               self.status["max_real_requests"]), (1, 3, 5))
             self.assertEqual(self.invoke(), resign.EXIT_OK, self.log)
-            preflight.assert_called_once()
-            self.assertEqual(preflight.call_args.args[-1]["config_id"], self.failed)
+            self.assertEqual(self.preflights, [self.failed])
+            proof = build_overlay.PROVEN[self.failed][2] + ".json"
+            self.assertTrue((Path(self.summary["sweep_root"]) / "session-preflight" / "evidence" / proof).is_file())
             self.assertEqual((self.calls, self.smokes), ([self.failed], ["claude"]))
 
     def test_expiry_during_smoke_refuses_publication(self):

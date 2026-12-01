@@ -30,9 +30,11 @@ def binding(vendor, live, live_digest, anchors, signer, version, recorded, recor
                     for channel in origin_policy.channels_for(vendor, recorded, recorded_path)]
         files = {key: [str(path), build_overlay.sha256(path)] for key, path in anchors.items()}
         engine = transport_compat.engine_contract()
-        for module in (probe_failure, transport_compat, build_overlay):
+        for module in (probe_failure, transport_compat, build_overlay, aa_policy):
             path = Path(module.__file__)
             engine[path.name] = build_overlay.sha256(path)
+        for name in ("resign.py", "resign_plan.py", "resign_checkpoint.py"):
+            engine[name] = build_overlay.sha256(Path(__file__).with_name(name))
         contracts = [(entry, transport_compat.row_contract(build_overlay.ROWS[entry["config_id"]]))
                      for entry in probe_sweep.plan(vendor)]
         return transport_compat.digest(dict(host=socket.gethostname(), vendor=vendor,
@@ -104,15 +106,21 @@ class Checkpoint:
             return data["rows"]
         return {}
 
-    def files(self, row, entry):
+    def proof_root(self, row):
         sweep = row["sweep"]
         if not isinstance(sweep, str) or not re.fullmatch(r"resign-[0-9]{8}-[0-9]{6}(?:-[0-9a-f]{4})?", sweep):
             raise ValueError("invalid checkpoint run")
         root = self.runs / sweep
-        directory = root / "evidence"
-        if root.is_symlink() or directory.is_symlink() or self.runs.is_symlink():
+        if self.runs.is_symlink() or root.is_symlink():
             raise ValueError("invalid checkpoint directory")
-        files = proof_files(directory, entry)
+        if row.get("held_proof") is True:
+            root = root / "held-proofs"
+        if root.is_symlink() or (root / "evidence").is_symlink():
+            raise ValueError("invalid checkpoint directory")
+        return root
+
+    def files(self, row, entry):
+        files = proof_files(self.proof_root(row) / "evidence", entry)
         if {key: item["sha256"] for key, item in files.items()} != row["digests"]:
             raise ValueError("checkpoint evidence changed")
         return files
@@ -135,14 +143,14 @@ class Checkpoint:
                 if not within_lifetime(row["saved_at"], now):
                     continue
                 self.files(row, entry)
-                if proven_pass(self.runs / row["sweep"], entry, self.vendor, self.identity,
+                if proven_pass(self.proof_root(row), entry, self.vendor, self.identity,
                                now, minimum.get(cid, "selector-only")):
                     accepted[cid] = row
             except (OSError, KeyError, AttributeError, TypeError, ValueError, RecursionError):
                 continue
         return accepted
 
-    def save(self, root, fresh, prior):
+    def save(self, root, fresh, prior, *, preserve=False):
         if not self.identity:
             return
         rows = dict(prior)
@@ -155,8 +163,15 @@ class Checkpoint:
                 if not proven_pass(root, entry, self.vendor, self.identity, now, "selector-only"):
                     continue
                 files = proof_files(root / "evidence", entry)
-                rows[cid] = dict(sweep=root.name, saved_at=now.isoformat(),
-                                 digests={key: item["sha256"] for key, item in files.items()})
+                row = dict(sweep=root.name, saved_at=now.isoformat(),
+                           digests={key: item["sha256"] for key, item in files.items()})
+                if preserve:
+                    # The mixed-vendor rebuild restores this vendor's old evidence.
+                    row["held_proof"] = True
+                    directory = self.proof_root(row) / "evidence"
+                    directory.mkdir(mode=0o700, parents=True, exist_ok=True)
+                    place(files, directory, entry["name"])
+                rows[cid] = row
             except (OSError, KeyError, AttributeError, TypeError, ValueError, RecursionError):
                 continue
         if rows:
