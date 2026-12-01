@@ -2,6 +2,7 @@
 import offline_env  # noqa: F401
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -150,10 +151,33 @@ def body(obj):
     return json.dumps(obj) + "\n"
 
 
+def expected_unsupervised_timeout_rc(path):
+    """Mirror scripts/lib/common.sh resolve_timeout_cmd() + run_with_timeout()."""
+    if shutil.which("timeout", path=path) or shutil.which("gtimeout", path=path):
+        return 124
+    if shutil.which("perl", path=path):
+        return 142
+    raise AssertionError("neither timeout/gtimeout nor perl is available in test PATH")
+
+
+def path_without_timeout_cmds(path, target_dir):
+    target_dir.mkdir(parents=True, exist_ok=True)
+    for entry in path.split(os.pathsep):
+        if not entry or not os.path.isdir(entry):
+            continue
+        for item in Path(entry).iterdir():
+            if item.name in ("timeout", "gtimeout"):
+                continue
+            link = target_dir / item.name
+            if not link.exists() and not link.is_symlink():
+                link.symlink_to(item)
+    return str(target_dir)
+
+
 class GrokRunnerTests(unittest.TestCase):
     """run-grok.sh single shot: out.txt, exit code, retries and quota stops as plain output gave them."""
 
-    def run_runner(self, steps, attempts=3, thread=False, timeout="10", supervised=False):
+    def run_runner(self, steps, attempts=3, thread=False, timeout="10", supervised=False, strip_timeout_cmd=False):
         from offline_env import fixture_environment_with_isolated_tools
         holder = tempfile.TemporaryDirectory(prefix="omnilane-gj-")
         self.addCleanup(holder.cleanup)
@@ -166,6 +190,9 @@ class GrokRunnerTests(unittest.TestCase):
         # Synthetic human operator, as in test_grok_readiness: the gate is not under test here.
         env = {name: value for name, value in fixture_environment_with_isolated_tools(self).items()
                if not name.startswith("OMNILANE_AA_") and name != "OMNILANE_DEPTH"}
+        if strip_timeout_cmd:
+            env["PATH"] = path_without_timeout_cmds(env["PATH"], tmp / "bin-no-timeout")
+        self._last_runner_path = env["PATH"]
         if supervised:
             env["OMNILANE_JOB_SUPERVISED"] = "1"
         env.update(GROK_BIN=str(fake), OMNILANE_REPO=str(REPO), OMNILANE_TIMEOUT=timeout,
@@ -226,9 +253,23 @@ class GrokRunnerTests(unittest.TestCase):
 
     def test_a_timed_out_call_is_not_retried_on_either_timeout_path(self):
         late = dict(stdout=body(SUCCESS), sleep=30)
-        for supervised, expected_rc in ((False, 124), (True, 142)):
-            with self.subTest(supervised=supervised):
-                result, tmp, calls = self.run_runner([late], attempts=5, timeout="2", supervised=supervised)
+        cases = (
+            ("unsupervised_host_path", False, False),
+            ("unsupervised_perl_fallback", False, True),
+            ("supervised_watchdog", True, False),
+        )
+        for label, supervised, strip_timeout_cmd in cases:
+            with self.subTest(case=label, supervised=supervised, strip_timeout_cmd=strip_timeout_cmd):
+                result, tmp, calls = self.run_runner(
+                    [late], attempts=5, timeout="2", supervised=supervised,
+                    strip_timeout_cmd=strip_timeout_cmd,
+                )
+                if strip_timeout_cmd:
+                    self.assertIsNone(shutil.which("timeout", path=self._last_runner_path))
+                    self.assertIsNone(shutil.which("gtimeout", path=self._last_runner_path))
+                expected_rc = 142 if supervised else expected_unsupervised_timeout_rc(self._last_runner_path)
+                if strip_timeout_cmd:
+                    self.assertEqual(expected_rc, 142)
                 self.assertEqual(result.returncode, expected_rc, result.stderr)
                 self.assertEqual(len(calls), 1, "a timeout must not start the same task again")
                 self.assertEqual((tmp / "out.txt").read_bytes(), b"")
