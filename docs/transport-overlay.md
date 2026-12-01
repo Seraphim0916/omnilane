@@ -150,7 +150,7 @@ probe's own evidence:
 | Claude | `modelUsage` from the single-shot JSON (`out.txt.result.json`) or a thread/live `result` event | billed-model |
 | Codex | the rollout of the job's thread (work mode; advise runs `--ephemeral` and keeps none) | client-echo |
 | Gemini (agy) | `Resolving model …` in the `cli.log` under the app root the runner records in `out.txt.agy-app-root` | client-echo |
-| Grok | none: plain output names no model, so Grok rows stay pending | — |
+| Grok | `modelUsage` from the single-shot JSON (`out.txt.result.json`); the model or its `-build` billing name, as the probe accepts | billed-model |
 
 - The requested model is present: the job counts as confirmation for that row
   under the new pin (`$OMNILANE_HOME/dispatch-confirmation/ledger.jsonl`). Other
@@ -164,7 +164,14 @@ probe's own evidence:
   still holds a mapping, so the single-row `--reprobe-selector` path does not apply).
 - No model information (missing field, unreadable log): never a confirmation;
   the row stays pending and a pending row's job leaves `model-confirmation.txt`.
-- Provider errors, quota, timeouts and other non-zero exits are not judged.
+- Provider errors, quota, timeouts and other non-zero exits are not judged
+  (a Grok `{"type": "error", …}` object included).
+
+Claude and Grok single-shot runs ask the CLI for JSON and write only its answer
+text to `out.txt`, byte for byte what text/plain output printed: Claude's
+`result` plus one newline; Grok's `text` plus the one newline plain output ends a
+completed run with, or the partial `text` with no newline when the run failed.
+Anything that is not such an object reaches `out.txt` unchanged.
 
 A damaged ledger line is ignored, so a row falls back to pending; an unreadable
 mismatch file still refuses its row. Dispatch never writes the host overlay.

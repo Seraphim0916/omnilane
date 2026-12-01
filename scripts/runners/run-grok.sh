@@ -172,7 +172,7 @@ fi
 
 ARGS=(--cwd "$WORKDIR" --model "$MODEL"
       --no-memory --no-subagents --no-plan --no-alt-screen
-      --output-format plain --verbatim --prompt-file "$PROMPT_FILE")
+      --output-format json --verbatim --prompt-file "$PROMPT_FILE")
 [[ ${#EFFORT_ARGS[@]} -eq 0 ]] || ARGS+=("${EFFORT_ARGS[@]}")
 [[ ${#THREAD_ARGS[@]} -eq 0 ]] || ARGS+=("${THREAD_ARGS[@]}")
 ARGS+=("${MODE_ARGS[@]}")
@@ -194,6 +194,10 @@ while [[ "$attempt" -le "$MAX_ATTEMPTS" ]]; do
     "$GROK_BIN" "${ARGS[@]}" > "${OUTPUT_FILE}.tmp" 2> "${OUTPUT_FILE}.stderr.log"
   RC=$?
   set -e
+  # The json object names the billed model for dispatch confirmation. Its text
+  # becomes out.txt exactly as plain output would print it; the object is kept.
+  python3 "$OMNILANE_REPO/scripts/lib/grok_json_output.py" \
+    "${OUTPUT_FILE}.tmp" "${OUTPUT_FILE}.result.json" "$RC" || true
   # 125 is a reserved supervision/cleanup failure. Starting another attempt
   # could overlap a known escaped writer and reuse its output files. Treat even
   # a provider's own 125 conservatively as terminal; never guess it is retryable.

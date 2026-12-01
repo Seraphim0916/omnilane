@@ -112,7 +112,8 @@ class JudgmentTests(JobFixture):
         (job / "aa-transport-overlay.json").unlink()
         self.assertEqual(dc.record(job, 0)[0], "skipped")
 
-    def test_grok_output_names_no_model_and_stays_pending(self):
+    def test_grok_without_a_kept_json_object_stays_pending(self):
+        # An older runner (plain output) leaves no json object; see test_grok_dispatch_confirmation.
         job = self.job(vendor="grok", model="grok-4.7", effort="low", cid="grok/4-7-low")
         self.assertEqual(dc.record(job, 0)[0], dc.UNKNOWN)
 

@@ -79,8 +79,10 @@ PROTECTED_SHA256 = {
     # Gemini records its private app root so dispatch can read the resolved model.
     "scripts/runners/run-gemini.sh":
         "946c46f2598b03413ba506ee1ad49b625951d5bf14a7d150ff47be4de891ff43",
+    # Single-shot Grok keeps its json object (modelUsage) for dispatch
+    # confirmation; out.txt still holds the text plain output prints.
     "scripts/runners/run-grok.sh":
-        "5e511923150d786df33c99f200534f3db06332d51d26a6bf424ad7edf31df79f",
+        "0b00fc18ddc9a249ed46b4fb3d5623fcfeed9a991b736b0ff4c7aaae367f30c1",
     "scripts/runners/run-groq.sh":
         "29f741cdbe62535ed029e53ae9ee7cb8647fdb1a71179715e7e60ff21707237f",
     # Comment-only Kimi update with the official URL; runtime behavior is unchanged.

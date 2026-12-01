@@ -106,7 +106,7 @@ raise SystemExit(int(os.environ.get('TEST_GROK_RC', '0')))
         args = data["args"]
         denies = [args[i + 1] for i, value in enumerate(args[:-1]) if value == "--deny"]
         self.assertTrue({"Bash", "Edit", "MCPTool"}.issubset(denies))
-        self.assertEqual(args[args.index("--output-format") + 1], "plain")
+        self.assertEqual(args[args.index("--output-format") + 1], "json")
         selected = args[args.index("--tools") + 1].split(",")
         self.assertEqual(selected, ["Bash", "Read", "Glob", "Grep", "web_search", "web_fetch"])
         allows = [args[i + 1] for i, value in enumerate(args[:-1]) if value == "--allow"]

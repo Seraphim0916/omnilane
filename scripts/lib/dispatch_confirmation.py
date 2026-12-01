@@ -36,9 +36,8 @@ MATCH, MISMATCH, UNKNOWN, CEILING = "match", "mismatch", "no-model-info", "ceili
 # mismatches() key meaning "the refusal store exists but cannot be listed": every row is refused.
 UNREADABLE = "*"
 LEDGER_SCHEMA = 1
-# Rows a vendor can confirm today. Grok's plain output names no model; see
-# docs/transport-overlay.md for the options before it can join this list.
-SUPPORTED = ("claude", "codex", "gemini")
+# Vendors whose dispatch output names the model that ran (docs/transport-overlay.md).
+SUPPORTED = ("claude", "codex", "gemini", "grok")
 
 
 def home() -> Path:
@@ -103,6 +102,28 @@ def _claude_models(job_dir: Path, out_name: str) -> tuple[list[str] | None, bool
     return (sorted(usage) if isinstance(usage, dict) and usage else None), False
 
 
+def _grok_result(job_dir: Path, out_name: str) -> dict:
+    """modelUsage keys from the kept `grok -p --output-format json` object.
+
+    The probe judges the same object. An error object (`type: error`) is a
+    failed run, not a model answer.
+    """
+    result = job_dir / (out_name + ".result.json")
+    try:
+        response = json.loads(result.read_text(errors="replace"))
+    except FileNotFoundError:
+        return dict(models=None, tier=None, source="no json result kept")
+    except (OSError, ValueError):
+        return dict(models=None, tier=None, source="json result unreadable")
+    if not isinstance(response, dict):
+        return dict(models=None, tier=None, source="json result is not an object")
+    if response.get("type") == "error":
+        return dict(environment=True, models=None, tier=None, source="result.type=error")
+    usage = response.get("modelUsage")
+    return dict(models=sorted(usage) if isinstance(usage, dict) and usage else None,
+                tier="billed-model", source="modelUsage")
+
+
 def _record_models(text: str) -> list[str] | None:
     import probe
     values = sorted(set(probe.record_values(text)))
@@ -117,6 +138,8 @@ def observe(vendor: str, job_dir: Path, out_name: str = "out.txt") -> dict:
         if error:
             return dict(environment=True, models=None, tier=None, source="result.is_error")
         return dict(models=models, tier="billed-model", source="modelUsage")
+    if vendor == "grok":
+        return _grok_result(job_dir, out_name)
     if vendor == "codex":
         import probe
         progress = job_dir / (out_name + ".progress.log")

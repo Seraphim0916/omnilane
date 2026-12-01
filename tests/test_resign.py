@@ -914,6 +914,31 @@ class ResignTests(unittest.TestCase):
         self.assertEqual((digest(self.live), self.sweeps), (before, []))
         self.assertTrue(any("would re-pin" in line and "0 real requests" in line for line in self.lines))
 
+    def test_the_grok_json_runner_upgrade_is_carried_at_zero_requests(self):
+        # A host pinned to the plain-output run-grok.sh (5d54c0b) that pulls the json runner.
+        self.carry_updates = True
+        overlay = json.loads(self.live.read_text())
+        for item in overlay["evidence"]:
+            if item.get("vendor") == "grok" and Path(item["path"]).name == "run-grok.sh":
+                item["sha256"] = "5e511923150d786df33c99f200534f3db06332d51d26a6bf424ad7edf31df79f"
+        self.live.write_text(json.dumps(overlay))
+        rows = sorted(m["config_id"] for m in self.vendor_mappings("grok"))
+        before = digest(self.live)
+        self.assertEqual(self.run_resign(check=True, json=True), resign.EXIT_DRIFT, self.lines)
+        self.assertEqual((digest(self.live), self.sweeps), (before, []))
+        self.assertTrue(any(line.startswith("omnilane: grok: runner-changed") and
+                            f"would re-pin {len(rows)} verified row(s)" in line and "0 real requests" in line
+                            for line in self.lines), self.lines)
+        report = json.loads(self.printed[-1])
+        self.assertEqual(report["vendors"]["grok"]["planned_real_requests"], 0)
+        self.assertEqual(self.run_resign(), resign.EXIT_OK, self.lines)
+        self.assertEqual(self.sweeps, [])
+        carried = json.loads(self.live.read_text())["dispatch_confirmation"]["grok"]
+        self.assertEqual((carried["reason"], carried["config_ids"]), ("runner-changed", rows))
+        import dispatch_confirmation
+        line = " ".join(dispatch_confirmation.describe(dispatch_confirmation.status(json.loads(self.live.read_text()))))
+        self.assertNotIn("names no model", line)
+
     def test_full_re_probes_the_whole_vendor_and_clears_its_pending_rows(self):
         self.carry_updates = True
         self.update("grok")
