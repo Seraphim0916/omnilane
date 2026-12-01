@@ -205,6 +205,68 @@ class StoreTests(JobFixture):
         self.assertEqual(subprocess.run([sys.executable, script, "record", str(broken), "0"], env=env).returncode, 0)
 
 
+class UnwritableAndUnreadableStoreTests(JobFixture):
+    def lock(self, path, mode):
+        path.mkdir(parents=True, exist_ok=True)
+        os.chmod(path, mode)
+        self.addCleanup(os.chmod, path, 0o700)
+
+    def test_a_mismatch_is_withheld_even_when_nothing_can_be_recorded(self):
+        job = self.job(result=dict(result="ok", modelUsage={"claude-haiku-5-5": {}}))
+        self.lock(dc.store(), 0o500)
+        status, message = dc.record(job, 0)
+        self.assertEqual(status, dc.MISMATCH)
+        self.assertIn("NOT marked refused", message)
+        self.assertNotIn("the row is refused", message)
+        self.assertIn("withheld", message)
+        script = str(REPO / "scripts/lib/dispatch_confirmation.py")
+        run = subprocess.run([sys.executable, script, "record", str(job), "0"], env=dict(os.environ),
+                             capture_output=True, text=True)
+        self.assertEqual(run.returncode, 3, run.stderr)
+
+    def test_a_ceiling_breach_is_withheld_even_when_nothing_can_be_recorded(self):
+        job = self.job(result=dict(result="ok", modelUsage={"claude-sonnet-5-5": {}, "claude-opus-5-5": {}}),
+                       scores={"claude-sonnet-5-5": 50, "claude-opus-5-5": 70})
+        self.lock(dc.store(), 0o500)
+        self.assertEqual(dc.record(job, 0)[0], dc.CEILING)
+
+    def test_a_refusal_file_written_before_the_ledger_still_refuses(self):
+        job = self.job(result=dict(result="ok", modelUsage={"claude-haiku-5-5": {}}))
+        (dc.store() / "ledger.jsonl").mkdir(parents=True)  # the ledger cannot be opened
+        status, message = dc.record(job, 0)
+        self.assertEqual(status, dc.MISMATCH)
+        self.assertIn("the row is refused", message)
+        self.assertIn("claude/sonnet-high", dc.mismatches())
+
+    def test_an_unlistable_store_refuses_every_row_and_status_says_why(self):
+        overlay = json.loads((self.job(result=dict(result="ok")) / "aa-transport-overlay.json").read_text())
+        script = str(REPO / "scripts/lib/dispatch_confirmation.py")
+        path = self.root / "overlay.json"
+        path.write_text(json.dumps(overlay))
+        for label, target, mode in (("mismatch 000", "mismatch", 0o000),
+                                    ("parent 000", "", 0o000),
+                                    ("mismatch 0300", "mismatch", 0o300)):
+            with self.subTest(label):
+                directory = dc.store() / target if target else dc.store()
+                (dc.store() / "mismatch").mkdir(parents=True, exist_ok=True)
+                os.chmod(directory, mode)
+                try:
+                    found = dc.mismatches()
+                    self.assertEqual(found, {dc.UNREADABLE: None})
+                    self.assertTrue(dc.refused("any/row", "2030-01-01T00:00:00+00:00", found))
+                    state = dc.status(overlay)
+                    self.assertEqual(state["claude"]["mismatched"], ["claude/sonnet-high"])
+                    self.assertIn("_store_unreadable", state)
+                    run = subprocess.run([sys.executable, script, "status", str(path)], env=dict(os.environ),
+                                         capture_output=True, text=True)
+                    self.assertEqual(run.returncode, 1, run.stderr)
+                    self.assertIn("cannot list", run.stdout)
+                    self.assertNotIn("answered with another model", run.stdout)
+                finally:
+                    os.chmod(directory, 0o700)
+        self.assertEqual(dc.mismatches(), {})  # a readable, empty store refuses nothing
+
+
 class ClaudeOutputTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()

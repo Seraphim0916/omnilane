@@ -418,7 +418,9 @@ def _validate_transport_overlay(registry: dict[str, Any], overlay: dict[str, Any
             unverified[cid] = "evidence-invalidated"
             continue
         if dispatch_confirmation.refused(cid, mapping.get("verified_at"), dispatch_failures):
-            unverified[cid] = "dispatch-model-mismatch"
+            unverified[cid] = ("dispatch-confirmation-unreadable"
+                               if dispatch_confirmation.UNREADABLE in dispatch_failures
+                               else "dispatch-model-mismatch")
             continue
         if cid in engine_changed:
             unverified[cid] = "engine-contract-changed"
@@ -735,6 +737,14 @@ def _transport_refusal(base: dict[str, Any], registry: dict[str, Any], vendor: s
         base.update(reason=reason, message=reason, dispatch_mismatch_config_ids=mismatched,
                     message_zh_tw=f"{'、'.join(mismatched)} 先前派工回報的是別的模型，重新探測前停用。",
                     next_command=f"omnilane resign --vendor {vendor} --full")
+    unreadable = sorted(cid for cid in detail.get("candidate_config_ids", [])
+                        if unverified.get(cid) == "dispatch-confirmation-unreadable")
+    if unreadable:
+        reason = ("the dispatch confirmation store cannot be listed, so every row is refused "
+                  "until it is readable again")
+        base.update(reason=reason, message=reason, dispatch_mismatch_config_ids=unreadable,
+                    message_zh_tw="無法讀取派工確認紀錄，全部列暫停派工，修好權限後恢復。",
+                    next_command="omnilane doctor")
     return base
 
 

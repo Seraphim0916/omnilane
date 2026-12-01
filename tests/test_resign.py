@@ -934,6 +934,59 @@ class ResignTests(unittest.TestCase):
         self.assertEqual(self.run_resign(full=True, vendor=["codex"]), resign.EXIT_OK, self.lines)
         self.assertIn("grok", json.loads(self.live.read_text())["dispatch_confirmation"])
 
+    def test_an_unlistable_confirmation_store_refuses_every_row_without_breaking_check(self):
+        import dispatch_confirmation
+        store = dispatch_confirmation.store()
+        (store / "mismatch").mkdir(parents=True)
+        for label, directory, mode in (("mismatch 000", store / "mismatch", 0o000),
+                                       ("parent 000", store, 0o000),
+                                       ("mismatch 0300", store / "mismatch", 0o300)):
+            with self.subTest(label):
+                os.chmod(directory, mode)
+                self.addCleanup(os.chmod, directory, 0o700)
+                try:
+                    self.assertEqual(sum(resign.verified(self.live).values()), 0)
+                    registry = copy.deepcopy(build_overlay.REGISTRY)
+                    aa_policy.validate_transport_overlay(registry, json.loads(self.live.read_text()), "test")
+                    self.assertEqual(set(registry["_transport_unverified"].values()),
+                                     {"dispatch-confirmation-unreadable"})
+                    self.sweeps.clear()
+                    self.assertEqual(self.run_resign(check=True, json=True), resign.EXIT_OK, self.lines)
+                    self.assertEqual(self.sweeps, [])
+                    self.assertTrue(any("cannot list" in line for line in self.lines), self.lines)
+                    summary = json.loads(self.printed[-1])
+                    self.assertTrue(all(v.get("planned_real_requests", 0) == 0
+                                        for v in summary["vendors"].values()), summary["vendors"])
+                finally:
+                    os.chmod(directory, 0o700)
+        self.assertGreater(sum(resign.verified(self.live).values()), 0)
+
+    def test_a_probe_regression_hold_survives_a_carry(self):
+        # Only the holds a carry resolves are cleared (tool_carry.RESOLVED_HOLDS).
+        self.carry_updates = True
+        overlay = json.loads(self.live.read_text())
+        held = sorted(m["config_id"] for m in overlay["mappings"] if m["identity"]["vendor"] == "grok")[0]
+        for mapping in overlay["mappings"]:
+            if mapping["config_id"] == held:
+                mapping["pending_recheck"] = {"reason": "regressed", "at": "2026-01-02T00:00:00+00:00",
+                                              "consecutive_runs": 1}
+        self.live.write_text(json.dumps(overlay))
+        before = resign.verified(self.live)["grok"]
+        self.update("grok")
+        # Drive the carry step alone: the ordinary retry of the hold that follows
+        # in a full run is the existing re-probe rule, not part of the carry.
+        live = json.loads(self.live.read_text())
+        report = resign.detect(live, resign.current_anchors())
+        args = Namespace(check=False, approve=None, full=False)
+        with patch.object(resign, "canary", lambda cli: (True, "v")):
+            carried = resign.carry_tool_changes(args, self.live, live, report, resign.current_anchors(),
+                                                ["grok"], False, lambda *_: None)
+        self.assertIn("grok", carried["vendors"])
+        kept = next(m for m in json.loads(self.live.read_text())["mappings"] if m["config_id"] == held)
+        self.assertEqual(kept["pending_recheck"]["reason"], "regressed")
+        self.assertEqual(resign.verified(self.live)["grok"], before)
+        self.assertEqual(self.pinned("grok"), str(self.bins["grok"]))
+
     def test_a_new_signer_is_still_held_and_approval_carries_without_probes(self):
         self.carry_updates = True
         old = self.pinned("codex")

@@ -22,7 +22,6 @@ from __future__ import annotations
 
 import contextlib
 import fcntl
-import glob
 import hashlib
 import json
 import os
@@ -34,6 +33,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 MATCH, MISMATCH, UNKNOWN, CEILING = "match", "mismatch", "no-model-info", "ceiling-exceeded"
+# mismatches() key meaning "the refusal store exists but cannot be listed": every row is refused.
+UNREADABLE = "*"
 LEDGER_SCHEMA = 1
 # Rows a vendor can confirm today. Grok's plain output names no model; see
 # docs/transport-overlay.md for the options before it can join this list.
@@ -250,17 +251,32 @@ def record(job_dir: Path, rc: int, root: Path | None = None) -> tuple[str, str]:
                  verified_at=row.get("verified_at"))
     if extra:
         entry["extra_models" if status == MATCH else "higher_models"] = extra
-    append(entry, root)
+    # Once the verdict withholds the answer, a store that cannot be written must
+    # not turn it back into a delivered result. The refusal file goes first: it
+    # is what the gate reads.
+    marked, unrecorded = False, None
+    try:
+        if status == MISMATCH:
+            write_mismatch(entry, root)
+            marked = True
+        append(entry, root)
+    except (OSError, ValueError, TypeError) as error:
+        if status not in (MISMATCH, CEILING):
+            raise
+        unrecorded = error.__class__.__name__
+    note = (f" The confirmation store could not be written ({unrecorded}); this result was not recorded."
+            if unrecorded else "")
     if status == MISMATCH:
-        write_mismatch(entry, root)
+        outcome = ("the row is refused until it is re-probed "
+                   f"(omnilane resign --vendor {vendor} --full)." if marked else
+                   "the refusal could not be recorded, so the row was NOT marked refused this time; "
+                   f"run omnilane doctor and fix {store(root)} before relying on this row.")
         return status, (f"omnilane: {row['config_id']} answered as {', '.join(entry['observed_models'])}, "
-                        f"not {model}; the row is refused until it is re-probed "
-                        f"(omnilane resign --vendor {vendor} --full). "
-                        "This job's answer was withheld.")
+                        f"not {model}; {outcome} This job's answer was withheld.{note}")
     if status == CEILING:
         return status, (f"omnilane: {row['config_id']} also billed {', '.join(extra)}, which the AA registry "
                         "scores above the requested model; this job's answer was withheld. "
-                        "The row stays pending confirmation.")
+                        f"The row stays pending confirmation.{note}")
     if status == UNKNOWN and pending:
         return status, (f"omnilane: {row['config_id']} model not confirmed: {observed.get('source')}; "
                         "the row stays pending confirmation")
@@ -288,11 +304,23 @@ def ledger(root: Path | None = None) -> list[dict]:
 
 
 def mismatches(root: Path | None = None) -> dict[str, datetime | None]:
-    """Refused rows and when they failed. None: unreadable, refuse regardless of age."""
+    """Refused rows and when they failed. None: unreadable, refuse regardless of age.
+
+    Only a store that does not exist means "no refusals". One that exists but
+    cannot be listed returns {UNREADABLE: None}, which refuses every row while
+    resign, status and doctor keep reporting instead of failing outright.
+    """
     found = {}
-    for path in glob.glob(str(store(root) / "mismatch" / "*.json")):
-        name = Path(path).name
-        if name.startswith("."):
+    directory = store(root) / "mismatch"
+    try:
+        names = sorted(os.listdir(directory))
+    except FileNotFoundError:
+        names = []
+    except OSError:
+        return {UNREADABLE: None}
+    for name in names:
+        path = directory / name
+        if name.startswith(".") or not name.endswith(".json"):
             continue
         cid = urllib.parse.unquote(name[:-len(".json")])
         try:
@@ -305,6 +333,8 @@ def mismatches(root: Path | None = None) -> dict[str, datetime | None]:
 
 
 def refused(cid: str, verified_at, found: dict) -> bool:
+    if UNREADABLE in found:
+        return True
     if cid not in found:
         return False
     failed, proved = found[cid], _stamp(verified_at)
@@ -335,6 +365,9 @@ def status(overlay: dict, root: Path | None = None) -> dict[str, dict]:
         report[vendor] = dict(reason=item.get("reason"), since=item.get("since"),
                               confirmable=vendor in SUPPORTED, carried=len(ids),
                               confirmed=confirmed, pending=pending, mismatched=refused_ids)
+    if UNREADABLE in failed:
+        report["_store_unreadable"] = dict(mismatched=[], path=str(store(root) / "mismatch"))
+        return report
     others = sorted(cid for cid in failed if refused(cid, verified.get(cid), failed)
                     and not any(cid in v.get("mismatched", []) for v in report.values()))
     if others:
@@ -345,6 +378,10 @@ def status(overlay: dict, root: Path | None = None) -> dict[str, dict]:
 def describe(report: dict) -> list[str]:
     lines = []
     for vendor, item in report.items():
+        if vendor == "_store_unreadable":
+            lines.append(f"omnilane: cannot list {item['path']}; every mapped row is refused until it is "
+                         "readable again (restore its permissions, e.g. chmod 700) / 無法讀取派工確認紀錄，全部列暫停派工")
+            continue
         if vendor.startswith("_"):
             lines.append("omnilane: dispatch found a different model for: " + ", ".join(item["mismatched"]))
             continue
@@ -354,7 +391,7 @@ def describe(report: dict) -> list[str]:
         if not item["confirmable"]:
             line += f"; {vendor} dispatch output names no model, so these stay pending"
         lines.append(line)
-        if item["mismatched"]:
+        if item["mismatched"] and "_store_unreadable" not in report:
             lines.append(f"omnilane: {vendor}: refused after dispatch answered with another model: "
                          + ", ".join(item["mismatched"]))
     return lines
@@ -380,7 +417,7 @@ def main(argv: list[str] | None = None) -> int:
         lines = describe(report)
         if lines:
             print("; ".join(line.removeprefix("omnilane: ") for line in lines))
-        return 1 if any(item.get("mismatched") for item in report.values()) else 0
+        return 1 if any(item.get("mismatched") for item in report.values()) or "_store_unreadable" in report else 0
     print("usage: dispatch_confirmation.py record JOB_DIR RC | status OVERLAY", file=sys.stderr)
     return 2
 
