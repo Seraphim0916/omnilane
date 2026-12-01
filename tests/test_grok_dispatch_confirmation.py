@@ -87,6 +87,22 @@ class GrokJudgmentTests(JobFixture):
         status, _ = dc.record(self.grok_job(dict(SUCCESS, modelUsage={"grok-4.7-mini": {}})), 0)
         self.assertEqual(status, dc.MISMATCH)
 
+    def test_another_billed_model_beside_the_requested_one_withholds_without_refusing(self):
+        for usage in ({"grok-4.7": {}, "grok-4.6": {}}, {"grok-4.6": {}, "grok-4.7-build": {}}):
+            with self.subTest(usage=sorted(usage)):
+                status, message = dc.record(self.grok_job(dict(SUCCESS, modelUsage=usage)), 0)
+                self.assertEqual(status, dc.UNEXPECTED)
+                self.assertIn("withheld", message)
+                self.assertEqual(dc.ledger()[-1]["unexpected_models"], ["grok-4.6"])
+        self.assertEqual(dc.mismatches(), {})
+        script = str(REPO / "scripts/lib/dispatch_confirmation.py")
+        job = self.grok_job(dict(SUCCESS, modelUsage={"grok-4.7": {}, "grok-4.6": {}}))
+        self.assertEqual(subprocess.run([sys.executable, script, "record", str(job), "0"],
+                                        capture_output=True).returncode, 3)
+        # Claude keeps its reviewed rule: a helper model beside the requested one is a match.
+        claude = self.job(result=dict(result="ok", modelUsage={"claude-sonnet-5-5": {}, "claude-haiku-4-5": {}}))
+        self.assertEqual(dc.record(claude, 0)[0], dc.MATCH)
+
     def test_no_model_information_stays_pending(self):
         for result in (dict(SUCCESS, modelUsage={}), {k: v for k, v in SUCCESS.items() if k != "modelUsage"}):
             self.assertEqual(dc.record(self.grok_job(result), 0)[0], dc.UNKNOWN)
@@ -121,6 +137,9 @@ with calls.open("a") as log:
 n = len(calls.read_text().splitlines())
 steps = json.loads(os.environ["FAKE_GROK_STEPS"])
 step = steps[min(n, len(steps)) - 1]
+if step.get("sleep"):
+    import time
+    time.sleep(step["sleep"])  # json output is printed only when the run ends
 sys.stdout.write(step["stdout"])
 sys.stderr.write(step.get("stderr", ""))
 sys.exit(step.get("rc", 0))
@@ -134,7 +153,7 @@ def body(obj):
 class GrokRunnerTests(unittest.TestCase):
     """run-grok.sh single shot: out.txt, exit code, retries and quota stops as plain output gave them."""
 
-    def run_runner(self, steps, attempts=3, thread=False):
+    def run_runner(self, steps, attempts=3, thread=False, timeout="10", supervised=False):
         from offline_env import fixture_environment_with_isolated_tools
         holder = tempfile.TemporaryDirectory(prefix="omnilane-gj-")
         self.addCleanup(holder.cleanup)
@@ -147,7 +166,9 @@ class GrokRunnerTests(unittest.TestCase):
         # Synthetic human operator, as in test_grok_readiness: the gate is not under test here.
         env = {name: value for name, value in fixture_environment_with_isolated_tools(self).items()
                if not name.startswith("OMNILANE_AA_") and name != "OMNILANE_DEPTH"}
-        env.update(GROK_BIN=str(fake), OMNILANE_REPO=str(REPO), OMNILANE_TIMEOUT="10",
+        if supervised:
+            env["OMNILANE_JOB_SUPERVISED"] = "1"
+        env.update(GROK_BIN=str(fake), OMNILANE_REPO=str(REPO), OMNILANE_TIMEOUT=timeout,
                    OMNILANE_AA_OPERATOR_ASSERTED_HUMAN="1", TMPDIR=str(tmp),
                    OMNILANE_GROK_MAX_ATTEMPTS=str(attempts), FAKE_GROK_CALLS=str(tmp / "calls"),
                    FAKE_GROK_STEPS=json.dumps(steps))
@@ -202,6 +223,31 @@ class GrokRunnerTests(unittest.TestCase):
         self.assertEqual(len(calls), 2)
         self.assertEqual((tmp / "out.txt").read_bytes(), b"")
         self.assertIn("grok produced no output after 2 attempts", (tmp / "out.txt.stderr.log").read_text())
+
+    def test_a_timed_out_call_is_not_retried_on_either_timeout_path(self):
+        late = dict(stdout=body(SUCCESS), sleep=30)
+        for supervised, expected_rc in ((False, 124), (True, 142)):
+            with self.subTest(supervised=supervised):
+                result, tmp, calls = self.run_runner([late], attempts=5, timeout="2", supervised=supervised)
+                self.assertEqual(result.returncode, expected_rc, result.stderr)
+                self.assertEqual(len(calls), 1, "a timeout must not start the same task again")
+                self.assertEqual((tmp / "out.txt").read_bytes(), b"")
+                self.assertFalse((tmp / "out.txt.result.json").exists())
+                log = (tmp / "out.txt.stderr.log").read_text()
+                self.assertIn(f"timed out after 2s (exit {expected_rc}); not retried", log)
+                self.assertIn("no partial answer was kept", log)
+                self.assertNotIn("produced no output", log)
+
+    def test_an_object_from_an_earlier_attempt_is_never_left_for_judgment(self):
+        # The first attempt answers with empty text (kept object, retried); the
+        # second prints an object the splitter cannot write as text.
+        empty = dict(SUCCESS, text="")
+        unwritable = '{"text": "\\ud800", "modelUsage": {"grok-4.6": {}}}\n'
+        result, tmp, calls = self.run_runner([dict(stdout=body(empty)), dict(stdout=unwritable)])
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertFalse((tmp / "out.txt.result.json").exists())
+        self.assertEqual(dc.observe("grok", tmp)["models"], None)
 
     def test_non_json_output_is_unchanged(self):
         result, tmp, calls = self.run_runner([dict(stdout="Error: something broke\n", rc=2)])

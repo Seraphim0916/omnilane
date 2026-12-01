@@ -182,13 +182,15 @@ if [[ "$MODE" != "work" && "${OMNILANE_GROK_NO_WEB:-0}" == "1" ]]; then
 fi
 
 # Grok intermittently emits empty output on large inputs; retry until it speaks.
-RC=0; attempt=1
+RC=0; attempt=1; TIMED_OUT=0
 while [[ "$attempt" -le "$MAX_ATTEMPTS" ]]; do
   # Grok can retry provider startup internally, so each attempt rechecks the
   # frozen decision.  In model-caller mode this also rejects Grok effort rows:
   # the current runner accepts EFFORT only for parity and discards it.
   aa_policy_gate grok "$MODEL" "$EFFORT" || exit $?
   private_job_files "${OUTPUT_FILE}.tmp" "${OUTPUT_FILE}.stderr.log"
+  # An object kept by an earlier attempt must never be judged as this one's.
+  rm -f "${OUTPUT_FILE}.result.json"
   set +e
   OMNILANE_DEPTH=1 run_with_timeout "$RUN_TIMEOUT" \
     "$GROK_BIN" "${ARGS[@]}" > "${OUTPUT_FILE}.tmp" 2> "${OUTPUT_FILE}.stderr.log"
@@ -205,6 +207,19 @@ while [[ "$attempt" -le "$MAX_ATTEMPTS" ]]; do
     echo "omnilane: grok exit 125 is not retryable; inspect cleanup evidence before retrying" >> "${OUTPUT_FILE}.stderr.log"
     break
   fi
+  # A timed-out call is not an empty answer: GNU timeout exits 124, the
+  # supervised watchdog and the perl alarm 142, a TERM 143. Json output is
+  # printed only when a run ends, so a call stopped this way usually keeps no
+  # partial answer, and running the same task again mostly times out again.
+  case "$RC" in
+    124|142|143)
+      TIMED_OUT=1
+      kept="no partial answer was kept"
+      grep -q '[^[:space:]]' "${OUTPUT_FILE}.tmp" 2>/dev/null && kept="the partial answer Grok printed as it stopped is kept"
+      echo "omnilane: grok call timed out after ${RUN_TIMEOUT}s (exit $RC); not retried. Json output is printed only when a run ends; $kept" >> "${OUTPUT_FILE}.stderr.log"
+      break
+      ;;
+  esac
   grep -q '[^[:space:]]' "${OUTPUT_FILE}.tmp" 2>/dev/null && break
   # Usage-limit / auth errors will not heal on retry — surface them immediately.
   if grep -Eiq 'usage limit|rate limit|401|403|SuperGrok' "${OUTPUT_FILE}.stderr.log" 2>/dev/null; then
@@ -214,7 +229,7 @@ while [[ "$attempt" -le "$MAX_ATTEMPTS" ]]; do
 done
 
 # Empty output after all retries is a failure, not a silent rc=0 success.
-if ! grep -q '[^[:space:]]' "${OUTPUT_FILE}.tmp" 2>/dev/null; then
+if [[ "$TIMED_OUT" -eq 0 ]] && ! grep -q '[^[:space:]]' "${OUTPUT_FILE}.tmp" 2>/dev/null; then
   completed_attempts="$attempt"
   [[ "$completed_attempts" -le "$MAX_ATTEMPTS" ]] || completed_attempts="$MAX_ATTEMPTS"
   echo "omnilane: grok produced no output after $completed_attempts attempts" >> "${OUTPUT_FILE}.stderr.log"

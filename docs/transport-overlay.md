@@ -156,6 +156,9 @@ probe's own evidence:
   under the new pin (`$OMNILANE_HOME/dispatch-confirmation/ledger.jsonl`). Other
   billed models (helper calls) are recorded; one the AA registry scores above
   the requested model withholds that job's answer without failing the row.
+  Grok accepts nothing beside the requested model or its `-build` name, as its
+  probe does: runs carry `--no-subagents`, so another billed model withholds
+  the answer (`unexpected-model`) and the row stays pending, not refused.
 - Another model answered: the row is refused from then on
   (`dispatch-model-mismatch`, one file per row under
   `dispatch-confirmation/mismatch/`), the job fails and its answer is moved to
@@ -174,6 +177,16 @@ newline plain output ends a completed run with. A failed Grok run writes the
 partial `text` its error object carries, with no newline, which Grok's headless
 documentation describes as the reply plain output had printed so far. Anything
 that is not such an object reaches `out.txt` unchanged.
+
+A Grok call that times out (exit 124 from `timeout`, 142 from the supervised
+watchdog or the perl alarm, 143 from a TERM) is not run again: Grok prints its
+JSON only when a run ends, so such a call keeps no partial answer (only if Grok
+manages to print its cancelled object before it is stopped is that text kept;
+the supervised watchdog's one-second grace leaves no time for it), and the same
+task usually times out again. The plain-output runner kept what had been
+printed so far, and it retried a call that timed out before printing anything;
+both are gone. The job fails with the call's exit code, and
+`out.txt.stderr.log` says it timed out rather than that Grok gave no output.
 
 A damaged ledger line is ignored, so a row falls back to pending; an unreadable
 mismatch file still refuses its row. Dispatch never writes the host overlay.

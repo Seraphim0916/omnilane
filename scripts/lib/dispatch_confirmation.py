@@ -33,6 +33,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 MATCH, MISMATCH, UNKNOWN, CEILING = "match", "mismatch", "no-model-info", "ceiling-exceeded"
+# Grok only: the requested model answered, but another model was billed too.
+UNEXPECTED = "unexpected-model"
+WITHHELD = (MISMATCH, CEILING, UNEXPECTED)
 # mismatches() key meaning "the refusal store exists but cannot be listed": every row is refused.
 UNREADABLE = "*"
 LEDGER_SCHEMA = 1
@@ -213,6 +216,12 @@ def judge(vendor: str, model: str, observed: dict, job_dir: Path | None = None) 
     if not accepted.intersection(models):
         return MISMATCH, []
     extras = [m for m in models if m not in accepted]
+    if vendor == "grok" and extras:
+        # The probe accepts only the requested model (or its -build billing
+        # name). With --no-subagents Grok bills no helper model, so another key
+        # is not this row's verified work: withhold the answer, but do not
+        # refuse a row whose own model did answer.
+        return UNEXPECTED, extras
     higher = _higher_models(job_dir, vendor, model, extras) if job_dir and extras else []
     return (CEILING, higher) if higher else (MATCH, extras)
 
@@ -273,7 +282,7 @@ def record(job_dir: Path, rc: int, root: Path | None = None) -> tuple[str, str]:
                  evidence_tier=observed.get("tier"), source=observed.get("source"), cli_sha256=pin,
                  verified_at=row.get("verified_at"))
     if extra:
-        entry["extra_models" if status == MATCH else "higher_models"] = extra
+        entry[{MATCH: "extra_models", UNEXPECTED: "unexpected_models"}.get(status, "higher_models")] = extra
     # Once the verdict withholds the answer, a store that cannot be written must
     # not turn it back into a delivered result. The refusal file goes first: it
     # is what the gate reads.
@@ -284,7 +293,7 @@ def record(job_dir: Path, rc: int, root: Path | None = None) -> tuple[str, str]:
             marked = True
         append(entry, root)
     except (OSError, ValueError, TypeError) as error:
-        if status not in (MISMATCH, CEILING):
+        if status not in WITHHELD:
             raise
         unrecorded = error.__class__.__name__
     note = (f" The confirmation store could not be written ({unrecorded}); this result was not recorded."
@@ -300,6 +309,10 @@ def record(job_dir: Path, rc: int, root: Path | None = None) -> tuple[str, str]:
         return status, (f"omnilane: {row['config_id']} also billed {', '.join(extra)}, which the AA registry "
                         "scores above the requested model; this job's answer was withheld. "
                         f"The row stays pending confirmation.{note}")
+    if status == UNEXPECTED:
+        return status, (f"omnilane: {row['config_id']} also billed {', '.join(extra)}, which its probe does not "
+                        f"accept for {model}; this job's answer was withheld. The row stays pending "
+                        f"confirmation.{note}")
     if status == UNKNOWN and pending:
         return status, (f"omnilane: {row['config_id']} model not confirmed: {observed.get('source')}; "
                         "the row stays pending confirmation")
@@ -430,7 +443,7 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         if message:
             print(message, file=sys.stderr)
-        return 3 if outcome in (MISMATCH, CEILING) else 0
+        return 3 if outcome in WITHHELD else 0
     if len(argv) == 2 and argv[0] == "status":
         try:
             overlay = json.loads(Path(argv[1]).read_text())

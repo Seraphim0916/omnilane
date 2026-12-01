@@ -15,7 +15,8 @@ non-zero exit) streams whatever it had and stops there. So:
 
 When the content splits, the raw bytes move to RAW_JSON (0600). Otherwise a
 RAW_JSON left by an earlier attempt is removed so it never describes a
-different answer than out.txt.
+different answer than out.txt; the runner also removes it before each attempt,
+so a crash here leaves none.
 """
 import json
 import os
@@ -48,13 +49,15 @@ def split(output: Path, raw: Path, rc: int) -> bool:
         except FileNotFoundError:
             pass
         return False
-    fd = os.open(raw, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-    with os.fdopen(fd, "wb") as stream:
-        stream.write(data)
+    # The text goes first: if it cannot be written, no object is kept for a
+    # judgment that would not match out.txt (the runner removed the old one).
     tmp = output.with_name(output.name + ".text")
     fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
     with os.fdopen(fd, "w", encoding="utf-8") as stream:
         stream.write(text)
+    fd = os.open(raw, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "wb") as stream:
+        stream.write(data)
     os.replace(tmp, output)
     return True
 

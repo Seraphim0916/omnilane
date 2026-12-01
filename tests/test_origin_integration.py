@@ -80,9 +80,10 @@ PROTECTED_SHA256 = {
     "scripts/runners/run-gemini.sh":
         "946c46f2598b03413ba506ee1ad49b625951d5bf14a7d150ff47be4de891ff43",
     # Single-shot Grok keeps its json object (modelUsage) for dispatch
-    # confirmation; out.txt still holds the text plain output prints.
+    # confirmation; out.txt still holds the text plain output prints. A
+    # timed-out call is not retried.
     "scripts/runners/run-grok.sh":
-        "0b00fc18ddc9a249ed46b4fb3d5623fcfeed9a991b736b0ff4c7aaae367f30c1",
+        "e0dc9387d310d58be9a33e1dd28606db040bd8e1522dde098df094d03941a4d4",
     "scripts/runners/run-groq.sh":
         "29f741cdbe62535ed029e53ae9ee7cb8647fdb1a71179715e7e60ff21707237f",
     # Comment-only Kimi update with the official URL; runtime behavior is unchanged.
