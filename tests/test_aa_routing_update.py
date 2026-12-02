@@ -198,7 +198,8 @@ class AARoutingUpdateTests(unittest.TestCase):
                     self.assertEqual(3, result.returncode, result.stdout + result.stderr)
                     self.assertNotIn("dry_run=yes", result.stdout)
                     self.assertIn("target-transport", result.stderr)
-                    self.assertIn("omnilane resign --vendor gemini", result.stderr)
+                    self.assertIn("runtime-mapping-unverified", result.stderr)
+                    self.assertIn("omnilane resign --init", result.stderr)
 
     def test_local_whole_lane_precedence(self) -> None:
         (self.home / "routing.local.yaml").write_text(
