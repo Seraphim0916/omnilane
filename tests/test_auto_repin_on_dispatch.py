@@ -7,6 +7,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import shutil
 import socket
 import subprocess
 import sys
@@ -269,6 +270,10 @@ class AutoRepinOnDispatchTests(unittest.TestCase):
         self.assertFalse(ok)
         self.assertEqual(self.overlay_path.read_bytes(), before_bytes)
 
+    @unittest.skipUnless(
+        sys.platform == "darwin" and bool(shutil.which("codesign")) and bool(shutil.which("cc")),
+        "requires macOS cc + codesign for Mach-O adhoc e2e",
+    )
     def test_07_e2e_dispatch_sh_auto_repin_succeeds_under_approved_origin(self):
         # Use a real adhoc-signed Mach-O binary so origin_policy sees a valid signer kind ("adhoc")
         src_c = self.root / "fake_codex.c"
