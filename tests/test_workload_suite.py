@@ -21,6 +21,7 @@ ANSWERS = ROOT / "tests" / "fixtures" / "workload_answers"
 sys.path.insert(0, str(CHECKERS))
 import _sandbox  # noqa: E402
 import numbered_steps  # noqa: E402
+import ordered_mentions  # noqa: E402
 import token_set  # noqa: E402
 
 spec = importlib.util.spec_from_file_location("workload_suite_under_test", SCRIPT)
@@ -160,6 +161,18 @@ class CheckerTests(unittest.TestCase):
         self.assertTrue(numbered_steps.check(order_b, stages)[0])
         self.assertFalse(numbered_steps.check(wrong, stages)[0])
         self.assertFalse(numbered_steps.check("1. Add\n2. Backfill\n3. Both\n", stages)[0])
+
+    def test_ordered_mentions_accepts_different_valid_splits_and_rejects_bad_plans(self):
+        spec = json.dumps({"steps": 3, "first": "add", "last": "drop",
+                           "stages": ["add", "backfill|trigger", "read", "drop"]})
+        merged = "1. Add the column\n2. Add a trigger and backfill\n3. Switch reads, then drop the old column\n"
+        self.assertTrue(ordered_mentions.check(merged, spec)[0])
+        ok = "1. Add the column\n2. Backfill via a trigger; reads move over\n3. Drop the old column\n"
+        self.assertTrue(ordered_mentions.check(ok, spec)[0])
+        early_drop = "1. Add the column\n2. Drop it and read later\n3. Backfill and drop\n"
+        self.assertFalse(ordered_mentions.check(early_drop, spec)[0])
+        self.assertFalse(ordered_mentions.check("1. Add\n2. Drop\n", spec)[0])
+        self.assertFalse(ordered_mentions.check(ok, "not json")[0])
 
     def test_checker_programs_print_one_json_verdict(self):
         answer = Path(tempfile.mkdtemp(prefix="omnilane-answer-")) / "answer.txt"
@@ -415,6 +428,7 @@ class ReleaseWiringTests(unittest.TestCase):
                          "benchmarks/checkers/_sandbox.py", "benchmarks/checkers/code_cases.py",
                          "benchmarks/checkers/token_set.py", "benchmarks/checkers/json_equal.py",
                          "benchmarks/checkers/zh_tw_notice.py", "benchmarks/checkers/numbered_steps.py",
+                         "benchmarks/checkers/ordered_mentions.py",
                          "benchmarks/checkers/expected/extract-orders.json"):
             with self.subTest(path=relative):
                 self.assertIn(relative, listed)
