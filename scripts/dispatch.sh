@@ -753,14 +753,21 @@ explain_lane() {
   return 4
 }
 
-# One HINT line after an unknown-model FAIL: where valid selectors are listed and
-# the closest registry names for that vendor. `configure set` relays it.
-unknown_model_hint() {
-  local lane="$1" vendor="$2" model="$3" closest
+# One HINT line after an inexact-model FAIL or an unregistered-model WARN: the
+# closest registry names for that vendor and where valid selectors are listed.
+# `configure set` relays it. For an unregistered name the hint is printed only
+# when something close exists (a likely typo); a genuinely new model has none.
+model_name_hint() {
+  local lane="$1" vendor="$2" model="$3" class="$4" closest
   closest="$(python3 -B "$OMNILANE_REPO/scripts/lib/aa_model_names.py" --registry "$AA_POLICY_FILE" \
     --suggest "$vendor" "$model" 2>/dev/null)" || closest=""
-  printf 'HINT %s use a full %s model selector from the AA registry%s; see '"'"'omnilane list --defaults'"'"' (aliases such as "sonnet" are refused at dispatch)\n' \
-    "$lane" "$vendor" "${closest:+ (closest: $closest)}"
+  if [[ "$class" == inexact ]]; then
+    printf 'HINT %s use the full %s model selector%s; see '"'"'omnilane list --defaults'"'"'. Model callers are refused this name; a human operator can still dispatch it with --operator-asserted-human\n' \
+      "$lane" "$vendor" "${closest:+ (closest: $closest)}"
+  elif [[ -n "$closest" ]]; then
+    printf 'HINT %s if this is a typo, the closest %s model selectors are: %s; see '"'"'omnilane list --defaults'"'"'\n' \
+      "$lane" "$vendor" "$closest"
+  fi
 }
 
 validate_routing() {
@@ -768,16 +775,22 @@ validate_routing() {
   local effective_seen=" " file_seen f line content lane chain seg vendor
   local line_no i total selected lane_invalid invalid=0 unreachable=0
   local SEGS=() F=()
-  # Model names the AA registry knows, as " vendor/model " words. Dispatch
-  # refuses any other name for these vendors (unknown-model-name), so validate
-  # and `configure set` reject it up front instead of reporting PASS.
-  local aa_known=" " aa_vendors=" " aa_entry aa_names
-  if aa_names="$(python3 -B "$OMNILANE_REPO/scripts/lib/aa_model_names.py" --registry "$AA_POLICY_FILE")"; then
+  # Model names the AA registry knows, as " vendor/model " words, and the
+  # names it refuses (catalog aliases and bare models that have an exact
+  # selector; aa_model_names.py decides the classes). Model callers are refused
+  # every other name for these vendors (unknown-model-name); a human operator
+  # can still dispatch it, so an unregistered name is a WARN, not a FAIL.
+  local aa_known=" " aa_refused=" " aa_vendors=" " aa_entry aa_names aa_refused_names
+  if aa_names="$(python3 -B "$OMNILANE_REPO/scripts/lib/aa_model_names.py" --registry "$AA_POLICY_FILE")" &&
+     aa_refused_names="$(python3 -B "$OMNILANE_REPO/scripts/lib/aa_model_names.py" --registry "$AA_POLICY_FILE" --refused)"; then
     while IFS= read -r aa_entry; do
       [[ -n "$aa_entry" ]] || continue
       aa_known="$aa_known$aa_entry "
       [[ "$aa_vendors" == *" ${aa_entry%%/*} "* ]] || aa_vendors="$aa_vendors${aa_entry%%/*} "
     done <<< "$aa_names"
+    while IFS= read -r aa_entry; do
+      [[ -n "$aa_entry" ]] && aa_refused="$aa_refused$aa_entry "
+    done <<< "$aa_refused_names"
   else
     printf 'FAIL aa-registry unreadable\n'
     invalid=$((invalid + 1))
@@ -858,10 +871,15 @@ validate_routing() {
           break
         fi
         if [[ "$vendor" != "off" && "$aa_vendors" == *" $vendor "* && "$aa_known" != *" $vendor/${F[1]} "* ]]; then
-          printf 'FAIL %s candidate=%d unknown-model=%s/%s\n' "$lane" "$i" "$vendor" "${F[1]}"
-          unknown_model_hint "$lane" "$vendor" "${F[1]}"
-          lane_invalid=1
-          break
+          if [[ "$aa_refused" == *" $vendor/${F[1]} "* ]]; then
+            printf 'FAIL %s candidate=%d inexact-model=%s/%s\n' "$lane" "$i" "$vendor" "${F[1]}"
+            model_name_hint "$lane" "$vendor" "${F[1]}" inexact
+            lane_invalid=1
+            break
+          fi
+          printf 'WARN %s candidate=%d unregistered-model=%s/%s (model callers will be refused; a human operator can dispatch it)\n' \
+            "$lane" "$i" "$vendor" "${F[1]}"
+          model_name_hint "$lane" "$vendor" "${F[1]}" unregistered
         fi
         if [[ "$selected" -eq 0 ]] && { [[ "$vendor" == "off" ]] || routing_candidate_available "$vendor" "${F[1]}"; }; then
           selected="$i"
@@ -892,6 +910,11 @@ if [[ "${1:-}" == "--json" ]]; then
   JSON_INSPECTION=1
   shift
   [[ $# -gt 0 ]] || usage_error
+fi
+# `--aa-policy FILE` may come before or after --validate, as it does for dispatch.
+if [[ "${1:-}" == "--aa-policy" && "${3:-}" == "--validate" ]]; then
+  [[ -n "${2:-}" ]] || usage_error
+  AA_POLICY_FILE="$2"; shift 2
 fi
 case "${1:-}" in
   --help|-h)
@@ -938,6 +961,10 @@ case "${1:-}" in
     exit $?
     ;;
   --validate)
+    if [[ "${2:-}" == "--aa-policy" ]]; then
+      [[ -n "${3:-}" ]] || usage_error
+      AA_POLICY_FILE="$3"; set -- "$1" "${@:4}"
+    fi
     if [[ "${2:-}" == "--json" ]]; then
       [[ "$JSON_INSPECTION" -eq 0 && $# -eq 2 ]] || usage_error
       JSON_INSPECTION=1

@@ -1,18 +1,30 @@
 #!/usr/bin/env python3
 """Print the model selectors the AA registry knows, one ``vendor/model`` per line.
 
-``dispatch.sh --validate`` uses this to reject a routing candidate whose model
-name no registry row can ever match. That is the same ``unknown-model-name``
-refusal dispatch gives later, surfaced at configuration time. Only vendors that
-have registry rows are listed; validation skips any other vendor (exec, vote,
-openai-compatible runners), whose model strings the registry does not cover.
+``dispatch.sh --validate`` and ``omnilane configure`` use this to classify a
+routing candidate's model name. Only vendors that have registry rows are judged;
+any other vendor (exec, vote, openai-compatible runners) is skipped, because the
+registry does not cover its model strings. Three classes (see ``classify``):
+
+- ``known``: a selector dispatch's target resolution can match. Accepted.
+- ``inexact``: a name the registry knows only as a catalog alias (``sonnet``) or
+  as a bare model whose rows carry the effort in the id (``gemini-4-neon``).
+  Model callers are refused it (``unknown-model-name``); a human operator can
+  dispatch it. An exact selector exists, so validate refuses it and the hint
+  names the selector (``INEXACT_IS_FAIL``).
+- ``unregistered``: a name the registry does not know at all, e.g. a model the
+  vendor released after the registry snapshot. Model callers are refused it; a
+  human operator can dispatch it. Validate warns and accepts it.
+
+``--refused`` prints the names validate refuses (the inexact class when
+``INEXACT_IS_FAIL``), one ``vendor/model`` per line. ``--classify VENDOR MODEL``
+prints the class of one name, or ``not-judged`` for a vendor the registry does
+not cover.
 
 A name counts as known exactly when dispatch's target resolution
 (``aa_policy._runtime_target``) could match it: a row's ``runtime_model`` or one
 of its ``candidate_model_ids``. Scored and unknown (unscored) rows both count;
-an unscored model is a different refusal (no score), not a typo. Catalog
-``aliases`` (e.g. ``sonnet``) are not selectors: dispatch refuses them with
-``unknown-model-name``, so they are not listed.
+an unscored model is a different refusal (no score), not a typo.
 
 ``--suggest VENDOR MODEL`` prints, on one comma-separated line, up to three
 known selectors of that vendor that look like MODEL, for the operator hint.
@@ -57,6 +69,34 @@ def known(registry: dict) -> set:
     return out
 
 
+# The one switch for the inexact class: True refuses it in validate and
+# `configure`, False only warns (as for an unregistered name).
+INEXACT_IS_FAIL = True
+
+
+def inexact(registry: dict, names: set) -> set:
+    """Catalog aliases and bare row models that are not themselves selectors."""
+    out = set()
+    for alias in registry.get("aliases", []) or []:
+        if isinstance(alias, dict):
+            vendor, model = alias.get("catalog_vendor"), alias.get("catalog_model")
+            if isinstance(vendor, str) and vendor and isinstance(model, str) and model:
+                out.add((vendor, model))
+    for key in ("scored_configs", "unknown_configs"):
+        for row in registry.get(key, []) or []:
+            if isinstance(row, dict) and isinstance(row.get("vendor"), str) and isinstance(row.get("model"), str):
+                out.add((row["vendor"], row["model"]))
+    return {entry for entry in out if entry not in names}
+
+
+def classify(names: set, inexact_names: set, vendor: str, model: str) -> str:
+    if not any(v == vendor for v, _ in names):
+        return "not-judged"
+    if (vendor, model) in names:
+        return "known"
+    return "inexact" if (vendor, model) in inexact_names else "unregistered"
+
+
 def suggest(names: set, vendor: str, model: str, limit: int = 3) -> list:
     pool = sorted(name for v, name in names if v == vendor)
     lowered = model.lower()
@@ -74,6 +114,8 @@ def main(argv: list | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--registry", required=True)
     parser.add_argument("--suggest", nargs=2, metavar=("VENDOR", "MODEL"))
+    parser.add_argument("--refused", action="store_true")
+    parser.add_argument("--classify", nargs=2, metavar=("VENDOR", "MODEL"))
     args = parser.parse_args(argv)
     try:
         registry = json.loads(Path(args.registry).read_text(encoding="utf-8"))
@@ -84,6 +126,13 @@ def main(argv: list | None = None) -> int:
         print("omnilane: AA registry is not a JSON object", file=sys.stderr)
         return 2
     names = known(registry)
+    if args.classify:
+        print(classify(names, inexact(registry, names), *args.classify))
+        return 0
+    if args.refused:
+        for vendor, name in sorted(inexact(registry, names) if INEXACT_IS_FAIL else ()):
+            print(f"{vendor}/{name}")
+        return 0
     if args.suggest:
         closest = suggest(names, *args.suggest)
         if closest:

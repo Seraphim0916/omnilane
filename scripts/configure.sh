@@ -45,22 +45,15 @@ cfg_lane_is_known() {
 
 cfg_valid_lane() { [[ "$1" =~ ^[a-z][a-z0-9-]*$ ]]; }
 
-# Interactive picks are checked against the same registry selectors as
-# `--validate`. Some catalog entries below are aliases (e.g. "sonnet") that
-# dispatch refuses; the menu re-asks instead of writing them. A vendor the
-# registry does not cover, or an unreadable registry, is not judged here.
+# Interactive picks get the same classes as `--validate` (aa_model_names.py
+# --classify): known, inexact (a catalog alias such as "sonnet" or a bare model
+# that has an exact selector; refused and re-asked), unregistered (asked once to
+# confirm, default No), or not-judged (a vendor the registry does not cover, or
+# an unreadable registry).
 CFG_AA_POLICY_FILE="${OMNILANE_AA_POLICY_FILE:-$OMNILANE_REPO/config/aa-model-policy.json}"
-CFG_AA_NAMES=""
-CFG_AA_LOADED=0
-cfg_model_known() {
-  local vendor="$1" model="$2"
-  if [[ "$CFG_AA_LOADED" -eq 0 ]]; then
-    CFG_AA_NAMES=" $(python3 -B "$OMNILANE_REPO/scripts/lib/aa_model_names.py" \
-      --registry "$CFG_AA_POLICY_FILE" 2>/dev/null | tr '\n' ' ')"
-    CFG_AA_LOADED=1
-  fi
-  [[ "$CFG_AA_NAMES" == *" $vendor/"* ]] || return 0
-  [[ "$CFG_AA_NAMES" == *" $vendor/$model "* ]]
+cfg_model_class() {
+  python3 -B "$OMNILANE_REPO/scripts/lib/aa_model_names.py" --registry "$CFG_AA_POLICY_FILE" \
+    --classify "$1" "$2" 2>/dev/null || echo not-judged
 }
 
 cfg_set() (
@@ -117,6 +110,12 @@ cfg_set() (
     echo "omnilane: rejected — $(printf '%s\n' "$validate_out" | grep "^FAIL $lane " | head -1)" >&2
     printf '%s\n' "$validate_out" | grep "^HINT $lane " | head -1 >&2 || true
     exit 2
+  fi
+  # An unregistered model is written: a human operator can dispatch it, model
+  # callers are refused it. Say so on stderr.
+  if printf '%s\n' "$validate_out" | grep -q "^WARN $lane candidate=[0-9]* unregistered-model="; then
+    printf '%s\n' "$validate_out" | grep "^WARN $lane candidate=[0-9]* unregistered-model=" | sed 's/^/omnilane: /' >&2
+    printf '%s\n' "$validate_out" | grep "^HINT $lane " | head -1 | sed 's/^/omnilane: /' >&2 || true
   fi
   if [[ "$had_file" -eq 1 ]]; then
     chmod "$file_mode" "$tmp"
@@ -402,13 +401,25 @@ while true; do
      [[ "$vendor" == *[[:space:]]* || "$effort" == *[[:space:]]* ]]; then
     warn_unsafe_value; continue
   fi
-  if ! cfg_model_known "$vendor" "$model"; then
-    echo "omnilane: '$vendor $model' is not a model selector in the AA registry; dispatch would refuse it (unknown-model-name)."
+  model_class="$(cfg_model_class "$vendor" "$model")"
+  if [[ "$model_class" == inexact || "$model_class" == unregistered ]]; then
     closest="$(python3 -B "$OMNILANE_REPO/scripts/lib/aa_model_names.py" --registry "$CFG_AA_POLICY_FILE" \
       --suggest "$vendor" "$model" 2>/dev/null)" || closest=""
-    echo "omnilane: pick a full selector${closest:+ (closest: $closest)}; see 'omnilane list --defaults'."
+  fi
+  if [[ "$model_class" == inexact ]]; then
+    echo "omnilane: '$vendor $model' is an alias or a bare model; model callers are refused it."
+    echo "omnilane: pick the full selector${closest:+ (closest: $closest)}; see 'omnilane list --defaults'."
     echo
     continue
+  fi
+  if [[ "$model_class" == unregistered ]]; then
+    echo "omnilane: '$vendor $model' is not in the AA registry: model callers will be refused it; a human operator can dispatch it."
+    [[ -n "$closest" ]] && echo "omnilane: if this is a typo, the closest selectors are: $closest"
+    read -rp "Write it anyway? [y/N] " confirm || confirm=""
+    if [[ "$confirm" != [yY] && "$confirm" != [yY][eE][sS] ]]; then
+      echo
+      continue
+    fi
   fi
   [[ "$model" == *[[:space:]]* ]] && model="\"$model\""
   OVERRIDES+=("$lane: $vendor $model $effort")
