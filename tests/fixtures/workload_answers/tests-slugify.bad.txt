@@ -1,0 +1,17 @@
+```python
+import unittest
+from slugify import slugify
+
+class SlugifyTests(unittest.TestCase):
+    def test_basic(self):
+        self.assertEqual(slugify("hello world"), "hello-world")
+
+    def test_digits(self):
+        self.assertEqual(slugify("abc 123"), "abc-123")
+
+    def test_word(self):
+        self.assertEqual(slugify("word"), "word")
+
+    def test_two_words(self):
+        self.assertEqual(slugify("one two"), "one-two")
+```

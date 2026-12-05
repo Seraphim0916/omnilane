@@ -116,6 +116,13 @@ case "$cmd" in
     }
     exec python3 "$REPO/scripts/benchmark.py" "$@"
     ;;
+  workload-suite)
+    command -v python3 >/dev/null 2>&1 || {
+      echo "omnilane: workload-suite requires Python 3.9 or newer" >&2
+      exit 1
+    }
+    exec python3 "$REPO/scripts/workload_suite.py" "$@"
+    ;;
   ui)
     command -v python3 >/dev/null 2>&1 || {
       echo "omnilane: ui requires Python 3.9 or newer" >&2
@@ -172,6 +179,8 @@ omnilane — one routing table, every harness
   omnilane stats self-exec [--since 7d] [--json]
                                          how often the commander did the work itself
   omnilane benchmark [--json] [--run] [--vendor V] fixed quality/cost comparison
+  omnilane workload-suite [--run --vendor V --max-items-per-vendor N --out FILE]
+                                         real-work items that check the routing table (dry-run by default)
   omnilane ui    start|status|url|stop
   omnilane configure                    interactive lane menu
                                          configure set / --validate: an alias such as "sonnet" is refused

@@ -1,0 +1,1 @@
+minutes=82; longest_start=14:40

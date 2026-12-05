@@ -6,6 +6,10 @@ semantic version tags.
 
 ## [Unreleased]
 
+### Added
+
+- 新增 `omnilane workload-suite`：十題小型真實工作題（修錯、重構、寫測試、維運診斷、設定審查、長文問答、繁體中文寫作、資料擷取、程式審查、規劃），每題有確定性檢查，用來核對路由表的車道選擇在實際工作上是否成立。預設為乾跑（只解析路由、印出各供應商預計的真實請求數）；真跑必須明示 `--run`、`--max-items-per-vendor` 與 `--out`，平行度上限 2，走一般 `dispatch.sh` 路徑（降階上限與額度預檢照常生效）。既有 `omnilane benchmark` 與 `benchmarks/workloads.tsv` 不變。[說明](benchmarks/README.md)
+
 ### Changed
 
 - 車道證據稽核（草案，待核准）：依 `aa-v5.0.2-2026-12-01-v1` 重排三條車道的順位，其餘九條不變。fast-agentic 把 GPT-6.2 Sol medium、low 移到最前，hard-judgment 把 Gemini 4 Argon high 提前，long-context 加入 GPT-6 Luna xhigh。逐車道證據與評級見 `docs/reports/lane-evidence-2026-12-06.md`。

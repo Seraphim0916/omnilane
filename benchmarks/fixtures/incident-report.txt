@@ -1,0 +1,43 @@
+PLATFORM INCIDENT LOG, 2027-03-14 (all times are UTC)
+
+Reading rules for this log. The public status page of the main product shows one of three levels: Operational, Degraded, or Major outage. Only the periods during which the main status page showed "Major outage" count as customer-visible downtime. Degraded periods and internal-only problems do not count. A separate sandbox status page for partner testing exists; it is a different site and is not customer-facing.
+
+01:50 Deploy 4412 of the billing service begins. Main status page: Operational. The release notes for deploy 4412 mention a new retry policy for the payment gateway and a schema change to the invoices table. Two engineers are watching the dashboards, and the change ticket is CHG-2291.
+
+02:10 The error rate on checkout climbs past 40 percent within three minutes. Main status page is set to Major outage by the on-call engineer. About 2,300 customers have active carts at this moment.
+
+02:14 The on-call engineer acknowledges the page and suspects deploy 4412 because the errors began 20 minutes after it started. A support lead joins the incident channel and starts drafting the customer notice.
+
+02:22 Rollback of deploy 4412 is started. The rollback needs the invoices schema change reverted first, which takes longer than planned because two migrations hold locks.
+
+02:34 Rollback is complete and checkout errors are back to baseline. Main status page is set to Operational. A short follow-up note is posted to the incident channel and the customer notice is updated with the resolution.
+
+03:00 The search indexer falls behind its queue, and internal dashboards become slow. The main status page is set to Degraded, not Major outage, because customers can still search with stale results. An internal ticket, OPS-5530, is opened.
+
+04:20 The indexer has caught up and the main status page returns to Operational. The Degraded period lasted 80 minutes in total and is explicitly excluded from downtime accounting.
+
+06:30 A maintenance window for database patching is announced for the following week. No customer impact is expected and nothing changes on the status page.
+
+09:05 The login service starts failing health checks after a TLS certificate expires. Main status page is set to Major outage. Customers cannot sign in; already signed-in sessions keep working.
+
+09:08 A certificate is renewed manually by the platform team using the emergency procedure. The load balancers need a reload to pick it up.
+
+09:12 Logins succeed again, and the main status page is set to Operational. The team notes that the expiry alert had been routed to a mailbox nobody reads.
+
+11:15 A customer reports slow exports and ticket TKT-8841 is opened. It turns out to affect a single tenant with a very large dataset, and no status page change is made.
+
+12:00 The partner sandbox status page shows Major outage until 12:30 because of a failed test deploy. This is the sandbox site only; the main status page stays Operational.
+
+13:00 A postmortem for the 02:10 incident is scheduled for the next morning, with the billing team and the release manager invited.
+
+14:40 The primary database fails over after its disk saturates. Main status page is set to Major outage. Writes are rejected for several minutes while the standby is promoted.
+
+14:55 The standby is promoted, but replication lag causes stale reads in the order history pages. The main status page stays at Major outage because order data is visibly wrong.
+
+15:20 The lag is cleared and traffic is ramped back up in three steps over ten minutes.
+
+15:31 The main status page is set to Operational. The database team starts a review of disk alerting thresholds, since the saturation warning fired only four minutes before the failover.
+
+16:45 A CPU alert fires on a batch processing node and resolves itself at 16:49. No status page change is made and no customers are affected.
+
+17:30 End of the incident log for the day. Total tickets opened today: 3. Follow-up reviews are tracked in the engineering board.

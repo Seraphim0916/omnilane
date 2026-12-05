@@ -79,7 +79,7 @@ _omnilane() {
     goal_dispatch=1
   fi
   if [[ "$COMP_CWORD" -eq 1 ]]; then
-      words="version list route dispatch goal jobs mcp doctor which-bin whoami native-context resign self-exec stats benchmark release-audit ui configure subscription completion help"
+      words="version list route dispatch goal jobs mcp doctor which-bin whoami native-context resign self-exec stats benchmark workload-suite release-audit ui configure subscription completion help"
   else
     case "$command" in
       route|dispatch)
@@ -192,6 +192,16 @@ _omnilane() {
         ;;
       doctor) words="--json --strict --probe --probe-timeout" ;;
       which-bin) words="codex claude grok gemini kimi qwen opencode" ;;
+      workload-suite)
+        case "$prev" in
+          --vendor) words="codex claude grok gemini kimi qwen opencode openrouter deepseek zai mistral groq cerebras" ;;
+          --suite|--out)
+            COMPREPLY=( $(compgen -f -- "$cur") )
+            return
+            ;;
+          *) words="--suite --item --vendor --model --effort --run --max-items-per-vendor --jobs --timeout --label --out --json" ;;
+        esac
+        ;;
       benchmark)
         case "$prev" in
           --vendor) words="codex claude grok gemini kimi qwen opencode openrouter deepseek zai mistral groq cerebras" ;;

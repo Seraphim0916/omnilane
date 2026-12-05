@@ -1,0 +1,506 @@
+#!/usr/bin/env python3
+"""Real-workload suite: check routing-table claims against actual work.
+
+Each suite item is a small self-contained task with a deterministic check. The
+runner sends one item to one lane through the normal dispatch path
+(`scripts/dispatch.sh --background`, advise mode), waits for the job, scores the
+answer and records pass/fail, latency and tokens. The default is a dry-run that
+resolves the route and prints what would be sent plus the estimated number of
+real requests per vendor; real runs need `--run`, an explicit per-vendor item
+cap and an output file.
+"""
+from __future__ import annotations
+
+import argparse
+from concurrent.futures import ThreadPoolExecutor
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tempfile
+import time
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from benchmark import NAME_RE, parse_plan, unique  # noqa: E402
+
+ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_SUITE = ROOT / "benchmarks" / "real-workloads.tsv"
+ID_RE = re.compile(r"^[a-z][a-z0-9-]*$")
+CHECKER_RE = re.compile(r"^[a-z][a-z0-9_]*$")
+FIXTURE_RE = re.compile(r"\{\{fixture:([a-z0-9-]+)\}\}")
+JOB_ID_RE = re.compile(r"^[0-9]{8}-[0-9]{6}-[0-9]+-[0-9]+$")
+MAX_JOBS = 2
+MAX_ITEMS_CEILING = 50
+MAX_TOKENS_CEILING = 4000
+CHECKER_TIMEOUT = 90
+
+
+class SuiteError(Exception):
+    pass
+
+
+def decode_prompt(raw, fixtures_dir):
+    """Undo the TSV escapes, then inline `{{fixture:NAME}}` files."""
+    decoded = re.sub(r"\\([nt\\])", lambda m: {"n": "\n", "t": "\t", "\\": "\\"}[m.group(1)], raw)
+
+    def inline(match):
+        path = fixtures_dir / (match.group(1) + ".txt")
+        try:
+            return path.read_text(encoding="utf-8").rstrip("\n")
+        except OSError as exc:
+            raise SuiteError(f"missing fixture {path}: {exc}") from exc
+
+    return FIXTURE_RE.sub(inline, decoded)
+
+
+def parse_scoring(spec, checkers_dir, where):
+    if spec.startswith("regex:"):
+        pattern = spec[len("regex:"):]
+        try:
+            re.compile(pattern)
+        except re.error as exc:
+            raise SuiteError(f"{where}: invalid regex: {exc}") from exc
+        return {"kind": "regex", "pattern": pattern}
+    if spec.startswith("checker:"):
+        name, _, arg = spec[len("checker:"):].partition(":")
+        if not CHECKER_RE.fullmatch(name):
+            raise SuiteError(f"{where}: invalid checker name")
+        if not (checkers_dir / (name + ".py")).is_file():
+            raise SuiteError(f"{where}: checker not found: {name}.py")
+        return {"kind": "checker", "name": name, "arg": arg}
+    raise SuiteError(f"{where}: scoring must start with regex: or checker:")
+
+
+def load_suite(path):
+    try:
+        lines = path.read_text(encoding="utf-8").splitlines()
+    except (OSError, UnicodeDecodeError) as exc:
+        raise SuiteError(f"cannot read suite: {path}: {exc}") from exc
+    fixtures_dir = path.parent / "fixtures"
+    checkers_dir = path.parent / "checkers"
+    items, seen = [], set()
+    for number, line in enumerate(lines, 1):
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        where = f"{path}:{number}"
+        fields = line.split("\t", 5)
+        if len(fields) != 6:
+            raise SuiteError(f"{where}: expected 6 tab-separated fields")
+        item_id, category, lane, cap_text, scoring, prompt = fields
+        if not ID_RE.fullmatch(item_id) or item_id in seen:
+            raise SuiteError(f"{where}: invalid or duplicate id")
+        if not ID_RE.fullmatch(category):
+            raise SuiteError(f"{where}: invalid category")
+        if not NAME_RE.fullmatch(lane):
+            raise SuiteError(f"{where}: invalid lane")
+        try:
+            cap = int(cap_text)
+        except ValueError as exc:
+            raise SuiteError(f"{where}: max_output_tokens must be an integer") from exc
+        if not 1 <= cap <= MAX_TOKENS_CEILING:
+            raise SuiteError(f"{where}: max_output_tokens must be 1..{MAX_TOKENS_CEILING}")
+        if not prompt.strip():
+            raise SuiteError(f"{where}: prompt must not be empty")
+        seen.add(item_id)
+        items.append(
+            {
+                "id": item_id,
+                "category": category,
+                "lane": lane,
+                "max_output_tokens": cap,
+                "scoring": parse_scoring(scoring, checkers_dir, where),
+                "checkers_dir": checkers_dir,
+                "prompt": decode_prompt(prompt, fixtures_dir),
+            }
+        )
+    if not items:
+        raise SuiteError(f"no items found: {path}")
+    return items
+
+
+def score_answer(item, answer):
+    """Return (passed, detail, checker_error)."""
+    scoring = item["scoring"]
+    checkers_dir = item["checkers_dir"]
+    if scoring["kind"] == "regex":
+        hit = re.search(scoring["pattern"], answer) is not None
+        return hit, "regex matched" if hit else "regex did not match", False
+    checker = checkers_dir / (scoring["name"] + ".py")
+    with tempfile.TemporaryDirectory(prefix="omnilane-workload-") as directory:
+        response = Path(directory) / "response.txt"
+        response.write_text(answer, encoding="utf-8")
+        command = [sys.executable, str(checker), str(response)]
+        if scoring["arg"]:
+            command.append(scoring["arg"])
+        try:
+            result = subprocess.run(
+                command,
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                timeout=CHECKER_TIMEOUT,
+                check=False,
+            )
+        except subprocess.TimeoutExpired:
+            return False, "checker timed out", True
+    try:
+        verdict = json.loads(result.stdout.decode("utf-8", "replace").strip().splitlines()[-1])
+        if result.returncode != 0 or not isinstance(verdict.get("pass"), bool):
+            raise ValueError("bad verdict")
+    except (ValueError, IndexError):
+        tail = result.stderr.decode("utf-8", "replace").strip().splitlines()[-1:] or ["no verdict"]
+        return False, "checker error: " + tail[0][:160], True
+    return verdict["pass"], str(verdict.get("detail", ""))[:240], False
+
+
+def omnilane_home():
+    return Path(os.environ.get("OMNILANE_HOME", str(Path.home() / ".omnilane")))
+
+
+def read_json(path):
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def usage_from_job(job_dir):
+    """Claude jobs keep the CLI's JSON beside out.txt; other vendors report no usage."""
+    raw = read_json(job_dir / "out.txt.result.json")
+    usage = raw.get("usage") if isinstance(raw.get("usage"), dict) else {}
+
+    def number(value):
+        return value if isinstance(value, (int, float)) and not isinstance(value, bool) else None
+
+    return {
+        "api_ms": number(raw.get("duration_api_ms")),
+        "input_tokens": number(usage.get("input_tokens")),
+        "output_tokens": number(usage.get("output_tokens")),
+        "cache_read_tokens": number(usage.get("cache_read_input_tokens")),
+        "cache_creation_tokens": number(usage.get("cache_creation_input_tokens")),
+        "cost_usd": number(raw.get("total_cost_usd")),
+    }
+
+
+def dispatch_args(item, vendor, model, effort, timeout, workdir, background):
+    args = ["--mode", "advise", "--vendor", vendor, "--timeout", str(timeout), "--workdir", str(workdir)]
+    if background:
+        args = ["--background", "--single-shot"] + args
+    else:
+        args = ["--dry-run"] + args
+    if model:
+        args += ["--model", model]
+    if effort:
+        args += ["--effort", effort]
+    return args + [item["lane"], item["prompt"]]
+
+
+def last_line(text):
+    lines = [line for line in text.strip().splitlines() if line.strip()]
+    return lines[-1][:240] if lines else ""
+
+
+def plan_item(repo, item, vendor, model, effort, env):
+    command = [str(repo / "scripts" / "dispatch.sh")] + dispatch_args(item, vendor, model, effort, 60, repo, False)
+    result = subprocess.run(
+        command, text=True, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+        env=env, timeout=30, check=False,
+    )
+    if result.returncode != 0:
+        return None, last_line(result.stderr) or "dry-run failed"
+    plan = parse_plan(result.stdout)
+    if plan.get("provider_invoked") != "no":
+        return None, "dry-run contract did not confirm provider_invoked=no"
+    return plan, ""
+
+
+def base_record(item, vendor, label):
+    return {
+        "id": item["id"],
+        "category": item["category"],
+        "lane": item["lane"],
+        "vendor": vendor,
+        "label": label,
+        "max_output_tokens": item["max_output_tokens"],
+    }
+
+
+def run_item(repo, item, vendor, model, effort, timeout, env, label):
+    record = dict(base_record(item, vendor, label), status="error", passed=False, detail="", job_id=None)
+    jobs_sh = str(repo / "scripts" / "jobs.sh")
+    started = time.monotonic()
+    with tempfile.TemporaryDirectory(prefix="omnilane-workload-run-") as workdir:
+        command = [str(repo / "scripts" / "dispatch.sh")] + dispatch_args(
+            item, vendor, model, effort, timeout, workdir, True
+        )
+        try:
+            submitted = subprocess.run(
+                command, text=True, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE, env=env, timeout=60, check=False,
+            )
+        except subprocess.TimeoutExpired:
+            return dict(record, status="dispatch_error", detail="dispatch submit timed out")
+        job_id = last_line(submitted.stdout)
+        if submitted.returncode != 0 or not JOB_ID_RE.fullmatch(job_id):
+            return dict(record, status="unavailable", detail=last_line(submitted.stderr) or "dispatch refused")
+        record["job_id"] = job_id
+        record["submit_s"] = round(time.monotonic() - started, 3)
+        try:
+            waited = subprocess.run(
+                [jobs_sh, "wait", job_id, "--timeout", str(timeout + 30)],
+                text=True, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                env=env, timeout=timeout + 60, check=False,
+            )
+        except subprocess.TimeoutExpired:
+            return dict(record, status="timeout", detail="wait did not return", latency_s=round(time.monotonic() - started, 3))
+    latency = round(time.monotonic() - started, 3)
+    record["latency_s"] = latency
+    record["wait_s"] = round(latency - record["submit_s"], 3)
+    if waited.returncode == 124:
+        return dict(record, status="timeout", detail="job exceeded the wait limit")
+    job_dir = omnilane_home() / "jobs" / job_id
+    meta = read_json(job_dir / "meta.json")
+    record["model"] = meta.get("model", "-")
+    record["effort"] = meta.get("effort", "-")
+    record.update(usage_from_job(job_dir))
+    exit_match = re.search(r"exit=(\d+)", waited.stdout)
+    if waited.returncode != 0 or not exit_match or exit_match.group(1) != "0":
+        return dict(record, status="error", detail=f"job did not finish cleanly (wait rc={waited.returncode})")
+    try:
+        answer = (job_dir / "out.txt").read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return dict(record, status="error", detail="job produced no out.txt")
+    passed, detail, checker_error = score_answer(item, answer)
+    record.update(
+        status="checker_error" if checker_error else ("passed" if passed else "failed"),
+        passed=bool(passed and not checker_error),
+        detail=detail,
+        response_chars=len(answer),
+    )
+    output_tokens = record.get("output_tokens")
+    record["over_cap"] = bool(output_tokens is not None and output_tokens > item["max_output_tokens"])
+    return record
+
+
+def summarize(records):
+    scored = [r for r in records if r["status"] in ("passed", "failed")]
+    passed = sum(1 for r in records if r["status"] == "passed")
+
+    def total(key):
+        values = [r[key] for r in records if isinstance(r.get(key), (int, float))]
+        return round(sum(values), 6) if values else None
+
+    return {
+        "items": len(records),
+        "passed": passed,
+        "failed": sum(1 for r in records if r["status"] == "failed"),
+        "not_scored": len(records) - len(scored),
+        "pass_rate_scored": round(100.0 * passed / len(scored), 1) if scored else None,
+        "latency_s_total": total("latency_s"),
+        "input_tokens": total("input_tokens"),
+        "output_tokens": total("output_tokens"),
+        "cost_usd": total("cost_usd"),
+        "over_cap": sum(1 for r in records if r.get("over_cap")),
+    }
+
+
+def list_vendors(repo, env):
+    result = subprocess.run(
+        [str(repo / "scripts" / "dispatch.sh"), "--list"], text=True, stdin=subprocess.DEVNULL,
+        stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env, timeout=30, check=False,
+    )
+    if result.returncode != 0:
+        raise SuiteError("cannot list routing: " + (last_line(result.stderr) or "unknown error"))
+    vendors = []
+    for line in result.stdout.splitlines():
+        if ":" not in line:
+            continue
+        fields = line.split(":", 1)[1].split()
+        if fields and NAME_RE.fullmatch(fields[0]) and fields[0] not in {"off", "exec", "vote", "unavailable"}:
+            vendors.append(fields[0])
+    return unique(vendors)
+
+
+TSV_COLUMNS = (
+    "vendor", "id", "category", "lane", "model", "effort", "status", "passed", "latency_s", "submit_s", "wait_s", "api_ms",
+    "input_tokens", "output_tokens", "cache_read_tokens", "cost_usd", "max_output_tokens", "over_cap",
+    "job_id", "label", "detail",
+)
+
+
+def write_results(path, report):
+    if path.suffix == ".tsv":
+        lines = ["\t".join(TSV_COLUMNS)]
+        for vendor in report["vendors"]:
+            for record in vendor["results"]:
+                cells = []
+                for column in TSV_COLUMNS:
+                    value = record.get(column)
+                    cells.append("" if value is None else str(value).replace("\t", " ").replace("\n", " "))
+                lines.append("\t".join(cells))
+        text = "\n".join(lines) + "\n"
+    else:
+        text = json.dumps(report, ensure_ascii=False, indent=2) + "\n"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+
+
+def parse_args(argv=None):
+    parser = argparse.ArgumentParser(
+        prog="omnilane workload-suite",
+        description=(
+            "Run real-work check items against routing lanes through the dispatch path. "
+            "Default is a dry-run: it resolves routes and prints what would be sent plus the "
+            "estimated number of real requests per vendor. Real runs need --run, "
+            "--max-items-per-vendor and --out."
+        ),
+    )
+    parser.add_argument("--suite", type=Path, default=DEFAULT_SUITE, metavar="FILE", help="suite TSV")
+    parser.add_argument("--item", action="append", default=[], metavar="ID", help="run only this item; repeatable")
+    parser.add_argument("--vendor", action="append", default=[], metavar="VENDOR", help="vendor to test; repeatable (required with --run)")
+    parser.add_argument("--model", metavar="MODEL", help="override the routed model (one --vendor only)")
+    parser.add_argument("--effort", metavar="EFFORT", help="override the routed effort (one --vendor only)")
+    parser.add_argument("--run", action="store_true", help="send real requests (default: dry-run, no provider call)")
+    parser.add_argument("--max-items-per-vendor", type=int, metavar="N", help=f"cap on real requests per vendor, 1..{MAX_ITEMS_CEILING}; required with --run")
+    parser.add_argument("--jobs", type=int, default=1, metavar="N", help=f"parallel items, 1..{MAX_JOBS} (default 1)")
+    parser.add_argument("--timeout", type=int, default=300, metavar="SECONDS", help="per-request timeout, 30..1800 (default 300)")
+    parser.add_argument("--label", default="", metavar="TEXT", help="free-text tag stored with every result (for example 'lane-pass')")
+    parser.add_argument("--out", type=Path, metavar="FILE", help="write results here; .tsv or .json (required with --run)")
+    parser.add_argument("--json", action="store_true", help="print the full report as JSON")
+    args = parser.parse_args(argv)
+    if not 1 <= args.jobs <= MAX_JOBS:
+        parser.error(f"--jobs must be between 1 and {MAX_JOBS}")
+    if not 30 <= args.timeout <= 1800:
+        parser.error("--timeout must be between 30 and 1800 seconds")
+    if args.max_items_per_vendor is not None and not 1 <= args.max_items_per_vendor <= MAX_ITEMS_CEILING:
+        parser.error(f"--max-items-per-vendor must be between 1 and {MAX_ITEMS_CEILING}")
+    if (args.model or args.effort) and len(args.vendor) != 1:
+        parser.error("--model/--effort need exactly one --vendor")
+    if args.run:
+        if not args.vendor:
+            parser.error("--run needs an explicit --vendor")
+        if args.max_items_per_vendor is None:
+            parser.error("--run needs an explicit --max-items-per-vendor")
+        if args.out is None:
+            parser.error("--run needs --out FILE so results are kept")
+    return args
+
+
+def execute(args):
+    repo = Path(os.environ.get("OMNILANE_WORKLOAD_REPO", str(ROOT))).resolve()
+    dispatch = repo / "scripts" / "dispatch.sh"
+    if not (dispatch.is_file() and os.access(dispatch, os.X_OK)):
+        raise SuiteError(f"dispatch is not executable: {dispatch}")
+    suite_path = args.suite.resolve()
+    items = load_suite(suite_path)
+    if args.item:
+        wanted = unique(args.item)
+        known = {item["id"] for item in items}
+        unknown = [name for name in wanted if name not in known]
+        if unknown:
+            raise SuiteError("unknown item id: " + ", ".join(unknown))
+        items = [item for item in items if item["id"] in wanted]
+    env = os.environ.copy()
+    vendors = unique(args.vendor) or list_vendors(repo, env)
+    for vendor in vendors:
+        if not NAME_RE.fullmatch(vendor) or vendor in {"off", "exec", "vote"}:
+            raise SuiteError(f"unsupported vendor: {vendor}")
+    cap = args.max_items_per_vendor if args.max_items_per_vendor is not None else len(items)
+    selected = items[:cap]
+    report = {
+        "schema_version": 1,
+        "command": "workload-suite",
+        "mode": "run" if args.run else "dry-run",
+        "label": args.label,
+        "suite_file": str(suite_path),
+        "suite_sha256": hashlib.sha256(suite_path.read_bytes()).hexdigest(),
+        "items_in_suite": len(items),
+        "items_per_vendor": len(selected),
+        "estimated_real_requests_per_vendor": len(selected),
+        "estimate_note": "one request per item; provider-side retries or lane fallbacks would add more",
+        "provider_invoked": False,
+        "vendors": [],
+    }
+    had_problem = False
+    for vendor in vendors:
+        results = []
+        if args.run:
+            report["provider_invoked"] = True
+            with ThreadPoolExecutor(max_workers=args.jobs) as pool:
+                futures = [
+                    pool.submit(run_item, repo, item, vendor, args.model, args.effort, args.timeout, env, args.label)
+                    for item in selected
+                ]
+                results = [future.result() for future in futures]
+        else:
+            for item in selected:
+                plan, error = plan_item(repo, item, vendor, args.model, args.effort, env)
+                record = dict(base_record(item, vendor, args.label), prompt_bytes=len(item["prompt"].encode("utf-8")))
+                if plan is None:
+                    record.update(status="unavailable", detail=error)
+                else:
+                    record.update(
+                        status="planned",
+                        resolved_lane=plan.get("lane", item["lane"]),
+                        model=plan.get("model", "-"),
+                        effort=plan.get("effort", "-"),
+                    )
+                results.append(record)
+        had_problem = had_problem or any(r["status"] not in ("planned", "passed", "failed") for r in results)
+        report["vendors"].append(
+            {
+                "vendor": vendor,
+                "requested_items": len(selected),
+                "estimated_real_requests": len(selected),
+                "answer_token_budget": sum(item["max_output_tokens"] for item in selected),
+                "summary": summarize(results) if args.run else None,
+                "results": results,
+            }
+        )
+    if args.out is not None:
+        write_results(args.out, report)
+    return report, (1 if had_problem else 0)
+
+
+def print_human(report):
+    print(f"mode={report['mode']} provider_invoked={'yes' if report['provider_invoked'] else 'no'} "
+          f"items_per_vendor={report['items_per_vendor']}")
+    for vendor in report["vendors"]:
+        print(f"{vendor['vendor']}: estimated_real_requests={vendor['estimated_real_requests']} "
+              f"answer_token_budget={vendor['answer_token_budget']}")
+        for record in vendor["results"]:
+            shown = f"{record.get('model', '-')}/{record.get('effort', '-')}"
+            extra = record.get("detail") or ""
+            if record["status"] == "planned":
+                extra = f"prompt_bytes={record.get('prompt_bytes')} cap={record['max_output_tokens']}"
+            print(f"  {record['id']:<20} {record['lane']:<16} {record['status']:<12} {shown:<28} {extra}")
+        summary = vendor["summary"]
+        if summary:
+            print(f"  -> passed {summary['passed']}/{summary['items']} (not scored {summary['not_scored']}), "
+                  f"latency {summary['latency_s_total']}s, output_tokens {summary['output_tokens']}")
+
+
+def main(argv=None):
+    args = parse_args(argv)
+    try:
+        report, code = execute(args)
+    except SuiteError as exc:
+        print(f"omnilane workload-suite: {exc}", file=sys.stderr)
+        return 2
+    except (OSError, subprocess.SubprocessError) as exc:
+        print(f"omnilane workload-suite: {exc}", file=sys.stderr)
+        return 2
+    if args.json:
+        print(json.dumps(report, ensure_ascii=False, separators=(",", ":")))
+    else:
+        print_human(report)
+    return code
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

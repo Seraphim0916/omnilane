@@ -1,6 +1,16 @@
 # Reviewed Antigravity release paths, one Git path per line.
 LICENSE
 VERSION
+benchmarks/checkers/_common.py
+benchmarks/checkers/_sandbox.py
+benchmarks/checkers/code_cases.py
+benchmarks/checkers/expected/extract-orders.json
+benchmarks/checkers/json_equal.py
+benchmarks/checkers/numbered_steps.py
+benchmarks/checkers/token_set.py
+benchmarks/checkers/zh_tw_notice.py
+benchmarks/fixtures/incident-report.txt
+benchmarks/real-workloads.tsv
 benchmarks/workloads.tsv
 bin/omnilane
 bin/omnilane-mcp
@@ -123,6 +133,7 @@ scripts/runners/run-qwen.sh
 scripts/runners/run-vote.sh
 scripts/runners/run-zai.sh
 scripts/ui.py
+scripts/workload_suite.py
 skills/omnilane/SKILL.md
 skills/omnilane/references/model-notes.md
 skills/omnilane/references/native-delegation.md

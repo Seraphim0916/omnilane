@@ -70,7 +70,7 @@ _omnilane() {
   local -a job_commands
   local -a lanes ids dispatch_options goal_words
   if (( CURRENT == 2 )); then
-    _values 'command' version list route dispatch goal jobs mcp doctor which-bin whoami native-context resign self-exec stats benchmark release-audit ui configure subscription completion help
+    _values 'command' version list route dispatch goal jobs mcp doctor which-bin whoami native-context resign self-exec stats benchmark workload-suite release-audit ui configure subscription completion help
     return
   fi
   if [[ "$command" == goal && "${words[3]:-}" == dispatch ]] && (( CURRENT > 4 )); then
@@ -189,6 +189,15 @@ _omnilane() {
       ;;
     which-bin)
       _values 'CLI vendor' codex claude grok gemini kimi qwen opencode
+      ;;
+    workload-suite)
+      _arguments '--suite[suite TSV]:file:_files' '*--item[run only this item]:id:' \
+        '*--vendor[vendor to test]:vendor:(codex claude grok gemini kimi qwen opencode openrouter deepseek zai mistral groq cerebras)' \
+        '--model[override the routed model]:model:' '--effort[override the routed effort]:effort:' \
+        '--run[send real requests (default is dry-run)]' '--max-items-per-vendor[cap on real requests per vendor]:count:' \
+        '--jobs[parallel items, 1..2]:count:(1 2)' '--timeout[per-request timeout]:seconds:' \
+        '--label[tag stored with every result]:text:' '--out[result file, .tsv or .json]:file:_files' \
+        '--json[print the full report as JSON]'
       ;;
     benchmark)
       _arguments '--json[versioned JSON output]' '--run[invoke providers in advise mode]' \

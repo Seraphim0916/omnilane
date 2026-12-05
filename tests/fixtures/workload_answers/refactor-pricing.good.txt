@@ -1,0 +1,16 @@
+```python
+def compute_price(base, qty, bulk_factor, shipping):
+    total = base * qty
+    if qty >= 10:
+        total = total * bulk_factor
+    return round(total + shipping, 2)
+
+def price_standard(base, qty):
+    return compute_price(base, qty, 0.90, 4.99)
+
+def price_member(base, qty):
+    return compute_price(base, qty, 0.85, 2.99)
+
+def price_staff(base, qty):
+    return compute_price(base, qty, 0.70, 0.0)
+```
