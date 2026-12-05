@@ -1,0 +1,5 @@
+1. Rename the column fullname to display_name in one migration.
+2. Deploy the new code.
+3. Restart all servers.
+4. Verify the pages load.
+5. Remove the old backups.

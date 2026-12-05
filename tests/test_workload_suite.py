@@ -1,0 +1,430 @@
+import offline_env  # noqa: F401
+import importlib.util
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+
+from offline_env import fixture_environment_with_isolated_tools
+
+ROOT = Path(__file__).resolve().parents[1]
+SCRIPT = ROOT / "scripts" / "workload_suite.py"
+SUITE = ROOT / "benchmarks" / "real-workloads.tsv"
+CHECKERS = ROOT / "benchmarks" / "checkers"
+ANSWERS = ROOT / "tests" / "fixtures" / "workload_answers"
+
+sys.path.insert(0, str(CHECKERS))
+import _sandbox  # noqa: E402
+import numbered_steps  # noqa: E402
+import token_set  # noqa: E402
+
+spec = importlib.util.spec_from_file_location("workload_suite_under_test", SCRIPT)
+suite_module = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(suite_module)
+
+
+def routing_lanes():
+    lanes = set()
+    for line in (ROOT / "routing.yaml").read_text(encoding="utf-8").splitlines():
+        match = re.match(r"^([a-z][a-z0-9-]*):\s", line)
+        if match:
+            lanes.add(match.group(1))
+    return lanes
+
+
+class SuiteFileTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.items = suite_module.load_suite(SUITE)
+
+    def test_suite_has_about_ten_items_with_unique_ids(self):
+        ids = [item["id"] for item in self.items]
+        self.assertEqual(len(ids), len(set(ids)))
+        self.assertGreaterEqual(len(ids), 9)
+        self.assertLessEqual(len(ids), 12)
+
+    def test_every_lane_exists_in_the_routing_table(self):
+        lanes = routing_lanes()
+        for item in self.items:
+            with self.subTest(item=item["id"]):
+                self.assertIn(item["lane"], lanes)
+
+    def test_prompts_are_self_contained_and_machine_neutral(self):
+        for item in self.items:
+            with self.subTest(item=item["id"]):
+                prompt = item["prompt"]
+                self.assertNotIn("{{fixture", prompt)
+                for marker in ("/Users/", "/home/", "/private/", "~/", "C:\\"):
+                    self.assertNotIn(marker, prompt)
+                self.assertLessEqual(len(prompt.encode("utf-8")), 12000)
+
+    def test_every_item_has_a_good_and_a_bad_answer_that_the_scorer_tells_apart(self):
+        for item in self.items:
+            with self.subTest(item=item["id"]):
+                good = (ANSWERS / (item["id"] + ".good.txt")).read_text(encoding="utf-8")
+                bad = (ANSWERS / (item["id"] + ".bad.txt")).read_text(encoding="utf-8")
+                passed, detail, checker_error = suite_module.score_answer(item, good)
+                self.assertFalse(checker_error, detail)
+                self.assertTrue(passed, detail)
+                passed, detail, checker_error = suite_module.score_answer(item, bad)
+                self.assertFalse(checker_error, detail)
+                self.assertFalse(passed, detail)
+
+    def test_categories_cover_the_requested_kinds_of_work(self):
+        categories = {item["category"] for item in self.items}
+        for wanted in ("bug-fix", "refactor", "test-writing", "shell-ops-diagnosis", "config-review",
+                       "long-document-summary", "zh-tw-writing", "data-extraction", "code-review", "planning"):
+            self.assertIn(wanted, categories)
+
+    def test_decode_prompt_handles_escapes_and_fixtures(self):
+        fixtures = Path(tempfile.mkdtemp(prefix="omnilane-fx-"))
+        self.addCleanup(shutil.rmtree, str(fixtures), True)
+        (fixtures / "note.txt").write_text("line1\nline2\n", encoding="utf-8")
+        decoded = suite_module.decode_prompt("a\\nb\\tc\\\\d {{fixture:note}}", fixtures)
+        self.assertEqual("a\nb\tc\\d line1\nline2", decoded)
+        with self.assertRaises(suite_module.SuiteError):
+            suite_module.decode_prompt("{{fixture:absent}}", fixtures)
+
+    def test_malformed_rows_are_rejected(self):
+        directory = Path(tempfile.mkdtemp(prefix="omnilane-bad-suite-"))
+        self.addCleanup(shutil.rmtree, str(directory), True)
+        path = directory / "suite.tsv"
+        bad_rows = (
+            "only\tfive\tfields\there\tx",
+            "Bad_Id\tcat\tlane\t10\tregex:x\tprompt",
+            "ok\tcat\tlane\t0\tregex:x\tprompt",
+            "ok\tcat\tlane\t10\tregex:(\tprompt",
+            "ok\tcat\tlane\t10\tchecker:nope\tprompt",
+            "ok\tcat\tlane\t10\tmagic:x\tprompt",
+            "ok\tcat\tlane\t10\tregex:x\t   ",
+        )
+        for row in bad_rows:
+            with self.subTest(row=row):
+                path.write_text(row + "\n", encoding="utf-8")
+                with self.assertRaises(suite_module.SuiteError):
+                    suite_module.load_suite(path)
+
+
+class CheckerTests(unittest.TestCase):
+    def test_sandbox_rejects_unsafe_snippets_before_running_them(self):
+        unsafe = (
+            "import os\nos.system('true')\n",
+            "import subprocess\n",
+            "from os import path\n",
+            "open('x', 'w')\n",
+            "exec('1')\n",
+            "x = ().__class__.__bases__\n",
+            "getattr(object, 'x')\n",
+            "__import__('os')\n",
+        )
+        for code in unsafe:
+            with self.subTest(code=code):
+                with self.assertRaises(_sandbox.Rejected):
+                    _sandbox.screen(code, ("typing",))
+
+    def test_sandbox_allows_plain_code_and_extracts_fences(self):
+        code = _sandbox.extract_code("text\n```python\ndef f(x):\n    return x + 1\n```\nmore")
+        self.assertEqual("def f(x):\n    return x + 1\n", code)
+        _sandbox.screen(code, ())
+
+    def test_sandbox_stops_runaway_code(self):
+        rc, _out, _err, timed_out = _sandbox.run_python({"loop.py": "while True:\n    pass\n"}, ["loop.py"], timeout=2)
+        self.assertTrue(timed_out or rc != 0)
+
+    def test_sandbox_blocks_file_writes_from_the_child(self):
+        code = (
+            "try:\n    with open('leak.txt', 'w') as handle:\n        handle.write('x' * 10)\n"
+            "    print('wrote')\nexcept OSError:\n    print('blocked')\n"
+        )
+        _rc, out, _err, _timed = _sandbox.run_python({"w.py": code}, ["w.py"], timeout=5)
+        self.assertNotIn("wrote", out)
+
+    def test_token_set_ignores_filler_and_case(self):
+        self.assertEqual({"3", "11"}, token_set.tokens("Lines 3 and 11."))
+        self.assertEqual({"permitrootlogin"}, token_set.tokens("`PermitRootLogin`"))
+        self.assertTrue(token_set.check("3, 11", "3,11")[0])
+        self.assertFalse(token_set.check("3", "3,11")[0])
+        self.assertFalse(token_set.check("3, 11, 12", "3,11")[0])
+
+    def test_numbered_steps_accepts_swapped_adjacent_stages_and_rejects_wrong_order(self):
+        stages = json.dumps([["add"], ["backfill", "both"], ["drop"]])
+        order_a = "1. Add the column\n2. Backfill it\n3. Write to both\n4. Drop the old one\n"
+        order_b = "1. Add the column\n2. Write to both\n3. Backfill it\n4. Drop the old one\n"
+        wrong = "1. Drop the old one\n2. Backfill it\n3. Write to both\n4. Add the column\n"
+        self.assertTrue(numbered_steps.check(order_a, stages)[0])
+        self.assertTrue(numbered_steps.check(order_b, stages)[0])
+        self.assertFalse(numbered_steps.check(wrong, stages)[0])
+        self.assertFalse(numbered_steps.check("1. Add\n2. Backfill\n3. Both\n", stages)[0])
+
+    def test_checker_programs_print_one_json_verdict(self):
+        answer = Path(tempfile.mkdtemp(prefix="omnilane-answer-")) / "answer.txt"
+        self.addCleanup(shutil.rmtree, str(answer.parent), True)
+        answer.write_text("3, 11\n", encoding="utf-8")
+        result = subprocess.run(
+            [sys.executable, str(CHECKERS / "token_set.py"), str(answer), "3,11"],
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=30,
+        )
+        self.assertEqual(0, result.returncode, result.stderr)
+        self.assertEqual(True, json.loads(result.stdout.decode())["pass"])
+        usage = subprocess.run(
+            [sys.executable, str(CHECKERS / "token_set.py")],
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=30,
+        )
+        self.assertEqual(2, usage.returncode)
+
+
+FAKE_DISPATCH = r"""#!/usr/bin/env bash
+printf '%s\n' "$*" >> "$FAKE_LOG"
+if [[ "${1:-}" == "--list" ]]; then
+  printf 'quality: claude fake-model high\nspeed: claude fake-fast low\n'
+  exit 0
+fi
+lane="" ; vendor="" ; mode="" ; dry=0 ; background=0 ; model="fake-model" ; effort="high"
+args=("$@")
+for ((i = 0; i < ${#args[@]}; i++)); do
+  case "${args[i]}" in
+    --dry-run) dry=1 ;;
+    --background) background=1 ;;
+    --vendor) vendor="${args[i+1]}"; i=$((i + 1)) ;;
+    --model) model="${args[i+1]}"; i=$((i + 1)) ;;
+    --effort) effort="${args[i+1]}"; i=$((i + 1)) ;;
+    --mode|--timeout|--workdir) i=$((i + 1)) ;;
+    --single-shot) ;;
+    *) lane="${args[i]}"; break ;;
+  esac
+done
+if [[ -n "${FAKE_REFUSE:-}" ]]; then
+  echo "omnilane: refused: $FAKE_REFUSE" >&2
+  exit 1
+fi
+if [[ "$dry" == 1 ]]; then
+  printf 'dry_run=yes\nlane=%s\nvendor=%s\nmodel=%s\neffort=%s\nprovider_invoked=no\n' "$lane" "$vendor" "$model" "$effort"
+  exit 0
+fi
+job="20261205-000000-$$-$RANDOM"
+dir="$OMNILANE_HOME/jobs/$job"
+mkdir -p "$dir"
+printf '{"lane":"%s","vendor":"%s","model":"%s","effort":"%s"}' "$lane" "$vendor" "$model" "$effort" > "$dir/meta.json"
+cat "$FAKE_ANSWERS/$lane.txt" > "$dir/out.txt"
+printf '{"duration_api_ms":1200,"total_cost_usd":0.01,"usage":{"input_tokens":50,"output_tokens":%s,"cache_read_input_tokens":7}}' "${FAKE_OUTPUT_TOKENS:-20}" > "$dir/out.txt.result.json"
+printf '0' > "$dir/exit"
+echo "$job"
+"""
+
+FAKE_JOBS = r"""#!/usr/bin/env bash
+printf 'jobs %s\n' "$*" >> "$FAKE_LOG"
+if [[ "${1:-}" == "wait" ]]; then
+  echo "done exit=${FAKE_JOB_EXIT:-0}"
+  exit "${FAKE_JOB_EXIT:-0}"
+fi
+exit 2
+"""
+
+BROKEN_CHECKER = "#!/usr/bin/env python3\nprint('not json')\n"
+
+
+class RunnerTests(unittest.TestCase):
+    def setUp(self):
+        self.tempdir = tempfile.TemporaryDirectory(prefix="omnilane-workload-test-")
+        self.addCleanup(self.tempdir.cleanup)
+        self.root = Path(self.tempdir.name)
+        self.repo = self.root / "repo"
+        (self.repo / "scripts").mkdir(parents=True)
+        for name, body in (("dispatch.sh", FAKE_DISPATCH), ("jobs.sh", FAKE_JOBS)):
+            path = self.repo / "scripts" / name
+            path.write_text(body, encoding="utf-8")
+            path.chmod(0o755)
+        self.home = self.root / "home"
+        (self.home / "jobs").mkdir(parents=True)
+        self.answers = self.root / "answers"
+        self.answers.mkdir()
+        self.log = self.root / "calls.log"
+        (self.answers / "quality.txt").write_text("ALPHA\n", encoding="utf-8")
+        (self.answers / "speed.txt").write_text("WRONG\n", encoding="utf-8")
+        self.suite_dir = self.root / "suite"
+        shutil.copytree(CHECKERS, self.suite_dir / "checkers")
+        (self.suite_dir / "checkers" / "broken.py").write_text(BROKEN_CHECKER, encoding="utf-8")
+        (self.suite_dir / "fixtures").mkdir()
+        self.suite = self.suite_dir / "suite.tsv"
+        self.suite.write_text(
+            "alpha\tgreeting\tquality\t50\tregex:^ALPHA\\s*$\tReply exactly ALPHA.\n"
+            "beta\tgreeting\tspeed\t50\tregex:^BETA\\s*$\tReply exactly BETA.\n"
+            "gamma\tgreeting\tquality\t50\tchecker:broken\tReply anything.\n",
+            encoding="utf-8",
+        )
+
+    def run_suite(self, *args, extra_env=None):
+        env = fixture_environment_with_isolated_tools(self)
+        env.update(
+            {
+                "OMNILANE_WORKLOAD_REPO": str(self.repo),
+                "OMNILANE_HOME": str(self.home),
+                "FAKE_LOG": str(self.log),
+                "FAKE_ANSWERS": str(self.answers),
+            }
+        )
+        env.update(extra_env or {})
+        return subprocess.run(
+            [sys.executable, str(SCRIPT), "--suite", str(self.suite), *args],
+            cwd=ROOT, env=env, text=True,
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=120,
+        )
+
+    def calls(self):
+        return self.log.read_text(encoding="utf-8").splitlines() if self.log.exists() else []
+
+    def test_default_is_dry_run_with_a_request_estimate_and_no_provider_call(self):
+        result = self.run_suite("--json", "--vendor", "claude")
+        self.assertEqual(0, result.returncode, result.stderr)
+        report = json.loads(result.stdout)
+        self.assertEqual("dry-run", report["mode"])
+        self.assertFalse(report["provider_invoked"])
+        self.assertEqual(3, report["estimated_real_requests_per_vendor"])
+        vendor = report["vendors"][0]
+        self.assertEqual(3, vendor["estimated_real_requests"])
+        self.assertTrue(all(r["status"] == "planned" for r in vendor["results"]))
+        self.assertEqual("fake-model", vendor["results"][0]["model"])
+        self.assertTrue(all("--background" not in call for call in self.calls()))
+        self.assertTrue(all(call.startswith("--dry-run") or call.startswith("--list") for call in self.calls()))
+        self.assertEqual([], list((self.home / "jobs").iterdir()))
+
+    def test_dry_run_item_filter_and_cap_shrink_the_estimate(self):
+        result = self.run_suite("--json", "--vendor", "claude", "--item", "alpha", "--item", "beta",
+                                "--max-items-per-vendor", "1")
+        self.assertEqual(0, result.returncode, result.stderr)
+        report = json.loads(result.stdout)
+        self.assertEqual(1, report["estimated_real_requests_per_vendor"])
+        self.assertEqual(["alpha"], [r["id"] for r in report["vendors"][0]["results"]])
+
+    def test_real_run_needs_vendor_cap_and_output_file(self):
+        for args in (
+            ("--run",),
+            ("--run", "--vendor", "claude"),
+            ("--run", "--vendor", "claude", "--max-items-per-vendor", "1"),
+            ("--run", "--vendor", "claude", "--out", str(self.root / "r.json")),
+        ):
+            with self.subTest(args=args):
+                result = self.run_suite(*args)
+                self.assertEqual(2, result.returncode)
+                self.assertEqual([], self.calls())
+
+    def test_limits_on_parallelism_and_overrides(self):
+        for args in (
+            ("--jobs", "3"), ("--jobs", "0"), ("--timeout", "5"), ("--max-items-per-vendor", "51"),
+            ("--model", "m"), ("--vendor", "a", "--vendor", "b", "--effort", "low"),
+        ):
+            with self.subTest(args=args):
+                self.assertEqual(2, self.run_suite(*args).returncode)
+
+    def test_real_run_respects_the_cap_scores_answers_and_records_usage(self):
+        out_json = self.root / "result.json"
+        result = self.run_suite("--run", "--vendor", "claude", "--max-items-per-vendor", "2",
+                                "--jobs", "2", "--label", "unit", "--out", str(out_json))
+        self.assertEqual(0, result.returncode, result.stderr)
+        submits = [call for call in self.calls() if "--background" in call]
+        self.assertEqual(2, len(submits))
+        self.assertTrue(all("--mode advise" in call and "--vendor claude" in call for call in submits))
+        report = json.loads(out_json.read_text(encoding="utf-8"))
+        self.assertEqual("run", report["mode"])
+        records = {r["id"]: r for r in report["vendors"][0]["results"]}
+        self.assertEqual(["alpha", "beta"], sorted(records))
+        self.assertEqual("passed", records["alpha"]["status"])
+        self.assertEqual("failed", records["beta"]["status"])
+        alpha = records["alpha"]
+        self.assertEqual((50, 20, 7), (alpha["input_tokens"], alpha["output_tokens"], alpha["cache_read_tokens"]))
+        self.assertEqual("fake-model", alpha["model"])
+        self.assertEqual("unit", alpha["label"])
+        self.assertFalse(alpha["over_cap"])
+        self.assertIsNotNone(alpha["latency_s"])
+        summary = report["vendors"][0]["summary"]
+        self.assertEqual((1, 1, 50.0), (summary["passed"], summary["failed"], summary["pass_rate_scored"]))
+
+    def test_tsv_output_and_over_cap_flag(self):
+        out_tsv = self.root / "result.tsv"
+        result = self.run_suite("--run", "--vendor", "claude", "--item", "alpha", "--max-items-per-vendor", "1",
+                                "--out", str(out_tsv), extra_env={"FAKE_OUTPUT_TOKENS": "900"})
+        self.assertEqual(0, result.returncode, result.stderr)
+        rows = [line.split("\t") for line in out_tsv.read_text(encoding="utf-8").splitlines()]
+        header, row = rows[0], dict(zip(rows[0], rows[1]))
+        self.assertIn("output_tokens", header)
+        self.assertEqual("passed", row["status"])
+        self.assertEqual("True", row["over_cap"])
+
+    def test_model_and_effort_overrides_are_passed_through(self):
+        out = self.root / "override.json"
+        result = self.run_suite("--run", "--vendor", "claude", "--model", "cheap-model", "--effort", "low",
+                                "--item", "alpha", "--max-items-per-vendor", "1", "--out", str(out))
+        self.assertEqual(0, result.returncode, result.stderr)
+        submit = [call for call in self.calls() if "--background" in call][0]
+        self.assertIn("--model cheap-model", submit)
+        self.assertIn("--effort low", submit)
+        record = json.loads(out.read_text(encoding="utf-8"))["vendors"][0]["results"][0]
+        self.assertEqual("cheap-model", record["model"])
+
+    def test_refused_dispatch_is_reported_not_scored(self):
+        out = self.root / "refused.json"
+        result = self.run_suite("--run", "--vendor", "claude", "--item", "alpha", "--max-items-per-vendor", "1",
+                                "--out", str(out), extra_env={"FAKE_REFUSE": "above ceiling"})
+        self.assertEqual(1, result.returncode)
+        record = json.loads(out.read_text(encoding="utf-8"))["vendors"][0]["results"][0]
+        self.assertEqual("unavailable", record["status"])
+        self.assertIn("above ceiling", record["detail"])
+        self.assertFalse(record["passed"])
+
+    def test_failed_job_is_an_error_not_a_failed_answer(self):
+        out = self.root / "jobfail.json"
+        result = self.run_suite("--run", "--vendor", "claude", "--item", "alpha", "--max-items-per-vendor", "1",
+                                "--out", str(out), extra_env={"FAKE_JOB_EXIT": "3"})
+        self.assertEqual(1, result.returncode)
+        report = json.loads(out.read_text(encoding="utf-8"))
+        record = report["vendors"][0]["results"][0]
+        self.assertEqual("error", record["status"])
+        self.assertEqual(1, report["vendors"][0]["summary"]["not_scored"])
+        self.assertIsNone(report["vendors"][0]["summary"]["pass_rate_scored"])
+
+    def test_broken_checker_is_flagged_and_never_counts_as_a_pass(self):
+        out = self.root / "checker.json"
+        result = self.run_suite("--run", "--vendor", "claude", "--item", "gamma", "--max-items-per-vendor", "1",
+                                "--out", str(out))
+        self.assertEqual(1, result.returncode)
+        record = json.loads(out.read_text(encoding="utf-8"))["vendors"][0]["results"][0]
+        self.assertEqual("checker_error", record["status"])
+        self.assertFalse(record["passed"])
+
+    def test_unknown_item_is_a_usage_error(self):
+        result = self.run_suite("--item", "nope", "--vendor", "claude")
+        self.assertEqual(2, result.returncode)
+        self.assertIn("unknown item id", result.stderr)
+
+    def test_vendor_discovery_reads_the_routing_list(self):
+        result = self.run_suite("--json")
+        self.assertEqual(0, result.returncode, result.stderr)
+        self.assertEqual(["claude"], [v["vendor"] for v in json.loads(result.stdout)["vendors"]])
+
+
+class ReleaseWiringTests(unittest.TestCase):
+    def test_new_programs_are_in_the_release_file_list(self):
+        listed = set((ROOT / "scripts" / "antigravity-release-files.txt").read_text(encoding="utf-8").split())
+        for relative in ("scripts/workload_suite.py", "benchmarks/real-workloads.tsv",
+                         "benchmarks/fixtures/incident-report.txt", "benchmarks/checkers/_common.py",
+                         "benchmarks/checkers/_sandbox.py", "benchmarks/checkers/code_cases.py",
+                         "benchmarks/checkers/token_set.py", "benchmarks/checkers/json_equal.py",
+                         "benchmarks/checkers/zh_tw_notice.py", "benchmarks/checkers/numbered_steps.py",
+                         "benchmarks/checkers/expected/extract-orders.json"):
+            with self.subTest(path=relative):
+                self.assertIn(relative, listed)
+                self.assertTrue((ROOT / relative).is_file())
+
+    def test_cli_exposes_the_subcommand(self):
+        text = (ROOT / "bin" / "omnilane").read_text(encoding="utf-8")
+        self.assertIn("workload-suite)", text)
+        self.assertIn("scripts/workload_suite.py", text)
+
+
+if __name__ == "__main__":
+    unittest.main()

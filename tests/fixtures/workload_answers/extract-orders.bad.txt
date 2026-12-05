@@ -1,0 +1,4 @@
+[{"order":1001,"sku":"Widget A","qty":3,"unit_price":4.5},
+ {"order":1002,"sku":"Widget B","qty":1,"unit_price":12},
+ {"order":1003,"sku":"Gizmo C","qty":1,"unit_price":99.95},
+ {"order":1004,"sku":"Widget A","qty":2,"unit_price":4.5}]

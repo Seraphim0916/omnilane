@@ -1,0 +1,5 @@
+1. Add a nullable display_name column to users (no default rewrite, no lock).
+2. Deploy code that writes to both fullname and display_name.
+3. Backfill display_name from fullname in small batches.
+4. Deploy code that reads display_name and then stop using fullname.
+5. Drop the fullname column once nothing references it.
