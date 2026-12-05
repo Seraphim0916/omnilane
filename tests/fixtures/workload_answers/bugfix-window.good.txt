@@ -1,0 +1,10 @@
+```python
+def moving_average(values, window):
+    if window < 1:
+        raise ValueError("window must be positive")
+    result = []
+    for start in range(len(values) - window + 1):
+        chunk = values[start:start + window]
+        result.append(sum(chunk) / window)
+    return result
+```

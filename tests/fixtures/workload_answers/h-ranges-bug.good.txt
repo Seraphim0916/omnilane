@@ -1,0 +1,32 @@
+```python
+def parse_ranges(text):
+    result = []
+    for token in text.split(","):
+        token = token.strip()
+        if not token:
+            continue
+        if "-" in token:
+            lo, hi = token.split("-")
+            lo, hi = int(lo), int(hi)
+            if lo > hi:
+                lo, hi = hi, lo
+            result.append((lo, hi))
+        else:
+            value = int(token)
+            result.append((value, value))
+    return result
+
+
+def merge(ranges):
+    merged = []
+    for lo, hi in sorted(ranges):
+        if merged and lo <= merged[-1][1] + 1:
+            merged[-1] = (merged[-1][0], max(merged[-1][1], hi))
+        else:
+            merged.append((lo, hi))
+    return merged
+
+
+def total_covered(text):
+    return sum(hi - lo + 1 for lo, hi in merge(parse_ranges(text)))
+```

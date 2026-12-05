@@ -1,0 +1,24 @@
+```python
+import unittest
+from slugify import slugify
+
+class SlugifyTests(unittest.TestCase):
+    def test_basic(self):
+        self.assertEqual(slugify("Hello World"), "hello-world")
+
+    def test_runs_collapse(self):
+        self.assertEqual(slugify("a  --  b"), "a-b")
+
+    def test_strip_edges(self):
+        self.assertEqual(slugify("  !!Hi!!  "), "hi")
+
+    def test_empty_fallback(self):
+        self.assertEqual(slugify("???"), "n-a")
+        self.assertEqual(slugify(""), "n-a")
+
+    def test_lowercase_and_digits(self):
+        self.assertEqual(slugify("ABC 123"), "abc-123")
+
+if __name__ == "__main__":
+    unittest.main()
+```

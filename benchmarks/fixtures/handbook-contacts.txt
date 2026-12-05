@@ -1,0 +1,125 @@
+ON-CALL AND CONTACT HANDBOOK (excerpt)
+
+Every team is attached to one pager group. Escalation rules are stated per pager group, and every escalation role has one entry in the contact table at the end. Current statements override anything written earlier in an older note.
+
+Section 1. Scheduling notes
+The platform team reports on the cost allocation tags and keeps the previous two versions for comparison. The on-call engineer schedules the disk usage trends using the template maintained by the platform team. The monitoring stack reports on the change calendar without any customer-facing impact.
+
+Section 2. Review notes
+The monitoring stack samples the cost allocation tags after each production release. The platform team reports on the alert thresholds and escalates anything unusual to the section owner. The storage group documents the certificate inventory after each production release.
+
+Section 3. Review notes
+The capacity planner schedules the log retention settings every Tuesday before noon. The storage group reviews the log retention settings and keeps the previous two versions for comparison. A scheduled job archives the alert thresholds after each production release.
+
+Section 4. Scheduling notes
+The platform team samples the dependency upgrade queue using the template maintained by the platform team. The platform team reconciles the cost allocation tags as described in the operations handbook. The capacity planner reconciles the disk usage trends and files the result in the shared tracker. Team Narwhal is on call under pager group PG-27.
+
+Section 5. Review notes
+The release manager reviews the incident follow-up list every Tuesday before noon. The capacity planner reconciles the alert thresholds after each production release. The storage group samples the dependency upgrade queue and files the result in the shared tracker.
+
+Section 6. Review notes
+The monitoring stack publishes the log retention settings and escalates anything unusual to the section owner. The capacity planner documents the log retention settings as described in the operations handbook. The audit process schedules the change calendar and escalates anything unusual to the section owner.
+
+Section 7. Review notes
+The monitoring stack schedules the dependency upgrade queue every Tuesday before noon. The backup service schedules the log retention settings and files the result in the shared tracker. The storage group publishes the certificate inventory every Tuesday before noon.
+
+Section 8. Operations notes
+The network group documents the quarterly capacity figures and escalates anything unusual to the section owner. The capacity planner reviews the alert thresholds after each production release. The backup service reconciles the cost allocation tags after each production release. Team Narwhal-Labs is on call under pager group PG-72. Team Narwhals is on call under pager group PG-27B.
+
+Section 9. Review notes
+The storage group rotates the log retention settings and files the result in the shared tracker. The capacity planner samples the change calendar every Tuesday before noon. The audit process archives the alert thresholds and keeps the previous two versions for comparison.
+
+Section 10. Operations notes
+The backup service archives the dependency upgrade queue every Tuesday before noon. The audit process schedules the disk usage trends without any customer-facing impact. A scheduled job reports on the log retention settings and escalates anything unusual to the section owner.
+
+Section 11. Operations notes
+A scheduled job schedules the log retention settings after each production release. The backup service reports on the dependency upgrade queue after each production release. The platform team publishes the quarterly capacity figures and keeps the previous two versions for comparison.
+
+Section 12. Ownership notes
+The on-call engineer publishes the log retention settings and keeps the previous two versions for comparison. The audit process schedules the quarterly capacity figures and files the result in the shared tracker. The release manager schedules the cost allocation tags and keeps the previous two versions for comparison.
+
+Section 13. Review notes
+A scheduled job archives the cost allocation tags and escalates anything unusual to the section owner. The audit process validates the incident follow-up list every Tuesday before noon. The platform team publishes the log retention settings and escalates anything unusual to the section owner. Until last quarter team Narwhal was attached to PG-72; that arrangement ended.
+
+Section 14. Scheduling notes
+The monitoring stack documents the log retention settings without any customer-facing impact. The backup service reviews the change calendar and escalates anything unusual to the section owner. The release manager samples the disk usage trends using the template maintained by the platform team.
+
+Section 15. Review notes
+The network group validates the alert thresholds and files the result in the shared tracker. The release manager archives the certificate inventory and files the result in the shared tracker. The on-call engineer schedules the cost allocation tags and files the result in the shared tracker.
+
+Section 16. Scheduling notes
+A scheduled job archives the change calendar and files the result in the shared tracker. A scheduled job documents the access review results and keeps the previous two versions for comparison. The platform team schedules the access review results and files the result in the shared tracker.
+
+Section 17. Ownership notes
+The backup service archives the dependency upgrade queue without any customer-facing impact. The on-call engineer documents the certificate inventory and files the result in the shared tracker. The storage group schedules the change calendar every Tuesday before noon.
+
+Section 18. Review notes
+The audit process reviews the incident follow-up list every Tuesday before noon. The monitoring stack publishes the change calendar without any customer-facing impact. The capacity planner reviews the incident follow-up list without any customer-facing impact.
+
+Section 19. Scheduling notes
+The capacity planner samples the access review results after each production release. The release manager reconciles the access review results as described in the operations handbook. The monitoring stack publishes the certificate inventory and files the result in the shared tracker.
+
+Section 20. Review notes
+The platform team reviews the alert thresholds every Tuesday before noon. The platform team samples the cost allocation tags and escalates anything unusual to the section owner. The backup service reviews the alert thresholds and files the result in the shared tracker.
+
+Section 21. Operations notes
+The platform team archives the disk usage trends and files the result in the shared tracker. The storage group rotates the certificate inventory using the template maintained by the platform team. A scheduled job publishes the disk usage trends without any customer-facing impact.
+
+Section 22. Ownership notes
+The network group rotates the access review results after each production release. The network group documents the access review results after each production release. The capacity planner reconciles the log retention settings every Tuesday before noon.
+
+Section 23. Scheduling notes
+The monitoring stack samples the incident follow-up list and files the result in the shared tracker. The on-call engineer reviews the incident follow-up list and escalates anything unusual to the section owner. The capacity planner reports on the incident follow-up list and escalates anything unusual to the section owner.
+
+Section 24. Operations notes
+The monitoring stack reviews the access review results without any customer-facing impact. The release manager reports on the certificate inventory and files the result in the shared tracker. The capacity planner reports on the alert thresholds every Tuesday before noon.
+
+Section 25. Ownership notes
+The storage group archives the incident follow-up list every Tuesday before noon. The on-call engineer rotates the access review results and files the result in the shared tracker. A scheduled job schedules the disk usage trends and keeps the previous two versions for comparison.
+
+Section 26. Operations notes
+The backup service validates the change calendar and keeps the previous two versions for comparison. A scheduled job reconciles the access review results after each production release. The backup service samples the disk usage trends after each production release.
+
+Section 27. Scheduling notes
+The platform team rotates the quarterly capacity figures after each production release. The release manager samples the certificate inventory and escalates anything unusual to the section owner. The network group archives the certificate inventory using the template maintained by the platform team.
+
+Section 28. Operations notes
+The storage group validates the dependency upgrade queue and escalates anything unusual to the section owner. The capacity planner rotates the quarterly capacity figures every Tuesday before noon. The on-call engineer samples the certificate inventory after each production release.
+
+Section 29. Review notes
+The on-call engineer rotates the quarterly capacity figures every Tuesday before noon. The storage group schedules the cost allocation tags using the template maintained by the platform team. The capacity planner reviews the incident follow-up list every Tuesday before noon.
+
+Section 30. Ownership notes
+The on-call engineer reports on the disk usage trends without any customer-facing impact. The storage group schedules the change calendar every Tuesday before noon. The audit process publishes the change calendar without any customer-facing impact. After 15 minutes without acknowledgement, pager group PG-72 escalates to the role duty-lead-hk. After 25 minutes without acknowledgement, pager group PG-27 escalates to the role duty-lead-au.
+
+Section 31. Ownership notes
+The monitoring stack reviews the dependency upgrade queue and keeps the previous two versions for comparison. The network group reconciles the cost allocation tags using the template maintained by the platform team. The monitoring stack reconciles the quarterly capacity figures every Tuesday before noon. After 15 minutes without acknowledgement, pager group PG-27 escalates to the role duty-lead-sg.
+
+Section 32. Operations notes
+The audit process publishes the cost allocation tags after each production release. The network group schedules the disk usage trends every Tuesday before noon. The network group reviews the certificate inventory after each production release.
+
+Section 33. Scheduling notes
+The network group archives the dependency upgrade queue as described in the operations handbook. The audit process reviews the change calendar and escalates anything unusual to the section owner. The monitoring stack reconciles the certificate inventory and keeps the previous two versions for comparison.
+
+Section 34. Scheduling notes
+The release manager samples the alert thresholds and keeps the previous two versions for comparison. The monitoring stack reviews the quarterly capacity figures and files the result in the shared tracker. The network group documents the certificate inventory without any customer-facing impact.
+
+Section 35. Ownership notes
+The capacity planner validates the disk usage trends as described in the operations handbook. A scheduled job documents the quarterly capacity figures every Tuesday before noon. The backup service validates the alert thresholds and escalates anything unusual to the section owner.
+
+Section 36. Review notes
+The backup service reports on the dependency upgrade queue every Tuesday before noon. A scheduled job archives the cost allocation tags every Tuesday before noon. The on-call engineer rotates the cost allocation tags after each production release.
+
+Section 37. Ownership notes
+The on-call engineer samples the incident follow-up list and files the result in the shared tracker. The platform team reconciles the dependency upgrade queue and keeps the previous two versions for comparison. The audit process rotates the quarterly capacity figures as described in the operations handbook. Contact table: role duty-lead-hk is reachable on channel #hk-duty, backup phone extension 5251. Role duty-lead-sgx is reachable on channel #sgx-duty, backup phone extension 5512. Role duty-lead-au is reachable on channel #au-duty, backup phone extension 5612.
+
+Section 38. Scheduling notes
+The audit process rotates the disk usage trends as described in the operations handbook. A scheduled job reconciles the dependency upgrade queue using the template maintained by the platform team. The platform team documents the certificate inventory as described in the operations handbook. Role duty-lead-sg is reachable on channel #sg-duty, backup phone extension 5521.
+
+Section 39. Review notes
+The storage group archives the certificate inventory every Tuesday before noon. The platform team reviews the change calendar without any customer-facing impact. The network group validates the incident follow-up list every Tuesday before noon.
+
+Section 40. Scheduling notes
+The monitoring stack reconciles the change calendar every Tuesday before noon. The release manager publishes the dependency upgrade queue as described in the operations handbook. The backup service reviews the dependency upgrade queue as described in the operations handbook.
+
+End of excerpt.
