@@ -5,7 +5,7 @@ Two separate tools live here.
 | Tool | File | What it measures |
 |---|---|---|
 | `omnilane benchmark` | `workloads.tsv` | Three trivial, fixed prompts; checks that a vendor answers at all and what a call costs. |
-| `omnilane workload-suite` | `real-workloads.tsv` | Twenty-nine real-work items in two tiers, each with a deterministic check. **smoke** (19): items a score-19 model (`claude-haiku-5-5` low) passed 3/3 in calibration, or that were written as easy items; they show a vendor answers real work at all. **hard** (10): items meant to separate model tiers (mental execution of a program, a regular expression checked against every date in 100 years, a puzzle with a unique solution, three subtle defects in docstring-versus-code review, counting matching lines in a 20 KB log, a three-hop lookup in a 17 KB handbook, a sequence of edits at scale with arithmetic, a twelve-step dependency order, Taiwan wording). Used to test whether the routing table's lane choices hold up on actual work. |
+| `omnilane workload-suite` | `real-workloads.tsv` | Twenty-nine real-work items in two tiers, each with a deterministic check. **smoke** (19): items a score-19 model (`claude-haiku-5-5` low) passed 3/3 in calibration, or that were written as easy items; they show a vendor answers real work at all. **hard** (10): items meant to separate model tiers (mental execution of a program, a regular expression checked against every date in 100 years, a puzzle with a unique solution, three subtle defects in docstring-versus-code review, counting matching lines in a 16 KB log, a three-hop lookup in a 14 KB handbook, a sequence of edits at scale with arithmetic, a twelve-step dependency order, Taiwan wording). Used to test whether the routing table's lane choices hold up on actual work. |
 
 ## Why the second one exists
 
@@ -81,7 +81,7 @@ Every item has a known-good and a known-bad answer under `tests/fixtures/workloa
 
 * Ten items are a spot check, not a ranking. One pass gives one sample per model per item;
   repeat the run before drawing a conclusion from a single failure.
-* The smoke long-document item is about 4 KB and the two hard ones about 17 KB. They test retrieval and
+* The smoke long-document item is about 4 KB and the two hard ones about 14 KB and 16 KB (the two retired hard-to-smoke long-document items are 17 KB). They test retrieval and
   combining facts over a short document, not the 100k-token behaviour the `long-context` lane is ordered on.
 * `live-search` (needs the web), `ui-draft` (needs visual judgement) and `coding-overflow`
   (quota relief only) have no item.
