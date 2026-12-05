@@ -205,12 +205,16 @@ def last_line(text):
     return lines[-1][:240] if lines else ""
 
 
-def plan_item(repo, item, vendor, model, effort, env):
-    command = [str(repo / "scripts" / "dispatch.sh")] + dispatch_args(item, vendor, model, effort, 60, repo, False)
-    result = subprocess.run(
-        command, text=True, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-        env=env, timeout=30, check=False,
-    )
+def plan_item(repo, item, vendor, model, effort, timeout, env):
+    """Resolve the route with the same timeout and an empty workdir the real run would use."""
+    with tempfile.TemporaryDirectory(prefix="omnilane-workload-plan-") as workdir:
+        command = [str(repo / "scripts" / "dispatch.sh")] + dispatch_args(
+            item, vendor, model, effort, timeout, workdir, False
+        )
+        result = subprocess.run(
+            command, text=True, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+            env=env, timeout=30, check=False,
+        )
     if result.returncode != 0:
         return None, last_line(result.stderr) or "dry-run failed"
     plan = parse_plan(result.stdout)
@@ -439,7 +443,7 @@ def execute(args):
                 results = [future.result() for future in futures]
         else:
             for item in selected:
-                plan, error = plan_item(repo, item, vendor, args.model, args.effort, env)
+                plan, error = plan_item(repo, item, vendor, args.model, args.effort, args.timeout, env)
                 record = dict(base_record(item, vendor, args.label), prompt_bytes=len(item["prompt"].encode("utf-8")))
                 if plan is None:
                     record.update(status="unavailable", detail=error)
