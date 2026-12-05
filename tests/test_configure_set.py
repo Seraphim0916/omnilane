@@ -255,7 +255,7 @@ class ConfigureSetTests(unittest.TestCase):
 
     def test_real_validator_keeps_unrelated_errors_and_warnings_acceptable(self):
         self.routing.write_text("hard-judgment: off\nhard-judgment: off\n")
-        result = self.command("configure.sh", "set", "triage", "claude sonnet high")
+        result = self.command("configure.sh", "set", "triage", "claude claude-sonnet-5-5 high")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         validation = self.command("dispatch.sh", "--validate")
         self.assertEqual(validation.returncode, 2, validation.stdout + validation.stderr)
@@ -317,7 +317,7 @@ class ConfigureSetTests(unittest.TestCase):
         (self.home / "local.sh").write_text("CLAUDE_BIN=" + shlex.quote(str(provider)) + "\n")
         self.existing_routing()
         candidate = self.root / "candidate.yaml"
-        candidate.write_text("triage: claude sonnet high\n")
+        candidate.write_text("triage: claude claude-sonnet-5-5 high\n")
         before = snapshot(self.routing)
         candidate_before = snapshot(candidate)
         for args in (("--validate",), ("--validate", "--json"), ("--json", "--validate")):
