@@ -7,6 +7,7 @@ benchmarks/checkers/code_cases.py
 benchmarks/checkers/expected/extract-orders.json
 benchmarks/checkers/json_equal.py
 benchmarks/checkers/numbered_steps.py
+benchmarks/checkers/ordered_mentions.py
 benchmarks/checkers/token_set.py
 benchmarks/checkers/zh_tw_notice.py
 benchmarks/fixtures/incident-report.txt
