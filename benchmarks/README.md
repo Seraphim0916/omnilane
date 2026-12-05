@@ -5,7 +5,7 @@ Two separate tools live here.
 | Tool | File | What it measures |
 |---|---|---|
 | `omnilane benchmark` | `workloads.tsv` | Three trivial, fixed prompts; checks that a vendor answers at all and what a call costs. |
-| `omnilane workload-suite` | `real-workloads.tsv` | Twenty real-work items in two tiers, each with a deterministic check. **smoke** (10): easy items that show a vendor answers real work at all. **hard** (10): items meant to separate model tiers (multi-function bug with hidden edge cases, behaviour-preserving O(1) refactor, boundary off-by-one, one subtle defect among distractors, a two-setting interaction, answers that need two far-apart facts in a 17 KB document, a mechanical rename with traps, Taiwan wording, a dependency-ordering plan). Used to test whether the routing table's lane choices hold up on actual work. |
+| `omnilane workload-suite` | `real-workloads.tsv` | Twenty-nine real-work items in two tiers, each with a deterministic check. **smoke** (19): items a score-19 model (`claude-haiku-5-5` low) passed 3/3 in calibration, or that were written as easy items; they show a vendor answers real work at all. **hard** (10): items meant to separate model tiers (mental execution of a program, a regular expression checked against every date in 100 years, a puzzle with a unique solution, three subtle defects in docstring-versus-code review, counting matching lines in a 20 KB log, a three-hop lookup in a 17 KB handbook, a sequence of edits at scale with arithmetic, a twelve-step dependency order, Taiwan wording). Used to test whether the routing table's lane choices hold up on actual work. |
 
 ## Why the second one exists
 
@@ -86,3 +86,7 @@ Every item has a known-good and a known-bad answer under `tests/fixtures/workloa
 * `live-search` (needs the web), `ui-draft` (needs visual judgement) and `coding-overflow`
   (quota relief only) have no item.
 * The Traditional Chinese item is a floor check (facts, length, script, vocabulary), not a taste score.
+
+## Calibration history
+
+Round 1 wrote ten hard items (ids `h-*`). `claude-haiku-5-5` low passed nine of them 3/3 (29 of 30 requests scored; one was refused by the host before any job started), so those nine were reclassified `smoke` and replaced once by nine harder items (`h2-*`). Checkers are fixed before any model run; neither round loosened a checker after seeing answers (the round-1 smoke planning checker was loosened once, with both verdicts reported).
