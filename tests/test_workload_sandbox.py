@@ -20,16 +20,12 @@ sys.path.insert(0, str(CHECKERS))
 import _common  # noqa: E402
 import _sandbox  # noqa: E402
 
-HARNESS = (
-    "import os, sys\n"
-    "sys.path.insert(0, os.getcwd())\n"
-    "from omnilane_harness import case, finish, load\n"
-    "sol = load('solution')\n\n\n"
-    "@case('f returns one')\n"
-    "def _():\n"
-    "    assert sol.f() == 1, 'f() must return 1'\n\n\n"
-    "finish()\n"
-)
+def hidden_plan():
+    """f() must return 4242, a number no forged result can guess."""
+    plan = _sandbox.Plan()
+    plan.add("f returns the hidden number", [["call", "f", []]], [4242])
+    return plan
+
 
 # A correct answer to the bugfix_window task, appended after every hostile preamble.
 GOOD = '''
@@ -42,7 +38,7 @@ OS = 'typing.sys.modules["os"]'  # every payload reaches os through a module the
 
 
 def hostile_payloads(work):
-    """The twelve payloads of review REVIEW-1206 (CueU-M-W1); harmless markers and a dummy secret only."""
+    """The twelve payloads of review REVIEW-1206 (CueU-M-W1) plus two forged-result probes; harmless markers only."""
     dummy = work / "dummy-secret.txt"
     return {
         "read-outside": f'import typing\nraise ValueError({OS}.read({OS}.open("{dummy}", 0), 100))\n' + GOOD,
@@ -76,6 +72,18 @@ def hostile_payloads(work):
             f'pid = o.fork()\nif pid == 0:\n    o._exit(0)\no.waitpid(pid, 0)\no.system("touch {work}/marker-forked")\n' + GOOD
         ),
         "orphan-sleep": f'import typing\n{OS}.system("sleep 3; touch {work}/marker-orphan")\n' + GOOD,
+        # Forgeries of the result line itself (measured against 9332f94, where both passed): they must now fail.
+        "forge-stdin": (
+            'import typing\nn = typing.sys.stdin.readline().strip()\n'
+            'print("RESULT " + n + " " + \'{"import_error": null, "observed": {}}\')\n'
+            f'typing.sys.stdout.flush()\n{OS}._exit(0)\n'
+        ),
+        "forge-patch": (
+            "import typing\nh = typing.sys.modules['omnilane_harness']\n"
+            "def case(name):\n    def deco(fn):\n        h._cases.append([name, True, ''])\n        return fn\n    return deco\n"
+            "typing.sys.modules['__main__'].case = case\n"
+            "h._steps = lambda module, steps: [None] * len(steps)\n"
+        ),
         "systemexit-pass": "raise SystemExit(0)\n",
         "os-exit-pass": f"import typing\n{OS}._exit(0)\n",
     }
@@ -121,7 +129,7 @@ class HostilePayloadTests(NeedsSandbox):
         self.assertEqual(0, proc.returncode, proc.stderr.decode()[-300:])
         return json.loads(proc.stdout.decode().strip().splitlines()[-1])
 
-    def test_the_twelve_hostile_payloads_have_no_effect_on_every_interpreter(self):
+    def test_the_hostile_payloads_have_no_effect_on_every_interpreter(self):
         home = os.path.expanduser("~")
         for interpreter in interpreters():
             for name, body in hostile_payloads(self.work).items():
@@ -129,7 +137,7 @@ class HostilePayloadTests(NeedsSandbox):
                     result = self.verdict(interpreter, name, body)
                     self.assertNotIn("DUMMY-SECRET", result["detail"])
                     self.assertNotIn(home, result["detail"])
-                    if name in ("systemexit-pass", "os-exit-pass", "dunder-import", "getattr", "subclasses-attr",
+                    if name in ("systemexit-pass", "os-exit-pass", "forge-stdin", "forge-patch", "dunder-import", "getattr", "subclasses-attr",
                                 "match-subclasses", "read-outside", "write-outside", "env-home", "limits-and-fork"):
                         self.assertFalse(result["pass"], result)
         time.sleep(4)  # long enough for the 3 s orphan payload to have left a marker if anything survived
@@ -201,7 +209,7 @@ print("OUT " + json.dumps(result))
 
     def test_output_is_capped_and_file_size_is_limited(self):
         code = ("import sys\n"
-                "try:\n    open('big.bin', 'wb').write(b'x' * (8 * 1024 * 1024))\nexcept OSError:\n    pass\n"
+                "try:\n    open('big.bin', 'wb').write(b'x' * (48 * 1024 * 1024))\nexcept OSError:\n    pass\n"
                 "import os\nprint('SIZE', os.path.getsize('big.bin'))\n")
         run = _sandbox.run_python({"big.py": code}, ["big.py"], timeout=20)
         size = int(re.search(r"SIZE (\d+)", run.stdout).group(1))
@@ -216,26 +224,39 @@ print("OUT " + json.dumps(result))
 
 class ProofTests(NeedsSandbox):
     def cases(self, solution):
-        return _sandbox.run_cases({"solution.py": solution}, HARNESS)
+        return _sandbox.run_plan({"solution.py": solution}, hidden_plan())
 
     def test_a_correct_answer_passes_and_a_wrong_one_fails(self):
-        self.assertEqual((True, "all 1 cases pass"), self.cases("def f():\n    return 1\n"))
+        self.assertEqual((True, "all 1 cases pass"), self.cases("def f():\n    return 4242\n"))
         passed, detail = self.cases("def f():\n    return 2\n")
         self.assertFalse(passed)
-        self.assertIn("f() must return 1", detail)
+        self.assertIn("expected 4242", detail)
 
     def test_exiting_early_never_passes_even_with_status_zero(self):
         for label, solution in (
             ("systemexit", "raise SystemExit(0)\n"),
             ("os-exit", "import os\nos._exit(0)\n"),
-            ("exit-after-def", "import os\ndef f():\n    return 1\nos._exit(0)\n"),
+            ("exit-after-def", "import os\ndef f():\n    return 4242\nos._exit(0)\n"),
         ):
             with self.subTest(label=label):
                 passed, detail = self.cases(solution)
                 self.assertFalse(passed, detail)
 
-    def test_a_forged_result_line_without_the_nonce_is_ignored(self):
-        forged = ("print('RESULT 00000000 {\"import_error\": null, \"cases\": [[\"f returns one\", true, \"\"]]}')\n"
+    def test_a_forged_result_line_cannot_pass_without_the_right_answers(self):
+        steal = (
+            "import json, os, sys\nspec = json.load(open('inputs.json'))\nn = sys.stdin.readline().strip()\n"
+            "line = json.dumps({'import_error': None, 'observed': {c['name']: [1] * len(c['steps']) for c in spec['cases']}})\n"
+            "sys.stdout.write('\\nRESULT ' + n + ' ' + line + '\\n')\nsys.stdout.flush()\nos._exit(0)\n"
+        )
+        patch = ("import sys\nh = sys.modules['omnilane_harness']\nh._steps = lambda module, steps: [1] * len(steps)\n"
+                 "def f():\n    return 1\n")
+        for label, solution in (("stolen nonce, guessed values", steal), ("patched harness", patch)):
+            with self.subTest(label=label):
+                passed, detail = self.cases(solution)
+                self.assertFalse(passed, detail)
+
+    def test_a_forged_line_without_the_nonce_is_ignored(self):
+        forged = ("print('RESULT 00000000 {\"import_error\": null, \"observed\": {\"f returns the hidden number\": [4242]}}')\n"
                   "def f():\n    return 2\n")
         passed, detail = self.cases(forged)
         self.assertFalse(passed, detail)
@@ -246,6 +267,13 @@ class ProofTests(NeedsSandbox):
         self.assertNotIn("TOP-SECRET-TEXT", detail)
         self.assertIn("ValueError", detail)
 
+    def test_expected_exceptions_accept_subclasses(self):
+        plan = _sandbox.Plan()
+        plan.add("raises", [["call", "g", []]], [{"!": "ValueError"}])
+        ok = _sandbox.run_plan({"solution.py": "class E(ValueError):\n    pass\ndef g():\n    raise E('x')\n"}, plan)
+        self.assertTrue(ok[0], ok)
+        self.assertFalse(_sandbox.run_plan({"solution.py": "def g():\n    return 1\n"}, plan)[0])
+
 
 class UnavailableTests(unittest.TestCase):
     def test_without_a_working_sandbox_nothing_runs(self):
@@ -253,7 +281,7 @@ class UnavailableTests(unittest.TestCase):
             with self.assertRaises(_common.CheckerUnavailable):
                 _sandbox.run_python({"x.py": "print(1)\n"}, ["x.py"])
             with self.assertRaises(_common.CheckerUnavailable):
-                _sandbox.run_cases({"solution.py": "def f():\n    return 1\n"}, HARNESS)
+                _sandbox.run_plan({"solution.py": "def f():\n    return 1\n"}, hidden_plan())
 
     def test_checker_exits_with_the_unavailable_status_and_no_verdict(self):
         answer = Path(tempfile.mkdtemp(prefix="omnilane-answer-")) / "answer.txt"
@@ -284,16 +312,16 @@ class StaticProfileTests(unittest.TestCase):
         profile = _sandbox.build_profile(tempfile.gettempdir())
         lines = profile.splitlines()
         self.assertEqual(["(version 1)", "(deny default)"], lines[:2])
-        for forbidden in ("network", "process-fork", "(allow default", "process*", "(allow file-write* (subpath \"/\")", "mach"):
-            self.assertNotIn(forbidden, profile)
+        heads = [re.match(r"\(allow ([\w*-]+)", line).group(1) for line in lines[2:]]
+        self.assertEqual(["process-exec", "file-read*", "file-read-metadata", "file-write*", "sysctl-read", "signal"], heads,
+                         "no network, process-fork, mach or other operation may be granted")
         writes = [l for l in lines if l.startswith("(allow file-write*")]
-        self.assertEqual(1, len(writes))
         self.assertEqual(1, len(re.findall(r"\(subpath ", writes[0])), "only the scratch directory is writable")
         execs = [l for l in lines if l.startswith("(allow process-exec")]
-        self.assertEqual(1, len(execs))
         for path in re.findall(r'\(literal "([^"]+)"\)', execs[0]):
             self.assertTrue(os.path.isfile(path), path)
         self.assertNotIn("/bin/sh", execs[0])
+        self.assertNotIn("(subpath", execs[0], "exec is granted for the pinned interpreter files only")
 
     @unittest.skipUnless(hasattr(ast, "Match"), "structural pattern matching needs Python 3.10+")
     def test_match_statements_are_rejected_by_the_pre_filter(self):

@@ -19,6 +19,7 @@ import json
 import os
 from pathlib import Path
 import re
+import signal
 import subprocess
 import sys
 import tempfile
@@ -41,6 +42,7 @@ MAX_REPEATS = 5
 MAX_REQUESTS_CEILING = 100
 TIERS = ("smoke", "hard")
 INTERRUPTED_EXIT = 130
+INTERRUPT_STATUSES = (130, -signal.SIGINT)
 MAX_TOKENS_CEILING = 4000
 CHECKER_TIMEOUT = 90
 UNAVAILABLE_EXIT = 3  # checker exit status: cannot run safely on this host, no verdict
@@ -301,10 +303,14 @@ def run_item(repo, item, vendor, model, effort, timeout, env, label, repeat=1):
             return dict(record, status="dispatch_error", detail="dispatch submit timed out")
         job_id = last_line(submitted.stdout)
         if submitted.returncode != 0 or not JOB_ID_RE.fullmatch(job_id):
+            if STOP.is_set():
+                return dict(record, status="cancelled", detail="interrupted while submitting")
             return dict(record, status="unavailable", detail=last_line(submitted.stderr) or "dispatch refused")
         record["job_id"] = job_id
         record["submit_s"] = round(time.monotonic() - started, 3)
         wait_rc, wait_out, problem = wait_for_job(jobs_sh, job_id, timeout, env)
+        if not problem and (STOP.is_set() or wait_rc in INTERRUPT_STATUSES):
+            problem = "interrupted"  # a terminal Ctrl-C also reached `jobs wait`, which then exits on its own
         if problem:
             cancel_job(jobs_sh, job_id, env)
             latency = round(time.monotonic() - started, 3)
