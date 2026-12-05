@@ -164,13 +164,25 @@ test_configure_quotes_model_with_spaces() {
   local name="configure quotes model with spaces" home input
   home="$TEST_ROOT/configure-spaces"; mkdir -p "$home"
   input="$home/input"
-  printf '3\n1\nc\nFuture Model (Safe)\n1\n\n' > "$input"
+  # kimi is not in the AA registry, so its custom IDs are written as typed.
+  printf '3\n5\nc\nFuture Model (Safe)\n\n' > "$input"
   HOME="$home" OMNILANE_HOME="$home/.omnilane" \
     bash "$ROOT/scripts/configure.sh" < "$input" > "$home/out" 2>&1 || true
-  if grep -q '^triage: codex "Future Model (Safe)" xhigh$' "$home/.omnilane/routing.local.yaml" 2>/dev/null; then
-    pass "$name"
-  else
+  if ! grep -q '^triage: kimi "Future Model (Safe)" -$' "$home/.omnilane/routing.local.yaml" 2>/dev/null; then
     fail "$name" "custom model was not safely quoted"
+    return
+  fi
+  # codex is in the registry: an unknown custom ID is refused and re-asked, never written.
+  home="$TEST_ROOT/configure-spaces-codex"; mkdir -p "$home"
+  printf '3\n1\nc\nFuture Model (Safe)\n1\n\n' > "$home/input"
+  HOME="$home" OMNILANE_HOME="$home/.omnilane" \
+    bash "$ROOT/scripts/configure.sh" < "$home/input" > "$home/out" 2>&1 || true
+  if grep -q 'Future Model' "$home/.omnilane/routing.local.yaml" 2>/dev/null; then
+    fail "$name" "unknown codex model was written"
+  elif ! grep -q 'is not a model selector in the AA registry' "$home/out"; then
+    fail "$name" "unknown codex model was not refused"
+  else
+    pass "$name"
   fi
 }
 
@@ -4640,9 +4652,9 @@ codex|1|1|1|gpt-6.2-astra
 codex|1|2|1|gpt-6.2-sol
 codex|1|15|1|gpt-5.3-codex-spark
 claude|2|16|1|claude-haiku-5-5
-claude|2|25|1|claude-haiku-4-5-20251001
+claude|2|24|1|claude-haiku-4-5
 claude|2|26|3|claude-mythos-5-2
-grok|3|3||grok-4.3-official
+grok|3|1||grok-4.7
 gemini|4|1||gemini-4-argon-high
 gemini|4|2||gemini-4-argon-medium
 gemini|4|4||gemini-4-carbon-medium
@@ -4650,8 +4662,8 @@ gemini|4|6||gemini-4-hydrogen-high
 gemini|4|9||gemini-4-neon-high
 gemini|4|10||gemini-4-neon-medium
 gemini|4|11||gemini-4-neon-low
-gemini|4|12||gemini-pro-orchestrator-neon
-gemini|4|20||gpt-oss-120b-medium
+gemini|4|13||gemini-3.8-flash-high
+gemini|4|15||gemini-3.8-flash-low
 kimi|5|5||kimi-k2.5
 qwen|6|9||qwen3-coder-flash
 opencode|7|13||openrouter/qwen/qwen3-coder-plus
