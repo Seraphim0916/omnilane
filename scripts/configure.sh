@@ -407,7 +407,7 @@ while true; do
       --suggest "$vendor" "$model" 2>/dev/null)" || closest=""
   fi
   if [[ "$model_class" == inexact ]]; then
-    echo "omnilane: '$vendor $model' is an alias or a bare model; model callers are refused it."
+    echo "omnilane: '$vendor $model' is an alias or a bare model: refused for model callers; a human operator can dispatch it with --operator-asserted-human."
     echo "omnilane: pick the full selector${closest:+ (closest: $closest)}; see 'omnilane list --defaults'."
     echo
     continue

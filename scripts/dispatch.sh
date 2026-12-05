@@ -762,7 +762,7 @@ model_name_hint() {
   closest="$(python3 -B "$OMNILANE_REPO/scripts/lib/aa_model_names.py" --registry "$AA_POLICY_FILE" \
     --suggest "$vendor" "$model" 2>/dev/null)" || closest=""
   if [[ "$class" == inexact ]]; then
-    printf 'HINT %s use the full %s model selector%s; see '"'"'omnilane list --defaults'"'"'. Model callers are refused this name; a human operator can still dispatch it with --operator-asserted-human\n' \
+    printf 'HINT %s use the full %s model selector%s; see '"'"'omnilane list --defaults'"'"'; refused for model callers; a human operator can dispatch it with --operator-asserted-human\n' \
       "$lane" "$vendor" "${closest:+ (closest: $closest)}"
   elif [[ -n "$closest" ]]; then
     printf 'HINT %s if this is a typo, the closest %s model selectors are: %s; see '"'"'omnilane list --defaults'"'"'\n' \

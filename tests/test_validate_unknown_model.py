@@ -97,7 +97,8 @@ class ValidateUnknownModelTests(unittest.TestCase):
         self.assertEqual(lines[0], "omnilane: rejected — FAIL triage candidate=1 inexact-model=claude/sonnet")
         self.assertTrue(lines[1].startswith("HINT triage use the full claude model selector (closest: claude-sonnet-5-5"),
                         result.stderr)
-        self.assertIn("--operator-asserted-human", lines[1])
+        self.assertIn("; refused for model callers; a human operator can dispatch it with --operator-asserted-human",
+                      lines[1])
         self.assertEqual(self.routing.read_text(), before)
 
     def test_catalog_aliases_and_bare_models_fail(self):
