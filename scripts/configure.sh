@@ -45,14 +45,6 @@ cfg_lane_is_known() {
 
 cfg_valid_lane() { [[ "$1" =~ ^[a-z][a-z0-9-]*$ ]]; }
 
-# Drop the "# local" marker `dispatch.sh --list` adds to lanes read from
-# routing.local.yaml, so `configure get` / `diff` keep their output format.
-cfg_unmark() {
-  local line="${1/   # local, /   # }"
-  line="${line%   # local}"
-  printf '%s' "${line% (local)}"
-}
-
 cfg_set() (
   local lane="${1:-}"; shift || true
   local spec="$*"
@@ -117,6 +109,14 @@ cfg_set() (
   echo "set $lane -> $spec"
   omnilane_mark_completed
 )
+
+# Drop the "# local" marker `dispatch.sh --list` adds to lanes read from
+# routing.local.yaml, so `configure get` / `diff` keep their output format.
+cfg_unmark() {
+  local line="${1/   # local, /   # }"
+  line="${line%   # local}"
+  printf '%s' "${line% (local)}"
+}
 
 cfg_get() {
   local lane="${1:-}"
