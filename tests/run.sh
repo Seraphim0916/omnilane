@@ -327,7 +327,7 @@ test_dispatch_validate_routing_contract() {
 printf executed > "$VALIDATE_EXECUTED_MARKER"
 EOF
   chmod +x "$gate"
-  printf 'probe: codex unavailable-model low | exec "%s" -\n' "$gate" \
+  printf 'probe: codex gpt-6.2-astra low | exec "%s" -\n' "$gate" \
     > "$home/routing.local.yaml"
   cat >> "$home/routing.local.yaml" <<'EOF'
 hardest-coding: off
@@ -360,7 +360,7 @@ EOF
   malformed="$(OMNILANE_HOME="$home" /bin/bash "$ROOT/scripts/dispatch.sh" \
     --validate 2>&1)"
   rc_malformed=$?
-  printf 'offline: codex unavailable-model low\n' > "$home/routing.local.yaml"
+  printf 'offline: codex gpt-6.2-astra low\n' > "$home/routing.local.yaml"
   unreachable="$(OMNILANE_HOME="$home" CODEX_BIN="$home/missing-codex" \
     /bin/bash "$ROOT/scripts/dispatch.sh" --validate 2>&1)"
   rc_unreachable=$?
@@ -397,7 +397,7 @@ printf executed > "$JSON_EXECUTED_MARKER"
 EOF
   chmod +x "$gate"
   {
-    printf 'probe: codex unavailable-model low | exec "%s" -\n' "$gate"
+    printf 'probe: codex gpt-6.2-astra low | exec "%s" -\n' "$gate"
     printf 'hostile: vote "model\twith-tab" 1\n'
   } > "$home/routing.local.yaml"
 

@@ -48,6 +48,7 @@ scripts/doctor.sh
 scripts/jobs.sh
 scripts/lib/aa_domain_metadata.py
 scripts/lib/aa_lanes.py
+scripts/lib/aa_model_names.py
 scripts/lib/aa_policy.py
 scripts/lib/aa_retry.py
 scripts/lib/auto_repin.py
