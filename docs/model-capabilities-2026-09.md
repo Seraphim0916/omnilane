@@ -295,20 +295,20 @@ Generated from `docs/reports/aa-v5.0.1-extract-2026-11-13.json` with `aa_rebasel
 | 1 | claude claude-fable-5-2 xhigh | 62 | 0.689 | not published | 0.357 | not published | 11742 |
 | 2 | claude claude-fable-5-2 medium | 56 | 0.619 | not published | 0.309 | not published | 3360 |
 | 3 | claude claude-fable-5-2 low | 54 | 0.597 | not published | 0.294 | not published | 2862 |
-| 4 | claude claude-fable-5-1 xhigh | 50 | 0.587 | not published | 0.311 | not published | 10097 |
-| 5 | claude claude-opus-5-5 medium | 48 | 0.547 | not published | 0.277 | not published | 2031 |
-| 6 | claude claude-fable-5-1 high | 47 | 0.559 | not published | 0.303 | not published | 6618 |
-| 7 | claude claude-fable-5-1 medium | 43 | 0.538 | not published | 0.291 | not published | 4897 |
-| 8 | claude claude-fable-5-1 low | 39 | 0.489 | not published | 0.277 | not published | 3886 |
-| 9 | codex gpt-6.2-astra xhigh | 62 | not published | not published | not published | not published | 2484 |
-| 10 | codex gpt-6.2-astra high | 60 | not published | not published | not published | not published | 2007 |
-| 11 | codex gpt-6.2-astra medium | 57 | not published | not published | not published | not published | 1457 |
-| 12 | codex gpt-6.2-sol xhigh | 56 | not published | not published | not published | not published | 698 |
-| 13 | codex gpt-6.2-sol high | 55 | not published | not published | not published | not published | 553 |
-| 14 | codex gpt-6.1-sol xhigh | 52 | 0.526 | not published | 0.317 | not published | 718 |
-| 15 | gemini gemini-4-argon-high | 51 | 0.571 | not published | 0.271 | not published | 5687 |
-| 16 | gemini gemini-4-hydrogen-high | 51 | not published | not published | not published | not published | 1768 |
-| 17 | gemini gemini-4-neon-high | 60 | not published | not published | not published | not published | 3695 |
+| 4 | gemini gemini-4-argon-high | 51 | 0.571 | not published | 0.271 | not published | 5687 |
+| 5 | gemini gemini-4-hydrogen-high | 51 | not published | not published | not published | not published | 1768 |
+| 6 | gemini gemini-4-neon-high | 60 | not published | not published | not published | not published | 3695 |
+| 7 | claude claude-fable-5-1 xhigh | 50 | 0.587 | not published | 0.311 | not published | 10097 |
+| 8 | claude claude-opus-5-5 medium | 48 | 0.547 | not published | 0.277 | not published | 2031 |
+| 9 | claude claude-fable-5-1 high | 47 | 0.559 | not published | 0.303 | not published | 6618 |
+| 10 | claude claude-fable-5-1 medium | 43 | 0.538 | not published | 0.291 | not published | 4897 |
+| 11 | claude claude-fable-5-1 low | 39 | 0.489 | not published | 0.277 | not published | 3886 |
+| 12 | codex gpt-6.2-astra xhigh | 62 | not published | not published | not published | not published | 2484 |
+| 13 | codex gpt-6.2-astra high | 60 | not published | not published | not published | not published | 2007 |
+| 14 | codex gpt-6.2-astra medium | 57 | not published | not published | not published | not published | 1457 |
+| 15 | codex gpt-6.2-sol xhigh | 56 | not published | not published | not published | not published | 698 |
+| 16 | codex gpt-6.2-sol high | 55 | not published | not published | not published | not published | 553 |
+| 17 | codex gpt-6.1-sol xhigh | 52 | 0.526 | not published | 0.317 | not published | 718 |
 | 18 | codex gpt-6.2-sol medium | 52 | not published | not published | not published | not published | 405 |
 | 19 | codex gpt-6.1-sol medium | 46 | 0.499 | not published | 0.277 | not published | 389 |
 | 20 | codex gpt-6.2-astra low | 46 | not published | not published | not published | not published | 794 |
@@ -415,40 +415,41 @@ Generated from `docs/reports/aa-v5.0.1-extract-2026-11-13.json` with `aa_rebasel
 | 2 | codex gpt-6-astra medium | 52 | 0.383 | 0.797 | 2638 |
 | 3 | codex gpt-6.2-sol low | 41 | 0.322 | not published | 224 |
 | 4 | codex gpt-6.1-sol low | 35 | 0.267 | 0.840 | 238 |
-| 5 | codex gpt-6-luna high | 21 | 0.194 | 0.793 | 63 |
-| 6 | codex gpt-6-luna low | 10 | 0.189 | 0.740 | 9 |
-| 7 | codex gpt-6.2-astra high | 60 | 0.356 | not published | 2007 |
-| 8 | codex gpt-6.2-sol xhigh | 56 | 0.350 | not published | 698 |
-| 9 | codex gpt-6.2-sol high | 55 | 0.339 | not published | 553 |
-| 10 | codex gpt-6.2-astra medium | 57 | 0.328 | not published | 1457 |
-| 11 | codex gpt-6.1-sol medium | 46 | 0.322 | 0.833 | 389 |
-| 12 | codex gpt-6.2-sol medium | 52 | 0.317 | not published | 405 |
-| 13 | codex gpt-6.2-astra low | 46 | 0.306 | not published | 794 |
-| 14 | codex gpt-6-astra low | 43 | 0.339 | 0.800 | 1651 |
-| 15 | claude claude-opus-5-5 xhigh | 58 | 0.250 | 0.847 | 4766 |
-| 16 | claude claude-opus-5-5 medium | 48 | 0.222 | 0.843 | 2031 |
-| 17 | claude claude-sonnet-5-5 low | 26 | 0.194 | 0.760 | 499 |
-| 18 | claude claude-haiku-5-5 medium | 25 | 0.161 | 0.773 | 73 |
-| 19 | claude claude-haiku-5-5 low | 19 | 0.122 | 0.720 | 40 |
-| 20 | claude claude-haiku-4-5 | 7 | 0.050 | 0.743 | 541 |
-| 21 | gemini gemini-4-argon-high | 51 | 0.139 | 0.797 | 5687 |
-| 22 | gemini gemini-4-hydrogen-high | 51 | 0.272 | not published | 1768 |
-| 23 | gemini gemini-4-neon-high | 60 | 0.289 | not published | 3695 |
-| 24 | gemini gemini-3.8-flash-medium | 30 | 0.128 | 0.840 | 1968 |
-| 25 | grok grok-4.7 low | 31 | 0.211 | 0.800 | 2169 |
+| 5 | codex gpt-6-luna xhigh | 23 | 0.206 | 0.800 | 86 |
+| 6 | codex gpt-6-luna high | 21 | 0.194 | 0.793 | 63 |
+| 7 | codex gpt-6-luna low | 10 | 0.189 | 0.740 | 9 |
+| 8 | codex gpt-6.2-astra high | 60 | 0.356 | not published | 2007 |
+| 9 | codex gpt-6.2-sol xhigh | 56 | 0.350 | not published | 698 |
+| 10 | codex gpt-6.2-sol high | 55 | 0.339 | not published | 553 |
+| 11 | codex gpt-6.2-astra medium | 57 | 0.328 | not published | 1457 |
+| 12 | codex gpt-6.1-sol medium | 46 | 0.322 | 0.833 | 389 |
+| 13 | codex gpt-6.2-sol medium | 52 | 0.317 | not published | 405 |
+| 14 | codex gpt-6.2-astra low | 46 | 0.306 | not published | 794 |
+| 15 | codex gpt-6-astra low | 43 | 0.339 | 0.800 | 1651 |
+| 16 | claude claude-opus-5-5 xhigh | 58 | 0.250 | 0.847 | 4766 |
+| 17 | claude claude-opus-5-5 medium | 48 | 0.222 | 0.843 | 2031 |
+| 18 | claude claude-sonnet-5-5 low | 26 | 0.194 | 0.760 | 499 |
+| 19 | claude claude-haiku-5-5 medium | 25 | 0.161 | 0.773 | 73 |
+| 20 | claude claude-haiku-5-5 low | 19 | 0.122 | 0.720 | 40 |
+| 21 | claude claude-haiku-4-5 | 7 | 0.050 | 0.743 | 541 |
+| 22 | gemini gemini-4-argon-high | 51 | 0.139 | 0.797 | 5687 |
+| 23 | gemini gemini-4-hydrogen-high | 51 | 0.272 | not published | 1768 |
+| 24 | gemini gemini-4-neon-high | 60 | 0.289 | not published | 3695 |
+| 25 | gemini gemini-3.8-flash-medium | 30 | 0.128 | 0.840 | 1968 |
+| 26 | grok grok-4.7 low | 31 | 0.211 | 0.800 | 2169 |
 
 **fast-agentic**
 
 | # | candidate | score | AutomationBench | minutes / task | first answer token (s) | index run cost ($) |
 |---|---|---|---|---|---|---|
-| 1 | codex gpt-6.1-sol medium | 46 | 0.626 | 4.4 | not published | 389 |
-| 2 | codex gpt-6.1-terra medium | 38 | 0.578 | 2.9 | not published | 190 |
-| 3 | codex gpt-6.1-terra low | 29 | 0.562 | 1.2 | not published | 111 |
-| 4 | codex gpt-6-astra medium | 52 | 0.646 | 5.7 | not published | 2638 |
-| 5 | codex gpt-6.1-sol low | 35 | 0.526 | 2.0 | not published | 238 |
-| 6 | codex gpt-6-astra low | 43 | 0.591 | 3.0 | not published | 1651 |
-| 7 | codex gpt-6.2-sol medium | 52 | 0.703 | 3.7 | not published | 405 |
-| 8 | codex gpt-6.2-sol low | 41 | 0.632 | 1.6 | not published | 224 |
+| 1 | codex gpt-6.2-sol medium | 52 | 0.703 | 3.7 | not published | 405 |
+| 2 | codex gpt-6.2-sol low | 41 | 0.632 | 1.6 | not published | 224 |
+| 3 | codex gpt-6.1-sol medium | 46 | 0.626 | 4.4 | not published | 389 |
+| 4 | codex gpt-6.1-terra medium | 38 | 0.578 | 2.9 | not published | 190 |
+| 5 | codex gpt-6.1-terra low | 29 | 0.562 | 1.2 | not published | 111 |
+| 6 | codex gpt-6-astra medium | 52 | 0.646 | 5.7 | not published | 2638 |
+| 7 | codex gpt-6.1-sol low | 35 | 0.526 | 2.0 | not published | 238 |
+| 8 | codex gpt-6-astra low | 43 | 0.591 | 3.0 | not published | 1651 |
 | 9 | codex gpt-6.2-astra medium | 57 | 0.728 | 5.4 | not published | 1457 |
 | 10 | codex gpt-6.2-astra low | 46 | 0.686 | 2.2 | not published | 794 |
 | 11 | gemini gemini-4-argon-high | 51 | 0.775 | 24.6 | not published | 5687 |

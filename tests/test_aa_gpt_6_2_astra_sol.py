@@ -134,7 +134,13 @@ class GPT62AstraSolTests(unittest.TestCase):
             "codex gpt-6.2-astra high",
             "codex gpt-6-astra xhigh",
         ])
-        self.assertEqual(self.lanes["fast-agentic"][0], "codex gpt-6.1-sol medium")
+        # 2026-12-06 lane-evidence audit: the two GPT-6.2 Sol rows that beat the old head on the
+        # measured columns now lead fast-agentic; the old head follows them.
+        self.assertEqual(self.lanes["fast-agentic"][:3], [
+            "codex gpt-6.2-sol medium",
+            "codex gpt-6.2-sol low",
+            "codex gpt-6.1-sol medium",
+        ])
         for lane, chain in self.lanes.items():
             for item in chain:
                 parts = item.split()

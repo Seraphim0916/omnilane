@@ -100,7 +100,7 @@ Use `omnilane list` or `omnilane route --explain LANE` for the effective route.
 | `consult` | `codex gpt-6.2-astra xhigh` |
 | `ui-draft` | `gemini gemini-4-carbon-medium -` |
 | `long-context` | `codex gpt-6.2-astra xhigh` |
-| `fast-agentic` | `codex gpt-6.1-sol medium` |
+| `fast-agentic` | `codex gpt-6.2-sol medium` |
 | `live-search` | `grok grok-4.7 high` |
 | `coding-overflow` | `grok grok-4.7 high` |
 | `arbitrate` | `off - -` |

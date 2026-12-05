@@ -6,6 +6,10 @@ semantic version tags.
 
 ## [Unreleased]
 
+### Changed
+
+- 車道證據稽核（草案，待核准）：依 `aa-v5.0.2-2026-12-01-v1` 重排三條車道的順位，其餘九條不變。fast-agentic 把 GPT-6.2 Sol medium、low 移到最前，hard-judgment 把 Gemini 4 Argon high 提前，long-context 加入 GPT-6 Luna xhigh。逐車道證據與評級見 `docs/reports/lane-evidence-2026-12-06.md`。
+
 ## [0.65.0] - 2026-12-02
 
 ### Added
