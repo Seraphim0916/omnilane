@@ -8,11 +8,14 @@ The answer runs only inside the OS sandbox of `_sandbox.py` (exit status 3, "una
 exists). The sandboxed child only observes: it runs the answer on inputs this file wrote and reports what came
 back on a line carrying a per-run nonce. Every expected value is computed here, in the parent, by reference
 code the child never sees, so a pass needs the right outputs and an early exit or crash never passes.
-`tests_slugify` is the exception: it must trust the child's own unittest summary (known limit).
+`tests_slugify` never runs the answer at all: the answer is parsed, the literal (input, expected) pairs of its
+`assertEqual(slugify(...), ...)` checks are read as data, and this file computes what each implementation really
+returns for those inputs (see `slugify_checks`).
 """
 from __future__ import annotations
 
 import ast
+import copy
 import random
 import sys
 from pathlib import Path
@@ -20,7 +23,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from _common import run  # noqa: E402
-from _sandbox import Plan, Rejected, extract_code, run_plan, run_proven, screen, tup  # noqa: E402
+from _sandbox import Plan, Rejected, clean, extract_code, run_plan, run_proven, screen, tup  # noqa: E402
 
 
 def moving_average_plan():
@@ -232,16 +235,6 @@ def limiter_plan():
     return plan
 
 
-UNITTEST_LAUNCHER = """
-import io, os, sys, unittest
-sys.path.insert(0, os.getcwd())
-from omnilane_harness import emit
-result = unittest.main(module="test_model", argv=["x"], exit=False, verbosity=0,
-                       testRunner=unittest.TextTestRunner(stream=io.StringIO())).result
-emit({"ran": result.testsRun, "ok": result.wasSuccessful(), "skipped": len(result.skipped)})
-"""
-
-
 def _load(text, allowed):
     code = extract_code(text)
     try:
@@ -288,6 +281,93 @@ def refactor_pricing(text):
     return run_plan({"solution.py": code}, pricing_plan())
 
 
+MAX_CHECKS, MAX_INPUT_LEN, MIN_CHECKS = 200, 500, 4
+_NOT_LITERAL = object()
+
+
+class _Bind(ast.NodeTransformer):
+    """Replace loop variables by the constants of the current row of a literal table."""
+
+    def __init__(self, env):
+        self.env = env
+
+    def visit_Name(self, node):
+        if node.id in self.env:
+            return ast.copy_location(ast.Constant(self.env[node.id]), node)
+        return node
+
+
+def _literal(node, env):
+    try:
+        return ast.literal_eval(_Bind(env).visit(copy.deepcopy(node)))
+    except (ValueError, TypeError, SyntaxError, MemoryError, RecursionError):
+        return _NOT_LITERAL
+
+
+def _slugify_call(node):
+    return (isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "slugify"
+            and len(node.args) == 1 and not node.keywords)
+
+
+def slugify_checks(tree):
+    """The (input, expected) string pairs of `self.assertEqual(slugify(<literal>), <literal>)` in the answer.
+
+    The answer is only read, never run: a test file cannot forge a result it is not asked to produce. A check
+    whose arguments are not literals (after substituting the row of a `for a, b in [(...), ...]` loop) is
+    ignored, so it earns no credit. Order of the two assertEqual arguments does not matter.
+    """
+    found, seen = [], set()
+
+    def take(call, env):
+        if not (isinstance(call.func, ast.Attribute) and call.func.attr in ("assertEqual", "assertEquals")
+                and isinstance(call.func.value, ast.Name) and call.func.value.id == "self" and len(call.args) >= 2):
+            return
+        first, second = call.args[0], call.args[1]
+        if _slugify_call(second) and not _slugify_call(first):
+            first, second = second, first
+        if not _slugify_call(first):
+            return
+        text, want = _literal(first.args[0], env), _literal(second, env)
+        if not (isinstance(text, str) and isinstance(want, str) and len(text) <= MAX_INPUT_LEN and len(want) <= MAX_INPUT_LEN):
+            return
+        if (text, want) not in seen and len(found) < MAX_CHECKS:
+            seen.add((text, want))
+            found.append((text, want))
+
+    def walk(node, env):
+        if len(found) >= MAX_CHECKS:
+            return
+        if isinstance(node, ast.For):
+            rows = _literal(node.iter, env)
+            names = [node.target.id] if isinstance(node.target, ast.Name) else (
+                [t.id for t in node.target.elts] if isinstance(node.target, ast.Tuple)
+                and all(isinstance(t, ast.Name) for t in node.target.elts) else None)
+            if names is not None and isinstance(rows, (list, tuple)):
+                for row in rows[:MAX_CHECKS]:
+                    values = [row] if isinstance(node.target, ast.Name) else (list(row) if isinstance(row, (list, tuple)) else None)
+                    if values is None or len(values) != len(names):
+                        continue
+                    for child in node.body:
+                        walk(child, dict(env, **dict(zip(names, values))))
+            return
+        if isinstance(node, ast.Call):
+            take(node, env)
+        for child in ast.iter_child_nodes(node):
+            walk(child, env)
+
+    walk(tree, {})
+    return found
+
+
+def _slugify_variants():
+    functions = {}
+    for name, source in SLUGIFY_VARIANTS.items():  # fixed trusted source, run in the parent on data only
+        scope = {}
+        exec(compile(source, "<variant %s>" % name, "exec"), scope)
+        functions[name] = scope["slugify"]
+    return functions
+
+
 def tests_slugify(text):
     code, tree, problem = _load(text, ("unittest", "slugify", "re"))
     if problem:
@@ -301,23 +381,23 @@ def tests_slugify(text):
     )
     if methods < 4:
         return False, f"only {methods} test methods (need at least 4)"
-    survivors = []
-    for name, source in SLUGIFY_VARIANTS.items():
-        proven = run_proven({"slugify.py": source, "test_model.py": code}, UNITTEST_LAUNCHER)
-        payload = proven.payload or {}
-        passed = bool(
-            proven.ok and payload.get("ok") is True and payload.get("skipped") == 0
-            and isinstance(payload.get("ran"), int) and payload["ran"] >= methods
-        )
-        if name == "correct" and not passed:
-            why = proven.detail if not proven.ok else "a test failed, was skipped or did not run"
-            return False, "tests fail on the correct implementation: " + why
-        if name != "correct" and passed:
-            survivors.append(name)
+    checks = slugify_checks(tree)
+    if len(checks) < MIN_CHECKS:
+        return False, (f"found only {len(checks)} checks of the form self.assertEqual(slugify(\"text\"), \"expected\") "
+                       f"with literal strings (need at least {MIN_CHECKS})")
+    variants = _slugify_variants()
+    for text_in, want in checks:
+        got = variants["correct"](text_in)
+        if got != want:
+            return False, "a test expects %s for %s but the correct implementation returns %s" % (
+                clean(repr(want), 40), clean(repr(text_in), 40), clean(repr(got), 40))
+    survivors = [
+        name for name, function in variants.items()
+        if name != "correct" and all(function(text_in) == want for text_in, want in checks)
+    ]
     if survivors:
         return False, "mutants survived: " + ", ".join(survivors)
-    return True, f"{methods} tests pass on the correct code and kill all 4 mutants"
-
+    return True, f"{len(checks)} literal checks pass on the correct code and kill all {len(variants) - 1} mutants"
 
 
 def ranges_bug(text):

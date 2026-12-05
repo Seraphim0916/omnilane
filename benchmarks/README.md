@@ -104,13 +104,20 @@ Model-written code is untrusted. `code_cases.py` and `regex_cases.py` run it onl
   forged line has to carry the right answers, which is solving the task. Exiting early (status 0 included),
   crashing or hanging never produces the line. The speed check of `lru_refactor` is the parent's own
   8-second clock, and exception text from the answer is not copied into results.
-* **Known limits.** `tests_slugify` runs the model's own unit tests and has to trust the child's
-  unittest summary, so code written to forge that summary (it needs to know which implementation it is
-  being run against, which it can read) can pass it; that item is weaker than the others. `sandbox-exec` is
+* **Test-writing item (`tests-slugify`).** The model's test file is parsed, never run. The parent reads the
+  literal `self.assertEqual(slugify("text"), "expected")` pairs (also inside a `for` loop over a literal table,
+  either argument order), needs at least 4, computes the real outputs of the correct implementation and of four
+  broken ones itself, and passes only if the correct one satisfies every pair and each broken one violates at
+  least one. Anything that is not such a literal check earns nothing, so a file that forges a summary, reads the
+  implementation's source, or exits early has no way to score. The cost: the prompt asks for that form, and a
+  model that writes its checks differently fails with "found only N checks".
+* **Known limits.** `sandbox-exec` is
   deprecated by Apple but ships with macOS. File metadata (existence, size, times) of the interpreter's parent
   directories is readable, as is `sysctl` data. macOS refuses to lower `RLIMIT_AS`
   (`setrlimit` fails with "current limit exceeds maximum limit"), so memory is bounded by a watchdog that polls
-  `ps` every 0.25 s; a fast allocation can briefly overshoot. The profile was checked against Apple's shipped
+  `proc_pid_rusage` every 5 ms (physical footprint: resident plus compressed pages) and `ps` every 0.25 s; the
+  child is killed within a few milliseconds of crossing the limit, so even a one-line allocation of a gigabyte is
+  stopped, but the process can still briefly overshoot by what it touches in that time. The profile was checked against Apple's shipped
   profiles (`bsd.sb`, `application.sb`, `system.sb` under `/System/Library/Sandbox/Profiles`) for the operations
   it uses and then validated by running it (`tests/test_workload_sandbox.py`). The twelve hostile payloads of
   the independent review, plus two forged-result probes, are regression tests there.

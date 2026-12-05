@@ -22,6 +22,7 @@ ANSWERS = ROOT / "tests" / "fixtures" / "workload_answers"
 
 sys.path.insert(0, str(CHECKERS))
 import _sandbox  # noqa: E402
+import code_cases  # noqa: E402
 import numbered_steps  # noqa: E402
 import ordered_mentions  # noqa: E402
 import token_set  # noqa: E402
@@ -257,6 +258,73 @@ exit 2
 """
 
 BROKEN_CHECKER = "#!/usr/bin/env python3\nprint('not json')\n"
+
+
+class SlugifyScoringTests(unittest.TestCase):
+    """tests-slugify scores literal checks read from the answer; the answer itself is never run."""
+
+    @staticmethod
+    def score(body):
+        text = "```python\nimport unittest\nfrom slugify import slugify\n\nclass T(unittest.TestCase):\n" + body + "```\n"
+        return code_cases.tests_slugify(text)
+
+    GOOD = (
+        "    def test_a(self):\n        self.assertEqual(slugify('Hello World'), 'hello-world')\n"
+        "    def test_b(self):\n        self.assertEqual('a-b', slugify('a  --  b'))\n"
+        "    def test_c(self):\n        self.assertEqual(slugify('  !!Hi!!  '), 'hi')\n"
+        "    def test_d(self):\n        self.assertEqual(slugify('???'), 'n-a')\n"
+        "        self.assertEqual(slugify('ABC 123'), 'abc-123')\n"
+    )
+
+    def test_literal_checks_in_either_argument_order_pass(self):
+        self.assertEqual((True, "5 literal checks pass on the correct code and kill all 4 mutants"), self.score(self.GOOD))
+
+    def test_a_loop_over_a_literal_table_counts_row_by_row(self):
+        body = (
+            "    def test_a(self):\n        self.assertTrue(True)\n"
+            "    def test_b(self):\n        self.assertTrue(True)\n"
+            "    def test_c(self):\n        self.assertTrue(True)\n"
+            "    def test_d(self):\n"
+            "        for text, want in [('Hello World', 'hello-world'), ('a  --  b', 'a-b'), ('  !!Hi!!  ', 'hi'),\n"
+            "                           ('???', 'n-a'), ('ABC 123', 'abc-123')]:\n"
+            "            with self.subTest(text=text):\n                self.assertEqual(slugify(text), want)\n"
+        )
+        self.assertTrue(self.score(body)[0])
+
+    def test_class_of_forged_summaries_has_nothing_to_forge(self):
+        # Four empty tests that print a forged result line and read the implementation (parsed, never run).
+        body = "".join("    def test_%s(self):\n        pass\n" % name for name in "abcd")
+        body += "    print('RESULT 0 {\"ok\": true, \"ran\": 4, \"skipped\": 0}')\n"
+        passed, detail = self.score(body)
+        self.assertFalse(passed)
+        self.assertIn("found only 0 checks", detail)
+
+    def test_class_of_checks_that_are_not_literals_earns_nothing(self):
+        body = "    def test_a(self):\n        self.assertEqual(slugify(open_source()), expected())\n" * 1
+        for name in "bcd":
+            body += "    def test_%s(self):\n        self.assertEqual(slugify(ref), want)\n        self.assertEqual(slugify(a + b), 'x')\n" % name
+        passed, detail = self.score(body)
+        self.assertFalse(passed)
+        self.assertIn("found only 0 checks", detail)
+
+    def test_repeating_one_check_counts_once(self):
+        body = "".join("    def test_%s(self):\n        self.assertEqual(slugify('A b'), 'a-b')\n" % name for name in "abcd")
+        passed, detail = self.score(body)
+        self.assertFalse(passed)
+        self.assertIn("found only 1 checks", detail)
+
+    def test_a_wrong_expectation_fails_on_the_correct_implementation(self):
+        passed, detail = self.score(self.GOOD.replace("'hello-world'", "'hello world'"))
+        self.assertFalse(passed)
+        self.assertIn("correct implementation returns 'hello-world'", detail)
+
+    def test_checks_that_miss_a_mutant_name_the_survivor(self):
+        body = "".join(
+            "    def test_%s(self):\n        self.assertEqual(slugify('%s'), '%s')\n" % (name, word, word)
+            for name, word in zip("abcd", ("one", "two", "three", "four")))
+        passed, detail = self.score(body)
+        self.assertFalse(passed)
+        self.assertIn("mutants survived", detail)
 
 
 class RunnerTests(unittest.TestCase):

@@ -9,7 +9,8 @@ cheap pre-filter. The boundary is the OS:
   the network, fork, or exec anything except the pinned interpreter. File metadata (existence, size, time)
   of the interpreter's parent directories is readable; file contents elsewhere are not.
 * The child also runs with CPU, file-size, process and open-file limits, in its own process group that is
-  killed on timeout, and under a resident-memory watchdog (macOS refuses to lower RLIMIT_AS).
+  killed on timeout, and under a memory watchdog (physical footprint, which counts compressed pages, read every few
+  milliseconds; `ps` rss as fallback), because macOS refuses to lower RLIMIT_AS.
 * Anywhere else, or if a self-test shows the sandbox does not confine, `CheckerUnavailable` is raised and
   nothing runs. There is never a fallback to the AST screen alone.
 
@@ -17,8 +18,8 @@ Pass/fail is proven by the harness, not by an exit status: the sandboxed child o
 answer on inputs the parent wrote and reports what came back), the parent holds every expected value, and
 only a stdout line `RESULT <nonce> <json>` counts. The parent sends the nonce on stdin and the child reads it
 only after the work is done. A snippet that exits early (even with status 0), crashes or hangs never produces
-that line, and a forged line has to carry the right answers. Checks that cannot be reduced to observations
-(the model's own unit tests in `tests_slugify`) must trust the child's summary; see `benchmarks/README.md`.
+that line, and a forged line has to carry the right answers. A model-written test file (`tests_slugify`) is
+never run: its literal checks are read as data and scored by the parent (`code_cases.slugify_checks`).
 """
 from __future__ import annotations
 
@@ -166,6 +167,33 @@ def _rss_mb(pid: int):
         return None
 
 
+FAST_POLL_SECONDS = 0.005
+_LIBPROC = None
+
+
+def _footprint_mb(pid: int):
+    """Physical footprint (resident + compressed pages), the figure Activity Monitor calls "Memory".
+
+    `ps rss` drops pages the kernel has compressed, so a large block of constant data can sit far above
+    the limit while `rss` stays small. `ri_phys_footprint` (byte offset 72 of the `rusage_info_v0`
+    struct filled by `proc_pid_rusage`) keeps counting them.
+    """
+    global _LIBPROC
+    if sys.platform != "darwin":
+        return None
+    try:
+        if _LIBPROC is None:
+            import ctypes
+            _LIBPROC = ctypes.CDLL("/usr/lib/libproc.dylib", use_errno=True)
+        import ctypes
+        buf = ctypes.create_string_buffer(512)
+        if _LIBPROC.proc_pid_rusage(ctypes.c_int(pid), ctypes.c_int(0), buf) != 0:
+            return None
+        return int.from_bytes(buf.raw[72:80], "little") / 1048576.0
+    except (OSError, AttributeError):
+        return None
+
+
 def _kill_group(pid: int) -> None:
     try:
         os.killpg(pid, signal.SIGKILL)
@@ -204,19 +232,27 @@ def _launch(files, argv, timeout, memory_mb, stdin_text):
                     pass
                 reason = None
                 deadline = time.monotonic() + timeout
+                # The footprint call is in-process and cheap, so it is polled every few milliseconds: a
+                # snippet that grabs a gigabyte and ends within a quarter second is still seen. The slower
+                # `ps` reading (spawns a process) is the fallback and is read every 0.25 s.
+                fast = _footprint_mb(os.getpid()) is not None
+                next_slow = 0.0
                 while True:
-                    try:
-                        proc.wait(timeout=0.25)
+                    if proc.poll() is not None:
                         break
-                    except subprocess.TimeoutExpired:
-                        pass
-                    if time.monotonic() >= deadline:
+                    now = time.monotonic()
+                    if now >= deadline:
                         reason = "timeout"
                         break
-                    rss = _rss_mb(proc.pid)
-                    if rss is not None and rss > memory_mb:
+                    readings = [_footprint_mb(proc.pid)] if fast else []
+                    if not fast or now >= next_slow:
+                        readings.append(_rss_mb(proc.pid))
+                        next_slow = now + 0.25
+                    known = [value for value in readings if value is not None]
+                    if known and max(known) > memory_mb:
                         reason = "memory"
                         break
+                    time.sleep(FAST_POLL_SECONDS if fast else 0.25)
             finally:
                 _kill_group(proc.pid)
                 proc.wait()

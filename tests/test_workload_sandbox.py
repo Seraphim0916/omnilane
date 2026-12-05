@@ -207,6 +207,33 @@ print("OUT " + json.dumps(result))
         run = _sandbox.run_python({"hog.py": code}, ["hog.py"], timeout=40, memory_mb=250)
         self.assertEqual("memory", run.reason)
 
+    def test_memory_watchdog_still_fires_when_the_resident_set_looks_small(self):
+        # `ps rss` forgets pages the kernel compressed; the footprint reading must still catch the hog.
+        if _sandbox._footprint_mb(os.getpid()) is None:
+            self.skipTest("proc_pid_rusage is not available here")
+        code = "data = bytearray(600 * 1024 * 1024)\nfor i in range(0, len(data), 4096):\n    data[i] = 1\nimport time\ntime.sleep(30)\n"
+        with mock.patch.object(_sandbox, "_rss_mb", return_value=1.0):
+            run = _sandbox.run_python({"hog.py": code}, ["hog.py"], timeout=40, memory_mb=250)
+        self.assertEqual("memory", run.reason)
+
+    def test_a_one_line_allocation_that_ends_at_once_is_still_stopped(self):
+        # The class of the reviewer's n7: grab far more than the limit and finish before a slow poll looks.
+        if _sandbox._footprint_mb(os.getpid()) is None:
+            self.skipTest("proc_pid_rusage is not available here")
+        run = _sandbox.run_python({"burst.py": "big = b'x' * (900 * 1024 * 1024)\nprint('done')\n"}, ["burst.py"],
+                                  timeout=30, memory_mb=300)
+        self.assertEqual("memory", run.reason)
+
+    def test_footprint_reading_tracks_a_real_allocation(self):
+        if _sandbox._footprint_mb(os.getpid()) is None:
+            self.skipTest("proc_pid_rusage is not available here")
+        before = _sandbox._footprint_mb(os.getpid())
+        block = bytearray(200 * 1024 * 1024)
+        for i in range(0, len(block), 4096):
+            block[i] = 1
+        self.assertGreater(_sandbox._footprint_mb(os.getpid()) - before, 150)
+        del block
+
     def test_output_is_capped_and_file_size_is_limited(self):
         code = ("import sys\n"
                 "try:\n    open('big.bin', 'wb').write(b'x' * (48 * 1024 * 1024))\nexcept OSError:\n    pass\n"
