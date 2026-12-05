@@ -208,7 +208,7 @@ class AARoutingUpdateTests(unittest.TestCase):
         )
         result = self._run("--list")
         self.assertEqual(0, result.returncode, result.stderr)
-        self.assertEqual("codex local-fixture low", self._listed(result.stdout)["consult"])
+        self.assertEqual("codex local-fixture low   # local", self._listed(result.stdout)["consult"])
         self.assertEqual(EXPECTED_DEFAULTS["triage"], self._listed(result.stdout)["triage"])
 
     def test_explicit_vendor_errors_and_model_effort_override(self) -> None:

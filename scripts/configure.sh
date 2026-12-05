@@ -45,6 +45,14 @@ cfg_lane_is_known() {
 
 cfg_valid_lane() { [[ "$1" =~ ^[a-z][a-z0-9-]*$ ]]; }
 
+# Drop the "# local" marker `dispatch.sh --list` adds to lanes read from
+# routing.local.yaml, so `configure get` / `diff` keep their output format.
+cfg_unmark() {
+  local line="${1/   # local, /   # }"
+  line="${line%   # local}"
+  printf '%s' "${line% (local)}"
+}
+
 cfg_set() (
   local lane="${1:-}"; shift || true
   local spec="$*"
@@ -123,7 +131,7 @@ cfg_get() {
   fi
   while IFS= read -r line; do
     case "$line" in
-      "$lane":*) printf '%s\n' "$line"; return 0 ;;
+      "$lane":*) printf '%s\n' "$(cfg_unmark "$line")"; return 0 ;;
     esac
   done <<< "$table"
   echo "omnilane: unknown lane '$lane' (see: omnilane list)" >&2
@@ -225,14 +233,12 @@ cfg_diff() {
     [[ "$eff_line" =~ ^([a-z][a-z0-9-]*): ]] || continue
     lane="${BASH_REMATCH[1]}"
     def_line="$(printf '%s\n' "$def" | grep "^$lane:" | head -1 || true)"
-    # `list` marks lanes read from the local file; compare routes, not the marker.
-    eff_cmp="${eff_line/   # local, /   # }"
-    eff_cmp="${eff_cmp%   # local}"
-    eff_cmp="${eff_cmp% (local)}"
+    # `list` marks lanes read from the local file; compare and print routes only.
+    eff_cmp="$(cfg_unmark "$eff_line")"
     if [[ "$eff_cmp" != "$def_line" ]]; then
       changed=1
       printf 'default> %s\n' "${def_line:-($lane not in defaults)}"
-      printf 'local  > %s\n' "$eff_line"
+      printf 'local  > %s\n' "$eff_cmp"
       echo
     fi
   done <<DIFF_EFF
