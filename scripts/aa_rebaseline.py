@@ -981,10 +981,14 @@ def value_pool(rows: list[dict]) -> list[dict]:
             and r["model"] in VALUE_FAMILIES and not r.get("score_source")]
 
 
-def cmd_value(args) -> int:
-    """Per lane, the value pick for every caller ceiling and the chain those picks make."""
-    records = json.loads(Path(args.extract).read_text())["records"]
-    rows = json.loads(Path(args.registry).read_text())["scored_configs"]
+def value_picks(lane: str, pool: list[dict], records: dict, max_score: int) -> tuple[list[dict], object]:
+    """The value rule for one lane over a given pool.
+
+    Returns the chain of picks (highest caller ceiling first) and the per-ceiling pick
+    function. `cmd_value` runs it on the whole routed pool; `omnilane subscription plan`
+    runs it on the rows a user's subscriptions can call.
+    """
+    title, band, second, band2, floor = VALUE_LANES[lane]
     cost_of = MEASURES["index run cost ($)"][0]
 
     def measure(title, row):
@@ -992,38 +996,48 @@ def cmd_value(args) -> int:
         value = reader(records.get(row["aa_slug"]))
         return None if value is None else value * scale
 
-    pool = value_pool(rows)
-    for lane, (title, band, second, band2, floor) in VALUE_LANES.items():
-        def pick(ceiling):
-            reach = [r for r in pool if r["score"] <= ceiling and measure(title, r) is not None
-                     and cost_of(records.get(r["aa_slug"])) is not None]
-            if lane in VALUE_CAPS:
-                cap_title, cap = VALUE_CAPS[lane]
-                reach = [r for r in reach if measure(cap_title, r) is not None and measure(cap_title, r) <= cap]
-            if not reach:
-                return None
-            cost = lambda r: cost_of(records.get(r["aa_slug"]))  # noqa: E731
-            best = max(reach, key=lambda r: (measure(title, r), -cost(r)))
-            near = []
-            for r in reach:
-                gap = measure(title, best) - measure(title, r)
-                wide = lane not in STRICT_LANES and gap <= 2 * band and cost(r) <= 0.5 * cost(best)
-                if not (gap <= band or wide):
+    def pick(ceiling):
+        reach = [r for r in pool if r["score"] <= ceiling and measure(title, r) is not None
+                 and cost_of(records.get(r["aa_slug"])) is not None]
+        if lane in VALUE_CAPS:
+            cap_title, cap = VALUE_CAPS[lane]
+            reach = [r for r in reach if measure(cap_title, r) is not None and measure(cap_title, r) <= cap]
+        if not reach:
+            return None
+        cost = lambda r: cost_of(records.get(r["aa_slug"]))  # noqa: E731
+        best = max(reach, key=lambda r: (measure(title, r), -cost(r)))
+        near = []
+        for r in reach:
+            gap = measure(title, best) - measure(title, r)
+            wide = lane not in STRICT_LANES and gap <= 2 * band and cost(r) <= 0.5 * cost(best)
+            if not (gap <= band or wide):
+                continue
+            if second and measure(second, best) is not None:
+                if measure(second, r) is None:
                     continue
-                if second and measure(second, best) is not None:
-                    if measure(second, r) is None:
-                        continue
-                    worse = measure(second, r) - measure(second, best)
-                    if (worse if second in LOWER_IS_BETTER else -worse) > band2:
-                        continue
-                near.append(r)
-            return min(near, key=lambda r: (cost(r), -measure(title, r)))
-        ceilings = range(max(r["score"] for r in rows), floor - 1, -1)
-        picks = []
-        for ceiling in ceilings:
-            chosen = pick(ceiling)
-            if chosen and chosen not in picks:
-                picks.append(chosen)
+                worse = measure(second, r) - measure(second, best)
+                if (worse if second in LOWER_IS_BETTER else -worse) > band2:
+                    continue
+            near.append(r)
+        return min(near, key=lambda r: (cost(r), -measure(title, r)))
+
+    picks = []
+    for ceiling in range(max_score, floor - 1, -1):
+        chosen = pick(ceiling)
+        if chosen and chosen not in picks:
+            picks.append(chosen)
+    return picks, pick
+
+
+def cmd_value(args) -> int:
+    """Per lane, the value pick for every caller ceiling and the chain those picks make."""
+    records = json.loads(Path(args.extract).read_text())["records"]
+    rows = json.loads(Path(args.registry).read_text())["scored_configs"]
+    pool = value_pool(rows)
+    max_score = max(r["score"] for r in rows)
+    for lane, (title, band, second, band2, floor) in VALUE_LANES.items():
+        picks, pick = value_picks(lane, pool, records, max_score)
+        ceilings = range(max_score, floor - 1, -1)
         print(f"\n**{lane}** — {title}, band {band}" + (f"; {second} within {band2}" if second else "")
               + ("; near-ties only" if lane in STRICT_LANES else "; wide band") + "\n")
         for r in picks:

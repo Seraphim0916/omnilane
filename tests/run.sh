@@ -4963,6 +4963,13 @@ test_caller_identity() {
 }
 test_caller_identity
 
+test_subscription_profile() {
+  local name="subscription detect / set / plan (offline, fake HOME)" out rc=0
+  out="$(python3 "$ROOT/tests/test_subscription_profile.py" 2>&1)" || rc=$?
+  if [[ "$rc" -ne 0 ]]; then fail "$name" "$out"; else pass "$name"; fi
+}
+test_subscription_profile
+
 if grok_option_output="$(python3 -m unittest discover -s "$ROOT/tests" -p test_grok_unconfined.py 2>&1)"; then
   pass "Grok macOS unconfined operator option"
 else

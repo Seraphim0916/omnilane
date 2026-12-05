@@ -31,6 +31,8 @@ complete -c omnilane -f -n __fish_use_subcommand -a doctor        -d 'read-only 
 complete -c omnilane -f -n __fish_use_subcommand -a which-bin -d 'resolved dispatch executable'
 complete -c omnilane -f -n '__fish_seen_subcommand_from which-bin' -a 'codex claude grok gemini kimi qwen opencode'
 complete -c omnilane -f -n __fish_use_subcommand -a whoami        -d 'caller-context file for the launching CLI'
+complete -c omnilane -f -n __fish_use_subcommand -a subscription -d 'detect, declare and plan for your subscriptions'
+complete -c omnilane -f -n '__fish_seen_subcommand_from subscription' -a 'detect show set plan'
 complete -c omnilane -f -n __fish_use_subcommand -a resign        -d 're-probe and re-sign the transport overlay'
 complete -c omnilane -f -n __fish_use_subcommand -a self-exec     -d 'record a task the commander did itself'
 complete -c omnilane -f -n '__fish_seen_subcommand_from self-exec' -a record

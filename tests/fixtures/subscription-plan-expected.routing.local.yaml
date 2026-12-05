@@ -1,0 +1,11 @@
+# Acceptance fixture: a hand-made local profile for claude=max_20x codex=plus gemini=pro grok=premium (2026-12-06).
+# Only the lane lines are kept; `omnilane subscription plan` is compared on the head of each line.
+hardest-coding: claude claude-opus-5-5 xhigh | claude claude-opus-5-5 high | claude claude-sonnet-5-5 xhigh | claude claude-opus-5-5 medium | claude claude-sonnet-5-5 high | claude claude-opus-5-5 low | claude claude-sonnet-5-5 medium | claude claude-haiku-5-5 high | claude claude-sonnet-5-5 low | claude claude-haiku-5-5 medium | codex gpt-6.2-sol high | gemini gemini-4-neon-high - | gemini gemini-4-hydrogen-high -
+bulk-mechanical: claude claude-opus-5-5 medium | claude claude-sonnet-5-5 high | claude claude-sonnet-5-5 medium | claude claude-haiku-5-5 low | codex gpt-6.2-sol medium | gemini gemini-4-hydrogen-high -
+triage: claude claude-haiku-5-5 high | claude claude-haiku-5-5 medium | claude claude-haiku-5-5 low | codex gpt-6-luna high | gemini gemini-4-hydrogen-high -
+hard-judgment: claude claude-opus-5-5 high | claude claude-opus-5-5 medium | claude claude-opus-5-5 low | claude claude-sonnet-5-5 medium | claude claude-haiku-5-5 high | claude claude-sonnet-5-5 low | claude claude-haiku-5-5 medium | codex gpt-6.2-sol high | gemini gemini-4-neon-high -
+consult: codex gpt-6.2-sol high | codex gpt-6.2-sol medium | codex gpt-6.2-sol low | grok grok-4.7 high | gemini gemini-4-neon-high - | claude claude-opus-5-5 xhigh | claude claude-opus-5-5 high | claude claude-sonnet-5-5 high | codex gpt-6-luna high
+ui-draft: claude claude-opus-5-5 high | claude claude-opus-5-5 medium | claude claude-opus-5-5 low | claude claude-sonnet-5-5 medium | claude claude-haiku-5-5 high | gemini gemini-4-carbon-medium - | grok grok-4.7 low
+long-context: codex gpt-6.2-sol high | codex gpt-6.2-sol low | claude claude-opus-5-5 xhigh | claude claude-opus-5-5 medium | claude claude-sonnet-5-5 low | claude claude-haiku-5-5 medium | gemini gemini-4-hydrogen-high -
+fast-agentic: claude claude-sonnet-5-5 medium | claude claude-opus-5-5 low | claude claude-sonnet-5-5 low | codex gpt-6.2-sol medium | codex gpt-6.2-sol low | gemini gemini-4-neon-high -
+coding-overflow: codex gpt-6.2-sol high | gemini gemini-4-neon-high - | codex gpt-6.2-sol medium | gemini gemini-4-hydrogen-high - | codex gpt-6.2-sol low | grok grok-4.7 high | off

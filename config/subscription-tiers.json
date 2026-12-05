@@ -1,0 +1,158 @@
+{
+  "schema_version": 1,
+  "retrieved": "2026-12-06",
+  "note": "Personal plans only. Every price, model list and pool class cites the vendor's own page. A value the page does not state is null and listed in `gaps`; it is never estimated. `pool_class` is relative within this file: large = no short-window cap and the vendor's highest personal allowance; medium = a higher allowance with a short-window cap; small = the entry paid tier or a weekly-only meaningful quota. `routed_models` lists only model families that appear in routing.yaml. `default_assumes` is the tier the shipped routing.yaml is ordered for (best model per lane at the top personal tier).",
+  "default_assumes": {"claude": "ultra", "codex": "pro_500", "gemini": "ultra", "grok": "ultra"},
+  "vendors": {
+    "claude": {
+      "tiers": {
+        "pro": {
+          "aliases": [],
+          "monthly_usd": null,
+          "pool_class": "small",
+          "pool_basis": "Limit every 5 hours: 1x; limit every week: 1x (the Pro baseline)",
+          "routed_models": ["claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5"],
+          "capped_models": {},
+          "sources": [
+            {"url": "https://claude.com/pricing", "quote": "Limit every 5 hours | Limited | 1x | 5x | No 5-hour limit"},
+            {"url": "https://claude.com/pricing", "quote": "Opus | No | Yes | Yes | Yes"}
+          ]
+        },
+        "max_5x": {
+          "aliases": [],
+          "monthly_usd": 100,
+          "pool_class": "medium",
+          "pool_basis": "5x Pro usage every 5 hours and every week",
+          "routed_models": ["claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5", "claude-fable-5-2", "claude-fable-5-1"],
+          "capped_models": {"claude-fable-5-2": "small", "claude-fable-5-1": "small"},
+          "sources": [
+            {"url": "https://claude.com/pricing", "quote": "Max For all-day work $100 Per month"},
+            {"url": "https://claude.com/pricing", "quote": "5x Pro usage every 5 hours and every week"},
+            {"url": "https://claude.com/pricing", "quote": "Fable included, up to half your weekly limit"}
+          ]
+        },
+        "ultra": {
+          "aliases": ["max_20x"],
+          "monthly_usd": 200,
+          "pool_class": "large",
+          "pool_basis": "10x Pro usage every week, no five-hour limit for verified accounts",
+          "routed_models": ["claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5", "claude-fable-5-2", "claude-fable-5-1"],
+          "capped_models": {"claude-fable-5-2": "small", "claude-fable-5-1": "small"},
+          "sources": [
+            {"url": "https://support.claude.com/en/articles/17728952-what-is-the-ultra-plan", "quote": "The Ultra plan is available for $200 per month."},
+            {"url": "https://support.claude.com/en/articles/17728952-what-is-the-ultra-plan", "quote": "The Max 20x plan is now called the Ultra plan."},
+            {"url": "https://support.claude.com/en/articles/17728952-what-is-the-ultra-plan", "quote": "Get 10 times the Pro plan's usage every week."},
+            {"url": "https://support.claude.com/en/articles/17728952-what-is-the-ultra-plan", "quote": "a separate weekly limit for Fable"}
+          ]
+        }
+      }
+    },
+    "codex": {
+      "tiers": {
+        "plus": {
+          "aliases": [],
+          "monthly_usd": null,
+          "pool_class": "small",
+          "pool_basis": "Local messages per five-hour period, e.g. GPT-6.2 Astra 6-50, GPT-6.2 Sol 17-180",
+          "routed_models": ["gpt-6.2-astra", "gpt-6.2-sol", "gpt-6-astra", "gpt-6.1-sol", "gpt-6.1-terra", "gpt-6-luna"],
+          "capped_models": {},
+          "sources": [
+            {"url": "https://learn.chatgpt.com/docs/pricing", "quote": "GPT-6.2 Astra and GPT-6.2 Sol are available on Plus, Pro"},
+            {"url": "https://learn.chatgpt.com/docs/pricing", "quote": "show local messages per five-hour period for Plus"},
+            {"url": "https://learn.chatgpt.com/docs/pricing", "quote": "GPT-6.2 Astra 6-50"}
+          ]
+        },
+        "pro_100": {
+          "aliases": [],
+          "monthly_usd": 100,
+          "pool_class": "medium",
+          "pool_basis": "Pro plans have no five-hour limit; Pro 100 has the smallest Pro allowance",
+          "routed_models": ["gpt-6.2-astra", "gpt-6.2-sol", "gpt-6-astra", "gpt-6.1-sol", "gpt-6.1-terra", "gpt-6-luna"],
+          "capped_models": {},
+          "sources": [
+            {"url": "https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers", "quote": "Pro 100 | $100 | Not included"},
+            {"url": "https://learn.chatgpt.com/docs/pricing", "quote": "Pro plans currently have no five-hour limit."},
+            {"url": "https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers", "quote": "Pro 200 includes more usage than Pro 100."}
+          ]
+        },
+        "pro_200": {
+          "aliases": [],
+          "monthly_usd": 200,
+          "pool_class": "large",
+          "pool_basis": "No five-hour limit; more usage than Pro 100",
+          "routed_models": ["gpt-6.2-astra", "gpt-6.2-sol", "gpt-6-astra", "gpt-6.1-sol", "gpt-6.1-terra", "gpt-6-luna"],
+          "capped_models": {},
+          "sources": [
+            {"url": "https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers", "quote": "Pro 200 | $200 | GPT-6.2 Sol in Codex only"},
+            {"url": "https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers", "quote": "Pro 200 includes more usage than Pro 100."}
+          ]
+        },
+        "pro_500": {
+          "aliases": [],
+          "monthly_usd": 500,
+          "pool_class": "large",
+          "pool_basis": "Highest included usage of the three Pro plans",
+          "routed_models": ["gpt-6.2-astra", "gpt-6.2-sol", "gpt-6-astra", "gpt-6.1-sol", "gpt-6.1-terra", "gpt-6-luna"],
+          "capped_models": {},
+          "sources": [
+            {"url": "https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers", "quote": "Pro 500, a new $500/month plan"},
+            {"url": "https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers", "quote": "Pro 500 offers the highest included usage of the three plans."}
+          ]
+        }
+      }
+    },
+    "gemini": {
+      "tiers": {
+        "free": {
+          "aliases": ["plus"],
+          "monthly_usd": 0,
+          "pool_class": "small",
+          "pool_basis": "A meaningful quota, refreshed weekly (Free and Google AI Plus)",
+          "routed_models": ["gemini-4-hydrogen"],
+          "capped_models": {},
+          "sources": [
+            {"url": "https://antigravity.google/docs/plans", "quote": "A meaningful quota, refreshed weekly"},
+            {"url": "https://antigravity.google/docs/models", "quote": "Gemini 4 Hydrogen is available on all plans"}
+          ]
+        },
+        "pro": {
+          "aliases": [],
+          "monthly_usd": 19.99,
+          "pool_class": "medium",
+          "pool_basis": "A high, generous quota, refreshed every five hours until the weekly limit",
+          "routed_models": ["gemini-4-neon", "gemini-4-carbon", "gemini-4-hydrogen"],
+          "capped_models": {},
+          "sources": [
+            {"url": "https://one.google.com/intl/en_us/about/google-ai-plans/", "quote": "Google AI Pro bundle $19.99/mo"},
+            {"url": "https://antigravity.google/docs/plans", "quote": "A high, generous quota, refreshed every five hours"},
+            {"url": "https://antigravity.google/docs/plans", "quote": "including Gemini 4 Neon, Gemini 4 Carbon, and Gemini 4 Hydrogen"}
+          ]
+        },
+        "ultra": {
+          "aliases": [],
+          "monthly_usd": 99.99,
+          "pool_class": "large",
+          "pool_basis": "The highest, most generous quota, refreshed every five hours",
+          "routed_models": ["gemini-4-neon", "gemini-4-carbon", "gemini-4-hydrogen"],
+          "capped_models": {},
+          "sources": [
+            {"url": "https://one.google.com/intl/en_us/about/google-ai-plans/", "quote": "$99.99/mo - Ultra plans are billed monthly only"},
+            {"url": "https://antigravity.google/docs/plans", "quote": "The highest, most generous quota, refreshed every five hours"},
+            {"url": "https://antigravity.google/docs/models", "quote": "Gemini 4 Argon ❌ ❌ ❌ ✅"}
+          ]
+        }
+      }
+    },
+    "grok": {
+      "tiers": {}
+    }
+  },
+  "gaps": [
+    "claude pro: monthly price is not rendered in the fetched claude.com/pricing text",
+    "codex plus: monthly price is not rendered in the fetched chatgpt.com/pricing text",
+    "codex: no published numeric weekly allowance for any Pro tier; pool classes are relative only",
+    "gemini: Gemini 4 Argon and Gemini 3.8 Flash are Enterprise-only in Antigravity per antigravity.google/docs/models, yet routing.yaml routes argon-high and 3.8-flash rows; no personal tier calls them",
+    "gemini: Google AI Ultra higher-capacity variants (e.g. 20x) are not on the fetched one.google page",
+    "grok: The X Subscription tiers (Free, Plus, Premium, Super, Ultra) are named on help.x.com, but prices, Grok Build model access and pool sizes are not stated there; x.ai pages did not load"
+  ]
+}
