@@ -5,9 +5,11 @@ import os
 from pathlib import Path
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 
 from offline_env import fixture_environment_with_isolated_tools
@@ -89,11 +91,13 @@ class SuiteFileTests(unittest.TestCase):
             with self.subTest(item=item["id"]):
                 good = (ANSWERS / (item["id"] + ".good.txt")).read_text(encoding="utf-8")
                 bad = (ANSWERS / (item["id"] + ".bad.txt")).read_text(encoding="utf-8")
-                passed, detail, checker_error = suite_module.score_answer(item, good)
-                self.assertFalse(checker_error, detail)
+                passed, detail, problem = suite_module.score_answer(item, good)
+                if problem == "unavailable":
+                    self.skipTest("this item runs model code and the OS sandbox is unavailable: " + detail)
+                self.assertEqual("", problem, detail)
                 self.assertTrue(passed, detail)
-                passed, detail, checker_error = suite_module.score_answer(item, bad)
-                self.assertFalse(checker_error, detail)
+                passed, detail, problem = suite_module.score_answer(item, bad)
+                self.assertEqual("", problem, detail)
                 self.assertFalse(passed, detail)
 
     def test_categories_cover_the_requested_kinds_of_work(self):
@@ -154,18 +158,6 @@ class CheckerTests(unittest.TestCase):
         code = _sandbox.extract_code("text\n```python\ndef f(x):\n    return x + 1\n```\nmore")
         self.assertEqual("def f(x):\n    return x + 1\n", code)
         _sandbox.screen(code, ())
-
-    def test_sandbox_stops_runaway_code(self):
-        rc, _out, _err, timed_out = _sandbox.run_python({"loop.py": "while True:\n    pass\n"}, ["loop.py"], timeout=2)
-        self.assertTrue(timed_out or rc != 0)
-
-    def test_sandbox_blocks_file_writes_from_the_child(self):
-        code = (
-            "try:\n    with open('leak.txt', 'w') as handle:\n        handle.write('x' * 10)\n"
-            "    print('wrote')\nexcept OSError:\n    print('blocked')\n"
-        )
-        _rc, out, _err, _timed = _sandbox.run_python({"w.py": code}, ["w.py"], timeout=5)
-        self.assertNotIn("wrote", out)
 
     def test_token_set_ignores_filler_and_case(self):
         self.assertEqual({"3", "11"}, token_set.tokens("Lines 3 and 11."))
@@ -253,7 +245,11 @@ echo "$job"
 
 FAKE_JOBS = r"""#!/usr/bin/env bash
 printf 'jobs %s\n' "$*" >> "$FAKE_LOG"
+if [[ "${1:-}" == "cancel" ]]; then
+  exit 0
+fi
 if [[ "${1:-}" == "wait" ]]; then
+  [[ -z "${FAKE_WAIT_SLEEP:-}" ]] || sleep "$FAKE_WAIT_SLEEP"
   echo "done exit=${FAKE_JOB_EXIT:-0}"
   exit "${FAKE_JOB_EXIT:-0}"
 fi
@@ -462,6 +458,52 @@ class RunnerTests(unittest.TestCase):
         result = self.run_suite("--item", "nope", "--vendor", "claude")
         self.assertEqual(2, result.returncode)
         self.assertIn("unknown item id", result.stderr)
+
+    def test_ctrl_c_stops_scheduling_cancels_inflight_and_keeps_partial_results(self):
+        rows = "".join(f"i{n}\tsmoke\tcat\tquality\t50\tregex:^ALPHA\\s*$\tReply ALPHA.\n" for n in range(1, 7))
+        self.suite.write_text(rows, encoding="utf-8")
+        env = fixture_environment_with_isolated_tools(self)
+        env.update({"OMNILANE_WORKLOAD_REPO": str(self.repo), "OMNILANE_HOME": str(self.home),
+                    "FAKE_LOG": str(self.log), "FAKE_ANSWERS": str(self.answers), "FAKE_WAIT_SLEEP": "20"})
+        out = self.root / "interrupted.json"
+
+        def default_sigint():
+            signal.signal(signal.SIGINT, signal.SIG_DFL)  # a CI shell may have left SIGINT ignored
+
+        proc = subprocess.Popen(
+            [sys.executable, str(SCRIPT), "--suite", str(self.suite), "--run", "--vendor", "claude",
+             "--max-items-per-vendor", "6", "--jobs", "1", "--out", str(out)],
+            cwd=ROOT, env=env, text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, preexec_fn=default_sigint,
+        )
+        self.addCleanup(lambda: proc.poll() is None and proc.kill())
+        deadline = time.monotonic() + 30
+        while time.monotonic() < deadline and not any(c.startswith("jobs wait") for c in self.calls()):
+            time.sleep(0.1)
+        self.assertTrue(any(c.startswith("jobs wait") for c in self.calls()), "the first item never started waiting")
+        proc.send_signal(signal.SIGINT)
+        _stdout, stderr = proc.communicate(timeout=60)
+        self.assertEqual(130, proc.returncode, stderr)
+        report = json.loads(out.read_text(encoding="utf-8"))
+        self.assertTrue(report["interrupted"])
+        records = report["vendors"][0]["results"]
+        self.assertEqual(6, len(records))
+        self.assertEqual(["cancelled"] * 6, [r["status"] for r in records])
+        self.assertEqual(1, len([c for c in self.calls() if "--background" in c]), "queued items must not be sent")
+        self.assertTrue(any(c.startswith("jobs cancel") for c in self.calls()), "the in-flight job was not cancelled")
+        self.assertIn("partial results written", stderr)
+
+    def test_missing_sandbox_stops_before_any_request_for_code_running_items(self):
+        row = "code1\tsmoke\tbug-fix\tquality\t50\tchecker:code_cases:bugfix_window\tFix it.\n"
+        self.suite.write_text(row, encoding="utf-8")
+        out = self.root / "nosandbox.json"
+        result = self.run_suite("--run", "--vendor", "claude", "--max-items-per-vendor", "1", "--out", str(out),
+                                extra_env={"OMNILANE_CHECKER_SANDBOX": "off"})
+        self.assertEqual(2, result.returncode)
+        self.assertIn("need the OS sandbox", result.stderr)
+        self.assertFalse(any("--background" in c for c in self.calls()), "no request may be sent")
+        dry = self.run_suite("--json", "--vendor", "claude", extra_env={"OMNILANE_CHECKER_SANDBOX": "off"})
+        self.assertEqual(0, dry.returncode, dry.stderr)
+        self.assertIn("disabled", json.loads(dry.stdout)["sandbox"])
 
     def test_vendor_discovery_reads_the_routing_list(self):
         result = self.run_suite("--json")

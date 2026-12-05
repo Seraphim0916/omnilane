@@ -7,7 +7,8 @@ runner sends one item to one lane through the normal dispatch path
 answer and records pass/fail, latency and tokens. The default is a dry-run that
 resolves the route and prints what would be sent plus the estimated number of
 real requests per vendor; real runs need `--run`, an explicit per-vendor item
-cap and an output file.
+cap and an output file. Ctrl-C stops scheduling at once, cancels in-flight jobs and still writes
+the partial results file before exiting non-zero.
 """
 from __future__ import annotations
 
@@ -21,6 +22,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -38,8 +40,13 @@ MAX_ITEMS_CEILING = 50
 MAX_REPEATS = 5
 MAX_REQUESTS_CEILING = 100
 TIERS = ("smoke", "hard")
+INTERRUPTED_EXIT = 130
 MAX_TOKENS_CEILING = 4000
 CHECKER_TIMEOUT = 90
+UNAVAILABLE_EXIT = 3  # checker exit status: cannot run safely on this host, no verdict
+# Checkers that run model-written code and therefore need the OS sandbox of benchmarks/checkers/_sandbox.py.
+SANDBOXED_CHECKERS = frozenset({"code_cases", "regex_cases"})
+STOP = threading.Event()  # set on Ctrl-C: nothing new is sent, in-flight jobs are cancelled
 
 
 class SuiteError(Exception):
@@ -129,12 +136,12 @@ def load_suite(path):
 
 
 def score_answer(item, answer):
-    """Return (passed, detail, checker_error)."""
+    """Return (passed, detail, problem); problem is "", "checker_error" or "unavailable" (never a failed answer)."""
     scoring = item["scoring"]
     checkers_dir = item["checkers_dir"]
     if scoring["kind"] == "regex":
         hit = re.search(scoring["pattern"], answer) is not None
-        return hit, "regex matched" if hit else "regex did not match", False
+        return hit, "regex matched" if hit else "regex did not match", ""
     checker = checkers_dir / (scoring["name"] + ".py")
     with tempfile.TemporaryDirectory(prefix="omnilane-workload-") as directory:
         response = Path(directory) / "response.txt"
@@ -152,15 +159,18 @@ def score_answer(item, answer):
                 check=False,
             )
         except subprocess.TimeoutExpired:
-            return False, "checker timed out", True
+            return False, "checker timed out", "checker_error"
+    if result.returncode == UNAVAILABLE_EXIT:
+        tail = result.stderr.decode("utf-8", "replace").strip().splitlines()[-1:] or ["unavailable"]
+        return False, tail[0][:240], "unavailable"
     try:
         verdict = json.loads(result.stdout.decode("utf-8", "replace").strip().splitlines()[-1])
         if result.returncode != 0 or not isinstance(verdict.get("pass"), bool):
             raise ValueError("bad verdict")
     except (ValueError, IndexError):
         tail = result.stderr.decode("utf-8", "replace").strip().splitlines()[-1:] or ["no verdict"]
-        return False, "checker error: " + tail[0][:160], True
-    return verdict["pass"], str(verdict.get("detail", ""))[:240], False
+        return False, "checker error: " + tail[0][:160], "checker_error"
+    return verdict["pass"], str(verdict.get("detail", ""))[:240], ""
 
 
 def omnilane_home():
@@ -242,8 +252,40 @@ def base_record(item, vendor, label, repeat=1):
     }
 
 
+def cancel_job(jobs_sh, job_id, env):
+    """Best effort: stop a background job we no longer want (interrupt, wait timeout)."""
+    try:
+        subprocess.run(
+            [jobs_sh, "cancel", job_id], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL, env=env, timeout=30, check=False,
+        )
+    except (OSError, subprocess.SubprocessError):
+        pass
+
+
+def wait_for_job(jobs_sh, job_id, timeout, env):
+    """Run `jobs.sh wait`, polling so Ctrl-C can stop it. Returns (returncode, stdout, problem)."""
+    proc = subprocess.Popen(
+        [jobs_sh, "wait", job_id, "--timeout", str(timeout + 30)], text=True, stdin=subprocess.DEVNULL,
+        stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env,
+    )
+    deadline = time.monotonic() + timeout + 60
+    while True:
+        try:
+            stdout, _stderr = proc.communicate(timeout=0.5)
+            return proc.returncode, stdout, ""
+        except subprocess.TimeoutExpired:
+            problem = "interrupted" if STOP.is_set() else ("timeout" if time.monotonic() >= deadline else "")
+            if problem:
+                proc.kill()
+                proc.communicate()
+                return None, "", problem
+
+
 def run_item(repo, item, vendor, model, effort, timeout, env, label, repeat=1):
     record = dict(base_record(item, vendor, label, repeat), status="error", passed=False, detail="", job_id=None)
+    if STOP.is_set():
+        return dict(record, status="cancelled", detail="interrupted before it was sent")
     jobs_sh = str(repo / "scripts" / "jobs.sh")
     started = time.monotonic()
     with tempfile.TemporaryDirectory(prefix="omnilane-workload-run-") as workdir:
@@ -262,35 +304,35 @@ def run_item(repo, item, vendor, model, effort, timeout, env, label, repeat=1):
             return dict(record, status="unavailable", detail=last_line(submitted.stderr) or "dispatch refused")
         record["job_id"] = job_id
         record["submit_s"] = round(time.monotonic() - started, 3)
-        try:
-            waited = subprocess.run(
-                [jobs_sh, "wait", job_id, "--timeout", str(timeout + 30)],
-                text=True, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                env=env, timeout=timeout + 60, check=False,
-            )
-        except subprocess.TimeoutExpired:
-            return dict(record, status="timeout", detail="wait did not return", latency_s=round(time.monotonic() - started, 3))
+        wait_rc, wait_out, problem = wait_for_job(jobs_sh, job_id, timeout, env)
+        if problem:
+            cancel_job(jobs_sh, job_id, env)
+            latency = round(time.monotonic() - started, 3)
+            if problem == "interrupted":
+                return dict(record, status="cancelled", detail="interrupted; job cancelled", latency_s=latency)
+            return dict(record, status="timeout", detail="wait did not return; job cancelled", latency_s=latency)
     latency = round(time.monotonic() - started, 3)
     record["latency_s"] = latency
     record["wait_s"] = round(latency - record["submit_s"], 3)
-    if waited.returncode == 124:
-        return dict(record, status="timeout", detail="job exceeded the wait limit")
+    if wait_rc == 124:
+        cancel_job(jobs_sh, job_id, env)
+        return dict(record, status="timeout", detail="job exceeded the wait limit; job cancelled")
     job_dir = omnilane_home() / "jobs" / job_id
     meta = read_json(job_dir / "meta.json")
     record["model"] = meta.get("model", "-")
     record["effort"] = meta.get("effort", "-")
     record.update(usage_from_job(job_dir))
-    exit_match = re.search(r"exit=(\d+)", waited.stdout)
-    if waited.returncode != 0 or not exit_match or exit_match.group(1) != "0":
-        return dict(record, status="error", detail=f"job did not finish cleanly (wait rc={waited.returncode})")
+    exit_match = re.search(r"exit=(\d+)", wait_out)
+    if wait_rc != 0 or not exit_match or exit_match.group(1) != "0":
+        return dict(record, status="error", detail=f"job did not finish cleanly (wait rc={wait_rc})")
     try:
         answer = (job_dir / "out.txt").read_text(encoding="utf-8", errors="replace")
     except OSError:
         return dict(record, status="error", detail="job produced no out.txt")
-    passed, detail, checker_error = score_answer(item, answer)
+    passed, detail, problem = score_answer(item, answer)
     record.update(
-        status="checker_error" if checker_error else ("passed" if passed else "failed"),
-        passed=bool(passed and not checker_error),
+        status=problem or ("passed" if passed else "failed"),
+        passed=bool(passed and not problem),
         detail=detail,
         response_chars=len(answer),
     )
@@ -423,6 +465,66 @@ def parse_args(argv=None):
     return args
 
 
+def run_vendor(repo, selected, vendor, args, env):
+    """Send every (item, repeat) for one vendor. Returns (records, interrupted).
+
+    Ctrl-C sets STOP, drops everything not yet started, lets running items cancel their jobs, and returns
+    one record for every planned run so the partial results file is complete.
+    """
+    work = [(item, repeat) for item in selected for repeat in range(1, args.repeats + 1)]
+    records = []
+    interrupted = False
+    pool = ThreadPoolExecutor(max_workers=args.jobs)
+    futures = [
+        pool.submit(run_item, repo, item, vendor, args.model, args.effort, args.timeout, env, args.label, repeat)
+        for item, repeat in work
+    ]
+    try:
+        for future in futures:
+            records.append(future.result())
+    except KeyboardInterrupt:
+        interrupted = True
+        STOP.set()
+    finally:
+        for future in futures:
+            future.cancel()
+        while True:
+            try:
+                pool.shutdown(wait=True, cancel_futures=True)
+                break
+            except KeyboardInterrupt:
+                interrupted = True
+                STOP.set()
+    if interrupted:
+        records = []
+        for (item, repeat), future in zip(work, futures):
+            if future.cancelled():
+                records.append(dict(base_record(item, vendor, args.label, repeat), status="cancelled",
+                                    passed=False, detail="interrupted before it was sent", job_id=None))
+            else:
+                records.append(future.result())
+    return records, interrupted
+
+
+def sandbox_status(items):
+    """None when no selected item runs model code; "" when the OS sandbox works; else why it does not."""
+    needing = [i for i in items if i["scoring"]["kind"] == "checker" and i["scoring"]["name"] in SANDBOXED_CHECKERS]
+    if not needing:
+        return None, []
+    checkers_dir = needing[0]["checkers_dir"]
+    try:
+        result = subprocess.run(
+            [sys.executable, str(checkers_dir / "_sandbox.py"), "--probe"], stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=60, check=False,
+        )
+    except (OSError, subprocess.SubprocessError) as exc:
+        return f"sandbox probe could not run: {exc.__class__.__name__}", [i["id"] for i in needing]
+    if result.returncode == 0:
+        return "", [i["id"] for i in needing]
+    tail = (result.stdout + result.stderr).decode("utf-8", "replace").strip().splitlines()[-1:] or ["unavailable"]
+    return tail[0][:240], [i["id"] for i in needing]
+
+
 def execute(args):
     repo = Path(os.environ.get("OMNILANE_WORKLOAD_REPO", str(ROOT))).resolve()
     dispatch = repo / "scripts" / "dispatch.sh"
@@ -467,18 +569,25 @@ def execute(args):
         "provider_invoked": False,
         "vendors": [],
     }
+    sandbox_reason, sandboxed_ids = sandbox_status(selected)
+    if sandbox_reason is not None:
+        report["sandbox"] = sandbox_reason or "available"
+        report["sandboxed_items"] = sandboxed_ids
+        if sandbox_reason and args.run:
+            raise SuiteError(
+                "these items run model-written code and need the OS sandbox, which is unavailable here "
+                f"({sandbox_reason}): {', '.join(sandboxed_ids)}. No request was sent. "
+                "Run on macOS, or leave them out with --item."
+            )
     had_problem = False
     for vendor in vendors:
         results = []
         if args.run:
             report["provider_invoked"] = True
-            with ThreadPoolExecutor(max_workers=args.jobs) as pool:
-                futures = [
-                    pool.submit(run_item, repo, item, vendor, args.model, args.effort, args.timeout, env, args.label, repeat)
-                    for item in selected
-                    for repeat in range(1, args.repeats + 1)
-                ]
-                results = [future.result() for future in futures]
+            results, interrupted = run_vendor(repo, selected, vendor, args, env)
+            if interrupted:
+                report["interrupted"] = True
+                had_problem = True
         else:
             for item in selected:
                 plan, error = plan_item(repo, item, vendor, args.model, args.effort, args.timeout, env)
@@ -504,9 +613,11 @@ def execute(args):
                 "results": results,
             }
         )
+        if report.get("interrupted"):
+            break
     if args.out is not None:
         write_results(args.out, report)
-    return report, (1 if had_problem else 0)
+    return report, (INTERRUPTED_EXIT if report.get("interrupted") else (1 if had_problem else 0))
 
 
 def print_human(report):
@@ -531,6 +642,7 @@ def print_human(report):
 
 def main(argv=None):
     args = parse_args(argv)
+    STOP.clear()
     try:
         report, code = execute(args)
     except SuiteError as exc:
@@ -543,6 +655,8 @@ def main(argv=None):
         print(json.dumps(report, ensure_ascii=False, separators=(",", ":")))
     else:
         print_human(report)
+    if report.get("interrupted"):
+        print(f"omnilane workload-suite: interrupted; partial results written to {args.out}", file=sys.stderr)
     return code
 
 
