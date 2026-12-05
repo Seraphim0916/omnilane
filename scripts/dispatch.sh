@@ -747,6 +747,20 @@ validate_routing() {
   local effective_seen=" " file_seen f line content lane chain seg vendor
   local line_no i total selected lane_invalid invalid=0 unreachable=0
   local SEGS=() F=()
+  # Model names the AA registry knows, as " vendor/model " words. Dispatch
+  # refuses any other name for these vendors (unknown-model-name), so validate
+  # and `configure set` reject it up front instead of reporting PASS.
+  local aa_known=" " aa_vendors=" " aa_entry aa_names
+  if aa_names="$(python3 "$OMNILANE_REPO/scripts/lib/aa_model_names.py" --registry "$AA_POLICY_FILE")"; then
+    while IFS= read -r aa_entry; do
+      [[ -n "$aa_entry" ]] || continue
+      aa_known="$aa_known$aa_entry "
+      [[ "$aa_vendors" == *" ${aa_entry%%/*} "* ]] || aa_vendors="$aa_vendors${aa_entry%%/*} "
+    done <<< "$aa_names"
+  else
+    printf 'FAIL aa-registry unreadable\n'
+    invalid=$((invalid + 1))
+  fi
   for f in "$local_file" "$OMNILANE_REPO/routing.yaml"; do
     [[ -f "$f" ]] || continue
     file_seen=" "
@@ -819,6 +833,11 @@ validate_routing() {
         fi
         if printf '%s%s%s' "${F[0]}" "${F[1]:-}" "${F[2]:-}" | LC_ALL=C grep -q '[[:cntrl:]]'; then
           printf 'FAIL %s candidate=%d control-character\n' "$lane" "$i"
+          lane_invalid=1
+          break
+        fi
+        if [[ "$vendor" != "off" && "$aa_vendors" == *" $vendor "* && "$aa_known" != *" $vendor/${F[1]} "* ]]; then
+          printf 'FAIL %s candidate=%d unknown-model=%s/%s\n' "$lane" "$i" "$vendor" "${F[1]}"
           lane_invalid=1
           break
         fi
