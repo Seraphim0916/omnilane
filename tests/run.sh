@@ -164,23 +164,24 @@ test_configure_quotes_model_with_spaces() {
   local name="configure quotes model with spaces" home input
   home="$TEST_ROOT/configure-spaces"; mkdir -p "$home"
   input="$home/input"
-  # kimi is not in the AA registry, so its custom IDs are written as typed.
-  printf '3\n5\nc\nFuture Model (Safe)\n\n' > "$input"
+  # codex is in the AA registry and this ID is not: the menu asks once to
+  # confirm (default No). "y" writes it, quoted.
+  printf '3\n1\nc\nFuture Model (Safe)\n1\ny\n\n' > "$input"
   HOME="$home" OMNILANE_HOME="$home/.omnilane" \
     bash "$ROOT/scripts/configure.sh" < "$input" > "$home/out" 2>&1 || true
-  if ! grep -q '^triage: kimi "Future Model (Safe)" -$' "$home/.omnilane/routing.local.yaml" 2>/dev/null; then
+  if ! grep -q '^triage: codex "Future Model (Safe)" xhigh$' "$home/.omnilane/routing.local.yaml" 2>/dev/null; then
     fail "$name" "custom model was not safely quoted"
     return
   fi
-  # codex is in the registry: an unknown custom ID is refused and re-asked, never written.
-  home="$TEST_ROOT/configure-spaces-codex"; mkdir -p "$home"
-  printf '3\n1\nc\nFuture Model (Safe)\n1\n\n' > "$home/input"
+  # The default answer (blank) does not write it.
+  home="$TEST_ROOT/configure-spaces-no"; mkdir -p "$home"
+  printf '3\n1\nc\nFuture Model (Safe)\n1\n\n\n' > "$home/input"
   HOME="$home" OMNILANE_HOME="$home/.omnilane" \
     bash "$ROOT/scripts/configure.sh" < "$home/input" > "$home/out" 2>&1 || true
   if grep -q 'Future Model' "$home/.omnilane/routing.local.yaml" 2>/dev/null; then
-    fail "$name" "unknown codex model was written"
-  elif ! grep -q 'is not a model selector in the AA registry' "$home/out"; then
-    fail "$name" "unknown codex model was not refused"
+    fail "$name" "unregistered codex model was written without confirmation"
+  elif [[ "$(grep -c 'is not in the AA registry' "$home/out")" -ne 1 ]]; then
+    fail "$name" "unregistered codex model was not flagged exactly once"
   else
     pass "$name"
   fi
