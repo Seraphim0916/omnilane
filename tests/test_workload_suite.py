@@ -43,12 +43,13 @@ class SuiteFileTests(unittest.TestCase):
     def setUpClass(cls):
         cls.items = suite_module.load_suite(SUITE)
 
-    def test_suite_has_ten_smoke_and_ten_hard_items_with_unique_ids(self):
+    def test_suite_has_nineteen_smoke_and_ten_hard_items_with_unique_ids(self):
         ids = [item["id"] for item in self.items]
         self.assertEqual(len(ids), len(set(ids)))
         tiers = [item["tier"] for item in self.items]
-        self.assertEqual((10, 10), (tiers.count("smoke"), tiers.count("hard")))
-        self.assertTrue(all(i.startswith("h-") for i in ids if self.by_id(i)["tier"] == "hard"))
+        # round 1 made ten hard items; nine that the cheap control passed 3/3 were reclassified smoke
+        # and nine harder ones (h2-*) replaced them, once (see benchmarks/README.md).
+        self.assertEqual((19, 10), (tiers.count("smoke"), tiers.count("hard")))
 
     def by_id(self, item_id):
         return next(item for item in self.items if item["id"] == item_id)
@@ -65,7 +66,7 @@ class SuiteFileTests(unittest.TestCase):
                 self.fail("unresolved fixture in " + item["id"])
 
     def test_long_context_items_are_actually_long(self):
-        for item_id in ("h-long-window", "h-long-pager"):
+        for item_id in ("h2-count-log", "h2-hop-contact"):
             self.assertGreater(len(self.by_id(item_id)["prompt"].encode("utf-8")), 12000)
 
     def test_every_lane_exists_in_the_routing_table(self):
@@ -477,6 +478,11 @@ class ReleaseWiringTests(unittest.TestCase):
                          "benchmarks/checkers/token_set.py", "benchmarks/checkers/json_equal.py",
                          "benchmarks/checkers/zh_tw_notice.py", "benchmarks/checkers/numbered_steps.py",
                          "benchmarks/checkers/ordered_mentions.py", "benchmarks/checkers/exact_text.py",
+                         "benchmarks/checkers/regex_cases.py", "benchmarks/fixtures/event-log.txt",
+                         "benchmarks/fixtures/handbook-contacts.txt", "benchmarks/fixtures/inventory.txt",
+                         "benchmarks/checkers/expected/h2-trace-closures.txt",
+                         "benchmarks/checkers/expected/h2-trace-state.txt",
+                         "benchmarks/checkers/expected/h2-apply-edits.txt",
                          "benchmarks/checkers/tw_usage.py", "benchmarks/checkers/order_constraints.py",
                          "benchmarks/fixtures/runbook-windows.txt", "benchmarks/fixtures/runbook-pager.txt",
                          "benchmarks/fixtures/bulk-rename-source.txt", "benchmarks/checkers/expected/bulk-rename.txt",
