@@ -43,11 +43,30 @@ class SuiteFileTests(unittest.TestCase):
     def setUpClass(cls):
         cls.items = suite_module.load_suite(SUITE)
 
-    def test_suite_has_about_ten_items_with_unique_ids(self):
+    def test_suite_has_ten_smoke_and_ten_hard_items_with_unique_ids(self):
         ids = [item["id"] for item in self.items]
         self.assertEqual(len(ids), len(set(ids)))
-        self.assertGreaterEqual(len(ids), 9)
-        self.assertLessEqual(len(ids), 12)
+        tiers = [item["tier"] for item in self.items]
+        self.assertEqual((10, 10), (tiers.count("smoke"), tiers.count("hard")))
+        self.assertTrue(all(i.startswith("h-") for i in ids if self.by_id(i)["tier"] == "hard"))
+
+    def by_id(self, item_id):
+        return next(item for item in self.items if item["id"] == item_id)
+
+    def test_hard_tier_covers_the_requested_lanes(self):
+        lanes = [item["lane"] for item in self.items if item["tier"] == "hard"]
+        self.assertGreaterEqual(lanes.count("hardest-coding"), 3)
+        self.assertGreaterEqual(lanes.count("hard-judgment"), 2)
+        self.assertGreaterEqual(lanes.count("long-context"), 2)
+        for lane in ("bulk-mechanical", "taste-final", "consult"):
+            self.assertGreaterEqual(lanes.count(lane), 1)
+        for item in self.items:
+            if item["tier"] == "hard" and "{{fixture" in item["prompt"]:
+                self.fail("unresolved fixture in " + item["id"])
+
+    def test_long_context_items_are_actually_long(self):
+        for item_id in ("h-long-window", "h-long-pager"):
+            self.assertGreater(len(self.by_id(item_id)["prompt"].encode("utf-8")), 12000)
 
     def test_every_lane_exists_in_the_routing_table(self):
         lanes = routing_lanes()
@@ -62,7 +81,7 @@ class SuiteFileTests(unittest.TestCase):
                 self.assertNotIn("{{fixture", prompt)
                 for marker in ("/Users/", "/home/", "/private/", "~/", "C:\\"):
                     self.assertNotIn(marker, prompt)
-                self.assertLessEqual(len(prompt.encode("utf-8")), 12000)
+                self.assertLessEqual(len(prompt.encode("utf-8")), 24000)
 
     def test_every_item_has_a_good_and_a_bad_answer_that_the_scorer_tells_apart(self):
         for item in self.items:
@@ -79,7 +98,8 @@ class SuiteFileTests(unittest.TestCase):
     def test_categories_cover_the_requested_kinds_of_work(self):
         categories = {item["category"] for item in self.items}
         for wanted in ("bug-fix", "refactor", "test-writing", "shell-ops-diagnosis", "config-review",
-                       "long-document-summary", "zh-tw-writing", "data-extraction", "code-review", "planning"):
+                       "long-document-summary", "zh-tw-writing", "data-extraction", "code-review", "planning",
+                       "bulk-edit", "long-document-question"):
             self.assertIn(wanted, categories)
 
     def test_decode_prompt_handles_escapes_and_fixtures(self):
@@ -96,13 +116,14 @@ class SuiteFileTests(unittest.TestCase):
         self.addCleanup(shutil.rmtree, str(directory), True)
         path = directory / "suite.tsv"
         bad_rows = (
-            "only\tfive\tfields\there\tx",
-            "Bad_Id\tcat\tlane\t10\tregex:x\tprompt",
-            "ok\tcat\tlane\t0\tregex:x\tprompt",
-            "ok\tcat\tlane\t10\tregex:(\tprompt",
-            "ok\tcat\tlane\t10\tchecker:nope\tprompt",
-            "ok\tcat\tlane\t10\tmagic:x\tprompt",
-            "ok\tcat\tlane\t10\tregex:x\t   ",
+            "only\tsix\tfields\there\tx\ty",
+            "Bad_Id\tsmoke\tcat\tlane\t10\tregex:x\tprompt",
+            "ok\tmedium\tcat\tlane\t10\tregex:x\tprompt",
+            "ok\tsmoke\tcat\tlane\t0\tregex:x\tprompt",
+            "ok\tsmoke\tcat\tlane\t10\tregex:(\tprompt",
+            "ok\tsmoke\tcat\tlane\t10\tchecker:nope\tprompt",
+            "ok\tsmoke\tcat\tlane\t10\tmagic:x\tprompt",
+            "ok\tsmoke\tcat\tlane\t10\tregex:x\t   ",
         )
         for row in bad_rows:
             with self.subTest(row=row):
@@ -265,9 +286,9 @@ class RunnerTests(unittest.TestCase):
         (self.suite_dir / "fixtures").mkdir()
         self.suite = self.suite_dir / "suite.tsv"
         self.suite.write_text(
-            "alpha\tgreeting\tquality\t50\tregex:^ALPHA\\s*$\tReply exactly ALPHA.\n"
-            "beta\tgreeting\tspeed\t50\tregex:^BETA\\s*$\tReply exactly BETA.\n"
-            "gamma\tgreeting\tquality\t50\tchecker:broken\tReply anything.\n",
+            "alpha\tsmoke\tgreeting\tquality\t50\tregex:^ALPHA\\s*$\tReply exactly ALPHA.\n"
+            "beta\tsmoke\tgreeting\tspeed\t50\tregex:^BETA\\s*$\tReply exactly BETA.\n"
+            "gamma\thard\tgreeting\tquality\t50\tchecker:broken\tReply anything.\n",
             encoding="utf-8",
         )
 
@@ -409,6 +430,33 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual("checker_error", record["status"])
         self.assertFalse(record["passed"])
 
+    def test_tier_filter_and_repeats_scale_the_estimate_and_pass_counts(self):
+        result = self.run_suite("--json", "--vendor", "claude", "--tier", "smoke", "--repeats", "3")
+        self.assertEqual(0, result.returncode, result.stderr)
+        report = json.loads(result.stdout)
+        self.assertEqual(6, report["estimated_real_requests_per_vendor"])
+        self.assertEqual(["alpha", "beta"], [r["id"] for r in report["vendors"][0]["results"]])
+        out = self.root / "repeats.json"
+        result = self.run_suite("--run", "--vendor", "claude", "--tier", "smoke", "--repeats", "3", "--jobs", "2",
+                                "--max-items-per-vendor", "2", "--out", str(out))
+        self.assertEqual(0, result.returncode, result.stderr)
+        vendor = json.loads(out.read_text(encoding="utf-8"))["vendors"][0]
+        self.assertEqual(6, len(vendor["results"]))
+        self.assertEqual({"alpha": {"pass_count": "3/3", "not_scored": 0}, "beta": {"pass_count": "0/3", "not_scored": 0}},
+                         vendor["summary"]["per_item"])
+        self.assertEqual([1, 1, 2, 2, 3, 3], sorted(r["repeat"] for r in vendor["results"]))
+        self.assertEqual(6, len([call for call in self.calls() if "--background" in call]))
+
+    def test_repeat_and_request_limits(self):
+        self.assertEqual(2, self.run_suite("--repeats", "6").returncode)
+        self.assertEqual(2, self.run_suite("--repeats", "0").returncode)
+        self.assertEqual(2, self.run_suite("--tier", "medium").returncode)
+        rows = "".join(f"i{n}\tsmoke\tcat\tquality\t50\tregex:x\tReply x.\n" for n in range(30, 52))
+        self.suite.write_text(rows, encoding="utf-8")
+        refused = self.run_suite("--vendor", "claude", "--repeats", "5", "--max-items-per-vendor", "50")
+        self.assertEqual(2, refused.returncode)
+        self.assertIn("exceeds the ceiling", refused.stderr)
+
     def test_unknown_item_is_a_usage_error(self):
         result = self.run_suite("--item", "nope", "--vendor", "claude")
         self.assertEqual(2, result.returncode)
@@ -428,7 +476,10 @@ class ReleaseWiringTests(unittest.TestCase):
                          "benchmarks/checkers/_sandbox.py", "benchmarks/checkers/code_cases.py",
                          "benchmarks/checkers/token_set.py", "benchmarks/checkers/json_equal.py",
                          "benchmarks/checkers/zh_tw_notice.py", "benchmarks/checkers/numbered_steps.py",
-                         "benchmarks/checkers/ordered_mentions.py",
+                         "benchmarks/checkers/ordered_mentions.py", "benchmarks/checkers/exact_text.py",
+                         "benchmarks/checkers/tw_usage.py", "benchmarks/checkers/order_constraints.py",
+                         "benchmarks/fixtures/runbook-windows.txt", "benchmarks/fixtures/runbook-pager.txt",
+                         "benchmarks/fixtures/bulk-rename-source.txt", "benchmarks/checkers/expected/bulk-rename.txt",
                          "benchmarks/checkers/expected/extract-orders.json"):
             with self.subTest(path=relative):
                 self.assertIn(relative, listed)

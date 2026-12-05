@@ -5,7 +5,7 @@ Two separate tools live here.
 | Tool | File | What it measures |
 |---|---|---|
 | `omnilane benchmark` | `workloads.tsv` | Three trivial, fixed prompts; checks that a vendor answers at all and what a call costs. |
-| `omnilane workload-suite` | `real-workloads.tsv` | Ten small real-work items (bug fix, refactor, tests, ops diagnosis, config review, long-document question, Traditional Chinese writing, data extraction, code review, planning) with deterministic checks. Used to test whether the routing table's lane choices hold up on actual work. |
+| `omnilane workload-suite` | `real-workloads.tsv` | Twenty real-work items in two tiers, each with a deterministic check. **smoke** (10): easy items that show a vendor answers real work at all. **hard** (10): items meant to separate model tiers (multi-function bug with hidden edge cases, behaviour-preserving O(1) refactor, boundary off-by-one, one subtle defect among distractors, a two-setting interaction, answers that need two far-apart facts in a 17 KB document, a mechanical rename with traps, Taiwan wording, a dependency-ordering plan). Used to test whether the routing table's lane choices hold up on actual work. |
 
 ## Why the second one exists
 
@@ -28,10 +28,14 @@ omnilane workload-suite --run --vendor claude --max-items-per-vendor 10 \
   --out /tmp/lane-pass.json --label lane-pass
 
 # Control: the same items on one fixed cheap model, to see whether the lane's
-# choice was necessary.
+# choice was necessary. --tier picks smoke, hard or all; --repeats runs every item N times
+# (1..5) and the report gives pass counts such as 2/3 per item.
 omnilane workload-suite --run --vendor claude --model claude-haiku-5-5 --effort low \
-  --max-items-per-vendor 10 --out /tmp/control.json --label control
+  --tier hard --repeats 3 --max-items-per-vendor 10 --out /tmp/control.json --label control
 ```
+
+The estimated number of real requests is items x repeats per vendor (printed by the dry-run);
+a hard ceiling of 100 requests per vendor applies.
 
 * Each item goes through the normal `dispatch.sh` path (`--background --single-shot --mode advise`,
   an empty temporary work directory), so the downward-ceiling policy, overlay checks and
@@ -51,8 +55,8 @@ omnilane workload-suite --run --vendor claude --model claude-haiku-5-5 --effort 
 
 ## Suite format (`real-workloads.tsv`)
 
-Tab separated; `#` lines are comments. Columns: `id`, `category`, `lane`, `max_output_tokens`,
-`scoring`, `prompt`.
+Tab separated; `#` lines are comments. Columns: `id`, `tier`, `category`, `lane`,
+`max_output_tokens`, `scoring`, `prompt`.
 
 * `lane` is a `routing.yaml` lane the item is meant to exercise.
 * `max_output_tokens` is the answer budget. The Claude CLI has no hard output cap flag, so the
@@ -64,7 +68,8 @@ Tab separated; `#` lines are comments. Columns: `id`, `category`, `lane`, `max_o
 * `prompt` is self-contained. `\n`, `\t`, `\\` are escapes; `{{fixture:NAME}}` inlines
   `benchmarks/fixtures/NAME.txt`.
 
-Code-producing items are scored by running the model's code (`code_cases.py`) after an AST
+Checkers are fixed before any model run; if one proves wrong, record both verdicts instead of editing it
+to fit an answer. Code-producing items are scored by running the model's code (`code_cases.py`) after an AST
 screen (imports allowlist, no dunder access, no `open`/`exec`/`eval`) inside a child Python with
 `-I`, a scratch `HOME`, a CPU limit, no file-write quota and a timeout. It is a best-effort
 guard for small snippets from a read-only vendor run, not an OS sandbox.
@@ -76,8 +81,8 @@ Every item has a known-good and a known-bad answer under `tests/fixtures/workloa
 
 * Ten items are a spot check, not a ranking. One pass gives one sample per model per item;
   repeat the run before drawing a conclusion from a single failure.
-* The long-document item is about 4 KB. It tests retrieval and arithmetic over a short log, not
-  the 100k-token behaviour the `long-context` lane is ordered on.
+* The smoke long-document item is about 4 KB and the two hard ones about 17 KB. They test retrieval and
+  combining facts over a short document, not the 100k-token behaviour the `long-context` lane is ordered on.
 * `live-search` (needs the web), `ui-draft` (needs visual judgement) and `coding-overflow`
   (quota relief only) have no item.
 * The Traditional Chinese item is a floor check (facts, length, script, vocabulary), not a taste score.

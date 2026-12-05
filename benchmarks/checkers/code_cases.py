@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Behavioural checks for model-written Python. ARG selects the case.
 
-Cases: bugfix_window, refactor_pricing, tests_slugify.
+Cases: bugfix_window, refactor_pricing, tests_slugify (smoke tier); ranges_bug, lru_refactor,
+rate_limiter (hard tier).
 """
 from __future__ import annotations
 
@@ -96,6 +97,130 @@ SLUGIFY_VARIANTS = {
     ),
 }
 
+RANGES_HARNESS = """
+import os, random, sys
+sys.path.insert(0, os.getcwd())
+from solution import parse_ranges, merge, total_covered
+assert parse_ranges("1-3, 5, 7-9") == [(1, 3), (5, 5), (7, 9)], "basic parse"
+assert parse_ranges(" 9 - 7 ") == [(7, 9)], "reversed range is normalised"
+assert parse_ranges("") == [] and parse_ranges("  ,  ") == [], "blank text"
+assert merge([(1, 3), (4, 6)]) == [(1, 6)], "touching ranges merge"
+assert merge([(5, 5), (1, 2), (3, 3)]) == [(1, 3), (5, 5)], "sorted, touching merged, gap kept"
+assert merge([(1, 10), (2, 3)]) == [(1, 10)], "contained range"
+assert merge([]) == []
+assert total_covered("1-3, 4-6") == 6
+assert total_covered("5,5,5") == 1
+assert total_covered("") == 0
+assert total_covered("10-8, 9-12") == 5
+rng = random.Random(11)
+for _ in range(300):
+    tokens, covered = [], set()
+    for _ in range(rng.randint(0, 6)):
+        a, b = rng.randint(0, 30), rng.randint(0, 30)
+        tokens.append(rng.choice(["%d-%d" % (a, b), "%d" % a, " %d - %d " % (a, b)]))
+        if "-" in tokens[-1]:
+            lo, hi = sorted((a, b)); covered.update(range(lo, hi + 1))
+        else:
+            covered.add(a)
+    text = ",".join(tokens)
+    assert total_covered(text) == len(covered), "total_covered(%r)" % text
+    expected, run = [], None
+    for v in sorted(covered):
+        if run and v == run[1] + 1:
+            run[1] = v
+        else:
+            run = [v, v]; expected.append(run)
+    assert merge(parse_ranges(text)) == [tuple(r) for r in expected], "merge(%r)" % text
+"""
+
+LRU_REFERENCE = """
+class RefLRU:
+    def __init__(self, capacity):
+        self.capacity = capacity
+        self.items = []
+    def get(self, key, default=None):
+        for i, (k, v) in enumerate(self.items):
+            if k == key:
+                self.items.append(self.items.pop(i))
+                return v
+        return default
+    def put(self, key, value):
+        if self.capacity <= 0:
+            return
+        for i, (k, v) in enumerate(self.items):
+            if k == key:
+                self.items.pop(i)
+                break
+        else:
+            if len(self.items) >= self.capacity:
+                self.items.pop(0)
+        self.items.append((key, value))
+    def keys(self):
+        return [k for k, _ in self.items]
+    def __len__(self):
+        return len(self.items)
+"""
+
+LRU_HARNESS = LRU_REFERENCE + """
+import os, random, sys, time
+sys.path.insert(0, os.getcwd())
+from solution import LRUCache
+rng = random.Random(5)
+for capacity in (-1, 0, 1, 2, 3, 7):
+    for _ in range(60):
+        a, b = LRUCache(capacity), RefLRU(capacity)
+        for _ in range(80):
+            key = rng.choice([0, 1, 2, 3, 4, 5, 6, 7, 8, "a", "b", None, False, True])
+            if rng.random() < 0.5:
+                value = rng.randint(0, 99)
+                a.put(key, value); b.put(key, value)
+            else:
+                default = rng.choice([None, "dflt"])
+                assert a.get(key, default) == b.get(key, default), "get mismatch"
+            assert a.keys() == b.keys(), "keys order mismatch cap=%r" % capacity
+            assert len(a) == len(b), "len mismatch"
+cache = LRUCache(20000)
+start = time.process_time()
+for i in range(120000):
+    cache.put(i % 30000, i)
+    cache.get((i * 7) % 30000)
+assert time.process_time() - start < 4.0, "operations are not O(1): too slow"
+"""
+
+LIMITER_HARNESS = """
+import os, random, sys
+sys.path.insert(0, os.getcwd())
+from solution import SlidingLimiter
+for bad in ((0, 5), (-1, 5), (3, 0), (3, -2)):
+    try:
+        SlidingLimiter(*bad)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("SlidingLimiter%r must raise ValueError" % (bad,))
+s = SlidingLimiter(2, 10)
+assert [s.allow(t) for t in (0, 1, 2)] == [True, True, False], "limit reached"
+assert s.count(2) == 2, "denied calls are not recorded"
+assert s.allow(10) is True, "the event at t=0 expires exactly at t=10; the denied call at t=2 was not recorded"
+assert s.allow(10.5) is False, "t=1 and t=10 are both live at t=10.5"
+assert s.count(10.5) == 2
+s = SlidingLimiter(1, 5)
+assert s.allow(0) is True and s.allow(4) is False and s.allow(5) is True, "boundary: t - window expires"
+assert s.count(5) == 1
+rng = random.Random(3)
+for _ in range(400):
+    limit, window = rng.randint(1, 4), rng.randint(1, 6)
+    s, allowed, t = SlidingLimiter(limit, window), [], 0
+    for _ in range(40):
+        t += rng.choice([0, 0, 1, 1, 2, window, window + 1])
+        live = [x for x in allowed if x > t - window]
+        want = len(live) < limit
+        assert s.allow(t) == want, "allow(%r) limit=%r window=%r" % (t, limit, window)
+        if want:
+            allowed.append(t)
+        assert s.count(t) == len([x for x in allowed if x > t - window]), "count(%r)" % t
+"""
+
 UNITTEST_LAUNCHER = (
     "import os, sys, unittest\n"
     "sys.path.insert(0, os.getcwd())\n"
@@ -186,7 +311,32 @@ def tests_slugify(text):
     return True, f"{methods} tests pass on the correct code and kill all 4 mutants"
 
 
-CASES = {"bugfix_window": bugfix_window, "refactor_pricing": refactor_pricing, "tests_slugify": tests_slugify}
+
+def _run_harness(code, harness):
+    rc, _out, err, timed_out = run_python({"solution.py": code, "harness.py": harness}, ["harness.py"], timeout=20)
+    if timed_out:
+        return False, "timed out"
+    return rc == 0, "all checks pass" if rc == 0 else last_line(err)
+
+
+def ranges_bug(text):
+    code, _tree, problem = _load(text, ("re", "typing"))
+    return (False, problem) if problem else _run_harness(code, RANGES_HARNESS)
+
+
+def lru_refactor(text):
+    code, _tree, problem = _load(text, ("collections", "typing"))
+    return (False, problem) if problem else _run_harness(code, LRU_HARNESS)
+
+
+def rate_limiter(text):
+    code, _tree, problem = _load(text, ("collections", "typing", "math", "bisect"))
+    return (False, problem) if problem else _run_harness(code, LIMITER_HARNESS)
+
+CASES = {
+    "bugfix_window": bugfix_window, "refactor_pricing": refactor_pricing, "tests_slugify": tests_slugify,
+    "ranges_bug": ranges_bug, "lru_refactor": lru_refactor, "rate_limiter": rate_limiter,
+}
 
 
 def check(text, arg):

@@ -8,7 +8,7 @@ semantic version tags.
 
 ### Added
 
-- 新增 `omnilane workload-suite`：十題小型真實工作題（修錯、重構、寫測試、維運診斷、設定審查、長文問答、繁體中文寫作、資料擷取、程式審查、規劃），每題有確定性檢查，用來核對路由表的車道選擇在實際工作上是否成立。預設為乾跑（只解析路由、印出各供應商預計的真實請求數）；真跑必須明示 `--run`、`--max-items-per-vendor` 與 `--out`，平行度上限 2，走一般 `dispatch.sh` 路徑（降階上限與額度預檢照常生效）。既有 `omnilane benchmark` 與 `benchmarks/workloads.tsv` 不變。[說明](benchmarks/README.md)
+- 新增 `omnilane workload-suite`：二十題真實工作題分兩層——`smoke` 十題（修錯、重構、寫測試、維運診斷、設定審查、長文問答、繁體中文寫作、資料擷取、程式審查、規劃，確認供應商能做實際工作）與 `hard` 十題（隱藏邊界的多函式錯誤、保持行為的 O(1) 重構、邊界差一、混在干擾項中的細微缺陷、兩設定交互作用、跨 17 KB 文件的兩個遠距事實、有陷阱的批次改名、台灣用語改寫、有相依順序的規劃，用來分辨模型檔位），每題有確定性檢查，用來核對路由表的車道選擇在實際工作上是否成立。預設為乾跑（只解析路由、印出各供應商預計的真實請求數＝題數×重複次數）；真跑必須明示 `--run`、`--max-items-per-vendor` 與 `--out`，`--tier` 選層、`--repeats 1..5` 重複並回報每題通過次數（例如 2/3），平行度上限 2，每個供應商最多 100 次請求，走一般 `dispatch.sh` 路徑（降階上限與額度預檢照常生效）。既有 `omnilane benchmark` 與 `benchmarks/workloads.tsv` 不變。[說明](benchmarks/README.md)
 
 ## [0.65.0] - 2026-12-02
 

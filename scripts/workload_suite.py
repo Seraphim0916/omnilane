@@ -35,6 +35,9 @@ FIXTURE_RE = re.compile(r"\{\{fixture:([a-z0-9-]+)\}\}")
 JOB_ID_RE = re.compile(r"^[0-9]{8}-[0-9]{6}-[0-9]+-[0-9]+$")
 MAX_JOBS = 2
 MAX_ITEMS_CEILING = 50
+MAX_REPEATS = 5
+MAX_REQUESTS_CEILING = 100
+TIERS = ("smoke", "hard")
 MAX_TOKENS_CEILING = 4000
 CHECKER_TIMEOUT = 90
 
@@ -87,12 +90,14 @@ def load_suite(path):
         if not line.strip() or line.lstrip().startswith("#"):
             continue
         where = f"{path}:{number}"
-        fields = line.split("\t", 5)
-        if len(fields) != 6:
-            raise SuiteError(f"{where}: expected 6 tab-separated fields")
-        item_id, category, lane, cap_text, scoring, prompt = fields
+        fields = line.split("\t", 6)
+        if len(fields) != 7:
+            raise SuiteError(f"{where}: expected 7 tab-separated fields")
+        item_id, tier, category, lane, cap_text, scoring, prompt = fields
         if not ID_RE.fullmatch(item_id) or item_id in seen:
             raise SuiteError(f"{where}: invalid or duplicate id")
+        if tier not in TIERS:
+            raise SuiteError(f"{where}: tier must be one of {', '.join(TIERS)}")
         if not ID_RE.fullmatch(category):
             raise SuiteError(f"{where}: invalid category")
         if not NAME_RE.fullmatch(lane):
@@ -109,6 +114,7 @@ def load_suite(path):
         items.append(
             {
                 "id": item_id,
+                "tier": tier,
                 "category": category,
                 "lane": lane,
                 "max_output_tokens": cap,
@@ -223,9 +229,11 @@ def plan_item(repo, item, vendor, model, effort, timeout, env):
     return plan, ""
 
 
-def base_record(item, vendor, label):
+def base_record(item, vendor, label, repeat=1):
     return {
         "id": item["id"],
+        "tier": item["tier"],
+        "repeat": repeat,
         "category": item["category"],
         "lane": item["lane"],
         "vendor": vendor,
@@ -234,8 +242,8 @@ def base_record(item, vendor, label):
     }
 
 
-def run_item(repo, item, vendor, model, effort, timeout, env, label):
-    record = dict(base_record(item, vendor, label), status="error", passed=False, detail="", job_id=None)
+def run_item(repo, item, vendor, model, effort, timeout, env, label, repeat=1):
+    record = dict(base_record(item, vendor, label, repeat), status="error", passed=False, detail="", job_id=None)
     jobs_sh = str(repo / "scripts" / "jobs.sh")
     started = time.monotonic()
     with tempfile.TemporaryDirectory(prefix="omnilane-workload-run-") as workdir:
@@ -313,6 +321,22 @@ def summarize(records):
     }
 
 
+def per_item_counts(records):
+    """Pass counts per item, e.g. {"id": "2/3"}, over scored runs; runs that did not score are listed apart."""
+    counts = {}
+    for record in records:
+        entry = counts.setdefault(record["id"], {"passed": 0, "scored": 0, "not_scored": 0})
+        if record["status"] in ("passed", "failed"):
+            entry["scored"] += 1
+            entry["passed"] += 1 if record["status"] == "passed" else 0
+        else:
+            entry["not_scored"] += 1
+    return {
+        key: {"pass_count": f"{v['passed']}/{v['scored']}", "not_scored": v["not_scored"]}
+        for key, v in counts.items()
+    }
+
+
 def list_vendors(repo, env):
     result = subprocess.run(
         [str(repo / "scripts" / "dispatch.sh"), "--list"], text=True, stdin=subprocess.DEVNULL,
@@ -331,7 +355,7 @@ def list_vendors(repo, env):
 
 
 TSV_COLUMNS = (
-    "vendor", "id", "category", "lane", "model", "effort", "status", "passed", "latency_s", "submit_s", "wait_s", "api_ms",
+    "vendor", "id", "tier", "repeat", "category", "lane", "model", "effort", "status", "passed", "latency_s", "submit_s", "wait_s", "api_ms",
     "input_tokens", "output_tokens", "cache_read_tokens", "cost_usd", "max_output_tokens", "over_cap",
     "job_id", "label", "detail",
 )
@@ -370,7 +394,9 @@ def parse_args(argv=None):
     parser.add_argument("--model", metavar="MODEL", help="override the routed model (one --vendor only)")
     parser.add_argument("--effort", metavar="EFFORT", help="override the routed effort (one --vendor only)")
     parser.add_argument("--run", action="store_true", help="send real requests (default: dry-run, no provider call)")
-    parser.add_argument("--max-items-per-vendor", type=int, metavar="N", help=f"cap on real requests per vendor, 1..{MAX_ITEMS_CEILING}; required with --run")
+    parser.add_argument("--tier", choices=TIERS + ("all",), default="all", help="which tier of items to use (default all)")
+    parser.add_argument("--repeats", type=int, default=1, metavar="N", help=f"run every item N times, 1..{MAX_REPEATS} (default 1)")
+    parser.add_argument("--max-items-per-vendor", type=int, metavar="N", help=f"cap on items per vendor, 1..{MAX_ITEMS_CEILING}; required with --run")
     parser.add_argument("--jobs", type=int, default=1, metavar="N", help=f"parallel items, 1..{MAX_JOBS} (default 1)")
     parser.add_argument("--timeout", type=int, default=300, metavar="SECONDS", help="per-request timeout, 30..1800 (default 300)")
     parser.add_argument("--label", default="", metavar="TEXT", help="free-text tag stored with every result (for example 'lane-pass')")
@@ -383,6 +409,8 @@ def parse_args(argv=None):
         parser.error("--timeout must be between 30 and 1800 seconds")
     if args.max_items_per_vendor is not None and not 1 <= args.max_items_per_vendor <= MAX_ITEMS_CEILING:
         parser.error(f"--max-items-per-vendor must be between 1 and {MAX_ITEMS_CEILING}")
+    if not 1 <= args.repeats <= MAX_REPEATS:
+        parser.error(f"--repeats must be between 1 and {MAX_REPEATS}")
     if (args.model or args.effort) and len(args.vendor) != 1:
         parser.error("--model/--effort need exactly one --vendor")
     if args.run:
@@ -409,6 +437,10 @@ def execute(args):
         if unknown:
             raise SuiteError("unknown item id: " + ", ".join(unknown))
         items = [item for item in items if item["id"] in wanted]
+    if args.tier != "all":
+        items = [item for item in items if item["tier"] == args.tier]
+        if not items:
+            raise SuiteError(f"no items in tier {args.tier}")
     env = os.environ.copy()
     vendors = unique(args.vendor) or list_vendors(repo, env)
     for vendor in vendors:
@@ -416,6 +448,9 @@ def execute(args):
             raise SuiteError(f"unsupported vendor: {vendor}")
     cap = args.max_items_per_vendor if args.max_items_per_vendor is not None else len(items)
     selected = items[:cap]
+    requests_per_vendor = len(selected) * args.repeats
+    if requests_per_vendor > MAX_REQUESTS_CEILING:
+        raise SuiteError(f"{requests_per_vendor} requests per vendor exceeds the ceiling of {MAX_REQUESTS_CEILING}")
     report = {
         "schema_version": 1,
         "command": "workload-suite",
@@ -424,8 +459,10 @@ def execute(args):
         "suite_file": str(suite_path),
         "suite_sha256": hashlib.sha256(suite_path.read_bytes()).hexdigest(),
         "items_in_suite": len(items),
+        "tier": args.tier,
+        "repeats": args.repeats,
         "items_per_vendor": len(selected),
-        "estimated_real_requests_per_vendor": len(selected),
+        "estimated_real_requests_per_vendor": requests_per_vendor,
         "estimate_note": "one request per item; provider-side retries or lane fallbacks would add more",
         "provider_invoked": False,
         "vendors": [],
@@ -437,8 +474,9 @@ def execute(args):
             report["provider_invoked"] = True
             with ThreadPoolExecutor(max_workers=args.jobs) as pool:
                 futures = [
-                    pool.submit(run_item, repo, item, vendor, args.model, args.effort, args.timeout, env, args.label)
+                    pool.submit(run_item, repo, item, vendor, args.model, args.effort, args.timeout, env, args.label, repeat)
                     for item in selected
+                    for repeat in range(1, args.repeats + 1)
                 ]
                 results = [future.result() for future in futures]
         else:
@@ -460,9 +498,9 @@ def execute(args):
             {
                 "vendor": vendor,
                 "requested_items": len(selected),
-                "estimated_real_requests": len(selected),
-                "answer_token_budget": sum(item["max_output_tokens"] for item in selected),
-                "summary": summarize(results) if args.run else None,
+                "estimated_real_requests": requests_per_vendor,
+                "answer_token_budget": sum(item["max_output_tokens"] for item in selected) * args.repeats,
+                "summary": dict(summarize(results), per_item=per_item_counts(results)) if args.run else None,
                 "results": results,
             }
         )
@@ -482,9 +520,11 @@ def print_human(report):
             extra = record.get("detail") or ""
             if record["status"] == "planned":
                 extra = f"prompt_bytes={record.get('prompt_bytes')} cap={record['max_output_tokens']}"
-            print(f"  {record['id']:<20} {record['lane']:<16} {record['status']:<12} {shown:<28} {extra}")
+            label = record["id"] + (f"#{record['repeat']}" if report["repeats"] > 1 and record["status"] != "planned" else "")
+            print(f"  {label:<22} {record['lane']:<16} {record['status']:<12} {shown:<28} {extra}")
         summary = vendor["summary"]
         if summary:
+            print("  pass counts: " + ", ".join(f"{k} {v['pass_count']}" for k, v in summary["per_item"].items()))
             print(f"  -> passed {summary['passed']}/{summary['items']} (not scored {summary['not_scored']}), "
                   f"latency {summary['latency_s_total']}s, output_tokens {summary['output_tokens']}")
 
