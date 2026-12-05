@@ -63,7 +63,7 @@
           ]
         },
         "pro_100": {
-          "aliases": [],
+          "aliases": ["prolite"],
           "monthly_usd": 100,
           "pool_class": "medium",
           "pool_basis": "Pro plans have no five-hour limit; Pro 100 has the smallest Pro allowance",
@@ -72,11 +72,12 @@
           "sources": [
             {"url": "https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers", "quote": "Pro 100 | $100 | Not included"},
             {"url": "https://learn.chatgpt.com/docs/pricing", "quote": "Pro plans currently have no five-hour limit."},
-            {"url": "https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers", "quote": "Pro 200 includes more usage than Pro 100."}
+            {"url": "https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers", "quote": "Pro 200 includes more usage than Pro 100."},
+            {"url": "https://github.com/openai/codex/blob/efab30992b28/codex-rs/tui/src/status/helpers.rs", "quote": "(PlanType::ProLite, \"Pro 100\")"}
           ]
         },
         "pro_200": {
-          "aliases": [],
+          "aliases": ["pro"],
           "monthly_usd": 200,
           "pool_class": "large",
           "pool_basis": "No five-hour limit; more usage than Pro 100",
@@ -84,11 +85,12 @@
           "capped_models": {},
           "sources": [
             {"url": "https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers", "quote": "Pro 200 | $200 | GPT-6.2 Sol in Codex only"},
-            {"url": "https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers", "quote": "Pro 200 includes more usage than Pro 100."}
+            {"url": "https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers", "quote": "Pro 200 includes more usage than Pro 100."},
+            {"url": "https://github.com/openai/codex/blob/efab30992b28/codex-rs/tui/src/status/helpers.rs", "quote": "(PlanType::Pro, \"Pro 200\")"}
           ]
         },
         "pro_500": {
-          "aliases": [],
+          "aliases": ["promax"],
           "monthly_usd": 500,
           "pool_class": "large",
           "pool_basis": "Highest included usage of the three Pro plans",
@@ -96,7 +98,8 @@
           "capped_models": {},
           "sources": [
             {"url": "https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers", "quote": "Pro 500, a new $500/month plan"},
-            {"url": "https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers", "quote": "Pro 500 offers the highest included usage of the three plans."}
+            {"url": "https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers", "quote": "Pro 500 offers the highest included usage of the three plans."},
+            {"url": "https://github.com/openai/codex/blob/efab30992b28/codex-rs/tui/src/status/helpers.rs", "quote": "(PlanType::ProMax, \"Pro 500\")"}
           ]
         }
       }

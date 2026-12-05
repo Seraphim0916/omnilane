@@ -10,6 +10,7 @@ completions/omnilane.fish
 config/aa-domain-strength.json
 config/aa-model-policy.json
 config/model-aliases.json
+config/subscription-tiers.json
 config/transport-compatibility.json
 docs/aa-model-coverage-2026-09-05.json
 docs/antigravity-plugin.md
@@ -29,6 +30,7 @@ docs/reports/aa-rebaseline-2026-12-01.md
 docs/reports/aa-v5.0.1-extract-2026-11-19.json
 docs/reports/aa-v5.0.2-extract-2026-12-01.json
 docs/reports/claude-mythos-5-2-scores.md
+docs/subscription-profile.md
 docs/task-transport.md
 docs/transport-overlay.md
 docs/UPGRADING.md
@@ -93,6 +95,8 @@ scripts/lib/resign_init.py
 scripts/lib/selector_recheck.py
 scripts/lib/selector_reprobe.py
 scripts/lib/self_exec.py
+scripts/lib/subscription_detect.py
+scripts/lib/subscription_plan.py
 scripts/lib/tool_carry.py
 scripts/lib/transport_compat.py
 scripts/lib/verification_status.py

@@ -77,14 +77,29 @@ def _tier_info(tiers: dict, vendor: str, tier_id: Optional[str]):
     return spec.get("pool_class"), spec.get("routed_models", [])
 
 
-def detect_claude(home: Path, tiers: dict) -> dict:
-    source = "~/.claude.json oauthAccount.organizationType/organizationRateLimitTier"
+def _claude_config(home: Path, env: Optional[Dict[str, str]]) -> Path:
+    """`$CLAUDE_CONFIG_DIR/.claude.json` when that variable is set and the file exists, else `~/.claude.json`."""
+    config_dir = (env or {}).get("CLAUDE_CONFIG_DIR")
+    if config_dir and (Path(config_dir) / ".claude.json").is_file():
+        return Path(config_dir) / ".claude.json"
+    return home / ".claude.json"
+
+
+def detect_claude(home: Path, tiers: dict, env: Optional[Dict[str, str]] = None) -> dict:
+    path = _claude_config(home, env)
+    shown = "$CLAUDE_CONFIG_DIR/.claude.json" if path.parent != home else "~/.claude.json"
+    source = f"{shown} oauthAccount.organizationType/organizationRateLimitTier"
     try:
-        account = json.loads((home / ".claude.json").read_text(encoding="utf-8")).get("oauthAccount") or {}
-    except (OSError, ValueError, AttributeError):
-        return _result(None, None, source, [], "none", "file missing or unreadable")
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError, UnicodeDecodeError):
+        return _result(None, None, source, [], "none", f"{shown} missing or unreadable")
+    account = data.get("oauthAccount") if isinstance(data, dict) else None
+    if not isinstance(account, dict):
+        return _result(None, None, source, [], "none", f"{shown} has no usable oauthAccount object")
     org_type = account.get("organizationType")
     rate_tier = account.get("organizationRateLimitTier")
+    org_type = org_type if isinstance(org_type, str) else None
+    rate_tier = rate_tier if isinstance(rate_tier, str) else None
     name = None
     match = re.match(r"^default_claude_(max_\d+x|pro)$", rate_tier or "")
     if match:
@@ -94,7 +109,7 @@ def detect_claude(home: Path, tiers: dict) -> dict:
     tier_id = resolve_tier(tiers, "claude", name)
     pool, models = _tier_info(tiers, "claude", tier_id)
     confidence = "high" if tier_id and rate_tier else ("low" if tier_id else "none")
-    note = None if tier_id else "organizationType/organizationRateLimitTier not mapped to a known tier"
+    note = None if tier_id else f"{shown}: organizationType/organizationRateLimitTier missing, not text, or not a known tier"
     return _result(tier_id, pool, source, models, confidence, note)
 
 
@@ -104,20 +119,24 @@ def _jwt_payload(token: str) -> dict:
     return json.loads(base64.urlsafe_b64decode(part.encode("ascii")))
 
 
-def detect_codex(home: Path, tiers: dict) -> dict:
-    source = "~/.codex/auth.json id_token claim https://api.openai.com/auth.chatgpt_plan_type"
+def detect_codex(home: Path, tiers: dict, env: Optional[Dict[str, str]] = None) -> dict:
+    codex_home = (env or {}).get("CODEX_HOME")
+    path = Path(codex_home) / "auth.json" if codex_home else home / ".codex" / "auth.json"
+    shown = "$CODEX_HOME/auth.json" if codex_home else "~/.codex/auth.json"
+    source = f"{shown} id_token claim https://api.openai.com/auth.chatgpt_plan_type"
     try:
-        auth = json.loads((home / ".codex" / "auth.json").read_text(encoding="utf-8"))
+        auth = json.loads(path.read_text(encoding="utf-8"))
         claim = _jwt_payload(auth["tokens"]["id_token"]).get("https://api.openai.com/auth") or {}
         plan_type = claim.get("chatgpt_plan_type")
-    except (OSError, ValueError, KeyError, IndexError, TypeError, AttributeError):
+    except (OSError, ValueError, KeyError, IndexError, TypeError, AttributeError, UnicodeDecodeError):
         # Never echo the token or the exception text, which may quote it.
-        return _result(None, None, source, [], "none", "auth file missing or claim unreadable")
+        return _result(None, None, source, [], "none", f"{shown} missing or claim unreadable")
+    plan_type = plan_type if isinstance(plan_type, str) else None
     tier_id = resolve_tier(tiers, "codex", plan_type)
     pool, models = _tier_info(tiers, "codex", tier_id)
     note = "the id_token claim can be stale; declare the tier with `omnilane subscription set codex=...`"
     if plan_type and not tier_id:
-        note = f"plan type '{plan_type}' does not name one tier (Pro has pro_100/pro_200/pro_500); declare it"
+        note = f"plan type '{plan_type}' is not a tier in the shipped data; declare it"
     return _result(tier_id, pool, source, models, "medium" if tier_id else "low", note)
 
 
@@ -127,14 +146,11 @@ def _ids(text: Optional[str], pattern: str) -> List[str]:
 
 def detect_gemini(tiers: dict, run: Runner) -> dict:
     listing = run(["agy", "models"])
-    usage = run(["agy", "usage"])
     if listing is None:
         return _result(None, None, "`agy models`", [], "none", "agy missing, signed out or failed")
     families = sorted({re.sub(r"-(low|medium|high|xhigh)$", "", m)
                        for m in _ids(listing, r"\bgemini-[0-9][0-9a-z.\-]*")})
-    percents = _ids(usage, r"\d{1,3}%")
-    note = "no plan name is exposed; capability-based" + (f"; usage shows {', '.join(percents)}" if percents else "")
-    return _result(None, None, "`agy models` + `agy usage`", families, "low", note)
+    return _result(None, None, "`agy models`", families, "low", "no plan name is exposed; capability-based")
 
 
 def detect_grok(tiers: dict, run: Runner) -> dict:
@@ -146,11 +162,24 @@ def detect_grok(tiers: dict, run: Runner) -> dict:
                    "the grok CLI does not show the plan; capability-based")
 
 
-def detect(home: Optional[Path] = None, run: Runner = default_runner, tiers: Optional[dict] = None) -> Dict[str, dict]:
-    home = home or Path.home()
+def _guarded(vendor: str, source: str, probe: Callable[[], dict]) -> dict:
+    """A detector that fails on an unexpected shape reports `unknown` instead of aborting."""
+    try:
+        return probe()
+    except Exception as exc:  # noqa: BLE001 - detection must never crash the command
+        return _result(None, None, source, [], "none", f"{vendor} source unusable ({type(exc).__name__})")
+
+
+def detect(home: Optional[Path] = None, run: Runner = default_runner, tiers: Optional[dict] = None,
+           env: Optional[Dict[str, str]] = None) -> Dict[str, dict]:
+    """Explicit `home` (tests) ignores CLAUDE_CONFIG_DIR / CODEX_HOME unless `env` is also given."""
+    if home is None:
+        home, env = Path.home(), (dict(os.environ) if env is None else env)
     tiers = tiers or load_tiers()
-    return {"claude": detect_claude(home, tiers), "codex": detect_codex(home, tiers),
-            "gemini": detect_gemini(tiers, run), "grok": detect_grok(tiers, run)}
+    return {"claude": _guarded("claude", "~/.claude.json", lambda: detect_claude(home, tiers, env)),
+            "codex": _guarded("codex", "~/.codex/auth.json", lambda: detect_codex(home, tiers, env)),
+            "gemini": _guarded("gemini", "`agy models`", lambda: detect_gemini(tiers, run)),
+            "grok": _guarded("grok", "`grok models`", lambda: detect_grok(tiers, run))}
 
 
 # --- declarations ---------------------------------------------------------------

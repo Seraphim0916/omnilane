@@ -1,6 +1,7 @@
 """omnilane subscription detect / set / plan (offline: fake HOME, no provider requests)."""
 import offline_env  # Activate suite isolation for direct file execution.
 import base64
+import io
 import json
 import os
 import stat
@@ -8,6 +9,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import unittest.mock
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
@@ -64,11 +66,19 @@ class Detection(unittest.TestCase):
         self.assertEqual((info["plan"], info["pool_class"], info["confidence"]), ("plus", "small", "medium"))
         self.assertNotIn(token.split(".")[1], json.dumps(info))
 
-    def test_codex_pro_claim_is_not_guessed_to_one_pro_tier(self):
-        token = fake_jwt({"https://api.openai.com/auth": {"chatgpt_plan_type": "pro"}})
+    def test_codex_plan_types_follow_openais_own_names(self):
+        # openai/codex tui/src/status/helpers.rs: prolite = "Pro 100", pro = "Pro 200", promax = "Pro 500".
         (self.home / ".codex").mkdir()
-        (self.home / ".codex" / "auth.json").write_text(json.dumps({"tokens": {"id_token": token}}))
-        self.assertEqual(sd.detect_codex(self.home, self.tiers)["plan"], "unknown")
+        cases = [("plus", "plus", "small"), ("prolite", "pro_100", "medium"), ("pro", "pro_200", "large"),
+                 ("promax", "pro_500", "large"), ("team", "unknown", "unknown")]
+        for claim, plan, pool in cases:
+            with self.subTest(claim=claim):
+                (self.home / ".codex" / "auth.json").write_text(json.dumps({"tokens": {"id_token": fake_jwt(
+                    {"https://api.openai.com/auth": {"chatgpt_plan_type": claim}})}}))
+                info = sd.detect_codex(self.home, self.tiers)
+                self.assertEqual((info["plan"], info["pool_class"]), (plan, pool))
+                if plan == "unknown":
+                    self.assertIn("'team' is not a tier", info["note"])
 
     def test_missing_or_broken_files_are_unknown(self):
         (self.home / ".codex").mkdir()
@@ -82,12 +92,70 @@ class Detection(unittest.TestCase):
         info = sd.detect(self.home, run=lambda argv: outputs.get(tuple(argv)), tiers=self.tiers)
         self.assertEqual(info["gemini"]["plan"], "unknown")
         self.assertEqual(info["gemini"]["models_available"], ["gemini-4-hydrogen", "gemini-4-neon"])
-        self.assertIn("87%", info["gemini"]["note"])
+        self.assertNotIn("87%", json.dumps(info["gemini"]), "quota percentages are not a plan signal")
         self.assertEqual((info["grok"]["plan"], info["grok"]["models_available"]), ("unknown", ["grok-4.7"]))
 
     def test_missing_listing_commands_are_unknown(self):
         info = sd.detect(self.home, run=lambda argv: None, tiers=self.tiers)
         self.assertEqual((info["gemini"]["confidence"], info["grok"]["confidence"]), ("none", "none"))
+
+    def test_unexpected_shapes_are_unknown_not_a_crash(self):
+        """M3: parseable files with the wrong shape report `unknown` and say which source was unusable."""
+        shapes = [{"oauthAccount": "x"}, {"oauthAccount": [1]}, {"oauthAccount": None},
+                  {"oauthAccount": {"organizationRateLimitTier": 5}},
+                  {"oauthAccount": {"organizationType": ["claude_pro"], "organizationRateLimitTier": {}}},
+                  [1, 2], "text", 7, {}]
+        for shape in shapes:
+            with self.subTest(shape=shape):
+                (self.home / ".claude.json").write_text(json.dumps(shape))
+                info = sd.detect(self.home, run=lambda argv: None, tiers=self.tiers)["claude"]
+                self.assertEqual(info["plan"], "unknown")
+                self.assertIn(".claude.json", info["note"])
+        (self.home / ".claude.json").write_bytes(b"\xff\xfe not utf-8")
+        self.assertEqual(sd.detect(self.home, run=lambda argv: None, tiers=self.tiers)["claude"]["plan"], "unknown")
+        (self.home / ".codex").mkdir()
+        for auth in ({"tokens": {"id_token": fake_jwt({"https://api.openai.com/auth": {"chatgpt_plan_type": 5}})}},
+                     {"tokens": {"id_token": fake_jwt({"https://api.openai.com/auth": "plus"})}},
+                     {"tokens": "x"}, [1]):
+            with self.subTest(auth=auth):
+                (self.home / ".codex" / "auth.json").write_text(json.dumps(auth))
+                self.assertEqual(sd.detect(self.home, run=lambda argv: None, tiers=self.tiers)["codex"]["plan"],
+                                 "unknown")
+
+    def test_unreadable_file_is_unknown(self):
+        path = self.home / ".claude.json"
+        path.write_text(json.dumps({"oauthAccount": {"organizationRateLimitTier": "default_claude_max_20x"}}))
+        os.chmod(path, 0)
+        try:
+            if os.access(path, os.R_OK):
+                self.skipTest("running as a user that can read mode-0 files")
+            self.assertEqual(sd.detect(self.home, run=lambda argv: None, tiers=self.tiers)["claude"]["plan"],
+                             "unknown")
+        finally:
+            os.chmod(path, 0o600)
+
+    def test_detect_command_exits_zero_on_a_malformed_file(self):
+        (self.home / ".claude.json").write_text(json.dumps({"oauthAccount": "x"}))
+        env = dict(os.environ, HOME=str(self.home), PATH="/usr/bin:/bin", OMNILANE_HOME=str(self.home / "o"))
+        env.pop("CLAUDE_CONFIG_DIR", None)
+        env.pop("CODEX_HOME", None)
+        done = subprocess.run([sys.executable, str(REPO / "scripts" / "lib" / "subscription_detect.py"), "detect"],
+                              env=env, capture_output=True, text=True, timeout=60)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertIn("claude: plan=unknown", done.stdout)
+        self.assertNotIn("Traceback", done.stderr)
+
+    def test_config_dir_variables_are_honoured(self):
+        alt = self.home / "alt"
+        (alt / "codex").mkdir(parents=True)
+        (alt / ".claude.json").write_text(json.dumps({"oauthAccount": {
+            "organizationRateLimitTier": "default_claude_max_5x"}}))
+        (alt / "codex" / "auth.json").write_text(json.dumps({"tokens": {"id_token": fake_jwt(
+            {"https://api.openai.com/auth": {"chatgpt_plan_type": "plus"}})}}))
+        env = {"CLAUDE_CONFIG_DIR": str(alt), "CODEX_HOME": str(alt / "codex")}
+        info = sd.detect(self.home, run=lambda argv: None, tiers=self.tiers, env=env)
+        self.assertEqual((info["claude"]["plan"], info["codex"]["plan"]), ("max_5x", "plus"))
+        self.assertIn("$CLAUDE_CONFIG_DIR", info["claude"]["source"])
 
 
 class Declarations(unittest.TestCase):
@@ -182,6 +250,106 @@ class Plan(unittest.TestCase):
         self.assertEqual({i["lane"] for i in plan if i["override"]}, set(),
                          "the shipped table is ordered for the top personal tiers")
 
+    def test_capped_fable_never_heads_a_high_volume_lane_and_says_so_elsewhere(self):
+        tiers = self.tiers
+        declared = {"claude": "ultra", "codex": "pro_100", "gemini": "ultra", "grok": "premium"}
+        profile = sp.Profile(sd.effective({}, declared, tiers), tiers)
+        fable = ("claude", "claude-fable-5-2", "xhigh")
+        self.assertEqual(profile.pool(fable), "small")
+        for lane in sp.HIGH_VOLUME:
+            self.assertFalse(profile.may_head(lane, fable)[0], lane)
+        ok, why = profile.may_head("hard-judgment", fable)
+        self.assertTrue(ok)
+        self.assertIn("capped model", why)
+        plan = {i["lane"]: i for i in sp.plan_lanes(profile, REPO / "routing.yaml",
+                                                    REPO / "config" / "aa-model-policy.json", EXTRACT)}
+        self.assertEqual(plan["hard-judgment"]["head"], list(fable))
+        self.assertIn("capped model (counted as a small pool)", plan["hard-judgment"]["reason"])
+        self.assertNotIn("capped", plan["hardest-coding"]["reason"])
+
+
+class UnknownPlansKeepTheShippedTable(unittest.TestCase):
+    """M1: an unknown plan is planned as the shipped top tier, never as a degraded table."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tiers = sd.load_tiers()
+        cls.shipped = {lane: rows[0] for lane, (rows, _, _) in sp.parse_routing(REPO / "routing.yaml").items()}
+
+    def plan_for(self, detected, declared=None):
+        eff = sd.effective(detected, declared or {}, self.tiers)
+        profile = sp.Profile(eff, self.tiers)
+        return profile, {i["lane"]: i for i in sp.plan_lanes(profile, REPO / "routing.yaml",
+                                                            REPO / "config" / "aa-model-policy.json", EXTRACT)}
+
+    def unknown(self):
+        return {"plan": "unknown", "pool_class": "unknown", "models_available": [], "confidence": "none"}
+
+    def test_nothing_detected_nothing_declared_changes_nothing(self):
+        _, plan = self.plan_for({v: self.unknown() for v in sd.VENDORS})
+        self.assertEqual(len(plan), 11)
+        self.assertEqual([lane for lane, item in plan.items() if item["override"]], [])
+
+    def test_claude_known_and_codex_unknown_claim_keeps_every_head(self):
+        """The reviewer's case: Claude `ultra`; Codex id_token names a plan type the shipped data has no tier for."""
+        home = Path(tempfile.mkdtemp(prefix="omnilane-subscription-m1-"))
+        try:
+            (home / ".claude.json").write_text(json.dumps({"oauthAccount": {
+                "organizationRateLimitTier": "default_claude_max_20x"}}))
+            (home / ".codex").mkdir()
+            (home / ".codex" / "auth.json").write_text(json.dumps({"tokens": {"id_token": fake_jwt(
+                {"https://api.openai.com/auth": {"chatgpt_plan_type": "team"}})}}))
+            detected = sd.detect(home, run=lambda argv: None, tiers=self.tiers)
+        finally:
+            for child in sorted(home.rglob("*"), reverse=True):
+                child.unlink() if child.is_file() else child.rmdir()
+            home.rmdir()
+        self.assertEqual((detected["claude"]["plan"], detected["codex"]["plan"]), ("ultra", "unknown"))
+        profile, plan = self.plan_for(detected)
+        self.assertIn("codex", profile.assumed)
+        for lane, item in plan.items():
+            self.assertFalse(item["override"], lane)
+            self.assertEqual(tuple(item["head"]), self.shipped[lane], lane)
+
+    def test_one_vendor_unknown_others_known_keeps_that_vendors_heads(self):
+        for unknown_vendor in sd.VENDORS:
+            declared = {v: t for v, t in {"claude": "ultra", "codex": "plus", "gemini": "pro"}.items()
+                        if v != unknown_vendor}
+            detected = {v: self.unknown() for v in sd.VENDORS}
+            with self.subTest(unknown=unknown_vendor):
+                _, plan = self.plan_for(detected, declared)
+                self.assertEqual(len(plan), 11)
+                kept = [lane for lane in plan if self.shipped[lane][0] == unknown_vendor]
+                for lane in kept:
+                    self.assertEqual(tuple(plan[lane]["head"]), self.shipped[lane], lane)
+                    self.assertFalse(plan[lane]["override"], lane)
+
+    def test_all_known_but_one_unknown_at_top_tiers_changes_nothing(self):
+        for unknown_vendor in sd.VENDORS:
+            declared = {v: t for v, t in self.tiers["default_assumes"].items()
+                        if v != unknown_vendor and self.tiers["vendors"][v]["tiers"]}
+            with self.subTest(unknown=unknown_vendor):
+                _, plan = self.plan_for({v: self.unknown() for v in sd.VENDORS}, declared)
+                self.assertEqual([lane for lane, i in plan.items() if i["override"]], [])
+
+
+HAND_WRITTEN = """# my own routing choices
+hardest-coding: claude claude-opus-5-5 xhigh | codex gpt-6.2-astra xhigh
+bulk-mechanical: claude claude-sonnet-5-5 medium
+triage: claude claude-haiku-5-5 medium
+hard-judgment: claude claude-opus-5-5 xhigh
+consult: codex gpt-6.2-astra xhigh
+ui-draft: claude claude-opus-5-5 high
+long-context: claude claude-opus-5-5 high
+fast-agentic: claude claude-sonnet-5-5 medium
+coding-overflow: codex gpt-6.2-sol high
+"""
+
+
+def generated(lines):
+    plan = [{"lane": lane, "override": True, "chain": [chain], "reason": "test"} for lane, chain in lines]
+    return sp.render(plan, {"claude": {"plan": "ultra"}})
+
 
 class Apply(unittest.TestCase):
     def setUp(self):
@@ -190,29 +358,93 @@ class Apply(unittest.TestCase):
         os.environ["OMNILANE_HOME"] = str(Path(self.tmp.name) / "home")
         self.local = Path(os.environ["OMNILANE_HOME"]) / "routing.local.yaml"
         self.local.parent.mkdir(parents=True)
-        self.local.write_text("# previous\n")
+        self.previous = generated([("triage", ["claude", "claude-haiku-5-5", "medium"])])
+        self.local.write_text(self.previous)
         self.real_dry_run = sp.dry_run_lanes
+        self.real_validate = sp.validate_candidate
+        self.new = generated([("triage", ["claude", "claude-haiku-5-5", "high"])])
 
     def tearDown(self):
         sp.dry_run_lanes = self.real_dry_run
+        sp.validate_candidate = self.real_validate
         if self.old is None:
             os.environ.pop("OMNILANE_HOME", None)
         else:
             os.environ["OMNILANE_HOME"] = self.old
         self.tmp.cleanup()
 
+    def leftovers(self):
+        return sorted(p.name for p in self.local.parent.glob(".routing.local.*"))
+
+    def test_render_is_reproducible_and_marked(self):
+        self.assertEqual(self.new, generated([("triage", ["claude", "claude-haiku-5-5", "high"])]))
+        self.assertTrue(sp.is_generated(self.new))
+        self.assertNotRegex(self.new, r"20\d\d-\d\d-\d\d")
+
     def test_failed_dry_run_restores_the_previous_file(self):
-        sp.dry_run_lanes = lambda lanes: lanes[:1]
-        self.assertEqual(sp.apply("triage: claude claude-haiku-5-5 high\n", ["triage"]), 1)
-        self.assertEqual(self.local.read_text(), "# previous\n")
+        sp.dry_run_lanes = lambda lanes, home=None: lanes[:1]
+        self.assertEqual(sp.apply(self.new, ["triage"]), 1)
+        self.assertEqual(self.local.read_text(), self.previous)
+        self.assertEqual(self.leftovers(), [])
 
     def test_successful_apply_writes_and_keeps_a_backup(self):
-        sp.dry_run_lanes = lambda lanes: []
-        self.assertEqual(sp.apply("triage: claude claude-haiku-5-5 high\n", ["triage"]), 0)
-        self.assertIn("triage:", self.local.read_text())
+        sp.dry_run_lanes = lambda lanes, home=None: []
+        self.assertEqual(sp.apply(self.new, ["triage"]), 0)
+        self.assertEqual(self.local.read_text(), self.new)
+        self.assertEqual(stat.S_IMODE(self.local.stat().st_mode), 0o600)
         backups = list(self.local.parent.glob("routing.local.yaml.bak-*"))
-        self.assertEqual(len(backups), 1)
-        self.assertEqual(backups[0].read_text(), "# previous\n")
+        self.assertEqual([b.read_text() for b in backups], [self.previous])
+        self.assertEqual(self.leftovers(), [])
+
+    def test_hand_written_file_is_never_replaced(self):
+        """M2: the reviewer's reproduction (a 9-lane hand file reduced to the plan's lanes)."""
+        self.local.write_text(HAND_WRITTEN)
+        sp.dry_run_lanes = lambda lanes, home=None: []
+        sp.validate_candidate = lambda home, path: (True, [])
+        four = generated([(lane, ["claude", "claude-opus-5-5", "high"])
+                          for lane in ("hardest-coding", "bulk-mechanical", "triage", "fast-agentic")])
+        with unittest.mock.patch("sys.stderr", new_callable=io.StringIO) as err:
+            self.assertEqual(sp.apply(four, ["hardest-coding", "bulk-mechanical", "triage", "fast-agentic"]), 3)
+        self.assertEqual(self.local.read_text(), HAND_WRITTEN)
+        self.assertEqual(list(self.local.parent.glob("routing.local.yaml.bak-*")), [])
+        self.assertIn("by hand", err.getvalue())
+        self.assertIn("fast-agentic: claude claude-opus-5-5 high", err.getvalue())
+
+    def test_hand_written_file_with_nothing_to_write_is_left_alone_and_exits_zero(self):
+        self.local.write_text(HAND_WRITTEN)
+        sp.validate_candidate = lambda home, path: self.fail("nothing to validate when no lane changes")
+        with unittest.mock.patch("sys.stdout", new_callable=io.StringIO) as out:
+            self.assertEqual(sp.apply(generated([]), []), 0)
+        self.assertEqual(self.local.read_text(), HAND_WRITTEN)
+        self.assertEqual(list(self.local.parent.glob("routing.local.yaml.bak-*")), [])
+        self.assertEqual(self.leftovers(), [])
+        self.assertIn("written by hand) is left as it is", out.getvalue())
+
+    def test_generated_file_edited_by_hand_is_never_replaced(self):
+        self.local.write_text(self.previous.replace("medium", "low"))
+        sp.validate_candidate = lambda home, path: (True, [])
+        self.assertEqual(sp.apply(self.new, ["triage"]), 3)
+        self.assertEqual(self.local.read_text(), self.previous.replace("medium", "low"))
+
+    def test_table_that_does_not_validate_is_never_written(self):
+        """M4: the real `dispatch.sh --validate` rejects the candidate before anything is published."""
+        bad = generated([("triage", ["claude", "claude-haiku-5-5"])])  # two fields: invalid
+        sp.dry_run_lanes = lambda lanes, home=None: self.fail("dry-run must not run after a failed validate")
+        with unittest.mock.patch("sys.stderr", new_callable=io.StringIO) as err:
+            self.assertEqual(sp.apply(bad, ["triage"]), 1)
+        self.assertEqual(self.local.read_text(), self.previous)
+        self.assertIn("FAIL triage", err.getvalue())
+        self.assertEqual(self.leftovers(), [])
+        self.assertEqual(list(self.local.parent.glob("routing.local.yaml.bak-*")), [])
+
+    def test_real_validate_accepts_a_valid_candidate(self):
+        ok, problems = sp.validate_candidate(self.local.parent, self.local)
+        self.assertTrue(ok, problems)
+
+    def test_nothing_to_write_leaves_no_file(self):
+        self.local.unlink()
+        self.assertEqual(sp.apply(sp.render([], {}), []), 0)
+        self.assertFalse(self.local.exists())
 
     def test_plan_without_apply_writes_nothing(self):
         env = dict(os.environ, HOME=str(Path(self.tmp.name)), PATH="/usr/bin:/bin")
@@ -220,7 +452,11 @@ class Apply(unittest.TestCase):
                               env=env, capture_output=True, text=True, timeout=120)
         self.assertEqual(done.returncode, 0, done.stderr)
         self.assertIn("not written; add --apply", done.stdout)
-        self.assertEqual(self.local.read_text(), "# previous\n")
+        self.assertEqual(self.local.read_text(), self.previous)
+
+    def test_extract_flag_without_a_value_is_a_usage_error(self):
+        with unittest.mock.patch("sys.stderr", new_callable=io.StringIO):
+            self.assertEqual(sp.main(["--extract"]), 2)
 
 
 class TierData(unittest.TestCase):
