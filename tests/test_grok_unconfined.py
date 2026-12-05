@@ -51,7 +51,7 @@ class GrokUnconfinedTests(unittest.TestCase):
         for key in ("CODEX_BIN", "CLAUDE_BIN", "AGY_BIN", "GROK_BIN"):
             self.env[key] = str(grok if key == "GROK_BIN" else ok)
         self.gate = self.script("gate.sh", "printf 'fallback-result\\n'\n")
-        self.local.write_text(f'probe: grok fixture - | exec "{self.gate}" -\n')
+        self.local.write_text(f'probe: grok grok-4.7 - | exec "{self.gate}" -\n')
 
     def script(self, name, body):
         path = self.bin / name
@@ -298,9 +298,9 @@ class GrokUnconfinedTests(unittest.TestCase):
     def test_configure_set_get_unset_list_diff_preserve_option(self):
         self.enable()
         configure = lambda *a: self.run_cli("scripts/configure.sh", *a)
-        self.assert_ok(configure("set", "triage", "codex fixture low"))
+        self.assert_ok(configure("set", "triage", "codex gpt-6.2-astra low"))
         self.assertEqual(self.local.read_text().count(OPTION), 1)
-        self.assertIn("fixture", configure("get", "triage").stdout)
+        self.assertIn("gpt-6.2-astra", configure("get", "triage").stdout)
         self.assertIn(OPTION, configure("list").stdout)
         self.assertNotIn("option.grok", configure("diff").stdout)
         self.assert_ok(configure("unset", "triage"))
