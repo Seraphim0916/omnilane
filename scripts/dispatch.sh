@@ -87,7 +87,7 @@ usage_error() {
 print_usage() {
   cat <<'EOF'
 usage: dispatch.sh [flags] LANE "TASK"
-       dispatch.sh [--json] --list | --explain LANE | --validate
+       dispatch.sh [--json] --list [--defaults] | --explain LANE | --validate
        dispatch.sh --help
 
 Dispatch one task to the first available vendor CLI in LANE's fallback chain.
@@ -127,7 +127,8 @@ flags:
                         (also OMNILANE_AUTO_REPIN=0)
 
 read-only queries (no provider call, no job state; --json for one envelope):
-  --list                 effective routing table (local overrides win)
+  --list                 effective routing table (local overrides win; marked "# local")
+  --list --defaults      shipped routing.yaml only, ignoring routing.local.yaml
   --explain LANE         candidate availability for one lane
   --validate             lint the effective routing table
   --help, -h             this help
@@ -668,7 +669,7 @@ resolve_chain() {
 
 print_effective_routing() {
   grok_work_option_status
-  local defaults_only="${1:-0}" seen=" " f line lane chain spec note
+  local defaults_only="${1:-0}" seen=" " f line lane chain spec note origin
   for f in "$OMNILANE_HOME/routing.local.yaml" "$OMNILANE_REPO/routing.yaml"; do
     [[ "$defaults_only" == "1" && "$f" == "$OMNILANE_HOME/routing.local.yaml" ]] && continue
     [[ -f "$f" ]] || continue
@@ -678,13 +679,23 @@ print_effective_routing() {
       [[ "$seen" == *" $lane "* ]] && continue
       seen="$seen$lane "
       chain="${line%%#*}"; chain="${chain#*:}"
+      # Lanes taken from routing.local.yaml say so; shipped lanes print as before.
+      origin=""
+      [[ "$f" == "$OMNILANE_HOME/routing.local.yaml" ]] && origin="local"
       if resolve_chain "$chain"; then
         spec="$(printf '%s' "$RESOLVED_SPEC" | sed 's/^[[:space:]]*//; s/[[:space:]]*$//')"
         note=""
-        [[ "$RESOLVED_IDX" -gt 1 ]] && note="   # fallback ($RESOLVED_IDX/$RESOLVED_TOTAL)"
+        [[ -n "$origin" ]] && note="   # $origin"
+        if [[ "$RESOLVED_IDX" -gt 1 ]]; then
+          if [[ -n "$note" ]]; then
+            note="$note, fallback ($RESOLVED_IDX/$RESOLVED_TOTAL)"
+          else
+            note="   # fallback ($RESOLVED_IDX/$RESOLVED_TOTAL)"
+          fi
+        fi
         printf '%-17s%s%s\n' "$lane:" "$spec" "$note"
       else
-        printf '%-17s%s\n' "$lane:" "unavailable   # no vendor CLI found in chain"
+        printf '%-17s%s%s\n' "$lane:" "unavailable   # no vendor CLI found in chain" "${origin:+ ($origin)}"
       fi
     done < "$f"
   done
@@ -858,12 +869,21 @@ case "${1:-}" in
     print_usage
     exit 0 ;;
   --list)
-    if [[ "${2:-}" == "--json" ]]; then
-      [[ "$JSON_INSPECTION" -eq 0 && $# -eq 2 ]] || usage_error
-      JSON_INSPECTION=1
-    else
-      [[ $# -eq 1 ]] || usage_error
-    fi
+    # Optional trailing flags, each at most once: --json, --defaults.
+    shift
+    while [[ $# -gt 0 ]]; do
+      case "$1" in
+        --json)
+          [[ "$JSON_INSPECTION" -eq 0 ]] || usage_error
+          JSON_INSPECTION=1 ;;
+        --defaults)
+          [[ "${LIST_DEFAULTS_FLAG:-0}" -eq 0 ]] || usage_error
+          LIST_DEFAULTS_FLAG=1
+          LIST_DEFAULTS_ONLY=1 ;;
+        *) usage_error ;;
+      esac
+      shift
+    done
     if [[ "$JSON_INSPECTION" -eq 1 ]]; then
       emit_json_inspection list print_effective_routing "$LIST_DEFAULTS_ONLY"
     fi

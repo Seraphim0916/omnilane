@@ -206,7 +206,7 @@ cfg_diff() {
     echo "no local overrides ($LOCAL_FILE); effective table equals the defaults"
     return 0
   fi
-  local eff def changed=0 lane eff_line def_line status
+  local eff def changed=0 lane eff_line eff_cmp def_line status
   if eff="$(OMNILANE_HOME="$OMNILANE_HOME" OMNILANE_CONFIGURE_DEFAULTS_ONLY=0 bash "$OMNILANE_REPO/scripts/dispatch.sh" --list 2>/dev/null)"; then
     :
   else
@@ -225,7 +225,11 @@ cfg_diff() {
     [[ "$eff_line" =~ ^([a-z][a-z0-9-]*): ]] || continue
     lane="${BASH_REMATCH[1]}"
     def_line="$(printf '%s\n' "$def" | grep "^$lane:" | head -1 || true)"
-    if [[ "$eff_line" != "$def_line" ]]; then
+    # `list` marks lanes read from the local file; compare routes, not the marker.
+    eff_cmp="${eff_line/   # local, /   # }"
+    eff_cmp="${eff_cmp%   # local}"
+    eff_cmp="${eff_cmp% (local)}"
+    if [[ "$eff_cmp" != "$def_line" ]]; then
       changed=1
       printf 'default> %s\n' "${def_line:-($lane not in defaults)}"
       printf 'local  > %s\n' "$eff_line"

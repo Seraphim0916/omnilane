@@ -28,7 +28,7 @@ case "$cmd" in
     }
     printf 'omnilane %s\n' "$version"
     ;;
-  list)      exec bash "$REPO/scripts/dispatch.sh" --list ;;
+  list)      exec bash "$REPO/scripts/dispatch.sh" --list "$@" ;;
   route|dispatch) exec bash "$REPO/scripts/dispatch.sh" "$@" ;;
     jobs)      exec bash "$REPO/scripts/jobs.sh" "$@" ;;
     goal)      exec bash "$REPO/scripts/lib/goal-loop.sh" "$@" ;;
