@@ -75,7 +75,7 @@ jobs:
           python -c 'import json,sys; r=json.load(sys.stdin); assert r["ok"] and r["strict"]' \
             < "$acceptance/doctor.json"
       - name: Python syntax
-        run: python -m py_compile scripts/ui.py scripts/benchmark.py scripts/workload_suite.py tests/test_ui.py tests/test_benchmark.py tests/test_workload_suite.py tests/test_ci_policy.py
+        run: python -m py_compile scripts/ui.py scripts/benchmark.py scripts/workload_suite.py tests/test_ui.py tests/test_benchmark.py tests/test_workload_suite.py tests/test_workload_sandbox.py tests/test_ci_policy.py
       - name: Python unit tests
         run: python -m unittest discover -s tests -p 'test_*.py'
       - name: shell unit tests

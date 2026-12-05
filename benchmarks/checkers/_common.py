@@ -2,8 +2,9 @@
 
 Every checker is a standalone program: `python3 NAME.py RESPONSE_FILE [ARG]`.
 It prints exactly one JSON line `{"pass": bool, "detail": str}` and exits 0 when
-it reached a verdict (pass or fail), 2 on a usage or internal error. Standard
-library only, Python 3.9 compatible.
+it reached a verdict (pass or fail), 2 on a usage or internal error, and 3
+(`unavailable: REASON` on stderr, no verdict) when it cannot run safely on this
+host. Standard library only, Python 3.9 compatible.
 """
 from __future__ import annotations
 
@@ -13,6 +14,11 @@ import sys
 from pathlib import Path
 
 FENCE = re.compile(r"```[ \t]*[A-Za-z0-9_+-]*[ \t]*\n(.*?)```", re.S)
+UNAVAILABLE_EXIT = 3
+
+
+class CheckerUnavailable(Exception):
+    """The checker cannot run safely here (for example no OS sandbox); it reached no verdict."""
 
 
 def read_response(path: str) -> str:
@@ -41,5 +47,9 @@ def run(check, argv=None) -> int:
     except OSError as exc:
         print(f"cannot read response: {exc}", file=sys.stderr)
         return 2
-    passed, detail = check(text, argv[1] if len(argv) == 2 else "")
+    try:
+        passed, detail = check(text, argv[1] if len(argv) == 2 else "")
+    except CheckerUnavailable as exc:
+        print(f"unavailable: {exc}", file=sys.stderr)
+        return UNAVAILABLE_EXIT
     return verdict(passed, detail)

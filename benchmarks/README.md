@@ -5,16 +5,17 @@ Two separate tools live here.
 | Tool | File | What it measures |
 |---|---|---|
 | `omnilane benchmark` | `workloads.tsv` | Three trivial, fixed prompts; checks that a vendor answers at all and what a call costs. |
-| `omnilane workload-suite` | `real-workloads.tsv` | Twenty-nine real-work items in two tiers, each with a deterministic check. **smoke** (19): items a score-19 model (`claude-haiku-5-5` low) passed 3/3 in calibration, or that were written as easy items; they show a vendor answers real work at all. **hard** (10): items meant to separate model tiers (mental execution of a program, a regular expression checked against every date in 100 years, a puzzle with a unique solution, three subtle defects in docstring-versus-code review, counting matching lines in a 16 KB log, a three-hop lookup in a 14 KB handbook, a sequence of edits at scale with arithmetic, a twelve-step dependency order, Taiwan wording). Used to test whether the routing table's lane choices hold up on actual work. |
+| `omnilane workload-suite` | `real-workloads.tsv` | Twenty-nine real-work items in two tiers, each with a deterministic check. **smoke** (19): items a score-19 model (`claude-haiku-5-5` low) passed 3/3 in calibration, or that were written as easy items; they show a vendor answers real work at all. **hard** (10): items meant to separate model tiers (mental execution of a program, a regular expression checked against every date in 100 years, a puzzle with a unique solution, three subtle defects in docstring-versus-code review, counting matching lines in a 16 KB log, a three-hop lookup in a 14 KB handbook, a sequence of edits at scale with arithmetic, a twelve-step dependency order, Taiwan wording). A **routing smoke / regression suite**: it shows that a lane answers real work and catches a lane that broke. It is not ranking evidence (see Calibration result). |
 
 ## Why the second one exists
 
 The scores behind `routing.yaml` come mostly from public benchmark numbers. They say
 which model is strong on average, not whether the model a lane picks solves *your*
 kind of task, or whether a cheaper row in the same lane would have been enough.
-The suite gives each lane a few concrete questions with a pass/fail answer so you can
-compare the table's claim with a measurement, at a cost of about ten requests per
-vendor.
+The suite gives each lane a few concrete questions with a pass/fail answer, as a smoke and
+regression check that a lane still does real work, at a cost of about ten requests per vendor. It
+does not rank models: in calibration the cheapest Claude row passed nearly every hard item, so a
+pass here does not show that a stronger row was unnecessary (see Calibration result).
 
 ## Running it
 
@@ -50,6 +51,14 @@ a hard ceiling of 100 requests per vendor applies.
   exceed the item's `max_output_tokens` budget.
 * `error`, `timeout`, `unavailable` and `checker_error` are not counted as failed answers; the
   summary reports the pass rate over scored items separately.
+  A checker's own timeout (an answer that loops forever inside the sandbox) is different: it is a verdict, `failed`.
+* Ctrl-C stops scheduling at once: queued items are not sent, in-flight jobs are cancelled with
+  `jobs cancel`, every planned run gets a `cancelled` record, the partial `--out` file is written
+  and the exit status is 130.
+* A job that does not finish within the wait limit is cancelled (status `timeout`).
+* Items that run model code need the OS sandbox below. When it is unavailable, `--run` stops before
+  any request is sent (exit 2, naming the items); a checker that still finds no sandbox reports
+  `unavailable`, which is not a failed answer. `OMNILANE_CHECKER_SANDBOX=off` forces that state.
 * Job directories stay in `~/.omnilane/jobs/` (the ids are in the result file); remove them with
   `omnilane jobs rm ID` when you no longer need the evidence.
 
@@ -69,10 +78,36 @@ Tab separated; `#` lines are comments. Columns: `id`, `tier`, `category`, `lane`
   `benchmarks/fixtures/NAME.txt`.
 
 Checkers are fixed before any model run; if one proves wrong, record both verdicts instead of editing it
-to fit an answer. Code-producing items are scored by running the model's code (`code_cases.py`) after an AST
-screen (imports allowlist, no dunder access, no `open`/`exec`/`eval`) inside a child Python with
-`-I`, a scratch `HOME`, a CPU limit, no file-write quota and a timeout. It is a best-effort
-guard for small snippets from a read-only vendor run, not an OS sandbox.
+to fit an answer.
+
+### Isolation model for code-running checkers
+
+Model-written code is untrusted. `code_cases.py` and `regex_cases.py` run it only through
+`benchmarks/checkers/_sandbox.py`:
+
+* **Boundary: the OS.** On macOS the child runs under `/usr/bin/sandbox-exec` with a deny-default
+  profile: no network, no fork, no exec except the pinned interpreter (resolved through symlinks),
+  file reads limited to the interpreter's own runtime directories, system libraries and a private
+  scratch directory, file writes limited to that scratch directory. The profile is built per run
+  and a self-test (a child that tries to write and read outside, connect, and start a shell) must
+  show confinement before the first answer runs; otherwise the checker reports `unavailable`.
+  There is never a fallback to the AST screen alone. Linux is not implemented and reports `unavailable`.
+* **Limits.** CPU time, output and file size (4 MiB), open files, process count, its own process group
+  (killed at the timeout), a scrubbed environment (`HOME` and `TMPDIR` are the scratch directory) and a
+  resident-memory watchdog (1 GiB; macOS refuses to lower `RLIMIT_AS`, so the parent polls `ps`).
+* **The AST screen is only a pre-filter** (import allowlist, no dunder access, no `open`/`exec`/`eval`,
+  no `match`); it is not the boundary and can be bypassed through modules that carry `sys`.
+* **A pass is proven by the harness, not by exit status.** The parent sends a random nonce on stdin; the
+  harness reads it only after every case has run and prints `RESULT <nonce> <json>`. Only that line counts,
+  with exactly the expected number of cases all true. Exiting early (status 0 included), crashing or
+  hanging never passes. Exception text from the answer is not copied into results.
+* **Known limits.** `sandbox-exec` is deprecated by Apple but ships with macOS. File metadata
+  (existence, size, times) of the interpreter's parent directories is readable, and `sysctl` reads are
+  allowed. Code written specifically to attack this harness from inside the same process (reading the harness
+  frame or stdin to forge the result line) is not defended against beyond the OS confinement; a forged pass can
+  still be produced that way, but it cannot touch files, network or processes. The memory watchdog polls, so a
+  fast allocation can briefly overshoot the limit. Reviewed with twelve hostile payloads, kept as regression
+  tests in `tests/test_workload_sandbox.py`.
 
 Every item has a known-good and a known-bad answer under `tests/fixtures/workload_answers/`;
 `tests/test_workload_suite.py` checks that the scorer accepts the first and rejects the second.
@@ -86,6 +121,14 @@ Every item has a known-good and a known-bad answer under `tests/fixtures/workloa
 * `live-search` (needs the web), `ui-draft` (needs visual judgement) and `coding-overflow`
   (quota relief only) have no item.
 * The Traditional Chinese item is a floor check (facts, length, script, vocabulary), not a taste score.
+
+## Calibration result
+
+Two rounds, 56 requests sent (four more were refused by the host before any job), `claude-haiku-5-5` low as the cheap
+control (about USD 0.1 in total). Round 1: nine of ten hard items passed every scored repeat. Round 2, with nine harder replacements: nine of nine passed 3/3. Only the Taiwan wording item
+failed (1 of 3: the reply lacked the usual Taiwan terms for information/message). So a cheap row passes almost everything here:
+the suite does not separate model tiers, and no stronger row was run. Use it as a smoke / regression check, not to
+choose between models. Per-item results are in the calibration history below and the PR description.
 
 ## Calibration history
 
