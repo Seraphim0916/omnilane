@@ -1,0 +1,24 @@
+```python
+class SlidingLimiter:
+    def __init__(self, limit, window):
+        if limit < 1 or window <= 0:
+            raise ValueError("bad configuration")
+        self.limit = limit
+        self.window = window
+        self.events = []
+
+    def _expire(self, t):
+        while self.events and self.events[0] <= t - self.window:
+            self.events.pop(0)
+
+    def allow(self, t):
+        self._expire(t)
+        if len(self.events) < self.limit:
+            self.events.append(t)
+            return True
+        return False
+
+    def count(self, t):
+        self._expire(t)
+        return len(self.events)
+```

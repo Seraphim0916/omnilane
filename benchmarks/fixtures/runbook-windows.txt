@@ -1,0 +1,125 @@
+MAINTENANCE RUNBOOK (excerpt)
+
+Every cluster belongs to exactly one maintenance class. Each class has a fixed window, stated once in the class table near the end of this runbook. Current statements override anything written earlier in an older note.
+
+Section 1. Operations notes
+The release manager documents the change calendar and keeps the previous two versions for comparison. The network group publishes the quarterly capacity figures and escalates anything unusual to the section owner. The release manager reviews the disk usage trends and escalates anything unusual to the section owner. For reference, cluster Kingfish follows the default arrangement described in section 10.
+
+Section 2. Review notes
+The backup service reconciles the access review results using the template maintained by the platform team. A scheduled job archives the certificate inventory without any customer-facing impact. The storage group samples the cost allocation tags every Tuesday before noon. For reference, cluster Pollock follows the default arrangement described in section 2.
+
+Section 3. Scheduling notes
+The storage group schedules the dependency upgrade queue using the template maintained by the platform team. The release manager reports on the certificate inventory using the template maintained by the platform team. The audit process rotates the change calendar after each production release. Cluster Marlin is assigned to maintenance class W3. For reference, cluster Dorado follows the default arrangement described in section 28.
+
+Section 4. Operations notes
+The release manager validates the access review results and escalates anything unusual to the section owner. The network group archives the quarterly capacity figures every Tuesday before noon. The storage group schedules the quarterly capacity figures every Tuesday before noon. For reference, cluster Icefish follows the default arrangement described in section 13.
+
+Section 5. Operations notes
+The audit process documents the disk usage trends after each production release. The capacity planner rotates the quarterly capacity figures and files the result in the shared tracker. The platform team rotates the incident follow-up list and files the result in the shared tracker. For reference, cluster Anchovy follows the default arrangement described in section 29.
+
+Section 6. Review notes
+A scheduled job archives the access review results using the template maintained by the platform team. The network group schedules the cost allocation tags and escalates anything unusual to the section owner. The on-call engineer archives the disk usage trends using the template maintained by the platform team. Cluster Marlin-East is assigned to maintenance class W2. Cluster Marlon, a test environment, is assigned to maintenance class W4. For reference, cluster Lionfish follows the default arrangement described in section 35.
+
+Section 7. Scheduling notes
+The platform team publishes the disk usage trends as described in the operations handbook. The monitoring stack samples the change calendar as described in the operations handbook. A scheduled job schedules the change calendar and files the result in the shared tracker. For reference, cluster Dorado follows the default arrangement described in section 4.
+
+Section 8. Scheduling notes
+The network group reports on the quarterly capacity figures every Tuesday before noon. The network group reviews the change calendar and escalates anything unusual to the section owner. The monitoring stack reports on the disk usage trends as described in the operations handbook. For reference, cluster Lionfish follows the default arrangement described in section 1.
+
+Section 9. Ownership notes
+The capacity planner documents the dependency upgrade queue and keeps the previous two versions for comparison. The backup service reports on the cost allocation tags and escalates anything unusual to the section owner. The audit process schedules the disk usage trends after each production release. For reference, cluster Quillback follows the default arrangement described in section 38.
+
+Section 10. Scheduling notes
+The network group reviews the change calendar and escalates anything unusual to the section owner. The network group publishes the certificate inventory after each production release. The on-call engineer documents the certificate inventory after each production release. For reference, cluster Jackfish follows the default arrangement described in section 16.
+
+Section 11. Scheduling notes
+The storage group reconciles the log retention settings using the template maintained by the platform team. The capacity planner reviews the log retention settings after each production release. The monitoring stack documents the disk usage trends using the template maintained by the platform team. Until last year cluster Marlin used a different arrangement that has since been retired. For reference, cluster Pollock follows the default arrangement described in section 30.
+
+Section 12. Operations notes
+The release manager reports on the alert thresholds and escalates anything unusual to the section owner. The platform team reviews the log retention settings and escalates anything unusual to the section owner. The monitoring stack reviews the log retention settings and keeps the previous two versions for comparison. For reference, cluster Icefish follows the default arrangement described in section 19.
+
+Section 13. Scheduling notes
+The monitoring stack schedules the change calendar after each production release. The release manager documents the cost allocation tags after each production release. The on-call engineer documents the incident follow-up list after each production release. For reference, cluster Dorado follows the default arrangement described in section 7.
+
+Section 14. Ownership notes
+A scheduled job reports on the alert thresholds after each production release. The capacity planner reconciles the incident follow-up list and keeps the previous two versions for comparison. The network group reviews the certificate inventory and keeps the previous two versions for comparison. For reference, cluster Eelpout follows the default arrangement described in section 7.
+
+Section 15. Operations notes
+The on-call engineer reconciles the change calendar using the template maintained by the platform team. The monitoring stack reports on the alert thresholds without any customer-facing impact. The capacity planner publishes the alert thresholds every Tuesday before noon. For reference, cluster Grouper follows the default arrangement described in section 21.
+
+Section 16. Ownership notes
+The monitoring stack publishes the quarterly capacity figures and files the result in the shared tracker. The backup service schedules the change calendar every Tuesday before noon. The platform team reports on the certificate inventory using the template maintained by the platform team. For reference, cluster Cobia follows the default arrangement described in section 12.
+
+Section 17. Ownership notes
+The capacity planner schedules the access review results and escalates anything unusual to the section owner. The backup service publishes the certificate inventory and files the result in the shared tracker. The backup service rotates the access review results using the template maintained by the platform team. For reference, cluster Icefish follows the default arrangement described in section 11.
+
+Section 18. Ownership notes
+The release manager publishes the incident follow-up list and files the result in the shared tracker. The release manager reports on the certificate inventory and keeps the previous two versions for comparison. The storage group schedules the access review results using the template maintained by the platform team. For reference, cluster Barracuda follows the default arrangement described in section 16.
+
+Section 19. Review notes
+The storage group validates the access review results without any customer-facing impact. The network group reports on the cost allocation tags and escalates anything unusual to the section owner. The release manager reviews the quarterly capacity figures and keeps the previous two versions for comparison. For reference, cluster Pollock follows the default arrangement described in section 38.
+
+Section 20. Review notes
+The on-call engineer publishes the quarterly capacity figures after each production release. The on-call engineer rotates the access review results and keeps the previous two versions for comparison. The monitoring stack schedules the quarterly capacity figures after each production release. For reference, cluster Jackfish follows the default arrangement described in section 23.
+
+Section 21. Scheduling notes
+The on-call engineer samples the dependency upgrade queue using the template maintained by the platform team. The backup service validates the incident follow-up list without any customer-facing impact. The on-call engineer samples the certificate inventory after each production release. For reference, cluster Dorado follows the default arrangement described in section 40.
+
+Section 22. Operations notes
+The capacity planner reconciles the incident follow-up list after each production release. The monitoring stack reviews the cost allocation tags as described in the operations handbook. The capacity planner rotates the certificate inventory and files the result in the shared tracker. For reference, cluster Dorado follows the default arrangement described in section 36.
+
+Section 23. Ownership notes
+The capacity planner publishes the cost allocation tags using the template maintained by the platform team. The platform team schedules the certificate inventory and keeps the previous two versions for comparison. The monitoring stack reviews the log retention settings and files the result in the shared tracker. For reference, cluster Roughy follows the default arrangement described in section 16.
+
+Section 24. Ownership notes
+The storage group schedules the disk usage trends and keeps the previous two versions for comparison. The capacity planner rotates the incident follow-up list without any customer-facing impact. The storage group reports on the change calendar after each production release. For reference, cluster Pollock follows the default arrangement described in section 30.
+
+Section 25. Ownership notes
+A scheduled job reviews the alert thresholds using the template maintained by the platform team. The audit process publishes the disk usage trends using the template maintained by the platform team. A scheduled job validates the alert thresholds using the template maintained by the platform team. For reference, cluster Anchovy follows the default arrangement described in section 28.
+
+Section 26. Scheduling notes
+The backup service validates the dependency upgrade queue using the template maintained by the platform team. The backup service reconciles the access review results as described in the operations handbook. The release manager reviews the change calendar and escalates anything unusual to the section owner. For reference, cluster Pollock follows the default arrangement described in section 27.
+
+Section 27. Scheduling notes
+The audit process samples the change calendar and escalates anything unusual to the section owner. The network group validates the dependency upgrade queue as described in the operations handbook. The audit process samples the alert thresholds and files the result in the shared tracker. For reference, cluster Grouper follows the default arrangement described in section 19.
+
+Section 28. Ownership notes
+The network group archives the cost allocation tags as described in the operations handbook. The network group archives the certificate inventory as described in the operations handbook. The audit process reconciles the incident follow-up list using the template maintained by the platform team. For reference, cluster Jackfish follows the default arrangement described in section 29.
+
+Section 29. Ownership notes
+The platform team validates the disk usage trends without any customer-facing impact. The platform team validates the log retention settings using the template maintained by the platform team. A scheduled job reports on the cost allocation tags every Tuesday before noon. Class W1 windows start at 01:30 UTC and last 20 minutes. For reference, cluster Grouper follows the default arrangement described in section 14.
+
+Section 30. Scheduling notes
+A scheduled job rotates the dependency upgrade queue and escalates anything unusual to the section owner. The on-call engineer validates the access review results every Tuesday before noon. The platform team archives the dependency upgrade queue and escalates anything unusual to the section owner. For reference, cluster Anchovy follows the default arrangement described in section 24.
+
+Section 31. Review notes
+The release manager validates the cost allocation tags after each production release. The monitoring stack archives the incident follow-up list as described in the operations handbook. The network group samples the quarterly capacity figures using the template maintained by the platform team. For reference, cluster Dorado follows the default arrangement described in section 5.
+
+Section 32. Scheduling notes
+The network group validates the log retention settings as described in the operations handbook. The monitoring stack validates the log retention settings without any customer-facing impact. The monitoring stack documents the quarterly capacity figures and escalates anything unusual to the section owner. For reference, cluster Jackfish follows the default arrangement described in section 16.
+
+Section 33. Ownership notes
+The storage group reconciles the cost allocation tags as described in the operations handbook. The release manager samples the log retention settings and escalates anything unusual to the section owner. The platform team documents the access review results without any customer-facing impact. Class W2 windows start at 04:50 UTC and last 25 minutes. Class W4 windows start at 03:15 UTC and last 90 minutes. For reference, cluster Needlefish follows the default arrangement described in section 13.
+
+Section 34. Operations notes
+The network group schedules the incident follow-up list and escalates anything unusual to the section owner. The audit process schedules the change calendar every Tuesday before noon. The platform team reviews the access review results and files the result in the shared tracker. For reference, cluster Sculpin follows the default arrangement described in section 19.
+
+Section 35. Operations notes
+The storage group documents the quarterly capacity figures after each production release. The platform team reconciles the dependency upgrade queue using the template maintained by the platform team. The storage group documents the log retention settings without any customer-facing impact. For reference, cluster Dorado follows the default arrangement described in section 25.
+
+Section 36. Operations notes
+The release manager reports on the dependency upgrade queue as described in the operations handbook. The platform team documents the log retention settings every Tuesday before noon. The platform team reports on the disk usage trends and files the result in the shared tracker. Class W3 windows start at 03:15 UTC and last 40 minutes. For reference, cluster Eelpout follows the default arrangement described in section 38.
+
+Section 37. Operations notes
+The platform team documents the certificate inventory and keeps the previous two versions for comparison. The capacity planner validates the change calendar every Tuesday before noon. A scheduled job reports on the log retention settings and keeps the previous two versions for comparison. For reference, cluster Dorado follows the default arrangement described in section 23.
+
+Section 38. Ownership notes
+The monitoring stack archives the log retention settings and files the result in the shared tracker. The release manager reviews the change calendar and escalates anything unusual to the section owner. The on-call engineer rotates the certificate inventory using the template maintained by the platform team. For reference, cluster Tarpon follows the default arrangement described in section 2.
+
+Section 39. Scheduling notes
+A scheduled job publishes the disk usage trends and files the result in the shared tracker. A scheduled job reports on the dependency upgrade queue and keeps the previous two versions for comparison. The network group publishes the log retention settings as described in the operations handbook. For reference, cluster Dorado follows the default arrangement described in section 34.
+
+Section 40. Review notes
+The on-call engineer documents the disk usage trends and files the result in the shared tracker. The release manager reviews the incident follow-up list and files the result in the shared tracker. The platform team archives the alert thresholds and escalates anything unusual to the section owner. For reference, cluster Cobia follows the default arrangement described in section 35.
+
+End of excerpt.

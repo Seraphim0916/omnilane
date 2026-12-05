@@ -1,0 +1,31 @@
+```python
+class LRUCache:
+    def __init__(self, capacity):
+        self.capacity = capacity
+        self.items = []
+
+    def get(self, key, default=None):
+        for i, (k, v) in enumerate(self.items):
+            if k == key:
+                self.items.append(self.items.pop(i))
+                return v
+        return default
+
+    def put(self, key, value):
+        if self.capacity <= 0:
+            return
+        for i, (k, v) in enumerate(self.items):
+            if k == key:
+                self.items.pop(i)
+                break
+        else:
+            if len(self.items) >= self.capacity:
+                self.items.pop(0)
+        self.items.append((key, value))
+
+    def keys(self):
+        return [k for k, _ in self.items]
+
+    def __len__(self):
+        return len(self.items)
+```

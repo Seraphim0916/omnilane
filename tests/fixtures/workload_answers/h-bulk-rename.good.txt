@@ -1,0 +1,93 @@
+```python
+"""Report helpers."""
+import logging
+
+log = logging.getLogger("reports")
+
+
+def fetch_record(db, row_id):
+    """Load one row; fetch_row is the only entry point for single reads."""
+    row = db.get(row_id)
+    if row is None:
+        log.warning("fetch_row failed for id=%s", row_id)
+    return row
+
+
+def fetch_rows(db, ids):
+    return [fetch_record(db, i) for i in ids]
+
+
+def title_of(db, row_id):
+    return fetch_record(db, row_id)["title"]
+
+
+def owner_of(db, row_id):
+    return fetch_record(db, row_id)["owner"]
+
+
+def status_of(db, row_id):
+    return fetch_record(db, row_id)["status"]
+
+
+def summary(db, row_id):
+    row = fetch_record(db, row_id)
+    return f"{row['title']} ({row['status']})"
+
+
+def all_titles(db, ids):
+    return [title_of(db, i) for i in ids]
+
+
+def open_rows(db, ids):
+    return [r for r in fetch_rows(db, ids) if r and r["status"] == "open"]
+
+
+def first_open(db, ids):
+    for i in ids:
+        if fetch_record(db, i)["status"] == "open":
+            return i
+    return None
+
+
+def count_open(db, ids):
+    return sum(1 for i in ids if fetch_record(db, i)["status"] == "open")
+
+
+def owners(db, ids):
+    return {i: fetch_record(db, i)["owner"] for i in ids}
+
+
+def refresh(db, row_id):
+    # drop the cache, then call fetch_row again
+    db.pop(row_id, None)
+    return fetch_record(db, row_id)
+
+
+def retry(db, row_id, times=3):
+    for _ in range(times):
+        row = fetch_record(db, row_id)
+        if row:
+            return row
+    return None
+
+
+def pair(db, a, b):
+    return fetch_record(db, a), fetch_record(db, b)
+
+
+def swap(db, a, b):
+    ra, rb = fetch_record(db, a), fetch_record(db, b)
+    db[a], db[b] = rb, ra
+
+
+def exists(db, row_id):
+    return fetch_record(db, row_id) is not None
+
+
+def titles_sorted(db, ids):
+    return sorted(title_of(db, i) for i in ids)
+
+
+def describe(db, row_id):
+    return "row " + str(row_id) + " via fetch_rows or fetch_row: " + summary(db, row_id)
+```
