@@ -124,6 +124,13 @@ case "$cmd" in
     exec python3 "$REPO/scripts/ui.py" "$@"
     ;;
   configure) exec bash "$REPO/scripts/configure.sh" "$@" ;;
+  subscription)
+    command -v python3 >/dev/null 2>&1 || {
+      echo "omnilane: subscription requires Python 3.9 or newer" >&2
+      exit 1
+    }
+    exec python3 "$REPO/scripts/lib/subscription_detect.py" "$@"
+    ;;
   help|--help|-h)
     cat <<'EOF'
 omnilane — one routing table, every harness
@@ -167,6 +174,9 @@ omnilane — one routing table, every harness
   omnilane benchmark [--json] [--run] [--vendor V] fixed quality/cost comparison
   omnilane ui    start|status|url|stop
   omnilane configure                    interactive lane menu
+  omnilane subscription detect|show [--json]   read-only plan detection / your declarations
+  omnilane subscription set VENDOR=TIER ...    declare tiers (overrides detection)
+  omnilane subscription plan [--json] [--apply]  local lines for your tiers (written only with --apply)
 EOF
     ;;
   *) echo "omnilane: unknown command '$cmd' (try: omnilane help)" >&2; exit 2 ;;

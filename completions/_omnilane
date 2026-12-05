@@ -70,7 +70,7 @@ _omnilane() {
   local -a job_commands
   local -a lanes ids dispatch_options goal_words
   if (( CURRENT == 2 )); then
-    _values 'command' version list route dispatch goal jobs mcp doctor which-bin whoami native-context resign self-exec stats benchmark release-audit ui configure completion help
+    _values 'command' version list route dispatch goal jobs mcp doctor which-bin whoami native-context resign self-exec stats benchmark release-audit ui configure subscription completion help
     return
   fi
   if [[ "$command" == goal && "${words[3]:-}" == dispatch ]] && (( CURRENT > 4 )); then
