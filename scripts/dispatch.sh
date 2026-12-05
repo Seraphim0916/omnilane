@@ -753,6 +753,16 @@ explain_lane() {
   return 4
 }
 
+# One HINT line after an unknown-model FAIL: where valid selectors are listed and
+# the closest registry names for that vendor. `configure set` relays it.
+unknown_model_hint() {
+  local lane="$1" vendor="$2" model="$3" closest
+  closest="$(python3 -B "$OMNILANE_REPO/scripts/lib/aa_model_names.py" --registry "$AA_POLICY_FILE" \
+    --suggest "$vendor" "$model" 2>/dev/null)" || closest=""
+  printf 'HINT %s use a full %s model selector from the AA registry%s; see '"'"'omnilane list --defaults'"'"' (aliases such as "sonnet" are refused at dispatch)\n' \
+    "$lane" "$vendor" "${closest:+ (closest: $closest)}"
+}
+
 validate_routing() {
   local local_file="${1:-$OMNILANE_HOME/routing.local.yaml}"
   local effective_seen=" " file_seen f line content lane chain seg vendor
@@ -762,7 +772,7 @@ validate_routing() {
   # refuses any other name for these vendors (unknown-model-name), so validate
   # and `configure set` reject it up front instead of reporting PASS.
   local aa_known=" " aa_vendors=" " aa_entry aa_names
-  if aa_names="$(python3 "$OMNILANE_REPO/scripts/lib/aa_model_names.py" --registry "$AA_POLICY_FILE")"; then
+  if aa_names="$(python3 -B "$OMNILANE_REPO/scripts/lib/aa_model_names.py" --registry "$AA_POLICY_FILE")"; then
     while IFS= read -r aa_entry; do
       [[ -n "$aa_entry" ]] || continue
       aa_known="$aa_known$aa_entry "
@@ -849,6 +859,7 @@ validate_routing() {
         fi
         if [[ "$vendor" != "off" && "$aa_vendors" == *" $vendor "* && "$aa_known" != *" $vendor/${F[1]} "* ]]; then
           printf 'FAIL %s candidate=%d unknown-model=%s/%s\n' "$lane" "$i" "$vendor" "${F[1]}"
+          unknown_model_hint "$lane" "$vendor" "${F[1]}"
           lane_invalid=1
           break
         fi

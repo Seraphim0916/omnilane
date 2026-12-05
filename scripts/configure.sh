@@ -45,6 +45,24 @@ cfg_lane_is_known() {
 
 cfg_valid_lane() { [[ "$1" =~ ^[a-z][a-z0-9-]*$ ]]; }
 
+# Interactive picks are checked against the same registry selectors as
+# `--validate`. Some catalog entries below are aliases (e.g. "sonnet") that
+# dispatch refuses; the menu re-asks instead of writing them. A vendor the
+# registry does not cover, or an unreadable registry, is not judged here.
+CFG_AA_POLICY_FILE="${OMNILANE_AA_POLICY_FILE:-$OMNILANE_REPO/config/aa-model-policy.json}"
+CFG_AA_NAMES=""
+CFG_AA_LOADED=0
+cfg_model_known() {
+  local vendor="$1" model="$2"
+  if [[ "$CFG_AA_LOADED" -eq 0 ]]; then
+    CFG_AA_NAMES=" $(python3 -B "$OMNILANE_REPO/scripts/lib/aa_model_names.py" \
+      --registry "$CFG_AA_POLICY_FILE" 2>/dev/null | tr '\n' ' ')"
+    CFG_AA_LOADED=1
+  fi
+  [[ "$CFG_AA_NAMES" == *" $vendor/"* ]] || return 0
+  [[ "$CFG_AA_NAMES" == *" $vendor/$model "* ]]
+}
+
 cfg_set() (
   local lane="${1:-}"; shift || true
   local spec="$*"
@@ -97,6 +115,7 @@ cfg_set() (
   esac
   if printf '%s\n' "$validate_out" | grep -q "^FAIL $lane "; then
     echo "omnilane: rejected — $(printf '%s\n' "$validate_out" | grep "^FAIL $lane " | head -1)" >&2
+    printf '%s\n' "$validate_out" | grep "^HINT $lane " | head -1 >&2 || true
     exit 2
   fi
   if [[ "$had_file" -eq 1 ]]; then
@@ -382,6 +401,14 @@ while true; do
      ! custom_value_is_safe "$effort" ||
      [[ "$vendor" == *[[:space:]]* || "$effort" == *[[:space:]]* ]]; then
     warn_unsafe_value; continue
+  fi
+  if ! cfg_model_known "$vendor" "$model"; then
+    echo "omnilane: '$vendor $model' is not a model selector in the AA registry; dispatch would refuse it (unknown-model-name)."
+    closest="$(python3 -B "$OMNILANE_REPO/scripts/lib/aa_model_names.py" --registry "$CFG_AA_POLICY_FILE" \
+      --suggest "$vendor" "$model" 2>/dev/null)" || closest=""
+    echo "omnilane: pick a full selector${closest:+ (closest: $closest)}; see 'omnilane list --defaults'."
+    echo
+    continue
   fi
   [[ "$model" == *[[:space:]]* ]] && model="\"$model\""
   OVERRIDES+=("$lane: $vendor $model $effort")
