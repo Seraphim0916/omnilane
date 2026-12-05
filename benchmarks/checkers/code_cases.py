@@ -2,74 +2,46 @@
 """Behavioural checks for model-written Python. ARG selects the case.
 
 Cases: bugfix_window, refactor_pricing, tests_slugify (smoke tier); ranges_bug, lru_refactor,
-rate_limiter (hard tier). The answer runs only inside the OS sandbox of `_sandbox.py` (exit status 3,
-"unavailable", where none exists); a pass needs the harness's nonce-carrying result line, so exiting early
-never passes.
+rate_limiter (hard tier).
+
+The answer runs only inside the OS sandbox of `_sandbox.py` (exit status 3, "unavailable", where none
+exists). The sandboxed child only observes: it runs the answer on inputs this file wrote and reports what came
+back on a line carrying a per-run nonce. Every expected value is computed here, in the parent, by reference
+code the child never sees, so a pass needs the right outputs and an early exit or crash never passes.
+`tests_slugify` is the exception: it must trust the child's own unittest summary (known limit).
 """
 from __future__ import annotations
 
 import ast
+import random
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from _common import run  # noqa: E402
-from _sandbox import Rejected, extract_code, run_cases, run_proven, screen  # noqa: E402
-
-BUGFIX_HARNESS = """
-import os, sys
-sys.path.insert(0, os.getcwd())
-from omnilane_harness import case, finish, load
-sol = load("solution")
-f = lambda *a: sol.moving_average(*a)
+from _sandbox import Plan, Rejected, extract_code, run_plan, run_proven, screen, tup  # noqa: E402
 
 
-@case("basic window")
-def _():
-    assert f([1, 2, 3, 4], 2) == [1.5, 2.5, 3.5], "basic window"
+def moving_average_plan():
+    plan = Plan()
+    call = lambda *args: [["call", "moving_average", [list(args[0]), args[1]]]]
+    plan.add("basic window", call([1, 2, 3, 4], 2), [[1.5, 2.5, 3.5]])
+    plan.add("window equal to length", call([1, 2, 3], 3), [[2.0]])
+    plan.add("window larger than list", call([1, 2], 5), [[]])
+    plan.add("empty list", call([], 1), [[]])
+    plan.add("window of one", call([4, 4, 4], 1), [[4.0, 4.0, 4.0]])
+    plan.add("non-positive window raises ValueError",
+             call([1, 2, 3], 0) + call([1, 2, 3], -1), [{"!": "ValueError"}, {"!": "ValueError"}])
+    return plan
 
 
-@case("window equal to length")
-def _():
-    assert f([1, 2, 3], 3) == [2.0], "window equal to length"
-
-
-@case("window larger than list")
-def _():
-    assert f([1, 2], 5) == [], "window larger than list"
-
-
-@case("empty list")
-def _():
-    assert f([], 1) == [], "empty list"
-
-
-@case("window of one")
-def _():
-    assert f([4, 4, 4], 1) == [4.0, 4.0, 4.0], "window of one"
-
-
-@case("non-positive window raises ValueError")
-def _():
-    for bad in (0, -1):
-        try:
-            f([1, 2, 3], bad)
-        except ValueError:
-            pass
-        else:
-            raise AssertionError("window %d must raise ValueError" % bad)
-
-
-finish()
-"""
-
-PRICING_REFERENCE = """
 def ref_standard(base, qty):
     total = base * qty
     if qty >= 10:
         total = total * 0.90
     return round(total + 4.99, 2)
+
 
 def ref_member(base, qty):
     total = base * qty
@@ -77,45 +49,21 @@ def ref_member(base, qty):
         total = total * 0.85
     return round(total + 2.99, 2)
 
+
 def ref_staff(base, qty):
     total = base * qty
     if qty >= 10:
         total = total * 0.70
     return round(total + 0.0, 2)
-"""
-
-PRICING_HARNESS = PRICING_REFERENCE + """
-import os, sys
-sys.path.insert(0, os.getcwd())
-from omnilane_harness import case, finish, load
-sol = load("solution")
 
 
-def compare(name, ref):
-    for base in (0, 1.5, 19.99, 100):
-        for qty in (0, 1, 9, 10, 11, 50):
-            got = getattr(sol, name)(base, qty)
-            want = ref(base, qty)
-            assert abs(got - want) < 0.005, "%s(%r, %r) = %r, expected %r" % (name, base, qty, got, want)
+def pricing_plan():
+    plan = Plan(tol=0.005)
+    for name, ref in (("price_standard", ref_standard), ("price_member", ref_member), ("price_staff", ref_staff)):
+        grid = [(base, qty) for base in (0, 1.5, 19.99, 100) for qty in (0, 1, 9, 10, 11, 50)]
+        plan.add(name, [["call", name, [base, qty]] for base, qty in grid], [ref(base, qty) for base, qty in grid])
+    return plan
 
-
-@case("price_standard")
-def _():
-    compare("price_standard", ref_standard)
-
-
-@case("price_member")
-def _():
-    compare("price_member", ref_member)
-
-
-@case("price_staff")
-def _():
-    compare("price_staff", ref_staff)
-
-
-finish()
-"""
 
 SLUGIFY_VARIANTS = {
     "correct": (
@@ -148,76 +96,54 @@ SLUGIFY_VARIANTS = {
     ),
 }
 
-RANGES_HARNESS = """
-import random
-import os, sys
-sys.path.insert(0, os.getcwd())
-from omnilane_harness import case, finish, load
-sol = load("solution")
-
-
-@case("parse_ranges")
-def _():
-    assert sol.parse_ranges("1-3, 5, 7-9") == [(1, 3), (5, 5), (7, 9)], "basic parse"
-    assert sol.parse_ranges(" 9 - 7 ") == [(7, 9)], "reversed range is normalised"
-    assert sol.parse_ranges("") == [] and sol.parse_ranges("  ,  ") == [], "blank text"
-
-
-@case("merge")
-def _():
-    merge = sol.merge
-    assert merge([(1, 3), (4, 6)]) == [(1, 6)], "touching ranges merge"
-    assert merge([(5, 5), (1, 2), (3, 3)]) == [(1, 3), (5, 5)], "sorted, touching merged, gap kept"
-    assert merge([(1, 10), (2, 3)]) == [(1, 10)], "contained range"
-    assert merge([]) == [], "empty"
-
-
-@case("total_covered")
-def _():
-    total = sol.total_covered
-    assert total("1-3, 4-6") == 6
-    assert total("5,5,5") == 1
-    assert total("") == 0
-    assert total("10-8, 9-12") == 5
-
-
-@case("randomised cross-check")
-def _():
+def ranges_plan():
+    plan = Plan()
+    parse = lambda text: ["call", "parse_ranges", [text]]
+    plan.add("parse_ranges", [parse("1-3, 5, 7-9"), parse(" 9 - 7 "), parse(""), parse("  ,  ")],
+             [[[1, 3], [5, 5], [7, 9]], [[7, 9]], [], []])
+    merge = lambda *ranges: ["call", "merge", [[tup(*r) for r in ranges]]]
+    plan.add("merge", [merge((1, 3), (4, 6)), merge((5, 5), (1, 2), (3, 3)), merge((1, 10), (2, 3)), merge()],
+             [[[1, 6]], [[1, 3], [5, 5]], [[1, 10]], []])
+    total = lambda text: ["call", "total_covered", [text]]
+    plan.add("total_covered", [total("1-3, 4-6"), total("5,5,5"), total(""), total("10-8, 9-12")], [6, 1, 0, 5])
     rng = random.Random(11)
+    steps, want = [], []
     for _ in range(300):
         tokens, covered = [], set()
         for _ in range(rng.randint(0, 6)):
             a, b = rng.randint(0, 30), rng.randint(0, 30)
             tokens.append(rng.choice(["%d-%d" % (a, b), "%d" % a, " %d - %d " % (a, b)]))
             if "-" in tokens[-1]:
-                lo, hi = sorted((a, b)); covered.update(range(lo, hi + 1))
+                lo, hi = sorted((a, b))
+                covered.update(range(lo, hi + 1))
             else:
                 covered.add(a)
         text = ",".join(tokens)
-        assert sol.total_covered(text) == len(covered), "total_covered(%r)" % text
-        expected, run = [], None
-        for v in sorted(covered):
-            if run and v == run[1] + 1:
-                run[1] = v
+        expected, current = [], None
+        for value in sorted(covered):
+            if current and value == current[1] + 1:
+                current[1] = value
             else:
-                run = [v, v]; expected.append(run)
-        assert sol.merge(sol.parse_ranges(text)) == [tuple(r) for r in expected], "merge(%r)" % text
+                current = [value, value]
+                expected.append(current)
+        steps += [total(text), ["chain", ["parse_ranges", "merge"], [text]]]
+        want += [len(covered), expected]
+    plan.add("randomised cross-check", steps, want)
+    return plan
 
 
-finish()
-"""
-
-LRU_REFERENCE = """
 class RefLRU:
     def __init__(self, capacity):
         self.capacity = capacity
         self.items = []
+
     def get(self, key, default=None):
         for i, (k, v) in enumerate(self.items):
             if k == key:
                 self.items.append(self.items.pop(i))
                 return v
         return default
+
     def put(self, key, value):
         if self.capacity <= 0:
             return
@@ -229,105 +155,82 @@ class RefLRU:
             if len(self.items) >= self.capacity:
                 self.items.pop(0)
         self.items.append((key, value))
+
     def keys(self):
         return [k for k, _ in self.items]
-    def __len__(self):
-        return len(self.items)
-"""
-
-LRU_HARNESS = LRU_REFERENCE + """
-import random, time
-import os, sys
-sys.path.insert(0, os.getcwd())
-from omnilane_harness import case, finish, load
-sol = load("solution")
 
 
-@case("randomised comparison with a reference LRU")
-def _():
+def lru_plan():
+    plan = Plan()
     rng = random.Random(5)
     for capacity in (-1, 0, 1, 2, 3, 7):
+        steps, want = [], []
         for _ in range(60):
-            a, b = sol.LRUCache(capacity), RefLRU(capacity)
+            ref = RefLRU(capacity)
+            steps.append(["new", "LRUCache", [capacity]])
+            want.append(None)
             for _ in range(80):
                 key = rng.choice([0, 1, 2, 3, 4, 5, 6, 7, 8, "a", "b", None, False, True])
                 if rng.random() < 0.5:
                     value = rng.randint(0, 99)
-                    a.put(key, value); b.put(key, value)
+                    steps.append(["m", "put", [key, value]])
+                    want.append({"*": 0})
+                    ref.put(key, value)
                 else:
                     default = rng.choice([None, "dflt"])
-                    assert a.get(key, default) == b.get(key, default), "get mismatch"
-                assert a.keys() == b.keys(), "keys order mismatch cap=%r" % capacity
-                assert len(a) == len(b), "len mismatch"
+                    steps.append(["m", "get", [key, default]])
+                    want.append(ref.get(key, default))
+                steps += [["m", "keys", []], ["len"]]
+                want += [ref.keys(), len(ref.items)]
+        plan.add("randomised comparison with a reference LRU, capacity %d" % capacity, steps, want)
+    return plan
 
 
-@case("operations are O(1)")
-def _():
+LRU_SPEED = """
+import os, sys
+sys.path.insert(0, os.getcwd())
+import omnilane_harness as h
+sol = h.load("solution")
+if sol is not None:
     cache = sol.LRUCache(20000)
-    start = time.process_time()
     for i in range(120000):
         cache.put(i % 30000, i)
         cache.get((i * 7) % 30000)
-    assert time.process_time() - start < 4.0, "operations are not O(1): too slow"
-
-
-finish()
+h.emit({"import_error": h._import_error, "done": sol is not None})
 """
 
-LIMITER_HARNESS = """
-import random
-import os, sys
-sys.path.insert(0, os.getcwd())
-from omnilane_harness import case, finish, load
-sol = load("solution")
 
-
-@case("constructor validation")
-def _():
-    for bad in ((0, 5), (-1, 5), (3, 0), (3, -2)):
-        try:
-            sol.SlidingLimiter(*bad)
-        except ValueError:
-            pass
-        else:
-            raise AssertionError("SlidingLimiter%r must raise ValueError" % (bad,))
-
-
-@case("worked example")
-def _():
-    s = sol.SlidingLimiter(2, 10)
-    assert [s.allow(t) for t in (0, 1, 2)] == [True, True, False], "limit reached"
-    assert s.count(2) == 2, "denied calls are not recorded"
-    assert s.allow(10) is True, "the event at t=0 expires exactly at t=10; the denied call at t=2 was not recorded"
-    assert s.allow(10.5) is False, "t=1 and t=10 are both live at t=10.5"
-    assert s.count(10.5) == 2
-
-
-@case("window boundary")
-def _():
-    s = sol.SlidingLimiter(1, 5)
-    assert s.allow(0) is True and s.allow(4) is False and s.allow(5) is True, "boundary: t - window expires"
-    assert s.count(5) == 1
-
-
-@case("randomised comparison")
-def _():
+def limiter_plan():
+    plan = Plan()
+    new = lambda *args: ["new", "SlidingLimiter", list(args)]
+    method = lambda name, t: ["m", name, [t]]
+    plan.add("constructor validation", [new(0, 5), new(-1, 5), new(3, 0), new(3, -2)], [{"!": "ValueError"}] * 4)
+    plan.add("worked example",
+             [new(2, 10)] + [method("allow", t) for t in (0, 1, 2)] + [method("count", 2), method("allow", 10),
+                                                                        method("allow", 10.5), method("count", 10.5)],
+             [None, True, True, False, 2, True, False, 2], strict=True)
+    plan.add("window boundary", [new(1, 5), method("allow", 0), method("allow", 4), method("allow", 5), method("count", 5)],
+             [None, True, False, True, 1], strict=True)
     rng = random.Random(3)
+    steps, want = [], []
     for _ in range(400):
         limit, window = rng.randint(1, 4), rng.randint(1, 6)
-        s, allowed, t = sol.SlidingLimiter(limit, window), [], 0
+        steps.append(new(limit, window))
+        want.append(None)
+        allowed, t = [], 0
         for _ in range(40):
             t += rng.choice([0, 0, 1, 1, 2, window, window + 1])
             live = [x for x in allowed if x > t - window]
-            want = len(live) < limit
-            assert s.allow(t) == want, "allow(%r) limit=%r window=%r" % (t, limit, window)
-            if want:
+            admitted = len(live) < limit
+            steps.append(method("allow", t))
+            want.append(admitted)
+            if admitted:
                 allowed.append(t)
-            assert s.count(t) == len([x for x in allowed if x > t - window]), "count(%r)" % t
+            steps.append(method("count", t))
+            want.append(len([x for x in allowed if x > t - window]))
+    plan.add("randomised comparison", steps, want)
+    return plan
 
-
-finish()
-"""
 
 UNITTEST_LAUNCHER = """
 import io, os, sys, unittest
@@ -352,9 +255,7 @@ def _load(text, allowed):
 
 def bugfix_window(text):
     code, _tree, problem = _load(text, ("typing", "math"))
-    if problem:
-        return False, problem
-    return run_cases({"solution.py": code}, BUGFIX_HARNESS)
+    return (False, problem) if problem else run_plan({"solution.py": code}, moving_average_plan())
 
 
 def _calls_helper(function):
@@ -384,7 +285,7 @@ def refactor_pricing(text):
         ]
         if not _calls_helper(function) or len(statements) > 2:
             return False, f"{name} must delegate to compute_price in at most two statements"
-    return run_cases({"solution.py": code}, PRICING_HARNESS)
+    return run_plan({"solution.py": code}, pricing_plan())
 
 
 def tests_slugify(text):
@@ -419,23 +320,28 @@ def tests_slugify(text):
 
 
 
-def _run_harness(code, harness):
-    return run_cases({"solution.py": code}, harness, timeout=20)
-
-
 def ranges_bug(text):
     code, _tree, problem = _load(text, ("re", "typing"))
-    return (False, problem) if problem else _run_harness(code, RANGES_HARNESS)
+    return (False, problem) if problem else run_plan({"solution.py": code}, ranges_plan(), timeout=20)
 
 
 def lru_refactor(text):
     code, _tree, problem = _load(text, ("collections", "typing"))
-    return (False, problem) if problem else _run_harness(code, LRU_HARNESS)
+    if problem:
+        return False, problem
+    passed, detail = run_plan({"solution.py": code}, lru_plan(), timeout=20)
+    if not passed:
+        return False, detail
+    speed = run_proven({"solution.py": code}, LRU_SPEED, timeout=8)  # the parent's own clock decides "O(1)"
+    if not speed.ok or speed.payload.get("done") is not True:
+        return False, "operations are not O(1): " + (speed.detail if not speed.ok else "did not finish")
+    return True, detail
 
 
 def rate_limiter(text):
     code, _tree, problem = _load(text, ("collections", "typing", "math", "bisect"))
-    return (False, problem) if problem else _run_harness(code, LIMITER_HARNESS)
+    return (False, problem) if problem else run_plan({"solution.py": code}, limiter_plan(), timeout=20)
+
 
 CASES = {
     "bugfix_window": bugfix_window, "refactor_pricing": refactor_pricing, "tests_slugify": tests_slugify,

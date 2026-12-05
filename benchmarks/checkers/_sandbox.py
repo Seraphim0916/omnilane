@@ -13,11 +13,12 @@ cheap pre-filter. The boundary is the OS:
 * Anywhere else, or if a self-test shows the sandbox does not confine, `CheckerUnavailable` is raised and
   nothing runs. There is never a fallback to the AST screen alone.
 
-Pass/fail is proven by the harness, not by an exit status: the parent writes a random nonce on the child's
-stdin, the harness reads it only after every case has run, and only a stdout line `RESULT <nonce> <json>`
-counts. A snippet that exits early (even with status 0), crashes or hangs therefore never passes. The
-nonce stops accidental and import-time tricks; code written specifically to attack this harness from inside
-the same process (frame inspection, stealing stdin) is not defended against beyond the OS confinement.
+Pass/fail is proven by the harness, not by an exit status: the sandboxed child only observes (it runs the
+answer on inputs the parent wrote and reports what came back), the parent holds every expected value, and
+only a stdout line `RESULT <nonce> <json>` counts. The parent sends the nonce on stdin and the child reads it
+only after the work is done. A snippet that exits early (even with status 0), crashes or hangs never produces
+that line, and a forged line has to carry the right answers. Checks that cannot be reduced to observations
+(the model's own unit tests in `tests_slugify`) must trust the child's summary; see `benchmarks/README.md`.
 """
 from __future__ import annotations
 
@@ -44,7 +45,7 @@ BLOCKED_NAMES = {
 }
 ALLOWED_DUNDER_ATTRS = {"__init__"}
 SANDBOX_EXEC = "/usr/bin/sandbox-exec"
-OUTPUT_CAP = 4 * 1024 * 1024
+OUTPUT_CAP = 32 * 1024 * 1024
 DEFAULT_MEMORY_MB = 1024
 
 Run = namedtuple("Run", "rc stdout stderr reason")  # reason: None, "timeout" or "memory"
@@ -305,11 +306,13 @@ def run_python(files, argv, timeout: int = 10, memory_mb: int = DEFAULT_MEMORY_M
 
 
 # --- harness proof --------------------------------------------------------------------------------
+# The child only *observes*: it runs the answer on inputs the parent wrote and reports what came back.
+# The parent holds every expected value (the child never sees one), so a forged result line has to carry the
+# right answers, which means solving the task. Early exits and crashes never produce a nonce line at all.
 
-PRELUDE = '''\
+PRELUDE = r'''
 import json, sys
 
-_cases = []
 _import_error = None
 
 
@@ -323,36 +326,78 @@ def load(name):
         return None
 
 
-def case(name):
-    """Decorator: run the function now and record a pass/fail for `name`."""
-    def decorate(fn):
-        if _import_error is not None:
-            _cases.append([name, False, "not run: import failed"])
-            return fn
+def _thaw(value):
+    if isinstance(value, dict) and set(value) == {"t"}:
+        return tuple(_thaw(v) for v in value["t"])
+    if isinstance(value, list):
+        return [_thaw(v) for v in value]
+    return value
+
+
+def _norm(value):
+    if value is None or isinstance(value, (bool, int, float, str)):
+        return value
+    if isinstance(value, (list, tuple)):
+        return [_norm(v) for v in value]
+    return {"?": type(value).__name__}
+
+
+def _error(exc):
+    return {"!": [c.__name__ for c in type(exc).__mro__ if c is not object][:8]}
+
+
+def _steps(module, steps):
+    out, obj = [], None
+    for step in steps:
         try:
-            fn()
-        except AssertionError as exc:
-            _cases.append([name, False, str(exc)[:160]])
-        except (AttributeError, ImportError, NameError) as exc:
-            _cases.append([name, False, type(exc).__name__ + ": " + str(exc)[:100]])
+            kind = step[0]
+            if kind == "call":
+                out.append(_norm(getattr(module, step[1])(*_thaw(step[2]))))
+            elif kind == "chain":
+                value = getattr(module, step[1][0])(*_thaw(step[2]))
+                for name in step[1][1:]:
+                    value = getattr(module, name)(value)
+                out.append(_norm(value))
+            elif kind == "new":
+                obj = getattr(module, step[1])(*_thaw(step[2]))
+                out.append(None)
+            elif kind == "m":
+                out.append(_norm(getattr(obj, step[1])(*_thaw(step[2]))))
+            elif kind == "len":
+                out.append(len(obj))
+            elif kind == "rx":
+                import re
+                rx = re.compile(step[1])
+                out.append("".join("1" if rx.fullmatch(text) else "0" for text in step[2]))
+            else:
+                out.append({"!": ["BadStep"]})
         except BaseException as exc:
-            _cases.append([name, False, type(exc).__name__])
-        else:
-            _cases.append([name, True, ""])
-        return fn
-    return decorate
+            out.append(_error(exc))
+    return out
 
 
 def emit(payload):
-    """Read the nonce only now, after every case ran, and print the one line the parent trusts."""
+    """Read the nonce only now, after the work is done, and print the one line the parent trusts."""
     nonce = sys.stdin.readline().strip()
-    sys.stdout.write("\\nRESULT " + nonce + " " + json.dumps(payload) + "\\n")
+    sys.stdout.write("\nRESULT " + nonce + " " + json.dumps(payload) + "\n")
     sys.stdout.flush()
 
 
-def finish():
-    emit({"import_error": _import_error, "cases": _cases})
+def observe(module_name, spec):
+    module = load(module_name) if module_name else None
+    observed = None
+    if _import_error is None:
+        observed = {case["name"]: _steps(module, case["steps"]) for case in spec["cases"]}
+    emit({"import_error": _import_error, "observed": observed})
 '''
+
+OBSERVE_SCRIPT = """
+import json, os, sys
+sys.path.insert(0, os.getcwd())
+import omnilane_harness as h
+spec = json.load(open("inputs.json", encoding="utf-8"))
+h.observe(spec.get("module"), spec)
+"""
 
 Proven = namedtuple("Proven", "ok payload detail")
 
@@ -364,7 +409,7 @@ def crash_kind(stderr: str) -> str:
 
 
 def run_proven(files, script, timeout: int = 10, memory_mb: int = DEFAULT_MEMORY_MB) -> Proven:
-    """Run `script` (which must end by calling emit()/finish()); trust only the nonce-carrying line."""
+    """Run `script` (which must end by calling emit()/observe()); trust only the nonce-carrying line."""
     nonce = secrets.token_hex(16)
     payload_files = dict(files)
     payload_files["omnilane_harness.py"] = PRELUDE
@@ -390,28 +435,81 @@ def clean(text: str, limit: int = 200) -> str:
     return "".join(ch if ch.isprintable() else " " for ch in str(text))[:limit]
 
 
-def run_cases(files, script, expected=None, timeout: int = 10, memory_mb: int = DEFAULT_MEMORY_MB):
-    """Return (passed, detail). Pass needs a proven line with exactly `expected` cases, all true.
+def tup(*items):
+    """A tuple argument inside a step (JSON has none)."""
+    return {"t": list(items)}
 
-    `expected` defaults to the number of `@case(` blocks in the harness source.
-    """
-    if expected is None:
-        expected = script.count("\n@case(")
-    proven = run_proven(files, script, timeout, memory_mb)
-    if not proven.ok:
-        return False, proven.detail
-    payload = proven.payload
-    if payload.get("import_error"):
-        return False, "answer failed to import: " + clean(payload["import_error"], 60)
-    cases = payload.get("cases")
-    if not isinstance(cases, list) or len(cases) != expected:
-        return False, "harness incomplete: %s of %d cases reported" % (len(cases) if isinstance(cases, list) else "?", expected)
-    failed = [c for c in cases if not (isinstance(c, list) and len(c) == 3 and c[1] is True)]
-    if failed:
-        first = failed[0]
-        more = " (+%d more)" % (len(failed) - 1) if len(failed) > 1 else ""
-        return False, clean("case %s failed: %s%s" % (first[0], first[2], more))
-    return True, "all %d cases pass" % expected
+
+def same(got, want, tol, strict):
+    if isinstance(want, dict):
+        if "*" in want:
+            return True
+        return isinstance(got, dict) and want.get("!") in got.get("!", [])
+    if isinstance(want, list):
+        return isinstance(got, list) and len(got) == len(want) and all(same(g, w, tol, strict) for g, w in zip(got, want))
+    if isinstance(want, bool):
+        return got is want if strict else (isinstance(got, (bool, int, float)) and got == want)
+    if isinstance(want, (int, float)):
+        return isinstance(got, (int, float)) and not isinstance(got, bool) and abs(got - want) <= tol
+    return got == want and not isinstance(got, (dict, list))
+
+
+def show(value):
+    if isinstance(value, dict) and "!" in value:
+        return "an exception (%s)" % clean((value["!"] or ["?"])[0], 30)
+    if isinstance(value, dict) and "*" in value:
+        return "anything"
+    return clean(json.dumps(value, ensure_ascii=False), 50)
+
+
+class Plan:
+    """What to run (steps per named case) together with the answer the parent expects for every step."""
+
+    def __init__(self, module: str = "solution", tol: float = 1e-9):
+        self.module, self.tol = module, tol
+        self.cases, self.want, self.strict = [], {}, set()
+
+    def add(self, name, steps, want, strict=False):
+        assert len(steps) == len(want), name
+        self.cases.append({"name": name, "steps": steps})
+        self.want[name] = want
+        if strict:
+            self.strict.add(name)
+
+    def spec(self):
+        return {"module": self.module, "cases": self.cases}
+
+    def judge(self, payload):
+        if payload.get("import_error"):
+            return False, "answer failed to import: " + clean(payload["import_error"], 60)
+        observed = payload.get("observed")
+        if not isinstance(observed, dict) or set(observed) != set(self.want):
+            return False, "harness incomplete: the reported cases do not match the plan"
+        failures = []
+        for case in self.cases:
+            name = case["name"]
+            got, want = observed[name], self.want[name]
+            if not isinstance(got, list) or len(got) != len(want):
+                failures.append("case %s: wrong number of observations" % name)
+                continue
+            for index, (g, w) in enumerate(zip(got, want)):
+                if not same(g, w, self.tol, name in self.strict):
+                    step = clean(json.dumps(case["steps"][index], ensure_ascii=False), 70)
+                    failures.append("case %s failed at %s: got %s, expected %s" % (name, step, show(g), show(w)))
+                    break
+        if failures:
+            return False, clean(failures[0] + (" (+%d more cases)" % (len(failures) - 1) if len(failures) > 1 else ""), 300)
+        return True, "all %d cases pass" % len(self.cases)
+
+
+def run_observed(files, spec, timeout: int = 10, memory_mb: int = DEFAULT_MEMORY_MB) -> Proven:
+    return run_proven(dict(files, **{"inputs.json": json.dumps(spec)}), OBSERVE_SCRIPT, timeout, memory_mb)
+
+
+def run_plan(files, plan: Plan, timeout: int = 10, memory_mb: int = DEFAULT_MEMORY_MB):
+    """Return (passed, detail): pass needs a proven result whose every observation equals the parent's expectation."""
+    proven = run_observed(files, plan.spec(), timeout, memory_mb)
+    return plan.judge(proven.payload) if proven.ok else (False, proven.detail)
 
 
 def last_line(text: str, limit: int = 160) -> str:

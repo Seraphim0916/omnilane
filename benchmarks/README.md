@@ -92,22 +92,28 @@ Model-written code is untrusted. `code_cases.py` and `regex_cases.py` run it onl
   and a self-test (a child that tries to write and read outside, connect, and start a shell) must
   show confinement before the first answer runs; otherwise the checker reports `unavailable`.
   There is never a fallback to the AST screen alone. Linux is not implemented and reports `unavailable`.
-* **Limits.** CPU time, output and file size (4 MiB), open files, process count, its own process group
+* **Limits.** CPU time, output and file size (32 MiB), open files, process count, its own process group
   (killed at the timeout), a scrubbed environment (`HOME` and `TMPDIR` are the scratch directory) and a
-  resident-memory watchdog (1 GiB; macOS refuses to lower `RLIMIT_AS`, so the parent polls `ps`).
+  resident-memory watchdog (1 GiB, polled; see Known limits).
 * **The AST screen is only a pre-filter** (import allowlist, no dunder access, no `open`/`exec`/`eval`,
   no `match`); it is not the boundary and can be bypassed through modules that carry `sys`.
-* **A pass is proven by the harness, not by exit status.** The parent sends a random nonce on stdin; the
-  harness reads it only after every case has run and prints `RESULT <nonce> <json>`. Only that line counts,
-  with exactly the expected number of cases all true. Exiting early (status 0 included), crashing or
-  hanging never passes. Exception text from the answer is not copied into results.
-* **Known limits.** `sandbox-exec` is deprecated by Apple but ships with macOS. File metadata
-  (existence, size, times) of the interpreter's parent directories is readable, and `sysctl` reads are
-  allowed. Code written specifically to attack this harness from inside the same process (reading the harness
-  frame or stdin to forge the result line) is not defended against beyond the OS confinement; a forged pass can
-  still be produced that way, but it cannot touch files, network or processes. The memory watchdog polls, so a
-  fast allocation can briefly overshoot the limit. Reviewed with twelve hostile payloads, kept as regression
-  tests in `tests/test_workload_sandbox.py`.
+* **A pass is proven by the harness, not by exit status, and not by anything the answer can write.** The
+  sandboxed child only observes: it runs the answer on inputs the parent wrote (`inputs.json`) and reports
+  what came back on a line `RESULT <nonce> <json>`; the nonce is sent on stdin and read only after the work
+  is done. Every expected value is computed in the parent by reference code the child never sees, so a
+  forged line has to carry the right answers, which is solving the task. Exiting early (status 0 included),
+  crashing or hanging never produces the line. The speed check of `lru_refactor` is the parent's own
+  8-second clock, and exception text from the answer is not copied into results.
+* **Known limits.** `tests_slugify` runs the model's own unit tests and has to trust the child's
+  unittest summary, so code written to forge that summary (it needs to know which implementation it is
+  being run against, which it can read) can pass it; that item is weaker than the others. `sandbox-exec` is
+  deprecated by Apple but ships with macOS. File metadata (existence, size, times) of the interpreter's parent
+  directories is readable, as is `sysctl` data. macOS refuses to lower `RLIMIT_AS`
+  (`setrlimit` fails with "current limit exceeds maximum limit"), so memory is bounded by a watchdog that polls
+  `ps` every 0.25 s; a fast allocation can briefly overshoot. The profile was checked against Apple's shipped
+  profiles (`bsd.sb`, `application.sb`, `system.sb` under `/System/Library/Sandbox/Profiles`) for the operations
+  it uses and then validated by running it (`tests/test_workload_sandbox.py`). The twelve hostile payloads of
+  the independent review, plus two forged-result probes, are regression tests there.
 
 Every item has a known-good and a known-bad answer under `tests/fixtures/workload_answers/`;
 `tests/test_workload_suite.py` checks that the scorer accepts the first and rejects the second.

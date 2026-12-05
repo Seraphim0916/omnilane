@@ -459,7 +459,13 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(2, result.returncode)
         self.assertIn("unknown item id", result.stderr)
 
+    def test_terminal_ctrl_c_reaches_the_whole_process_group_and_still_cancels_the_job(self):
+        self.run_interrupted(whole_group=True)
+
     def test_ctrl_c_stops_scheduling_cancels_inflight_and_keeps_partial_results(self):
+        self.run_interrupted(whole_group=False)
+
+    def run_interrupted(self, whole_group):
         rows = "".join(f"i{n}\tsmoke\tcat\tquality\t50\tregex:^ALPHA\\s*$\tReply ALPHA.\n" for n in range(1, 7))
         self.suite.write_text(rows, encoding="utf-8")
         env = fixture_environment_with_isolated_tools(self)
@@ -474,13 +480,17 @@ class RunnerTests(unittest.TestCase):
             [sys.executable, str(SCRIPT), "--suite", str(self.suite), "--run", "--vendor", "claude",
              "--max-items-per-vendor", "6", "--jobs", "1", "--out", str(out)],
             cwd=ROOT, env=env, text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, preexec_fn=default_sigint,
+            start_new_session=whole_group,
         )
         self.addCleanup(lambda: proc.poll() is None and proc.kill())
         deadline = time.monotonic() + 30
         while time.monotonic() < deadline and not any(c.startswith("jobs wait") for c in self.calls()):
             time.sleep(0.1)
         self.assertTrue(any(c.startswith("jobs wait") for c in self.calls()), "the first item never started waiting")
-        proc.send_signal(signal.SIGINT)
+        if whole_group:
+            os.killpg(proc.pid, signal.SIGINT)  # what a terminal does: runner and `jobs wait` both get it
+        else:
+            proc.send_signal(signal.SIGINT)
         _stdout, stderr = proc.communicate(timeout=60)
         self.assertEqual(130, proc.returncode, stderr)
         report = json.loads(out.read_text(encoding="utf-8"))
