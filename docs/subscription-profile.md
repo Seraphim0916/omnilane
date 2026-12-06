@@ -26,6 +26,7 @@ omnilane subscription plan --apply             # validates, backs up, writes, dr
 - Anything missing, unreadable or of an unexpected shape is reported as `unknown`, with a note naming the source; `detect` still exits 0. Nothing is guessed.
 - Detection reads the account the default files hold. With two accounts, or after a plan change, re-run `detect` (it is free: no model request) or declare the tier.
 - `set` stores your declarations in `$OMNILANE_HOME/subscription.json` (directory 0700, file 0600). A declaration wins over detection.
+- A tier name is `[a-z0-9_]+`. `set` rejects anything else with exit 2, and a hand-edited `subscription.json` entry that breaks this rule is ignored with a warning. When a declaration differs from what `detect` reads, `plan` prints a `note:` line saying which tier wins (`--json`: `declared_overrides_detected`).
 - `set VENDOR=auto` removes a declaration. `set VENDOR=none` marks a vendor you do not have.
 
 ## How `plan` decides
@@ -48,11 +49,14 @@ For each lane in `routing.yaml`:
 
 A lane is only overridden when a better head exists; a rebuilt line that equals the shipped line, or one where no row may head, keeps the shipped line.
 
+When the shipped head cannot be called on your tiers (for example its vendor is `none`) and no other row may head the lane, `plan` prints `keep (head not callable; no row may replace it)`. The dispatcher skips the unavailable rows of that line at run time.
+
 ### `--apply` and your own `routing.local.yaml`
 
 The generated file starts with a marker line that carries the SHA-256 of the rest of the file. `--apply` replaces an existing `routing.local.yaml` only when that marker is present and the hash still matches, that is, when the file was generated and nobody edited it since.
 - A file without the marker, or with edited lines, is treated as hand-written: `--apply` prints the lane lines to merge by hand and exits 3. It never replaces your file. When the plan has no lane to change, it says so, leaves your file as it is and exits 0.
 - To take ownership of a generated file, delete its first line; from then on it is yours and `--apply` leaves it alone.
+- When `routing.local.yaml` is a symbolic link, `--apply` refuses (exit 3) rather than replace the link with a regular file.
 
 When it may write, `--apply` either completes or leaves nothing changed:
 - It writes the new table to a temporary file and runs `dispatch.sh --validate` on it. A table with any `FAIL` is never written.

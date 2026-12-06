@@ -136,7 +136,7 @@ def detect_codex(home: Path, tiers: dict, env: Optional[Dict[str, str]] = None) 
     pool, models = _tier_info(tiers, "codex", tier_id)
     note = "the id_token claim can be stale; declare the tier with `omnilane subscription set codex=...`"
     if plan_type and not tier_id:
-        note = f"plan type '{plan_type}' is not a tier in the shipped data; declare it"
+        note = f"plan type {plan_type[:40]!r} is not a tier in the shipped data; declare it"
     return _result(tier_id, pool, source, models, "medium" if tier_id else "low", note)
 
 
@@ -194,7 +194,17 @@ def load_declared() -> Dict[str, str]:
     except (OSError, ValueError):
         return {}
     declared = data.get("declared") if isinstance(data, dict) else None
-    return {k: v for k, v in (declared or {}).items() if k in VENDORS and isinstance(v, str)}
+    out = {}
+    for vendor, tier in (declared if isinstance(declared, dict) else {}).items():
+        if vendor not in VENDORS:
+            continue
+        # Same rule as `set`: a declared value lands in the generated file's header.
+        if isinstance(tier, str) and re.fullmatch(r"[a-z0-9_]+", tier):
+            out[vendor] = tier
+        else:
+            print(f"omnilane subscription: ignoring the declared {vendor} tier in {store_path()}: "
+                  "not a tier name ([a-z0-9_]+)", file=sys.stderr)
+    return out
 
 
 def save_declared(declared: Dict[str, str]) -> Path:
@@ -245,6 +255,8 @@ def effective(detected: Dict[str, dict], declared: Dict[str, str], tiers: dict) 
             out[vendor] = {"plan": tier_id, "pool_class": pool or "unknown", "source": "declared",
                            "models_available": models or det.get("models_available", []),
                            "confidence": "declared"}
+            if det.get("plan") not in (None, "unknown", tier_id):
+                out[vendor]["overrides_detected"] = det["plan"]
         else:
             out[vendor] = det
     return out

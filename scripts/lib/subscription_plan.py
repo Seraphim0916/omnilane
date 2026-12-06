@@ -176,9 +176,12 @@ def plan_lanes(profile: Profile, routing: Path, registry: Path, extract: Path) -
         if not heads or chain == shipped:
             # Never write a degraded or merely re-ordered line when no better head exists.
             kept = "no row may head" if chain else "no callable row"
-            out.append({"lane": lane, "override": False, "head": list(shipped[0]) if shipped else None,
-                        "reason": f"{kept}; shipped line kept ({why})" if chain != shipped
-                        else "rebuilt line equals the shipped line"})
+            item = {"lane": lane, "override": False, "head": list(shipped[0]) if shipped else None,
+                    "reason": f"{kept}; shipped line kept ({why})" if chain != shipped
+                    else "rebuilt line equals the shipped line"}
+            if shipped and not profile.callable(shipped[0]):
+                item["head_callable"] = False
+            out.append(item)
             continue
         out.append({"lane": lane, "override": True, "head": list(chain[0]), "chain": [list(r) for r in chain],
                     "off": off, "reason": f"shipped head {' '.join(shipped[0])}: {why}; {basis}"})
@@ -268,6 +271,10 @@ def apply(text: str, lanes: List[str]) -> int:
         print("nothing to write: every lane keeps the shipped line"
               + (f"; {local} (written by hand) is left as it is" if hand_written else ""))
         return 0
+    if local.is_symlink():
+        print(f"omnilane subscription plan: {local} is a symbolic link; not replaced. Replace it with a regular "
+              "file (or remove the link) and run --apply again.", file=sys.stderr)
+        return 3
     if hand_written:
         print(f"omnilane subscription plan: {local} was written or edited by hand; not replaced.\n"
               "  To use the plan, copy the lane lines below into that file (one line per lane; a lane already\n"
@@ -327,13 +334,21 @@ def main(argv: List[str], tiers: Optional[dict] = None) -> int:
     profile = Profile(eff, tiers)
     plan = plan_lanes(profile, REPO / "routing.yaml", REPO / "config" / "aa-model-policy.json", extract)
     text = render(plan, eff, profile)
+    overrides = {v: {"declared": i["plan"], "detected": i["overrides_detected"]}
+                 for v, i in sorted(eff.items()) if i.get("overrides_detected")}
     if "--json" in argv:
         print(json.dumps({"tiers": {v: i.get("plan") for v, i in eff.items()}, "planned_as": profile.assumed,
+                          "declared_overrides_detected": overrides,
                           "largest_pool": sorted(profile.largest), "extract": extract.name, "lanes": plan},
                          indent=2, ensure_ascii=False))
     else:
+        for vendor, pair in overrides.items():
+            print(f"note: {vendor}: the declared tier {pair['declared']} overrides the detected tier "
+                  f"{pair['detected']} (`omnilane subscription set {vendor}=auto` to use detection)")
         for item in plan:
             state = "override" if item["override"] else "keep"
+            if item.get("head_callable") is False:
+                state = "keep (head not callable; no row may replace it)"
             print(f"{item['lane']}: {state} head={' '.join(item['head'] or [])} — {item['reason']}")
         print("\n--- local lines (" + ("applying" if "--apply" in argv else "not written; add --apply") + ") ---")
         print(text, end="")

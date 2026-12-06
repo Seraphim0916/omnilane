@@ -80,6 +80,17 @@ class Detection(unittest.TestCase):
                 if plan == "unknown":
                     self.assertIn("'team' is not a tier", info["note"])
 
+    def test_codex_note_never_echoes_control_characters(self):
+        """F4: an escape sequence in the claim is shown escaped and cut to 40 characters."""
+        (self.home / ".codex").mkdir()
+        claim = "\x1b[31mred" + "x" * 80
+        (self.home / ".codex" / "auth.json").write_text(json.dumps({"tokens": {"id_token": fake_jwt(
+            {"https://api.openai.com/auth": {"chatgpt_plan_type": claim}})}}))
+        note = sd.detect_codex(self.home, self.tiers)["note"]
+        self.assertNotIn("\x1b", note)
+        self.assertIn(repr(claim[:40]), note)
+        self.assertNotIn("x" * 41, note)
+
     def test_missing_or_broken_files_are_unknown(self):
         (self.home / ".codex").mkdir()
         (self.home / ".codex" / "auth.json").write_text("{not json")
@@ -192,6 +203,67 @@ class Declarations(unittest.TestCase):
         eff = sd.effective(detected, {"codex": "pro_500"}, tiers)
         self.assertEqual((eff["codex"]["plan"], eff["codex"]["pool_class"], eff["codex"]["source"]),
                          ("pro_500", "large", "declared"))
+        self.assertEqual(eff["codex"]["overrides_detected"], "plus")
+        self.assertNotIn("overrides_detected", sd.effective(detected, {"codex": "plus"}, tiers)["codex"])
+
+    def write_store(self, declared):
+        path = sd.store_path()
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps({"schema_version": 1, "declared": declared}))
+
+    def run_plan(self, *args, home=None):
+        env = dict(self.env, HOME=str(home or Path(self.tmp.name)), PATH="/usr/bin:/bin")
+        return subprocess.run([sys.executable, str(REPO / "scripts" / "lib" / "subscription_detect.py"), "plan", *args],
+                              env=env, capture_output=True, text=True, timeout=180)
+
+    def test_hostile_declared_value_never_reaches_the_generated_file(self):
+        """F1: the reviewer's reproduction; the loader applies the same rule as `set`."""
+        hostile = "none\nhard-judgment: codex gpt-6.2-sol low | off # injected"
+        self.write_store({"codex": hostile, "grok": "premium", "claude": 7})
+        with unittest.mock.patch("sys.stderr", new_callable=io.StringIO) as err:
+            self.assertEqual(sd.load_declared(), {"grok": "premium"})
+        self.assertIn("ignoring the declared codex tier", err.getvalue())
+        self.assertIn("ignoring the declared claude tier", err.getvalue())
+        done = self.run_plan("--apply")
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertNotIn("injected", done.stdout)
+        self.assertNotIn("\nhard-judgment: codex", done.stdout)
+        tiers_line = [l for l in done.stdout.splitlines() if l.startswith("# Tiers:")]
+        self.assertEqual(len(tiers_line), 1)
+        self.assertIn("grok=premium", tiers_line[0])
+        local = sd.omnilane_home() / "routing.local.yaml"
+        self.assertTrue(not local.exists() or "injected" not in local.read_text())
+
+    def test_set_rejects_a_value_that_is_not_a_tier_name(self):
+        with unittest.mock.patch("sys.stderr", new_callable=io.StringIO):
+            for bad in ("codex=pro_100\nhard-judgment: x", "codex=Pro", "codex=pro-100", "grok=premium\x1b[2J"):
+                with self.subTest(bad=bad):
+                    self.assertEqual(sd.main(["set", bad]), 2)
+        self.assertEqual(sd.load_declared(), {})
+
+    def test_plan_says_when_a_declaration_overrides_detection(self):
+        """F4: a declared tier that differs from the detected one is reported, not silent."""
+        home = Path(self.tmp.name) / "user"
+        (home / ".codex").mkdir(parents=True)
+        (home / ".codex" / "auth.json").write_text(json.dumps({"tokens": {"id_token": fake_jwt(
+            {"https://api.openai.com/auth": {"chatgpt_plan_type": "plus"}})}}))
+        self.assertEqual(sd.main(["set", "codex=pro_500"]), 0)
+        done = self.run_plan(home=home)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertIn("note: codex: the declared tier pro_500 overrides the detected tier plus", done.stdout)
+        data = json.loads(self.run_plan("--json", home=home).stdout)
+        self.assertEqual(data["declared_overrides_detected"], {"codex": {"declared": "pro_500", "detected": "plus"}})
+
+    def test_keep_with_an_uncallable_head_says_so(self):
+        """F3, the reviewer's case: Claude only. consult's shipped head is Codex and no row may replace it."""
+        self.assertEqual(sd.main(["set", "claude=ultra", "codex=none", "gemini=none", "grok=none"]), 0)
+        done = self.run_plan()
+        self.assertEqual(done.returncode, 0, done.stderr)
+        summary = done.stdout.split("\n--- local lines")[0]
+        consult = [l for l in summary.splitlines() if l.startswith("consult:")]
+        self.assertEqual(len(consult), 1, done.stdout)
+        self.assertTrue(consult[0].startswith("consult: keep (head not callable; no row may replace it) head=codex "),
+                        consult[0])
 
 
 class Plan(unittest.TestCase):
@@ -419,6 +491,20 @@ class Apply(unittest.TestCase):
         self.assertEqual(list(self.local.parent.glob("routing.local.yaml.bak-*")), [])
         self.assertEqual(self.leftovers(), [])
         self.assertIn("written by hand) is left as it is", out.getvalue())
+
+    def test_symlinked_local_file_is_never_replaced(self):
+        """F2: --apply refuses a symbolic link instead of replacing it with a regular file."""
+        target = self.local.parent / "elsewhere.yaml"
+        self.local.rename(target)
+        self.local.symlink_to(target)
+        sp.validate_candidate = lambda home, path: self.fail("must refuse before validating")
+        with unittest.mock.patch("sys.stderr", new_callable=io.StringIO) as err:
+            self.assertEqual(sp.apply(self.new, ["triage"]), 3)
+        self.assertTrue(self.local.is_symlink())
+        self.assertEqual(target.read_text(), self.previous)
+        self.assertEqual(list(self.local.parent.glob("routing.local.yaml.bak-*")), [])
+        self.assertEqual(self.leftovers(), [])
+        self.assertIn("symbolic link", err.getvalue())
 
     def test_generated_file_edited_by_hand_is_never_replaced(self):
         self.local.write_text(self.previous.replace("medium", "low"))
