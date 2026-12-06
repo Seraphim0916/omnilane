@@ -243,6 +243,9 @@ def _load(text, allowed):
         return None, None, f"syntax error: {exc.msg}"
     except Rejected as exc:
         return None, None, f"rejected: {exc}"
+    except (RecursionError, MemoryError):
+        # ast.parse itself gives up on a hostile, deeply nested answer (CPython 3.12+ raises here)
+        return None, None, "rejected: source nests too deeply to read"
     return code, tree, ""
 
 
@@ -381,7 +384,10 @@ def tests_slugify(text):
     )
     if methods < 4:
         return False, f"only {methods} test methods (need at least 4)"
-    checks = slugify_checks(tree)
+    try:
+        checks = slugify_checks(tree)
+    except RecursionError:
+        return False, "test file nests too deeply to read"
     if len(checks) < MIN_CHECKS:
         return False, (f"found only {len(checks)} checks of the form self.assertEqual(slugify(\"text\"), \"expected\") "
                        f"with literal strings (need at least {MIN_CHECKS})")

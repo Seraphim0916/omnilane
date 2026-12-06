@@ -326,6 +326,14 @@ class SlugifyScoringTests(unittest.TestCase):
         self.assertFalse(passed)
         self.assertIn("mutants survived", detail)
 
+    def test_a_deeply_nested_test_file_is_a_failed_check_not_a_crash(self):
+        # 30000 chained additions: CPython 3.9 parses it and fails while walking the tree,
+        # newer CPython fails inside ast.parse itself. Both must come back as a normal verdict.
+        body = self.GOOD + "    def test_deep(self):\n        x = " + " + ".join(["1"] * 30000) + "\n"
+        passed, detail = self.score(body)
+        self.assertFalse(passed)
+        self.assertIn("too deeply", detail)
+
 
 class RunnerTests(unittest.TestCase):
     def setUp(self):
