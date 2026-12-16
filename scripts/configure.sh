@@ -162,7 +162,8 @@ cfg_unset() (
   if [[ ! -f "$LOCAL_FILE" ]]; then
     echo "no local override for '$lane'"; exit 0
   fi
-  local status tmp
+  local status tmp file_mode
+  file_mode="$(stat -c '%a' "$LOCAL_FILE" 2>/dev/null || stat -f '%Lp' "$LOCAL_FILE")"
   if grep -q "^$lane:" "$LOCAL_FILE" 2>/dev/null; then
     :
   else
@@ -191,9 +192,7 @@ cfg_unset() (
     printf 'omnilane: configure unset: failed to retain existing routing content (exit %s)\n' "$status" >&2
     exit "$status"
   fi
-  # Keep the existing in-place publication semantics. A write failure can leave
-  # partial content, but must not report successful removal.
-  if cat "$tmp" 2>/dev/null > "$LOCAL_FILE"; then
+  if chmod "$file_mode" "$tmp" 2>/dev/null && mv -f "$tmp" "$LOCAL_FILE" 2>/dev/null; then
     :
   else
     status=$?
@@ -430,13 +429,29 @@ done
 [[ ${#OVERRIDES[@]} -gt 0 ]] || { echo "$(msg cfg_no_changes)"; exit 0; }
 
 mkdir -p "$OMNILANE_HOME"
-[[ -f "$LOCAL_FILE" ]] && cp "$LOCAL_FILE" "$LOCAL_FILE.bak"
+had_menu_file=0
+menu_mode=""
+if [[ -f "$LOCAL_FILE" ]]; then
+  had_menu_file=1
+  menu_mode="$(stat -c '%a' "$LOCAL_FILE" 2>/dev/null || stat -f '%Lp' "$LOCAL_FILE")"
+  cp "$LOCAL_FILE" "$LOCAL_FILE.bak"
+fi
+tmp_menu="$(mktemp "$LOCAL_FILE.tmp.XXXXXX")"
+omnilane_track_completion
+trap 'omnilane_exit_trap $? /bin/rm -f -- "$tmp_menu"' EXIT
 {
   echo "# written by scripts/configure.sh on $(date +%F) — first match per lane wins"
   printf '%s\n' "${OVERRIDES[@]}"
   # keep earlier customizations below (new lines above shadow same-lane old ones)
   [[ -f "$LOCAL_FILE.bak" ]] && grep -v '^#' "$LOCAL_FILE.bak" || true
-} > "$LOCAL_FILE"
+} > "$tmp_menu"
+if [[ "$had_menu_file" -eq 1 ]]; then
+  chmod "$menu_mode" "$tmp_menu"
+else
+  chmod '=rw' "$tmp_menu"
+fi
+mv -f "$tmp_menu" "$LOCAL_FILE"
+omnilane_mark_completed
 
 echo "$(msgf cfg_wrote "$LOCAL_FILE")"
 bash "$OMNILANE_REPO/scripts/dispatch.sh" --list

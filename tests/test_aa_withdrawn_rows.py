@@ -43,7 +43,7 @@ class WithdrawnRowTests(unittest.TestCase):
                              for r in self.registry["unknown_configs"]))
 
     def test_withdrawal_is_idempotent_and_later_capture_can_restore_row(self):
-        extract = json.loads((REPO / "docs/reports/aa-v5.0.1-extract-2026-11-19.json").read_text())
+        extract = json.loads((REPO / "docs/reports/aa-v5.0.2-extract-2026-12-13.json").read_text())
         without = copy.deepcopy(extract)
         del without["records"]["claude-sonnet-5-5-low"]
         # AA still lists the model without a score: its own page was captured.
@@ -54,7 +54,7 @@ class WithdrawnRowTests(unittest.TestCase):
             captured = Path(tmp) / "extract.json"
             output.write_text(json.dumps(self.registry))
             captured.write_text(json.dumps(without))
-            args = SimpleNamespace(extract=str(captured), base=str(output), as_of="2026-11-10",
+            args = SimpleNamespace(extract=str(captured), base=str(output), as_of="2026-12-13",
                                    revision=1, approval="proposed")
             with patch.object(aa_rebaseline, "REGISTRY", output), contextlib.redirect_stdout(io.StringIO()):
                 aa_rebaseline.cmd_build(args)
@@ -79,7 +79,7 @@ class WithdrawnRowTests(unittest.TestCase):
                 self.assertIn(WITHDRAWN, {r["id"] for r in json.loads(output.read_text())["scored_configs"]})
 
     def test_build_refuses_a_base_row_the_extract_never_saw(self):
-        extract = json.loads((REPO / "docs/reports/aa-v5.0.1-extract-2026-11-19.json").read_text())
+        extract = json.loads((REPO / "docs/reports/aa-v5.0.2-extract-2026-12-13.json").read_text())
         del extract["records"]["claude-sonnet-5-5-low"]
         extract["sources"] = [s for s in extract["sources"]
                               if not s["source_url"].endswith("/claude-sonnet-5-5-low")]
@@ -89,7 +89,7 @@ class WithdrawnRowTests(unittest.TestCase):
             output.write_text(json.dumps(self.registry))
             captured.write_text(json.dumps(extract))
             before = output.read_bytes()
-            args = SimpleNamespace(extract=str(captured), base=str(output), as_of="2026-11-10",
+            args = SimpleNamespace(extract=str(captured), base=str(output), as_of="2026-12-13",
                                    revision=1, approval="proposed")
             with patch.object(aa_rebaseline, "REGISTRY", output):
                 with self.assertRaisesRegex(SystemExit, f"neither scores nor captured.*{WITHDRAWN}"):

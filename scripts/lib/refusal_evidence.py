@@ -62,7 +62,9 @@ def sanitise_human_line(value, limit=600) -> str:
                   "[redacted]", text)
     text = re.sub(r'''(?<![\w])(?:~?/|\.\.?/)[^\s,;"'<>]+''', "[redacted]", text)
     text = re.sub(r"(?<![\w-])[A-Za-z0-9_./+=-]{24,}",
-                  lambda match: match.group(0) if re.fullmatch(r"--[a-z]+(?:-[a-z]+)*", match.group(0))
+                  lambda match: match.group(0)
+                  if re.fullmatch(r"--[a-z]+(?:-[a-z]+)*|OMNILANE_AA_CALLER_FROM_PROCESS(?:=[01])?\.?",
+                                  match.group(0))
                   else "[redacted]", text)
     text = text.encode("utf-8", "backslashreplace").decode("utf-8")
     return one_line(text, limit)
@@ -129,6 +131,10 @@ def caller_guidance(diagnostic: str) -> dict:
         return dict(reason="Antigravity caller identity could not be verified",
                     next_command="run omnilane whoami directly inside an active Antigravity Desktop "
                                  "conversation with a scored Gemini model")
+    if "caller identity from process is disabled" in diagnostic:
+        return dict(reason="caller identity from process is disabled by OMNILANE_AA_CALLER_FROM_PROCESS=0",
+                    next_command="unset OMNILANE_AA_CALLER_FROM_PROCESS (or set OMNILANE_AA_CALLER_FROM_PROCESS=1), "
+                                 "then retry the omnilane command")
     if "was launched without a model flag" in diagnostic:
         return dict(reason="the launcher was found, but its model is unknown because --model was not set",
                     next_command="restart the CLI with an explicit --model flag and an explicit effort flag, "

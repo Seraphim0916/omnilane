@@ -1,6 +1,10 @@
 # Model capabilities — AA routing snapshots
 
-## AA v5.0.2（2026-12-01）
+## AA v5.0.2 (2026-12-13)
+
+Current score snapshot `aa-v5.0.2-2026-12-13-v1` covers 120 scored configurations. [Astra, Muse and Grok scores](reports/aa-rebaseline-2026-12-13.md). Routes are unchanged.
+
+## Previous AA v5.0.2（2026-12-01）
 
 快照 `aa-v5.0.2-2026-12-01-v1` 收錄 115 列。比對 86 頁後，9 列派工分數取整後變動，另有 1 列僅供比較的分數變動。93 個主控與 11 條車道中，有 24 組的第一個可選模型改變。[逐列分數與車道差異](reports/aa-rebaseline-2026-12-01.md)
 
@@ -195,7 +199,7 @@ Generated from `docs/reports/aa-v5.0.1-extract-2026-11-13.json` with `aa_rebasel
 
 ### Current lane measurements
 
-由 `python3 scripts/aa_rebaseline.py lanes --extract docs/reports/aa-v5.0.2-extract-2026-12-01.json` 產生，對應已核准快照 `aa-v5.0.2-2026-12-01-v1`。
+由 `python3 scripts/aa_rebaseline.py lanes --extract docs/reports/aa-v5.0.2-extract-2026-12-01.json` 產生，沿用原有車道量測。現行評分快照為 `aa-v5.0.2-2026-12-13-v1`。
 
 **hardest-coding**
 

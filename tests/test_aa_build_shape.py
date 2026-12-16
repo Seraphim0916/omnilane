@@ -19,7 +19,7 @@ sys.path.insert(0, str(REPO / "scripts" / "lib"))
 sys.path.insert(0, str(REPO / "scripts"))
 import aa_rebaseline  # noqa: E402
 
-EXTRACT = REPO / "docs/reports/aa-v5.0.1-extract-2026-11-19.json"
+EXTRACT = REPO / "docs/reports/aa-v5.0.2-extract-2026-12-13.json"
 TARGET = "claude/claude-fable-5-2-low"
 
 
@@ -33,7 +33,7 @@ class BuildShapeTests(unittest.TestCase):
             base_path = Path(tmp) / "base.json"
             base_path.write_text(json.dumps(base))
             output = Path(tmp) / "policy.json"
-            args = SimpleNamespace(extract=str(extract), base=str(base_path), as_of="2026-11-10",
+            args = SimpleNamespace(extract=str(extract), base=str(base_path), as_of="2026-12-13",
                                    revision=1, approval="proposed")
             with patch.object(aa_rebaseline, "REGISTRY", output), \
                     patch.object(aa_rebaseline, "NEW_ROWS", new_rows), \
@@ -92,7 +92,7 @@ class BuildShapeTests(unittest.TestCase):
                     rows = [r for r in rebuilt["scored_configs"] if r["id"] == "claude/" + slug]
                     self.assertEqual(len(rows), 1)
                     self.assertEqual((rows[0]["proxy_of"], rows[0]["score_raw"], rows[0]["estimated"]),
-                                     (["claude/claude-fable-5-2-high"], 61.82, True))
+                                     (["claude/claude-fable-5-2-high"], 61.87, True))
 
     def test_a_missing_shape_falls_back_to_a_scored_row_of_the_vendor(self):
         # Without the Fable 5.2 rows in the base, build adds them again from NEW_ROWS.

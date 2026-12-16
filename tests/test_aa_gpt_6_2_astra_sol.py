@@ -50,12 +50,12 @@ class GPT62AstraSolTests(unittest.TestCase):
                 cls.lanes[match.group(1)] = [item.strip() for item in match.group(2).split("|")]
 
     def test_snapshot_identity_and_counts(self) -> None:
-        self.assertEqual(self.registry["snapshot"]["id"], "aa-v5.0.2-2026-12-01-v1")
+        self.assertEqual(self.registry["snapshot"]["id"], "aa-v5.0.2-2026-12-13-v1")
         self.assertEqual(self.registry["snapshot"]["benchmark_version"], "5.0.2")
-        self.assertEqual(self.registry["snapshot"]["as_of"], "2026-12-01")
-        self.assertEqual(len(self.registry["scored_configs"]), 115)
+        self.assertEqual(self.registry["snapshot"]["as_of"], "2026-12-13")
+        self.assertEqual(len(self.registry["scored_configs"]), 120)
         self.assertEqual(self.registry["coverage"]["by_vendor"], {
-            "codex": 49, "claude": 36, "gemini": 23, "grok": 7,
+            "codex": 54, "claude": 36, "gemini": 23, "grok": 7,
         })
         self.assertEqual(self.registry["coverage"]["aliases"], 69)
 

@@ -34,8 +34,8 @@ class UnmappedModelTests(unittest.TestCase):
             registry.write_text(json.dumps(base))
             args = argparse.Namespace(
                 base=str(registry),
-                extract=str(ROOT / "docs/reports/aa-v5.0.1-extract-2026-11-19.json"),
-                as_of="2026-11-19", revision=1, approval="approved",
+                extract=str(ROOT / "docs/reports/aa-v5.0.2-extract-2026-12-13.json"),
+                as_of="2026-12-13", revision=1, approval="approved",
             )
             with patch.object(aa, "REGISTRY", registry), contextlib.redirect_stdout(io.StringIO()):
                 self.assertEqual(aa.cmd_build(args), 0)
@@ -44,7 +44,7 @@ class UnmappedModelTests(unittest.TestCase):
                 self.assertEqual(first, registry.read_bytes())
             result = json.loads(first)
         row = next(r for r in result["scored_configs"] if r["id"] == cid)
-        self.assertEqual((row["score_raw"], row["score"], row["estimated"]), (50.41, 50, False))
+        self.assertEqual((row["score_raw"], row["score"], row["estimated"]), (50.51, 51, False))
         self.assertEqual(row["transport_mapping"]["candidate_model_ids"], ["gemini-4-argon-high"])
         self.assertEqual(row["transport_mapping"]["status"], "unknown")
         self.assertFalse(row["transport_mapping"]["runtime_verified"])
@@ -57,7 +57,7 @@ class UnmappedModelTests(unittest.TestCase):
         self.assertIsNone(alias["resolved_config_id"])
         self.assertFalse(alias["runtime_verified"])
         med = next(r for r in result["scored_configs"] if r["id"] == "gemini/gemini-4-argon-medium")
-        self.assertEqual((med["score_raw"], med["score"], med["estimated"]), (47.6, 48, False))
+        self.assertEqual((med["score_raw"], med["score"], med["estimated"]), (47.71, 48, False))
         self.assertEqual(med["transport_mapping"]["candidate_model_ids"], ["gemini-4-argon-medium"])
         self.assertFalse(med["transport_mapping"]["runtime_verified"])
         argon = [r for r in result["scored_configs"] if r["model"] == "gemini-4-argon"]

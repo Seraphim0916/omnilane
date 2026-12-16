@@ -125,7 +125,7 @@ class BrowserHarness:
 
         self.token = "browser-test-token"
         self._start_server("browser-test-server")
-        self.context = self.browser.new_context()
+        self.context = self.browser.new_context(locale="en-US")
         self.page = self.context.new_page()
         self.page.set_default_timeout(5000)
 

@@ -1,24 +1,24 @@
 {
   "schema_version": 1,
   "snapshot": {
-    "id": "aa-v5.0.2-2026-12-01-v1",
+    "id": "aa-v5.0.2-2026-12-13-v1",
     "benchmark": "Artificial Analysis Intelligence Index",
     "benchmark_version": "5.0.2",
-    "as_of": "2026-12-01",
+    "as_of": "2026-12-13",
     "timezone": "Asia/Taipei",
     "frozen": true,
     "approval": {
       "status": "approved",
-      "scope": "aa-v5.0.2-rebaseline",
-      "source": "docs/reports/aa-rebaseline-2026-12-01.md",
+      "scope": "aa-v5.0.2-astra-muse-grok-scores-only",
+      "source": "docs/reports/aa-rebaseline-2026-12-13.md",
       "estimated_scores": "approved_provisional",
-      "basis": "Vincent 2026-12-01 00:2x：「繼續迴圈 另外查看有沒有新版AA」；Vincent 2026-11-19：「AA基準有更新就更新／然後我核准直接做到上線」"
+      "basis": "Vincent 2026-12-13「如果AA有 把評分表更新 順便加入Muse跟Grok的分數 Muse我免費版的模型是Muse Spark 1.3 」"
     },
     "automatic_refresh_grants_authority": false,
     "source": {
-      "extract": "docs/reports/aa-v5.0.2-extract-2026-12-01.json",
-      "fetched_at": "2026-11-30T16:33:34+00:00",
-      "extract_sha256": "7ec466cb181118b49c1f87dc925fc95902052eab8219998503037f40a077d24d",
+      "extract": "docs/reports/aa-v5.0.2-extract-2026-12-13.json",
+      "fetched_at": "2026-12-12T21:00:58+00:00",
+      "extract_sha256": "c8891d5fc4035785d56d3a5cd50daf754e053229a88e0c32141aa0016908b259",
       "pages": [
         {
           "id": "page-001",
@@ -707,11 +707,61 @@
           "page_sha256": "68a110ed59692ee1ad7219894b5eb232782be15683002f710d3583ab8ce92c1d",
           "records_on_page": 226,
           "vendor_records": 34
+        },
+        {
+          "id": "page-087",
+          "source_url": "https://artificialanalysis.ai/models/gpt-6-3-astra",
+          "fetched_at": "2026-12-13T05:00:58+08:00",
+          "page_sha256": "0af2dd92bd68b83bc7b43930f01bf0aece22e23358197e18de7ca9fd7795677e",
+          "records_on_page": 215,
+          "vendor_records": 6
+        },
+        {
+          "id": "page-088",
+          "source_url": "https://artificialanalysis.ai/models/grok-4-3",
+          "fetched_at": "2026-12-13T05:00:57+08:00",
+          "page_sha256": "ba8dcafff0dc69173ee70a7cf4a0cc647df80d9cde58897bc04cfb61dc27a40f",
+          "records_on_page": 34,
+          "vendor_records": 0
+        },
+        {
+          "id": "page-089",
+          "source_url": "https://artificialanalysis.ai/models/grok-4-7",
+          "fetched_at": "2026-12-13T05:00:58+08:00",
+          "page_sha256": "49928ab7bbb037050a3829a5fb03102b06e2de28ff9c62169e5943d70dbc376c",
+          "records_on_page": 212,
+          "vendor_records": 3
+        },
+        {
+          "id": "page-090",
+          "source_url": "https://artificialanalysis.ai/models/muse-spark-1-3",
+          "fetched_at": "2026-12-13T05:00:57+08:00",
+          "page_sha256": "0c754c7456f0109f2bc3e661d0b665688bafb665dce5a8e6205bd6928665db78",
+          "records_on_page": 32,
+          "vendor_records": 1
         }
       ],
       "merge_rule": {
         "id": "own-page-then-latest-populated-v1",
         "description": "For each field, prefer non-null observations; among them prefer the model's own page (exact URL slug), then the latest fetched_at instant. Break ties by source URL and page SHA256 in ascending order. Null-only fields stay null. Fetch time is an observation-time tie-break, not proof of AA revision age. Record every unequal observation, including null versus populated values."
+      },
+      "append_rule": {
+        "id": "preserve-base-add-new-slugs-v1",
+        "base_sha256": "7ec466cb181118b49c1f87dc925fc95902052eab8219998503037f40a077d24d",
+        "added_slugs": [
+          "gpt-6-3-astra",
+          "gpt-6-3-astra-high",
+          "gpt-6-3-astra-low",
+          "gpt-6-3-astra-medium",
+          "gpt-6-3-astra-persistent",
+          "gpt-6-3-astra-xhigh",
+          "muse-spark-1-3"
+        ],
+        "preserved_slugs": [
+          "grok-4-7",
+          "grok-4-7-high",
+          "grok-4-7-low"
+        ]
       }
     }
   },
@@ -751,7 +801,7 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "source_urls": [
         "https://artificialanalysis.ai/models/claude-fable-5-2"
       ],
@@ -778,7 +828,7 @@
       "estimated": true,
       "evidence_marker": "estimated",
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "source_urls": [
         "https://platform.claude.com/docs/en/models/mythos-5-2/overview",
         "https://artificialanalysis.ai/models/claude-fable-5-2"
@@ -800,6 +850,33 @@
       "reason": "Anthropic documents the same specifications and pricing as Fable 5.2 for verified organizations. The score uses Fable at matching effort."
     },
     {
+      "id": "codex/gpt-6-3-astra",
+      "vendor": "codex",
+      "model": "gpt-6.3-astra",
+      "effort": "max",
+      "reasoning": "reasoning",
+      "fallback": null,
+      "aa_slug": "gpt-6-3-astra",
+      "score": 64,
+      "estimated": false,
+      "evidence_marker": "unmarked",
+      "benchmark_version": "5.0.2",
+      "as_of": "2026-12-13",
+      "source_urls": [
+        "https://artificialanalysis.ai/models/gpt-6-3-astra"
+      ],
+      "evidence_report": "docs/reports/aa-rebaseline-2026-12-13.md",
+      "transport_mapping": {
+        "status": "unknown",
+        "candidate_model_ids": [
+          "gpt-6.3-astra"
+        ],
+        "runtime_verified": false,
+        "reason": "AA evaluation identity is known; runtime transport identity has not been verified in this evidence snapshot"
+      },
+      "score_raw": 64.03
+    },
+    {
       "id": "claude/claude-fable-5-2-xhigh",
       "vendor": "claude",
       "model": "claude-fable-5-2",
@@ -811,7 +888,7 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "source_urls": [
         "https://artificialanalysis.ai/models/claude-fable-5-2-xhigh"
       ],
@@ -838,7 +915,7 @@
       "estimated": true,
       "evidence_marker": "estimated",
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "source_urls": [
         "https://platform.claude.com/docs/en/models/mythos-5-2/overview",
         "https://artificialanalysis.ai/models/claude-fable-5-2-xhigh"
@@ -871,7 +948,7 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "source_urls": [
         "https://artificialanalysis.ai/models/gpt-6-2-astra"
       ],
@@ -887,6 +964,33 @@
       "score_raw": 62.19
     },
     {
+      "id": "codex/gpt-6-3-astra-xhigh",
+      "vendor": "codex",
+      "model": "gpt-6.3-astra",
+      "effort": "xhigh",
+      "reasoning": "reasoning",
+      "fallback": null,
+      "aa_slug": "gpt-6-3-astra-xhigh",
+      "score": 62,
+      "estimated": false,
+      "evidence_marker": "unmarked",
+      "benchmark_version": "5.0.2",
+      "as_of": "2026-12-13",
+      "source_urls": [
+        "https://artificialanalysis.ai/models/gpt-6-3-astra"
+      ],
+      "evidence_report": "docs/reports/aa-rebaseline-2026-12-13.md",
+      "transport_mapping": {
+        "status": "unknown",
+        "candidate_model_ids": [
+          "gpt-6.3-astra"
+        ],
+        "runtime_verified": false,
+        "reason": "AA evaluation identity is known; runtime transport identity has not been verified in this evidence snapshot"
+      },
+      "score_raw": 62.17
+    },
+    {
       "id": "claude/claude-fable-5-2-high",
       "vendor": "claude",
       "model": "claude-fable-5-2",
@@ -898,7 +1002,7 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "source_urls": [
         "https://artificialanalysis.ai/models/claude-fable-5-2-high"
       ],
@@ -925,7 +1029,7 @@
       "estimated": true,
       "evidence_marker": "estimated",
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "source_urls": [
         "https://platform.claude.com/docs/en/models/mythos-5-2/overview",
         "https://artificialanalysis.ai/models/claude-fable-5-2-high"
@@ -958,7 +1062,7 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "source_urls": [
         "https://artificialanalysis.ai/models/gpt-6-2-astra-xhigh"
       ],
@@ -974,6 +1078,33 @@
       "score_raw": 61.76
     },
     {
+      "id": "codex/gpt-6-3-astra-high",
+      "vendor": "codex",
+      "model": "gpt-6.3-astra",
+      "effort": "high",
+      "reasoning": "reasoning",
+      "fallback": null,
+      "aa_slug": "gpt-6-3-astra-high",
+      "score": 61,
+      "estimated": false,
+      "evidence_marker": "unmarked",
+      "benchmark_version": "5.0.2",
+      "as_of": "2026-12-13",
+      "source_urls": [
+        "https://artificialanalysis.ai/models/gpt-6-3-astra"
+      ],
+      "evidence_report": "docs/reports/aa-rebaseline-2026-12-13.md",
+      "transport_mapping": {
+        "status": "unknown",
+        "candidate_model_ids": [
+          "gpt-6.3-astra"
+        ],
+        "runtime_verified": false,
+        "reason": "AA evaluation identity is known; runtime transport identity has not been verified in this evidence snapshot"
+      },
+      "score_raw": 61.05
+    },
+    {
       "id": "codex/gpt-6-2-astra-high",
       "vendor": "codex",
       "model": "gpt-6.2-astra",
@@ -985,7 +1116,7 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "source_urls": [
         "https://artificialanalysis.ai/models/gpt-6-2-astra-high"
       ],
@@ -1012,7 +1143,7 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "source_urls": [
         "https://artificialanalysis.ai/models/gemini-4-carbon"
       ],
@@ -1039,7 +1170,7 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "source_urls": [
         "https://artificialanalysis.ai/models/gemini-4-neon-high"
       ],
@@ -1066,7 +1197,7 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "source_urls": [
         "https://artificialanalysis.ai/models/claude-opus-5-5"
       ],
@@ -1093,7 +1224,7 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "source_urls": [
         "https://artificialanalysis.ai/models/gemini-4-carbon-medium"
       ],
@@ -1120,7 +1251,7 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "source_urls": [
         "https://artificialanalysis.ai/models/claude-opus-5-5-xhigh"
       ],
@@ -1147,7 +1278,7 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "source_urls": [
         "https://artificialanalysis.ai/models/gpt-6-2-sol"
       ],
@@ -1163,6 +1294,33 @@
       "score_raw": 57.26
     },
     {
+      "id": "codex/gpt-6-3-astra-medium",
+      "vendor": "codex",
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "reasoning": "reasoning",
+      "fallback": null,
+      "aa_slug": "gpt-6-3-astra-medium",
+      "score": 57,
+      "estimated": false,
+      "evidence_marker": "unmarked",
+      "benchmark_version": "5.0.2",
+      "as_of": "2026-12-13",
+      "source_urls": [
+        "https://artificialanalysis.ai/models/gpt-6-3-astra"
+      ],
+      "evidence_report": "docs/reports/aa-rebaseline-2026-12-13.md",
+      "transport_mapping": {
+        "status": "unknown",
+        "candidate_model_ids": [
+          "gpt-6.3-astra"
+        ],
+        "runtime_verified": false,
+        "reason": "AA evaluation identity is known; runtime transport identity has not been verified in this evidence snapshot"
+      },
+      "score_raw": 57.24
+    },
+    {
       "id": "codex/gpt-6-2-astra-medium",
       "vendor": "codex",
       "model": "gpt-6.2-astra",
@@ -1174,7 +1332,7 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "source_urls": [
         "https://artificialanalysis.ai/models/gpt-6-2-astra-medium"
       ],
@@ -1201,7 +1359,7 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "source_urls": [
         "https://artificialanalysis.ai/models/gpt-6-astra",
         "https://artificialanalysis.ai/models/releases/gpt-6-astra"
@@ -1229,7 +1387,7 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "source_urls": [
         "https://artificialanalysis.ai/models/claude-fable-5-2-medium"
       ],
@@ -1256,7 +1414,7 @@
       "estimated": true,
       "evidence_marker": "estimated",
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "source_urls": [
         "https://platform.claude.com/docs/en/models/mythos-5-2/overview",
         "https://artificialanalysis.ai/models/claude-fable-5-2-medium"
@@ -1289,7 +1447,7 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "source_urls": [
         "https://artificialanalysis.ai/models/gpt-6-2-sol-xhigh"
       ],
@@ -1316,7 +1474,7 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "source_urls": [
         "https://artificialanalysis.ai/models/gpt-6-astra-xhigh",
         "https://artificialanalysis.ai/models/releases/gpt-6-astra"
@@ -1344,7 +1502,7 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "source_urls": [
         "https://artificialanalysis.ai/models/gemini-4-neon-medium"
       ],
@@ -1371,7 +1529,7 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "source_urls": [
         "https://artificialanalysis.ai/models/gpt-6-astra-high",
         "https://artificialanalysis.ai/models/releases/gpt-6-astra"
@@ -1399,7 +1557,7 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "source_urls": [
         "https://artificialanalysis.ai/models/gpt-6-2-sol-high"
       ],
@@ -1426,7 +1584,7 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "source_urls": [
         "https://artificialanalysis.ai/models/claude-sonnet-5-5"
       ],
@@ -1453,7 +1611,7 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "source_urls": [
         "https://artificialanalysis.ai/models/gpt-6-1-sol"
       ],
@@ -1480,7 +1638,7 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "source_urls": [
         "https://artificialanalysis.ai/models/gemini-4-carbon-low"
       ],
@@ -1507,7 +1665,7 @@
       "estimated": true,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "source_urls": [
         "https://artificialanalysis.ai/models/gemini-4-argon",
         "https://artificialanalysis.ai/models/gemini-4-hydrogen"
@@ -1542,7 +1700,7 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "source_urls": [
         "https://artificialanalysis.ai/models/claude-fable-5-2-low"
       ],
@@ -1569,7 +1727,7 @@
       "estimated": true,
       "evidence_marker": "estimated",
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "source_urls": [
         "https://platform.claude.com/docs/en/models/mythos-5-2/overview",
         "https://artificialanalysis.ai/models/claude-fable-5-2-low"
@@ -1602,7 +1760,7 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "source_urls": [
         "https://artificialanalysis.ai/models/gpt-6-2-sol-medium"
       ],
@@ -1629,7 +1787,7 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "source_urls": [
         "https://artificialanalysis.ai/models/gpt-6-1-sol-xhigh"
       ],
@@ -1656,7 +1814,7 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "source_urls": [
         "https://artificialanalysis.ai/models/claude-opus-5-5-high"
       ],
@@ -1683,7 +1841,7 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "source_urls": [
         "https://artificialanalysis.ai/models/claude-opus-5-5-high"
       ],
@@ -1710,7 +1868,7 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "source_urls": [
         "https://artificialanalysis.ai/models/gpt-6-astra-medium",
         "https://artificialanalysis.ai/models/releases/gpt-6-astra"
@@ -1738,7 +1896,7 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "source_urls": [
         "https://artificialanalysis.ai/models/gpt-6-1-terra"
       ],
@@ -1765,7 +1923,7 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "source_urls": [
         "https://artificialanalysis.ai/models/gemini-4-hydrogen-high"
       ],
@@ -1792,7 +1950,7 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "source_urls": [
         "https://artificialanalysis.ai/models/gemini-4-argon"
       ],
@@ -1819,7 +1977,7 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "source_urls": [
         "https://artificialanalysis.ai/models/gpt-6-1-sol-high"
       ],
@@ -1846,7 +2004,7 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "source_urls": [
         "https://artificialanalysis.ai/models/claude-fable-5-1-xhigh"
       ],
@@ -1873,7 +2031,7 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "source_urls": [
         "https://artificialanalysis.ai/models/claude-sonnet-5-5-xhigh"
       ],
@@ -1900,7 +2058,7 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "source_urls": [
         "https://artificialanalysis.ai/models/claude-fable-5-1"
       ],
@@ -1927,7 +2085,7 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "source_urls": [
         "https://artificialanalysis.ai/models/claude-opus-5-5-medium"
       ],
@@ -1954,7 +2112,7 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "source_urls": [
         "https://artificialanalysis.ai/models/claude-opus-5-5-medium"
       ],
@@ -1981,7 +2139,7 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "source_urls": [
         "https://artificialanalysis.ai/models/gemini-4-argon-medium"
       ],
@@ -2006,7 +2164,7 @@
       "score": 48,
       "estimated": true,
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "status": "bounded",
       "authority_eligible": false,
       "reason": "Upper bound, not measured quality: lower effort cannot exceed higher effort",
@@ -2039,7 +2197,7 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "source_urls": [
         "https://artificialanalysis.ai/models/claude-fable-5-1-high"
       ],
@@ -2066,7 +2224,7 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "source_urls": [
         "https://artificialanalysis.ai/models/gpt-6-1-sol-medium"
       ],
@@ -2093,7 +2251,7 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "source_urls": [
         "https://artificialanalysis.ai/models/gpt-6-2-astra-low"
       ],
@@ -2120,7 +2278,7 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "source_urls": [
         "https://artificialanalysis.ai/models/gpt-6-1-terra-xhigh"
       ],
@@ -2147,7 +2305,7 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "source_urls": [
         "https://artificialanalysis.ai/models/claude-opus-5"
       ],
@@ -2172,7 +2330,7 @@
       "score": 44,
       "estimated": true,
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "status": "bounded",
       "authority_eligible": false,
       "reason": "Upper bound, not measured quality: lower effort cannot exceed higher effort",
@@ -2203,7 +2361,7 @@
       "score": 44,
       "estimated": true,
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "status": "bounded",
       "authority_eligible": false,
       "reason": "Upper bound, not measured quality: lower effort cannot exceed higher effort",
@@ -2234,7 +2392,7 @@
       "score": 44,
       "estimated": true,
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "status": "bounded",
       "authority_eligible": false,
       "reason": "Upper bound, not measured quality: lower effort cannot exceed higher effort",
@@ -2265,7 +2423,7 @@
       "score": 44,
       "estimated": true,
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "status": "bounded",
       "authority_eligible": false,
       "reason": "Upper bound, not measured quality: lower effort cannot exceed higher effort",
@@ -2298,7 +2456,7 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "source_urls": [
         "https://artificialanalysis.ai/models/gpt-6-sol"
       ],
@@ -2323,7 +2481,7 @@
       "score": 44,
       "estimated": true,
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "status": "bounded",
       "authority_eligible": false,
       "reason": "Upper bound, not measured quality: lower effort cannot exceed higher effort",
@@ -2354,7 +2512,7 @@
       "score": 44,
       "estimated": true,
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "status": "bounded",
       "authority_eligible": false,
       "reason": "Upper bound, not measured quality: lower effort cannot exceed higher effort",
@@ -2385,7 +2543,7 @@
       "score": 44,
       "estimated": true,
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "status": "bounded",
       "authority_eligible": false,
       "reason": "Upper bound, not measured quality: lower effort cannot exceed higher effort",
@@ -2416,7 +2574,7 @@
       "score": 44,
       "estimated": true,
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "status": "bounded",
       "authority_eligible": false,
       "reason": "Upper bound, not measured quality: lower effort cannot exceed higher effort",
@@ -2449,7 +2607,7 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "source_urls": [
         "https://artificialanalysis.ai/models/gemini-4-neon-low"
       ],
@@ -2476,7 +2634,7 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "source_urls": [
         "https://artificialanalysis.ai/models/gpt-6-astra-low",
         "https://artificialanalysis.ai/models/releases/gpt-6-astra"
@@ -2493,6 +2651,33 @@
       "score_raw": 43.49
     },
     {
+      "id": "codex/gpt-6-3-astra-low",
+      "vendor": "codex",
+      "model": "gpt-6.3-astra",
+      "effort": "low",
+      "reasoning": "reasoning",
+      "fallback": null,
+      "aa_slug": "gpt-6-3-astra-low",
+      "score": 43,
+      "estimated": false,
+      "evidence_marker": "unmarked",
+      "benchmark_version": "5.0.2",
+      "as_of": "2026-12-13",
+      "source_urls": [
+        "https://artificialanalysis.ai/models/gpt-6-3-astra"
+      ],
+      "evidence_report": "docs/reports/aa-rebaseline-2026-12-13.md",
+      "transport_mapping": {
+        "status": "unknown",
+        "candidate_model_ids": [
+          "gpt-6.3-astra"
+        ],
+        "runtime_verified": false,
+        "reason": "AA evaluation identity is known; runtime transport identity has not been verified in this evidence snapshot"
+      },
+      "score_raw": 43.24
+    },
+    {
       "id": "claude/claude-fable-5-1-medium",
       "vendor": "claude",
       "model": "claude-fable-5-1",
@@ -2504,7 +2689,7 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "source_urls": [
         "https://artificialanalysis.ai/models/claude-fable-5-1-medium"
       ],
@@ -2531,7 +2716,7 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "source_urls": [
         "https://artificialanalysis.ai/models/gpt-6-1-terra-high"
       ],
@@ -2558,7 +2743,7 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "source_urls": [
         "https://artificialanalysis.ai/models/claude-sonnet-5-5-high"
       ],
@@ -2585,7 +2770,7 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "source_urls": [
         "https://artificialanalysis.ai/models/claude-sonnet-5-5-high"
       ],
@@ -2612,7 +2797,7 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "source_urls": [
         "https://artificialanalysis.ai/models/gemini-4-hydrogen-medium"
       ],
@@ -2639,7 +2824,7 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "source_urls": [
         "https://artificialanalysis.ai/models/gpt-6-2-sol-low"
       ],
@@ -2666,7 +2851,7 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "source_urls": [
         "https://artificialanalysis.ai/models/claude-fable-5-1-low"
       ],
@@ -2693,7 +2878,7 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "source_urls": [
         "https://artificialanalysis.ai/models/gpt-6-1-terra-medium"
       ],
@@ -2720,7 +2905,7 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "source_urls": [
         "https://artificialanalysis.ai/models/claude-haiku-5-5"
       ],
@@ -2747,11 +2932,11 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "source_urls": [
         "https://artificialanalysis.ai/models/grok-4-7"
       ],
-      "evidence_report": "docs/reports/aa-grok-evidence-2026-12-01.md",
+      "evidence_report": "docs/reports/aa-rebaseline-2026-12-13.md",
       "transport_mapping": {
         "status": "unknown",
         "candidate_model_ids": [
@@ -2774,11 +2959,11 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "source_urls": [
-        "https://artificialanalysis.ai/models/grok-4-7-high"
+        "https://artificialanalysis.ai/models/grok-4-7"
       ],
-      "evidence_report": "docs/reports/aa-grok-evidence-2026-12-01.md",
+      "evidence_report": "docs/reports/aa-rebaseline-2026-12-13.md",
       "transport_mapping": {
         "status": "unknown",
         "candidate_model_ids": [
@@ -2801,7 +2986,7 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "source_urls": [
         "https://artificialanalysis.ai/models/gpt-6-1-sol-low"
       ],
@@ -2828,7 +3013,7 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "source_urls": [
         "https://artificialanalysis.ai/models/claude-opus-5-5-low"
       ],
@@ -2855,7 +3040,7 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "source_urls": [
         "https://artificialanalysis.ai/models/claude-opus-5-5-low"
       ],
@@ -2882,7 +3067,7 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "source_urls": [
         "https://artificialanalysis.ai/models/claude-haiku-5-5-xhigh"
       ],
@@ -2909,7 +3094,7 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "source_urls": [
         "https://artificialanalysis.ai/models/gpt-5-6-terra",
         "https://artificialanalysis.ai/models/releases/gpt-5-6-terra"
@@ -2935,7 +3120,7 @@
       "score": 32,
       "estimated": true,
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "status": "bounded",
       "authority_eligible": false,
       "reason": "Upper bound, not measured quality: lower effort cannot exceed higher effort",
@@ -2967,7 +3152,7 @@
       "score": 32,
       "estimated": true,
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "status": "bounded",
       "authority_eligible": false,
       "reason": "Upper bound, not measured quality: lower effort cannot exceed higher effort",
@@ -2999,7 +3184,7 @@
       "score": 32,
       "estimated": true,
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "status": "bounded",
       "authority_eligible": false,
       "reason": "Upper bound, not measured quality: lower effort cannot exceed higher effort",
@@ -3031,7 +3216,7 @@
       "score": 32,
       "estimated": true,
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "status": "bounded",
       "authority_eligible": false,
       "reason": "Upper bound, not measured quality: lower effort cannot exceed higher effort",
@@ -3065,11 +3250,11 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "source_urls": [
-        "https://artificialanalysis.ai/models/grok-4-7-low"
+        "https://artificialanalysis.ai/models/grok-4-7"
       ],
-      "evidence_report": "docs/reports/aa-grok-evidence-2026-12-01.md",
+      "evidence_report": "docs/reports/aa-rebaseline-2026-12-13.md",
       "transport_mapping": {
         "status": "unknown",
         "candidate_model_ids": [
@@ -3092,7 +3277,7 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "source_urls": [
         "https://artificialanalysis.ai/models/grok-4-6-xhigh"
       ],
@@ -3117,7 +3302,7 @@
       "score": 31,
       "estimated": true,
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "status": "bounded",
       "authority_eligible": false,
       "reason": "Upper bound, not measured quality: lower effort cannot exceed higher effort",
@@ -3148,7 +3333,7 @@
       "score": 31,
       "estimated": true,
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "status": "bounded",
       "authority_eligible": false,
       "reason": "Upper bound, not measured quality: lower effort cannot exceed higher effort",
@@ -3179,7 +3364,7 @@
       "score": 31,
       "estimated": true,
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "status": "bounded",
       "authority_eligible": false,
       "reason": "Upper bound, not measured quality: lower effort cannot exceed higher effort",
@@ -3212,7 +3397,7 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "source_urls": [
         "https://artificialanalysis.ai/models/claude-sonnet-5-5-medium"
       ],
@@ -3239,7 +3424,7 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "source_urls": [
         "https://artificialanalysis.ai/models/claude-sonnet-5-5-medium"
       ],
@@ -3266,7 +3451,7 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "source_urls": [
         "https://artificialanalysis.ai/models/comparisons/gemini-3-8-flash-vs-gemini-3-8-flash-medium"
       ],
@@ -3293,7 +3478,7 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "source_urls": [
         "https://artificialanalysis.ai/models/gpt-6-1-terra-non-reasoning"
       ],
@@ -3320,7 +3505,7 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "source_urls": [
         "https://artificialanalysis.ai/models/comparisons/gemini-3-8-flash-vs-gemini-3-8-flash-medium"
       ],
@@ -3347,7 +3532,7 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "source_urls": [
         "https://artificialanalysis.ai/models/claude-haiku-5-5-high"
       ],
@@ -3374,7 +3559,7 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "source_urls": [
         "https://artificialanalysis.ai/models/gpt-6-1-terra-low"
       ],
@@ -3401,7 +3586,7 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "source_urls": [
         "https://artificialanalysis.ai/models/gpt-6-luna"
       ],
@@ -3428,7 +3613,7 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "source_urls": [
         "https://artificialanalysis.ai/models/gemini-4-hydrogen-low"
       ],
@@ -3455,7 +3640,7 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "source_urls": [
         "https://artificialanalysis.ai/models/claude-sonnet-5-5-low"
       ],
@@ -3482,7 +3667,7 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "source_urls": [
         "https://artificialanalysis.ai/models/claude-sonnet-5-5-low"
       ],
@@ -3509,7 +3694,7 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "source_urls": [
         "https://artificialanalysis.ai/models/claude-haiku-5-5-medium"
       ],
@@ -3536,7 +3721,7 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "source_urls": [
         "https://artificialanalysis.ai/models/gpt-5-6-luna",
         "https://artificialanalysis.ai/models/releases/gpt-5-6-luna"
@@ -3562,7 +3747,7 @@
       "score": 24,
       "estimated": true,
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "status": "bounded",
       "authority_eligible": false,
       "reason": "Upper bound, not measured quality: lower effort cannot exceed higher effort",
@@ -3594,7 +3779,7 @@
       "score": 24,
       "estimated": true,
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "status": "bounded",
       "authority_eligible": false,
       "reason": "Upper bound, not measured quality: lower effort cannot exceed higher effort",
@@ -3626,7 +3811,7 @@
       "score": 24,
       "estimated": true,
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "status": "bounded",
       "authority_eligible": false,
       "reason": "Upper bound, not measured quality: lower effort cannot exceed higher effort",
@@ -3658,7 +3843,7 @@
       "score": 24,
       "estimated": true,
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "status": "bounded",
       "authority_eligible": false,
       "reason": "Upper bound, not measured quality: lower effort cannot exceed higher effort",
@@ -3692,7 +3877,7 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "source_urls": [
         "https://artificialanalysis.ai/models/gpt-6-luna-xhigh"
       ],
@@ -3719,7 +3904,7 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "source_urls": [
         "https://artificialanalysis.ai/models/comparisons/gemini-3-8-flash-vs-gemini-3-8-flash-low"
       ],
@@ -3746,7 +3931,7 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "source_urls": [
         "https://artificialanalysis.ai/models/gpt-6-luna-high"
       ],
@@ -3773,7 +3958,7 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "source_urls": [
         "https://artificialanalysis.ai/models/claude-haiku-5-5-low"
       ],
@@ -3800,7 +3985,7 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "source_urls": [
         "https://artificialanalysis.ai/models/gpt-6-luna-medium"
       ],
@@ -3827,7 +4012,7 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "source_urls": [
         "https://artificialanalysis.ai/models/gemini-3-5-flash-lite"
       ],
@@ -3854,7 +4039,7 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "source_urls": [
         "https://artificialanalysis.ai/models/gpt-6-luna-low"
       ],
@@ -3881,7 +4066,7 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "source_urls": [
         "https://artificialanalysis.ai/models/gpt-6-luna-non-reasoning"
       ],
@@ -3908,7 +4093,7 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "source_urls": [
         "https://artificialanalysis.ai/models/claude-4-5-haiku-reasoning"
       ],
@@ -3935,7 +4120,7 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "source_urls": [
         "https://artificialanalysis.ai/models/gpt-oss-120b"
       ],
@@ -3960,7 +4145,7 @@
       "score": 4,
       "estimated": true,
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "status": "bounded",
       "authority_eligible": false,
       "reason": "Upper bound, not measured quality: lower effort cannot exceed higher effort",
@@ -4890,12 +5075,14 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "status": "unknown",
       "authority_eligible": false,
-      "reason": "AA v5.0.1 no longer lists grok-4-3; the earlier score is not carried over",
-      "source_urls": [],
-      "evidence_report": "docs/reports/aa-grok-evidence-2026-12-01.md",
+      "reason": "AA v5.0.2 lists this effort without an Intelligence Index score.",
+      "source_urls": [
+        "https://artificialanalysis.ai/models/grok-4-3"
+      ],
+      "evidence_report": "docs/reports/aa-rebaseline-2026-12-13.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -4913,12 +5100,14 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "status": "unknown",
       "authority_eligible": false,
-      "reason": "AA v5.0.1 no longer lists grok-4-3-medium; the earlier score is not carried over",
-      "source_urls": [],
-      "evidence_report": "docs/reports/aa-grok-evidence-2026-12-01.md",
+      "reason": "AA v5.0.2 lists this effort without an Intelligence Index score.",
+      "source_urls": [
+        "https://artificialanalysis.ai/models/grok-4-3"
+      ],
+      "evidence_report": "docs/reports/aa-rebaseline-2026-12-13.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -4959,12 +5148,14 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "status": "unknown",
       "authority_eligible": false,
-      "reason": "AA v5.0.1 no longer lists grok-4-3-low; the earlier score is not carried over",
-      "source_urls": [],
-      "evidence_report": "docs/reports/aa-grok-evidence-2026-12-01.md",
+      "reason": "AA v5.0.2 lists this effort without an Intelligence Index score.",
+      "source_urls": [
+        "https://artificialanalysis.ai/models/grok-4-3"
+      ],
+      "evidence_report": "docs/reports/aa-rebaseline-2026-12-13.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -5281,12 +5472,14 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.0.2",
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-13",
       "status": "unknown",
       "authority_eligible": false,
-      "reason": "AA v5.0.1 no longer lists grok-4-3-non-reasoning; the earlier score is not carried over",
-      "source_urls": [],
-      "evidence_report": "docs/reports/aa-grok-evidence-2026-12-01.md",
+      "reason": "AA v5.0.2 lists this effort without an Intelligence Index score.",
+      "source_urls": [
+        "https://artificialanalysis.ai/models/grok-4-3"
+      ],
+      "evidence_report": "docs/reports/aa-rebaseline-2026-12-13.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -5361,6 +5554,32 @@
         "status": "unknown",
         "runtime_verified": false,
         "resolved_config_id": null
+      }
+    },
+    {
+      "id": "muse/muse-spark-1-3-xhigh",
+      "vendor": "muse",
+      "model": "muse-spark-1.3",
+      "effort": "xhigh",
+      "reasoning": "reasoning",
+      "fallback": null,
+      "score": null,
+      "estimated": null,
+      "benchmark_version": "5.0.2",
+      "as_of": "2026-12-13",
+      "status": "unknown",
+      "authority_eligible": false,
+      "reason": "AA v5.0.2 lists this effort without an Intelligence Index score.",
+      "source_urls": [
+        "https://artificialanalysis.ai/models/muse-spark-1-3"
+      ],
+      "evidence_report": "docs/reports/aa-rebaseline-2026-12-13.md",
+      "mapping_status": "unknown",
+      "transport_mapping": {
+        "status": "unknown",
+        "candidate_model_ids": [],
+        "runtime_verified": false,
+        "reason": "Report establishes AA model/effort but not exact runtime transport or reasoning mode; unspecified is literal, not a wildcard"
       }
     }
   ],
@@ -5447,6 +5666,60 @@
       "authority_eligible": false,
       "unavailable_selector": "gemini-4-hydrogen-xhigh",
       "reference_reason": "agy rejected XHigh; retained as an AA comparison only"
+    },
+    {
+      "id": "codex/gpt-6-3-astra-persistent",
+      "vendor": "codex",
+      "model": "gpt-6.3-astra",
+      "effort": "persistent",
+      "reasoning": "reasoning",
+      "fallback": null,
+      "aa_slug": "gpt-6-3-astra-persistent",
+      "score": 63,
+      "estimated": false,
+      "evidence_marker": "unmarked",
+      "benchmark_version": "5.0.2",
+      "as_of": "2026-12-13",
+      "source_urls": [
+        "https://artificialanalysis.ai/models/gpt-6-3-astra"
+      ],
+      "evidence_report": "docs/reports/aa-rebaseline-2026-12-13.md",
+      "transport_mapping": {
+        "status": "unknown",
+        "candidate_model_ids": [],
+        "runtime_verified": false,
+        "reason": "Report establishes AA model/effort but not exact runtime transport or reasoning mode; unspecified is literal, not a wildcard"
+      },
+      "authority_eligible": false,
+      "reference_reason": "OpenAI persistent reasoning omits reasoning.effort and runs multi-hour background jobs; retained as an AA comparison only",
+      "score_raw": 62.96
+    },
+    {
+      "id": "muse/muse-spark-1-3",
+      "vendor": "muse",
+      "model": "muse-spark-1.3",
+      "effort": "max",
+      "reasoning": "reasoning",
+      "fallback": null,
+      "aa_slug": "muse-spark-1-3",
+      "score": 37,
+      "estimated": false,
+      "evidence_marker": "unmarked",
+      "benchmark_version": "5.0.2",
+      "as_of": "2026-12-13",
+      "source_urls": [
+        "https://artificialanalysis.ai/models/muse-spark-1-3"
+      ],
+      "evidence_report": "docs/reports/aa-rebaseline-2026-12-13.md",
+      "transport_mapping": {
+        "status": "unknown",
+        "candidate_model_ids": [],
+        "runtime_verified": false,
+        "reason": "Report establishes AA model/effort but not exact runtime transport or reasoning mode; unspecified is literal, not a wildcard"
+      },
+      "authority_eligible": false,
+      "reference_reason": "The free desktop seat identifies Muse Spark 1.3. Its effective effort is unverified. Max is a benchmark comparison only.",
+      "score_raw": 36.62
     }
   ],
   "aliases": [
@@ -6392,12 +6665,12 @@
     }
   ],
   "coverage": {
-    "scored_configs": 115,
-    "reference_configs": 3,
-    "unknown_configs": 60,
+    "scored_configs": 120,
+    "reference_configs": 5,
+    "unknown_configs": 61,
     "aliases": 69,
     "by_vendor": {
-      "codex": 49,
+      "codex": 54,
       "claude": 36,
       "gemini": 23,
       "grok": 7

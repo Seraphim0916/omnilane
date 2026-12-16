@@ -890,8 +890,16 @@ def _read_antigravity_caller(
     if lookup is not _process and antigravity_dir is None and agy_dir == Path.home() / ".gemini" / "antigravity":
         raise ValueError("fake process table cannot read real ~/.gemini without antigravity_dir")
     conv_id = current_environment.get("ANTIGRAVITY_CONVERSATION_ID")
-    if not conv_id or not UUID_PATTERN.fullmatch(conv_id):
-        raise ValueError("current process ANTIGRAVITY_CONVERSATION_ID is missing or not a UUID")
+    if not conv_id:
+        raise ValueError(
+            "current process ANTIGRAVITY_CONVERSATION_ID is missing "
+            "(expected inside Antigravity Desktop; an Antigravity subagent shell does not inherit it)"
+        )
+    if not UUID_PATTERN.fullmatch(conv_id):
+        raise ValueError(
+            "current process ANTIGRAVITY_CONVERSATION_ID is not a valid UUID "
+            "(expected inside Antigravity Desktop; an Antigravity subagent shell does not inherit it)"
+        )
     if child is None:
         raise ValueError("cannot find the Antigravity direct child in the ancestor chain")
     try:

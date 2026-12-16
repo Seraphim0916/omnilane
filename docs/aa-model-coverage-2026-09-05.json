@@ -1575,7 +1575,7 @@
       "aaSlugs": [
         "gemini-4-neon-high"
       ],
-      "mappingReason": "AA v5.0.2 已核准快照 aa-v5.0.2-2026-12-01-v1（approved）；agy 選取器已列出，仍須主機傳輸證明。high 在 Hydrogen high 後作備援，未獲 value 選入。"
+      "mappingReason": "AA v5.0.2 已核准快照 aa-v5.0.2-2026-12-13-v1（approved）；agy 選取器已列出，仍須主機傳輸證明。high 在 Hydrogen high 後作備援，未獲 value 選入。"
     },
     {
       "vendor": "gemini",
@@ -1588,7 +1588,7 @@
       "aaSlugs": [
         "gemini-4-neon-medium"
       ],
-      "mappingReason": "AA v5.0.2 已核准快照 aa-v5.0.2-2026-12-01-v1（approved）；agy 選取器已列出，仍須主機傳輸證明。僅供明確指定，未列入預設車道。"
+      "mappingReason": "AA v5.0.2 已核准快照 aa-v5.0.2-2026-12-13-v1（approved）；agy 選取器已列出，仍須主機傳輸證明。僅供明確指定，未列入預設車道。"
     },
     {
       "vendor": "gemini",
@@ -1601,7 +1601,7 @@
       "aaSlugs": [
         "gemini-4-neon-low"
       ],
-      "mappingReason": "AA v5.0.2 已核准快照 aa-v5.0.2-2026-12-01-v1（approved）；agy 選取器已列出，仍須主機傳輸證明。僅供明確指定，未列入預設車道。"
+      "mappingReason": "AA v5.0.2 已核准快照 aa-v5.0.2-2026-12-13-v1（approved）；agy 選取器已列出，仍須主機傳輸證明。僅供明確指定，未列入預設車道。"
     },
     {
       "vendor": "gemini",

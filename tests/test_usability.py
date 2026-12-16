@@ -35,6 +35,18 @@ def assert_private_line(case, line):
 
 
 class GuidanceTests(unittest.TestCase):
+    def test_human_redaction_limits_the_caller_switch_exception(self):
+        switch = "OMNILANE_AA_CALLER_FROM_PROCESS"
+        for value in (switch, switch + "=0", switch + "=1"):
+            with self.subTest(value=value):
+                line = refusal_evidence.human_line(dict(reason=value, next_command="unset " + switch))
+                self.assertIn(f"{value}. Next: unset {switch}", line)
+        for value in ("OMNILANE_PRIVATE_FIXTURE=12345678901234567890", "OMNILANE_PRIVATE_FIXTURE",
+                      switch + "_EXTRA=1", switch + "=2", switch + "=01", switch + "=1.extra"):
+            with self.subTest(value=value):
+                line = refusal_evidence.human_line(dict(reason=value, next_command="unset " + value))
+                self.assertTrue(line.endswith(": [redacted] Next: unset [redacted]"), line)
+
     def test_human_redaction_keeps_operator_flags_and_covers_identifier_families(self):
         for secret in ("organisation id example-org", "account_id=example-account", "Bearer fixture-secret",
                        "api_key=fixture-secret", "acct-fixture-private", "abcdef0123456789abcdef0123456789"):

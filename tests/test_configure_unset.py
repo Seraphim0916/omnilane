@@ -159,26 +159,24 @@ class ConfigureUnsetTests(unittest.TestCase):
         self.assert_private_filter(before)
         after = snapshot(self.routing)
         self.assertEqual(after["bytes"], before["bytes"].replace("triage: off\n", ""))
-        self.assertEqual(after["inode"], before["inode"])
-        self.assertNotEqual(after["mtime_ns"], before["mtime_ns"])
+        self.assertNotEqual(after["inode"], before["inode"])
         self.assertEqual(after["mode"], before["mode"])
 
     def test_publication_error_returns_failure_without_claiming_rollback(self):
         self.existing_routing()
         before = snapshot(self.routing)
-        wrapper = self.bins / "cat"
+        wrapper = self.bins / "mv"
         wrapper.write_text(
             f"#!{sys.executable}\n"
             "import os, pathlib, sys\n"
             "args=sys.argv[1:]\n"
             f"home=pathlib.Path({str(self.home)!r})\n"
-            "if len(args) == 1 and pathlib.Path(args[0]).parent == home and "
-            "pathlib.Path(args[0]).name.startswith('routing.local.yaml.tmp.'):\n"
-            "    sys.stdout.write('# copied prefix\\n')\n"
+            "if len(args) >= 2 and args[0] == '-f' and pathlib.Path(args[1]).parent == home and "
+            "pathlib.Path(args[1]).name.startswith('routing.local.yaml.tmp.'):\n"
             "    sys.stderr.write('fixture publication-error detail\\n')\n"
             "    sys.exit(37)\n"
-            f"os.execv({str(self.utilities / 'cat')!r}, "
-            f"[{str(self.utilities / 'cat')!r}, *args])\n")
+            f"os.execv({str(self.utilities / 'mv')!r}, "
+            f"[{str(self.utilities / 'mv')!r}, *args])\n")
         wrapper.chmod(0o755)
         result = self.command()
         self.assertEqual(result.returncode, 37, result.stdout + result.stderr)
@@ -186,7 +184,7 @@ class ConfigureUnsetTests(unittest.TestCase):
         self.assertEqual(result.stderr,
                          "omnilane: configure unset: failed to publish routing content (exit 37)\n")
         after = snapshot(self.routing)
-        self.assertEqual(after["bytes"], "# copied prefix\n")
+        self.assertEqual(after["bytes"], before["bytes"])
         self.assertEqual(after["inode"], before["inode"])
         self.assertEqual(after["mode"], before["mode"])
         self.assert_no_temporary_files()
