@@ -162,11 +162,23 @@ NEW_ROWS = [
     *[(f"codex/gpt-6-2-sol{suffix}", "codex", "gpt-6.2-sol", effort, "reasoning",
        f"gpt-6-2-sol{suffix}", f"codex/gpt-6-1-sol{suffix}")
       for effort in ("max", "xhigh", "high", "medium", "low") for suffix in ["" if effort == "max" else f"-{effort}"]],
+    # GPT-6.3 Astra (2026-12-13): AA v5.0.2 scores the five reasoning efforts (max/xhigh/high/medium/low);
+    # persistent has no ordinary reasoning selector and stays in reference_configs.
+    *[(f"codex/gpt-6-3-astra{suffix}", "codex", "gpt-6.3-astra", effort, "reasoning",
+       f"gpt-6-3-astra{suffix}", f"codex/gpt-6-2-astra{suffix}")
+      for effort in ("max", "xhigh", "high", "medium", "low") for suffix in ["" if effort == "max" else f"-{effort}"]],
 ]
 # AA comparison rows without a usable transport are kept in
 # reference_configs for comparison, like gemini-3-1-pro-preview, so no lane, alias
 # or caller resolves to them. (config id, vendor, model, effort, reasoning, AA slug, reason)
-REFERENCE_ROWS: list[tuple] = []
+REFERENCE_ROWS: list[tuple] = [
+    ("codex/gpt-6-3-astra-persistent", "codex", "gpt-6.3-astra", "persistent", "reasoning",
+     "gpt-6-3-astra-persistent",
+     "OpenAI persistent reasoning omits reasoning.effort and runs multi-hour background jobs; retained as an AA comparison only"),
+    ("muse/muse-spark-1-3", "muse", "muse-spark-1.3", "max", "reasoning",
+     "muse-spark-1-3",
+     "The free desktop seat identifies Muse Spark 1.3. Its effective effort is unverified. Max is a benchmark comparison only."),
+]
 
 # Retain these measured scores for comparison and Orchestrator's conservative
 # bound. A listed agy selector returned INVALID_ARGUMENT on real requests.
@@ -186,6 +198,7 @@ NEW_ALIASES = {"grok-4.7": "grok-4.6", "gpt-6-sol": "gpt-6-astra",
                   for e in ("high", "medium", "low")},
                **{f"gemini-4-neon-{e}": "gemini-3.8-flash-" + e
                   for e in ("high", "medium", "low")},
+               "gpt-6.3-astra": "gpt-6.2-astra",
                "gpt-6.2-astra": "gpt-6-astra", "gpt-6.2-sol": "gpt-6.1-sol",
                }  # catalog selector -> alias to clone
 # AA labels every Fable 5.2 row "Default Fallback", as it does Fable 5.1.
@@ -964,7 +977,7 @@ STRICT_LANES = {"hardest-coding", "hard-judgment", "taste-final", "long-context"
 # AA v5.0.1 scores no below-max reasoning row of claude-opus-5, claude-sonnet-5, gpt-6-sol
 # or gpt-5.6-sol/luna/terra, so those families left the rule with that snapshot.
 VALUE_FAMILIES = {"claude-opus-5-5", "claude-fable-5-2", "claude-fable-5-1", "claude-sonnet-5-5",
-                  "claude-haiku-5-5", "claude-haiku-4-5", "gpt-6.2-astra", "gpt-6.2-sol",
+                  "claude-haiku-5-5", "claude-haiku-4-5", "gpt-6.3-astra", "gpt-6.2-astra", "gpt-6.2-sol",
                   "gpt-6-astra", "gpt-6.1-sol", "gpt-6.1-terra", "gpt-6-luna",
                   "grok-4.7", "grok-4.6", "gemini-3.8-flash", "gemini-4-argon",
                   "gemini-4-carbon", "gemini-4-hydrogen", "gemini-4-neon"}

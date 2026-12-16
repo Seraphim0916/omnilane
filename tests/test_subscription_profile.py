@@ -27,7 +27,7 @@ KNOWN_DIFFERENCES = {
     "hardest-coding": ("gemini", "gemini-4-carbon-high", "-"),
     "triage": ("gemini", "gemini-4-hydrogen-high", "-"),
     "hard-judgment": ("claude", "claude-fable-5-2", "xhigh"),
-    "consult": ("codex", "gpt-6.2-astra", "xhigh"),
+    "consult": ("codex", "gpt-6.3-astra", "xhigh"),
     "ui-draft": ("gemini", "gemini-4-carbon-medium", "-"),
     "long-context": ("codex", "gpt-6.2-astra", "xhigh"),
     "fast-agentic": ("gemini", "gemini-4-hydrogen-high", "-"),

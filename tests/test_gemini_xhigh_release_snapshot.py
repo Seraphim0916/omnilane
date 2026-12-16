@@ -34,7 +34,7 @@ class GeminiXHighReleaseSnapshotTests(unittest.TestCase):
         self.assertEqual(sum(not row.get("estimated", False) for row in scored), 93)
         self.assertEqual(sum(bool(row.get("estimated", False)) for row in scored), 27)
         self.assertEqual(len(reference), 5)
-        self.assertEqual(len(aliases), 69)
+        self.assertEqual(len(aliases), 70)
         for model in ("gemini-4-hydrogen", "gemini-4-neon"):
             self.assertFalse(any(row.get("vendor") == "gemini" and row.get("model") == model
                                  and row.get("effort") == "xhigh" for row in scored))
@@ -69,7 +69,7 @@ class GeminiXHighReleaseSnapshotTests(unittest.TestCase):
                                if "Ceilings below use AA v5.0.2 scores" in part), "")
         self.assertTrue(ceiling_source, "skill caller score-ceiling source paragraph must exist")
         self.assertIn(SNAPSHOT_ID, ceiling_source, "skill caller score-ceiling source must point to the approved snapshot")
-        self.assertIn("93 列實測、27 列推導分數、69 個別名、5 列比較", skill)
+        self.assertIn("93 列實測、27 列推導分數、70 個別名、5 列比較", skill)
         self.assertIn("Gemini XHigh transport correction (approved", capability)
         self.assertIn(SNAPSHOT_ID, capability)
         self.assertIn("上一份快照", capability)

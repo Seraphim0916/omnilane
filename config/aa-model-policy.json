@@ -5794,6 +5794,24 @@
     },
     {
       "catalog_vendor": "codex",
+      "catalog_model": "gpt-6.3-astra",
+      "status": "unknown",
+      "resolved_config_id": null,
+      "candidate_config_ids": [
+        "codex/gpt-6-3-astra",
+        "codex/gpt-6-3-astra-xhigh",
+        "codex/gpt-6-3-astra-high",
+        "codex/gpt-6-3-astra-medium",
+        "codex/gpt-6-3-astra-low"
+      ],
+      "implicit_default_effort": null,
+      "runtime_verified": false,
+      "reason": "Exact effort/reasoning/fallback and runtime transport verification required; candidates are not authorization",
+      "catalog_source": "scripts/configure.sh",
+      "source_kind": "local_catalog_not_runtime_identity"
+    },
+    {
+      "catalog_vendor": "codex",
       "catalog_model": "gpt-6.2-astra",
       "status": "unknown",
       "resolved_config_id": null,
@@ -6668,7 +6686,7 @@
     "scored_configs": 120,
     "reference_configs": 5,
     "unknown_configs": 61,
-    "aliases": 69,
+    "aliases": 70,
     "by_vendor": {
       "codex": 54,
       "claude": 36,

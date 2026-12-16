@@ -60,7 +60,7 @@ line → `bulk-mechanical`.
 
 The table below describes lane purposes. `omnilane list` prints an option line
 and one availability-based result per lane, such as
-`hard-judgment: codex gpt-6.2-astra xhigh # fallback (9/37)` or
+`hard-judgment: codex gpt-6.3-astra xhigh # fallback (12/41)` or
 `arbitrate: off - -`. Use `omnilane route --list --json` for the versioned
 envelope (`lines`), or `omnilane route --explain LANE` for the ordered
 candidates. These inspection commands do not prove that you can dispatch to a
@@ -97,7 +97,7 @@ Use `omnilane list` or `omnilane route --explain LANE` for the effective route.
 | `triage` | `codex gpt-6-luna high` |
 | `hard-judgment` | `claude claude-fable-5-2 xhigh` |
 | `taste-final` | `claude claude-sonnet-5-5 xhigh` |
-| `consult` | `codex gpt-6.2-astra xhigh` |
+| `consult` | `codex gpt-6.3-astra xhigh` |
 | `ui-draft` | `gemini gemini-4-carbon-medium -` |
 | `long-context` | `codex gpt-6.2-astra xhigh` |
 | `fast-agentic` | `codex gpt-6.2-sol medium` |
@@ -347,6 +347,6 @@ See [model and ceiling notes](references/model-notes.md).
 
 ## Reference
 
-目前的已核准快照 `aa-v5.0.2-2026-12-13-v1`：93 列實測、27 列推導分數、69 個別名、5 列比較資料；`approval.status` 為 `approved`。Neon XHigh 與 Hydrogen XHigh 僅保留比較，不進派工、別名或傳輸探測。五列 Mythos 5.2 分數逐檔比照 Fable 5.2，來源見 `docs/reports/claude-mythos-5-2-scores.md`。
+目前的已核准快照 `aa-v5.0.2-2026-12-13-v1`：93 列實測、27 列推導分數、70 個別名、5 列比較資料；`approval.status` 為 `approved`。Neon XHigh 與 Hydrogen XHigh 僅保留比較，不進派工、別名或傳輸探測。五列 Mythos 5.2 分數逐檔比照 Fable 5.2，來源見 `docs/reports/claude-mythos-5-2-scores.md`。
 
 Read the [routing reference](references/routing-reference.md) for exact aliases, caller identity, context, job records and operator-only settings.

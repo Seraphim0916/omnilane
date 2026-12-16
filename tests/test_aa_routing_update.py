@@ -32,7 +32,7 @@ EXPECTED_DEFAULTS = {
     "triage": "codex gpt-6-luna high",
     "hard-judgment": "claude claude-fable-5-2 xhigh",
     "taste-final": "claude claude-sonnet-5-5 xhigh",
-    "consult": "codex gpt-6.2-astra xhigh",
+    "consult": "codex gpt-6.3-astra xhigh",
     "ui-draft": "gemini gemini-4-carbon-medium -",
     "long-context": "codex gpt-6.2-astra xhigh",
     "fast-agentic": "codex gpt-6.2-sol medium",
@@ -266,6 +266,8 @@ class AARoutingUpdateTests(unittest.TestCase):
     def test_catalog_and_vote_models_are_synchronized(self) -> None:
         configure = (ROOT / "scripts" / "configure.sh").read_text(encoding="utf-8")
         for model in (
+            "gpt-6.3-astra",
+            "gpt-6.2-astra",
             "gpt-6-astra",
             "gemini-3.8-flash-high",
             "gemini-3.8-flash-medium",

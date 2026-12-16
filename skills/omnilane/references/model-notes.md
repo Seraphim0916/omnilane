@@ -5,8 +5,9 @@
   appears in no other lane. Claude Code 2.1.321 or later is required, and `fable`
   resolves to 5.2 only from 2.1.321. As the main model, at max, xhigh or high your
   ceiling is 65/62/62 and every lane row is reachable; hard-judgment starts on
-  Fable 5.2 itself (same model, not a reason to self-execute), while hardest-coding,
-  consult and long-context start on GPT-6.2 Astra xhigh (62) and bulk-mechanical
+  Fable 5.2 itself (same model, not a reason to self-execute), while hardest-coding
+  and long-context start on GPT-6.2 Astra xhigh (62), consult starts on GPT-6.3
+  Astra xhigh (62) and bulk-mechanical
   starts on GPT-6.2 Sol medium (52). At medium (56) hardest-coding starts at
   Carbon low (with Carbon proof) or Opus 5.5 high (without), bulk-mechanical at
   GPT-6.2 Sol medium, hard-judgment at Fable 5.2 medium, consult at GPT-6 Astra
@@ -48,9 +49,21 @@
   No fast-agentic or ui-draft placement. Haiku 4.5 stays only as the last
   low-ceiling / unproven-host fallback; max stays explicit-only.
 - **Claude Sonnet 5:** unscored in v5.0.2 and in no lane; do not route to it.
+- **GPT-6.3 Astra:** OpenAI's latest frontier reasoning model (`gpt-6.3-astra`;
+  max 64, xhigh 62, high 61, medium 57, low 43; persistent 63 is comparison-only
+  in `reference_configs` with no ordinary reasoning selector). xhigh leads
+  consult (`score_raw` 62.17 vs GPT-6.2 Astra xhigh's 61.76), with high at #2 in
+  consult for ceiling 61; while AA v5.0.2 leaves GPT-6.3 Astra Terminal-Bench 4.0,
+  SciCode, HLE, Briefcase analytical/presentation Elo, mlcrOverall and per-effort
+  TTFT unpublished, its four non-max rows (`xhigh`, `high`, `medium`, `low`) join
+  the fallback chains of hardest-coding, bulk-mechanical (`low`), hard-judgment,
+  taste-final, ui-draft (MMMU-Pro `0.877`/`0.872`/`0.857`/`0.855`), long-context
+  and fast-agentic (`medium`/`low`, AutomationBench `0.723`/`0.648`). Max stays
+  explicit-only; a host has to prove `gpt-6.3-astra` with `omnilane resign` first.
 - **GPT-6.2 Astra:** OpenAI's frontier reasoning model (`gpt-6.2-astra`; max 62,
-  xhigh 62, high 60, medium 57, low 46). xhigh leads hardest-coding, long-context
-  and consult (with high at #2 in consult for ceiling 60–61); low is the `value`
+  xhigh 62, high 60, medium 57, low 46). xhigh leads hardest-coding and long-context
+  and sits right behind GPT-6.3 Astra xhigh/high in consult (with high at #4 in
+  consult for ceiling 60); low is the `value`
   pick at ceiling 46 in hardest-coding and #4 in bulk-mechanical; high, medium and
   low also serve as fallbacks in hard-judgment, taste-final, ui-draft, long-context
   and fast-agentic. It rejects `reasoning.effort: "none"`; max stays explicit-only.

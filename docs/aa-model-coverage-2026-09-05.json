@@ -290,6 +290,143 @@
     {
       "vendor": "codex",
       "access": "cli",
+      "catalogModel": "gpt-6.3-astra",
+      "lifecycle": "active",
+      "disposition": "default",
+      "routeRefs": [
+        {
+          "lane": "hardest-coding",
+          "position": "fallback",
+          "effort": "xhigh"
+        },
+        {
+          "lane": "hardest-coding",
+          "position": "fallback",
+          "effort": "high"
+        },
+        {
+          "lane": "hardest-coding",
+          "position": "fallback",
+          "effort": "medium"
+        },
+        {
+          "lane": "hardest-coding",
+          "position": "fallback",
+          "effort": "low"
+        },
+        {
+          "lane": "bulk-mechanical",
+          "position": "fallback",
+          "effort": "low"
+        },
+        {
+          "lane": "hard-judgment",
+          "position": "fallback",
+          "effort": "xhigh"
+        },
+        {
+          "lane": "hard-judgment",
+          "position": "fallback",
+          "effort": "high"
+        },
+        {
+          "lane": "hard-judgment",
+          "position": "fallback",
+          "effort": "medium"
+        },
+        {
+          "lane": "hard-judgment",
+          "position": "fallback",
+          "effort": "low"
+        },
+        {
+          "lane": "taste-final",
+          "position": "fallback",
+          "effort": "xhigh"
+        },
+        {
+          "lane": "taste-final",
+          "position": "fallback",
+          "effort": "high"
+        },
+        {
+          "lane": "taste-final",
+          "position": "fallback",
+          "effort": "medium"
+        },
+        {
+          "lane": "taste-final",
+          "position": "fallback",
+          "effort": "low"
+        },
+        {
+          "lane": "consult",
+          "position": "primary",
+          "effort": "xhigh"
+        },
+        {
+          "lane": "consult",
+          "position": "fallback",
+          "effort": "high"
+        },
+        {
+          "lane": "ui-draft",
+          "position": "fallback",
+          "effort": "xhigh"
+        },
+        {
+          "lane": "ui-draft",
+          "position": "fallback",
+          "effort": "high"
+        },
+        {
+          "lane": "ui-draft",
+          "position": "fallback",
+          "effort": "medium"
+        },
+        {
+          "lane": "ui-draft",
+          "position": "fallback",
+          "effort": "low"
+        },
+        {
+          "lane": "long-context",
+          "position": "fallback",
+          "effort": "xhigh"
+        },
+        {
+          "lane": "long-context",
+          "position": "fallback",
+          "effort": "high"
+        },
+        {
+          "lane": "long-context",
+          "position": "fallback",
+          "effort": "medium"
+        },
+        {
+          "lane": "long-context",
+          "position": "fallback",
+          "effort": "low"
+        },
+        {
+          "lane": "fast-agentic",
+          "position": "fallback",
+          "effort": "medium"
+        },
+        {
+          "lane": "fast-agentic",
+          "position": "fallback",
+          "effort": "low"
+        }
+      ],
+      "mappingStatus": "no-aa-row",
+      "aaSlugs": [],
+      "mappingReason": "Not among the 643 rows of this v4.2 inventory; config/aa-model-policy.json scores it from AA v5.0.2 snapshot aa-v5.0.2-2026-12-13-v1 as gpt-6-3-astra (max), gpt-6-3-astra-xhigh, -high, -medium and -low (gpt-6-3-astra-persistent is comparison-only in reference_configs)"
+    },
+    {
+      "vendor": "codex",
+      "access": "cli",
       "catalogModel": "gpt-6.2-astra",
       "lifecycle": "active",
       "disposition": "default",
@@ -325,13 +462,33 @@
           "effort": "xhigh"
         },
         {
+          "lane": "hard-judgment",
+          "position": "fallback",
+          "effort": "high"
+        },
+        {
+          "lane": "hard-judgment",
+          "position": "fallback",
+          "effort": "medium"
+        },
+        {
+          "lane": "hard-judgment",
+          "position": "fallback",
+          "effort": "low"
+        },
+        {
           "lane": "taste-final",
           "position": "fallback",
           "effort": "xhigh"
         },
         {
+          "lane": "taste-final",
+          "position": "fallback",
+          "effort": "high"
+        },
+        {
           "lane": "consult",
-          "position": "primary",
+          "position": "fallback",
           "effort": "xhigh"
         },
         {
@@ -345,14 +502,49 @@
           "effort": "xhigh"
         },
         {
+          "lane": "ui-draft",
+          "position": "fallback",
+          "effort": "high"
+        },
+        {
+          "lane": "ui-draft",
+          "position": "fallback",
+          "effort": "medium"
+        },
+        {
+          "lane": "ui-draft",
+          "position": "fallback",
+          "effort": "low"
+        },
+        {
           "lane": "long-context",
           "position": "primary",
           "effort": "xhigh"
         },
         {
+          "lane": "long-context",
+          "position": "fallback",
+          "effort": "high"
+        },
+        {
+          "lane": "long-context",
+          "position": "fallback",
+          "effort": "medium"
+        },
+        {
+          "lane": "long-context",
+          "position": "fallback",
+          "effort": "low"
+        },
+        {
           "lane": "fast-agentic",
           "position": "fallback",
           "effort": "medium"
+        },
+        {
+          "lane": "fast-agentic",
+          "position": "fallback",
+          "effort": "low"
         }
       ],
       "mappingStatus": "no-aa-row",

@@ -57,7 +57,7 @@ class GPT62AstraSolTests(unittest.TestCase):
         self.assertEqual(self.registry["coverage"]["by_vendor"], {
             "codex": 54, "claude": 36, "gemini": 23, "grok": 7,
         })
-        self.assertEqual(self.registry["coverage"]["aliases"], 69)
+        self.assertEqual(self.registry["coverage"]["aliases"], 70)
 
     def test_ten_measured_gpt_6_2_rows_and_no_non_reasoning_rows(self) -> None:
         for model, expected in (("gpt-6.2-astra", EXPECTED_ASTRA_62), ("gpt-6.2-sol", EXPECTED_SOL_62)):
@@ -129,7 +129,9 @@ class GPT62AstraSolTests(unittest.TestCase):
             "codex gpt-6-astra medium",
             "codex gpt-6.2-sol low",
         ])
-        self.assertEqual(self.lanes["consult"][:3], [
+        self.assertEqual(self.lanes["consult"][:5], [
+            "codex gpt-6.3-astra xhigh",
+            "codex gpt-6.3-astra high",
             "codex gpt-6.2-astra xhigh",
             "codex gpt-6.2-astra high",
             "codex gpt-6-astra xhigh",

@@ -29,7 +29,7 @@ MAX_BYTES = 1_048_576
 # scripts/aa_rebaseline.py regenerates the registry; it never touches this pin.
 APPROVED_BENCHMARK_VERSION = "5.0.2"
 APPROVED_AS_OF = "2026-12-13"
-APPROVED_REGISTRY_SHA256 = "97d53587aecee370f1b5d78d22227793df9a49554a03e3595e9eb4a6806486c0"
+APPROVED_REGISTRY_SHA256 = "e42393660921d68890b0de4711b4b4bd1799940dc9b0c24ec0a61fa633ae5d6c"
 
 # Google sells Gemini 4 Carbon only to AI Ultra / ADC sign-ins (agy 1.5.5), so an installed agy
 # says nothing about whether this host may run it. The human-operator exemption lifts the

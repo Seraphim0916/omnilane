@@ -54,7 +54,7 @@
           "monthly_usd": null,
           "pool_class": "small",
           "pool_basis": "Local messages per five-hour period, e.g. GPT-6.2 Astra 6-50, GPT-6.2 Sol 17-180",
-          "routed_models": ["gpt-6.2-astra", "gpt-6.2-sol", "gpt-6-astra", "gpt-6.1-sol", "gpt-6.1-terra", "gpt-6-luna"],
+          "routed_models": ["gpt-6.3-astra", "gpt-6.2-astra", "gpt-6.2-sol", "gpt-6-astra", "gpt-6.1-sol", "gpt-6.1-terra", "gpt-6-luna"],
           "capped_models": {},
           "sources": [
             {"url": "https://learn.chatgpt.com/docs/pricing", "quote": "GPT-6.2 Astra and GPT-6.2 Sol are available on Plus, Pro"},
@@ -67,7 +67,7 @@
           "monthly_usd": 100,
           "pool_class": "medium",
           "pool_basis": "Pro plans have no five-hour limit; Pro 100 has the smallest Pro allowance",
-          "routed_models": ["gpt-6.2-astra", "gpt-6.2-sol", "gpt-6-astra", "gpt-6.1-sol", "gpt-6.1-terra", "gpt-6-luna"],
+          "routed_models": ["gpt-6.3-astra", "gpt-6.2-astra", "gpt-6.2-sol", "gpt-6-astra", "gpt-6.1-sol", "gpt-6.1-terra", "gpt-6-luna"],
           "capped_models": {},
           "sources": [
             {"url": "https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers", "quote": "Pro 100 | $100 | Not included"},
@@ -81,7 +81,7 @@
           "monthly_usd": 200,
           "pool_class": "large",
           "pool_basis": "No five-hour limit; more usage than Pro 100",
-          "routed_models": ["gpt-6.2-astra", "gpt-6.2-sol", "gpt-6-astra", "gpt-6.1-sol", "gpt-6.1-terra", "gpt-6-luna"],
+          "routed_models": ["gpt-6.3-astra", "gpt-6.2-astra", "gpt-6.2-sol", "gpt-6-astra", "gpt-6.1-sol", "gpt-6.1-terra", "gpt-6-luna"],
           "capped_models": {},
           "sources": [
             {"url": "https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers", "quote": "Pro 200 | $200 | GPT-6.2 Sol in Codex only"},
@@ -94,7 +94,7 @@
           "monthly_usd": 500,
           "pool_class": "large",
           "pool_basis": "Highest included usage of the three Pro plans",
-          "routed_models": ["gpt-6.2-astra", "gpt-6.2-sol", "gpt-6-astra", "gpt-6.1-sol", "gpt-6.1-terra", "gpt-6-luna"],
+          "routed_models": ["gpt-6.3-astra", "gpt-6.2-astra", "gpt-6.2-sol", "gpt-6-astra", "gpt-6.1-sol", "gpt-6.1-terra", "gpt-6-luna"],
           "capped_models": {},
           "sources": [
             {"url": "https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers", "quote": "Pro 500, a new $500/month plan"},

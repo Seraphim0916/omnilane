@@ -2,7 +2,7 @@
 
 ### Model aliases
 
-目前的已核准快照 `aa-v5.0.2-2026-12-13-v1`：93 列實測、27 列推導分數、69 個別名、5 列比較資料；`approval.status` 為 `approved`。Neon XHigh 與 Hydrogen XHigh 僅保留比較，不進派工、別名或傳輸探測。五列 Mythos 5.2 分數逐檔比照 Fable 5.2，來源見 `docs/reports/claude-mythos-5-2-scores.md`。
+目前的已核准快照 `aa-v5.0.2-2026-12-13-v1`：93 列實測、27 列推導分數、70 個別名、5 列比較資料；`approval.status` 為 `approved`。新增 **GPT-6.3 Astra**（`gpt-6.3-astra`：max 64、xhigh 62、high 61、medium 57、low 43；persistent 63 無一般推理強度選擇器，僅列 `reference_configs` 比較）：用途排序車道 `consult` 的 Codex 代表升為 `codex gpt-6.3-astra xhigh` 與 `high`，價值車道因 AA v5.0.2 尚未公佈 GPT-6.3 Astra 之 Terminal-Bench 4.0、HLE、Briefcase 分項與 mlcrOverall 而維持首選不變，四個非 max 檔位併入備援鏈並同步納入 `subscription-tiers.json`、`configure.sh` 與 `transport-compatibility.json`。Neon XHigh 與 Hydrogen XHigh 僅保留比較，不進派工、別名或傳輸探測。五列 Mythos 5.2 分數逐檔比照 Fable 5.2，來源見 `docs/reports/claude-mythos-5-2-scores.md`。
 
 Previous approved snapshot `aa-v5.0.1-2026-11-18-v1` (2026-11-18, 86 measured rows plus 22 derived explicit-only bounds; see `docs/reports/aa-rebaseline-2026-11-18.md`):
 
@@ -63,6 +63,7 @@ Do not infer dispatchability from these AA scores; host transport probes are sti
 | Haiku / Haiku 4.5 (legacy) | claude | claude-haiku-4-5 | - |
 | Terra | codex | gpt-5.6-terra | max |
 | Luna | codex | gpt-5.6-luna | max |
+| GPT-6.3 Astra | codex | gpt-6.3-astra | xhigh |
 | GPT-6.2 Astra | codex | gpt-6.2-astra | xhigh |
 | GPT-6.2 Sol | codex | gpt-6.2-sol | medium |
 | Astra | codex | gpt-6-astra | xhigh |
