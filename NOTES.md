@@ -9,6 +9,8 @@
 
 ## 隔離驗證
 
+新工作樹先執行一次 `bash scripts/link-verify.sh`，在本機建立 .claude/skills/verify 指向 .agents/skills/verify。發版稽核禁止任何受追蹤的符號連結，故只追蹤正本與建置腳本。腳本遇到不同目標會保留現場並退出。夜間驗證不建立或修改連結。
+
 從根目錄執行 `python3 -I -B verify_offline.py`，判定見 .agents/skills/verify/SKILL.md。
 每次建立新的 HOME 和 TMPDIR。OMNILANE_HOME 須指向暫存區內的假家目錄。測試使用獨立的 jobs/，禁止沿用正式目錄。
 驗證不開連接埠。另做本機測試時用 PORT=0 讓系統配置，明確傳給支援的測試程式，不假設產品會讀 PORT。僅複製 .worktreeinclude 清單中的公開範本或依賴清單。
