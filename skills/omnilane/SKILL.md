@@ -1,6 +1,6 @@
 ---
 name: omnilane
-description: 'Universal model-routing table + cross-vendor dispatch for ANY harness (Claude Code, Codex, Grok Build, Antigravity). Use when delegating subtasks, choosing a model for work, planning multi-part tasks, or when asked about model routing, delegate, dispatch, which model, tier selection, escalate, 派工, 模型路由. One routing table; every task dispatches by default via dispatch.sh — the main loop self-executes only reserved commander items.'
+description: 'Universal model-routing table + cross-vendor dispatch for ANY harness (Claude Code, Codex, Grok Build, Antigravity). Use when delegating subtasks, choosing a model for work, planning multi-part tasks, or when asked about model routing, delegate, dispatch, which model, tier selection, escalate, 派工, 模型路由. Controllers work directly by default. Use dispatch only under rules.d/60 §1.'
 ---
 
 # omnilane — one routing table, every harness
@@ -11,7 +11,12 @@ of work, and one command that hands the work to it. Follow the steps in order.
 
 **What you keep for yourself:** planning, writing task briefs, reading results,
 acceptance, replies to the operator, `git commit`/`push`, governance edits.
-**Everything else is dispatched**, even when the best model for it is your own.
+Do authorized work directly by default and attach evidence. Verify first when unsure.
+Dispatch only per rules.d/60 §1 for required remote execution, substantial independent
+parallel work, required zero-context review or controller context/quota exhaustion.
+Honor explicit delegation instructions and prohibitions, including for native agents.
+Only optional delegation unavailable for tool reasons can return to the controller.
+Never bypass safety, permission or executor refusals or replace independent review.
 A worker executes its one task and never dispatches again.
 
 Commands below are written `omnilane …`. If that is not on `PATH`, use the bundled `bin/omnilane` from this skill's plugin root (typically `~/.gemini/config/plugins/omnilane` for Antigravity CLI), or

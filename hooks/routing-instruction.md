@@ -2,9 +2,12 @@
 <!-- source: codex-s / MacStudio; repo omnilane; registry aa-v5.0.2-2026-12-13-v1 -->
 ## omnilane — model routing and executor selection
 
-Delegate tasks by default, including when the resolved model is the commander's
-exact model. Native agents count as delegation; a model match is not permission
-to self-execute. Consult `omnilane list` and classify the lane, then resolve
+Do authorized work directly by default and attach evidence. Verify uncertainty.
+Dispatch only per rules.d/60 §1: another host or cloud is required, independent
+work has substantial parallel benefit, zero-context review is required, or the
+task would exhaust context or quota. Honor explicit delegation instructions.
+No delegation includes native agents. Workers never delegate.
+Once dispatch is chosen, consult `omnilane list` and classify the lane, then resolve
 vendor/model/effort separately from executor choice:
 
     omnilane route [--executor auto|native|cli] [--native-context FILE] [--vendor V] [--mode work] [--workdir DIR] <lane> "<task>"
@@ -73,25 +76,9 @@ unapproved upward route. Observe terminal result and acceptance before ending a
 controller task; a background job/PENDING handoff is not success, and wakeup delivery
 requires its own evidence.
 
-For Codex background CLI jobs, actively bind completion to this controller before
-ending the turn: use the repository's `scripts/completion-wakeup.py prepare` with
-the actual app thread ID, local host ID, a unique run ID and exact job allowlist.
-Use its handoff with the app `automation_update` heartbeat tool; update an existing
-controller monitor instead of duplicating it. Record the successful tool receipt
-with `record-registration`. Never write scheduler files directly or label an
-unregistered handoff as active. Current caller metadata must come from this
-controller's verified runtime, not another task's context or a default model.
-
-On the scheduled callback, `poll`; stay quiet when nothing changed. For a terminal
-event, record `ack-delivered`, inspect the public result and required verification,
-then `ack-accepted` with PASS/FAIL/PARTIAL evidence. Exit zero is not acceptance.
-After all tracked events are handled, pause the actual automation with the app
-tool and record `closed` using its receipt. New runs get fresh, never-reused IDs.
-See `docs/completion-wakeup.md` for binding, leases, replay and expiry rules.
-Heartbeat is scheduled polling, not instant push. A next-prompt inbox is not wakeup.
-Without a supported callback tool, keep the controller active using `jobs wait`
-and continue acceptance on return; do not end with an unobserved background job.
-Native completion uses the host's agent callback and the same actual-result gate.
+Use a supported completion callback or wait for the real result and verify it.
+A next-turn inbox does not wake an idle controller. Native completion must be
+registered and accepted. Exit zero alone is insufficient.
 
 Native reuse is explicit, never a silent substitute for new-agent creation. It
 requires a proven exact existing agent, caller-observed idle state and preserved

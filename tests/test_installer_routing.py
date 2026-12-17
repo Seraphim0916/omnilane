@@ -29,11 +29,13 @@ class InstallerRoutingTests(unittest.TestCase):
         self.file.parent.mkdir()
         # Use the reviewed expected text even against the pre-change installer.
         self.short = (
-            START + b'\n## OMNILANE\n'
-            b'Read the omnilane skill (`SKILL.md`) only when dispatching or delegating work.\n'
-            b'Use `omnilane list` for effective routing; do not copy model tables into instruction files.\n'
-            b'If dispatch is refused (for example, `missing-caller-context`), run `omnilane whoami` first.\n'
-            b'Do not claim a human-operator exemption or switch yourself to a higher-tier model.\n' + END + b'\n')
+            START + b"\n"
+            b'## OMNILANE\n'
+            b'Controllers do authorized work directly with evidence by default. Dispatch only under rules.d/60 \xc2\xa71. Honor no-delegation requests.\n'
+            b'Before dispatch read `~/.ssot/root/shared-memory/rules.d/60-model-dispatch.md`, `61-omnilane-usage.md` and the omnilane skill as needed. Use only `omnilane list` for effective routing.\n'
+            b'Native delegation requires verified caller-context, exact model, inherited caps and executor capability. Workers preserve OMNILANE_DEPTH and never delegate.\n'
+            b'On identity refusal run `omnilane whoami`. Follow \xc2\xa71 for evidence and records. No safety bypass, human exemption or self-upgrade. Follow 61 for handoff, reuse and acceptance.\n'
+            + END + b"\n")
         self.full = (ROOT / 'hooks/routing-instruction.md').read_bytes()
 
     def run_install(self, *args, expected=0):
