@@ -276,6 +276,26 @@ class AntigravityCallerIdentityTests(unittest.TestCase):
             _, selector, _ = self._read_persisted(agy_dir, conv_id=OTHER_UUID)
             self.assertEqual(selector, ("gemini", "gemini-4-carbon", "medium"))
 
+    def test_desktop_waits_for_metadata_without_issuing_unverified_context(self):
+        import whoami_desktop
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            env = {"OMNILANE_HOME": str(root / "home"), "ANTIGRAVITY_CONVERSATION_ID": CONV_UUID}
+            for i, rows in enumerate(([], [(0, _build_executor_metadata(None, omit_f10=True))],
+                                      [(0, _build_executor_metadata(b"gemini-4-carbon-medium"))])):
+                agy = root / str(i)
+                _write_synthetic_db(agy, CONV_UUID, rows)
+                out, err = io.StringIO(), io.StringIO()
+                with patch.dict(os.environ, env), patch.object(caller_identity, "_default_antigravity_dir", return_value=agy), patch.object(whoami_desktop.time, "sleep"), redirect_stdout(out), redirect_stderr(err):
+                    rc = whoami_desktop.main(["--registry", str(REGISTRY_PATH)], environment=env,
+                        lookup=_fake_chain(root_pid=os.getpid()), process_environment=lambda pid: env if pid == 90 else {})
+                self.assertEqual(rc, 75 if i < 2 else 0, err.getvalue())
+                if i < 2:
+                    self.assertEqual(out.getvalue(), "")
+                    self.assertFalse((root / "home").exists())
+                else:
+                    self.assertTrue(Path(out.getvalue().strip()).is_file())
+
     def test_missing_fields_empty_table_and_missing_db(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             agy_dir = Path(tmp) / "agy"

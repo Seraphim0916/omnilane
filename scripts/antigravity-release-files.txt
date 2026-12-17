@@ -80,6 +80,7 @@ scripts/lib/auto_repin.py
 scripts/lib/build_overlay.py
 scripts/lib/call-timeout.pl
 scripts/lib/caller_identity.py
+scripts/lib/whoami_desktop.py
 scripts/lib/cancel_output.py
 scripts/lib/claude_json_output.py
 scripts/lib/cli_provenance.py

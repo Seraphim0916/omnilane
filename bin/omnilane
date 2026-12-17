@@ -75,7 +75,7 @@ case "$cmd" in
       echo "omnilane: whoami requires Python 3.9 or newer" >&2
       exit 1
     }
-    exec python3 "$REPO/scripts/lib/caller_identity.py" "$@"
+    exec python3 "$REPO/scripts/lib/whoami_desktop.py" "$@"
     ;;
   native-context)
     command -v python3 >/dev/null 2>&1 || {
