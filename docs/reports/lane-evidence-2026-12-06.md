@@ -1,4 +1,4 @@
-# Lane evidence audit — 2026-12-06 (draft; three edits approved by the chief controller 2026-12-06, ui-draft withdrawn)
+# Lane evidence audit — 2026-12-06 (approved; three edits approved by the chief controller 2026-12-06 and retroactively by the operator 2026-12-14 with 「補核准」, ui-draft withdrawn)
 
 Scope: every lane of the shipped `routing.yaml`, graded on the evidence this repository holds for its default choice. Nothing here calls a model: all numbers come from `docs/reports/aa-v5.0.2-extract-2026-12-01.json` (snapshot `aa-v5.0.2-2026-12-01-v1`, 5 days old on 2026-12-06) through `scripts/aa_rebaseline.py lanes` and `value`, plus the workload-suite reports of PR #239 and the local job records. The full ledger, one row per lane, is `docs/reports/lane-evidence-2026-12-06.tsv`.
 
