@@ -37,7 +37,7 @@ def expected_advise_policy():
         "permissions": {
             "allow": ["read_file(*)", "read_url(*)"],
             "ask": [],
-            "deny": ["write_file(*)", "command(*)", "execute_url(*)", "mcp(*)", "unsandboxed(*)",
+            "deny": ["write_file(*)", "command(*)", "execute_url(*)", "mcp(*)",
                      *(f"read_file({Path.home() / root})" for root in EXPECTED_SECRET_ROOTS)],
         },
     }
@@ -107,7 +107,8 @@ class PolicyTests(unittest.TestCase):
         value = agy.policy("sysops", "/w")
         self.assertEqual(value["toolPermission"], "always-proceed")
         self.assertFalse(value["enableTerminalSandbox"])
-        self.assertIn("unsandboxed(*)", value["permissions"]["allow"])
+        self.assertIn("command(*)", value["permissions"]["allow"])
+        self.assertNotIn("unsandboxed(*)", value["permissions"]["allow"])
         self.assertEqual(value["permissions"]["deny"], [])
 
     def test_unknown_mode_is_refused(self):
@@ -451,6 +452,35 @@ class StageCleanupTests(AgyFixture):
 
 
 class MainTests(AgyFixture):
+    def test_agy_160_replaces_legacy_private_rules_in_every_mode(self):
+        # agy 1.6.0 warns on obsolete rules in any list, even deny.
+        for mode in ("advise", "work", "sysops"):
+            with self.subTest(mode=mode):
+                self.app = self.gemini / mode
+                agy.ensure_private_root(self.app, mode, self.workdir)
+                settings = self.write_json(self.app / "settings.json", {
+                    "permissions": {
+                        "allow": ["unsandboxed(*)"] if mode != "work" else [],
+                        "deny": ["unsandboxed(*)"],
+                        "ask": ["unsandboxed(git status)"],
+                    },
+                })
+                code, _ = self.run_main(mode)
+                self.assertEqual(code, 0)
+                permissions = json.loads(settings.read_text())["permissions"]
+                for rules in permissions.values():
+                    self.assertFalse(any(rule.startswith("unsandboxed(") for rule in rules))
+                self.assertIn("command(*)", permissions["deny" if mode == "advise" else "allow"])
+
+    def test_work_still_rejects_inherited_unsandboxed_allow(self):
+        shared = self.write_json(self.gemini / "config/config.json",
+                                 {"permissions": {"allow": ["unsandboxed(*)"]}})
+        original = shared.read_bytes()
+        with self.assertRaisesRegex(ValueError, "Shared permission grant conflicts.*unsandboxed"):
+            self.run_main("work")
+        self.assertEqual(shared.read_bytes(), original)
+        self.assertFalse((self.app / "settings.json").exists())
+
     def test_advise_writes_settings_and_prints_relative_root(self):
         code, stdout = self.run_main("advise")
         self.assertEqual((code, stdout), (0, "app\n"))

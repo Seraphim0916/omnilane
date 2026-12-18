@@ -32,16 +32,16 @@ def policy(mode: str, workdir: str, app_root: str | None = None) -> dict[str, ob
         # could not open the absolute paths named in its brief. Codex and
         # Claude advise read the whole filesystem; match them, minus secrets.
         allow = ["read_file(*)", "read_url(*)"]
-        deny = ["write_file(*)", "command(*)", "execute_url(*)", "mcp(*)", "unsandboxed(*)"]
+        # agy 1.6.0 ignores unsandboxed rules and warns on stderr even for
+        # denials. Keep the command denial and the terminal sandbox.
+        deny = ["write_file(*)", "command(*)", "execute_url(*)", "mcp(*)"]
         deny += [f"read_file({root})" for root in advise_secret_roots()]
         permission = "proceed-in-sandbox"
         terminal_sandbox = True
         outside = True
     elif mode == "work":
         allow = [read, write, "command(*)"]
-        # Agy's command(*) denial matching also covers unsandboxed(*), so a
-        # blanket unsandboxed deny blocks ordinary sandboxed commands. Native
-        # proceed-in-sandbox asks for bypass separately and headless denies it.
+        # Native proceed-in-sandbox asks for bypass separately and headless denies it.
         deny = ["read_url(*)", "execute_url(*)", "mcp(*)"]
         roots = [
             "/tmp", "/private/tmp", "/var/tmp", "/private/var/tmp",
@@ -61,7 +61,7 @@ def policy(mode: str, workdir: str, app_root: str | None = None) -> dict[str, ob
     elif mode == "sysops":
         allow = [
             "read_file(*)", "write_file(*)", "command(*)", "read_url(*)",
-            "execute_url(*)", "mcp(*)", "unsandboxed(*)",
+            "execute_url(*)", "mcp(*)",
         ]
         deny = []
         permission = "always-proceed"
@@ -404,6 +404,7 @@ def main() -> int:
     ensure_private_root(app_root, args.mode, workdir)
     if args.mode == "work":
         audit_work_permissions(gemini_dir, app_root, workdir)
+    # Replace the private policy wholesale so stale rules cannot survive a resume.
     atomic_write_json(app_root / "settings.json", policy(args.mode, str(workdir), str(app_root.resolve())))
     if args.mode == "work":
         stage_work_agent(app_root, workdir)

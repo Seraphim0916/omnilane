@@ -565,9 +565,10 @@ fi
         self.assertIs(settings["allowNonWorkspaceAccess"], True)
         deny = settings["permissions"]["deny"]
         self.assertEqual(
-            deny[:5],
-            ["write_file(*)", "command(*)", "execute_url(*)", "mcp(*)", "unsandboxed(*)"],
+            deny[:4],
+            ["write_file(*)", "command(*)", "execute_url(*)", "mcp(*)"],
         )
+        self.assertNotIn("unsandboxed(*)", deny)
         for secret in (".ssh", ".openclaw/secrets", ".openclaw/openclaw.json", ".mcp-auth", "Library/Keychains"):
             self.assertTrue(any(item.startswith("read_file(/") and item.endswith(f"/{secret})")
                                 for item in deny), secret)
