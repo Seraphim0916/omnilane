@@ -1325,6 +1325,33 @@
       "score_raw": 55.12
     },
     {
+      "id": "gemini/gemini-helium",
+      "vendor": "gemini",
+      "model": "gemini-helium",
+      "effort": "xhigh",
+      "reasoning": "unspecified",
+      "fallback": null,
+      "aa_slug": "gemini-helium",
+      "score": 55,
+      "estimated": false,
+      "evidence_marker": "unmarked",
+      "benchmark_version": "5.1",
+      "as_of": "2026-12-19",
+      "source_urls": [
+        "https://artificialanalysis.ai/models/gemini-helium"
+      ],
+      "evidence_report": "docs/reports/aa-gemini-evidence-2026-12-19.md",
+      "transport_mapping": {
+        "status": "unknown",
+        "candidate_model_ids": [
+          "gemini-helium-xhigh"
+        ],
+        "runtime_verified": false,
+        "reason": "Report establishes AA model/effort but not exact runtime transport or reasoning mode; unspecified is literal, not a wildcard"
+      },
+      "score_raw": 54.76
+    },
+    {
       "id": "codex/gpt-6-2-sol",
       "vendor": "codex",
       "model": "gpt-6.2-sol",
@@ -5759,34 +5786,6 @@
       "reference_reason": "agy rejected XHigh; retained as an AA comparison only"
     },
     {
-      "id": "gemini/gemini-helium",
-      "vendor": "gemini",
-      "model": "gemini-helium",
-      "effort": "xhigh",
-      "reasoning": "unspecified",
-      "fallback": null,
-      "aa_slug": "gemini-helium",
-      "score": 55,
-      "estimated": false,
-      "evidence_marker": "unmarked",
-      "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
-      "source_urls": [
-        "https://artificialanalysis.ai/models/gemini-helium"
-      ],
-      "evidence_report": "docs/reports/aa-gemini-evidence-2026-12-19.md",
-      "transport_mapping": {
-        "status": "unknown",
-        "candidate_model_ids": [],
-        "runtime_verified": false,
-        "reason": "Report establishes AA model/effort but not exact runtime transport or reasoning mode; unspecified is literal, not a wildcard"
-      },
-      "score_raw": 54.76,
-      "authority_eligible": false,
-      "unavailable_selector": "gemini-helium-xhigh",
-      "reference_reason": "agy XHigh returned HTTP 403 PERMISSION_DENIED on 2026-12-19. Comparison only."
-    },
-    {
       "id": "gemini/gemini-4-hydrogen",
       "vendor": "gemini",
       "model": "gemini-4-hydrogen",
@@ -6368,6 +6367,20 @@
     },
     {
       "catalog_vendor": "gemini",
+      "catalog_model": "gemini-helium-xhigh",
+      "status": "unknown",
+      "resolved_config_id": null,
+      "candidate_config_ids": [
+        "gemini/gemini-helium"
+      ],
+      "implicit_default_effort": null,
+      "runtime_verified": false,
+      "reason": "Exact effort/reasoning/fallback and runtime transport verification required; candidates are not authorization",
+      "catalog_source": "scripts/configure.sh",
+      "source_kind": "local_catalog_not_runtime_identity"
+    },
+    {
+      "catalog_vendor": "gemini",
       "catalog_model": "gemini-helium-high",
       "status": "unknown",
       "resolved_config_id": null,
@@ -6772,14 +6785,14 @@
     }
   ],
   "coverage": {
-    "scored_configs": 69,
-    "reference_configs": 8,
+    "scored_configs": 70,
+    "reference_configs": 7,
     "unknown_configs": 115,
-    "aliases": 73,
+    "aliases": 74,
     "by_vendor": {
       "codex": 22,
       "claude": 25,
-      "gemini": 19,
+      "gemini": 20,
       "grok": 3
     }
   },

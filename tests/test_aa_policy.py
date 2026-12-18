@@ -120,10 +120,10 @@ class ExactAAPolicyTests(unittest.TestCase):
 
     def test_frozen_registry_coverage_and_estimates(self):
         validated = aa_policy._validate_registry(copy.deepcopy(self.real))
-        self.assertEqual(len(validated["scored_configs"]), 69)
+        self.assertEqual(len(validated["scored_configs"]), 70)
         self.assertEqual(sum(row["estimated"] for row in validated["scored_configs"]), 6)
         self.assertEqual(validated["coverage"]["by_vendor"], {
-            "codex": 22, "claude": 25, "gemini": 19, "grok": 3,
+            "codex": 22, "claude": 25, "gemini": 20, "grok": 3,
         })
 
     def test_same_score_is_allowed(self):

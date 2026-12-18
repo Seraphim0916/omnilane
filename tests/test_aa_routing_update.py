@@ -115,7 +115,10 @@ class AARoutingUpdateTests(unittest.TestCase):
                 for i, (_, m, _) in enumerate(chain):
                     self.assertNotIn("argon", m)
                     self.assertNotIn("3.8-flash", m)
-                    if m.startswith("gemini-helium-"):
+                    if m == "gemini-helium-xhigh":
+                        self.assertIn(lane, {"consult", "live-search"})
+                        self.assertEqual(chain[i + 1][1], "gemini-helium-high")
+                    elif m.startswith("gemini-helium-"):
                         self.assertEqual(chain[i + 1][1], m.replace("helium", "4-hydrogen"))
 
     def test_agy_only_host_lists_candidates_but_refuses_without_proof(self):

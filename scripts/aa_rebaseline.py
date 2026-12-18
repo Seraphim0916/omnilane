@@ -189,14 +189,14 @@ REFERENCE_ROWS: list[tuple] = [
      "The free desktop seat identifies Muse Spark 1.3. Its effective effort is unverified. Max is a benchmark comparison only."),
 ]
 
-# These XHigh selectors are comparison-only. Helium was denied with HTTP
-# 403. Earlier Hydrogen and Neon probes returned INVALID_ARGUMENT.
+# Hydrogen and Neon XHigh returned INVALID_ARGUMENT. Helium XHigh passed
+# through the corrected standard endpoint and requires a separate host proof.
 UNAVAILABLE_AGY = {
-    "gemini/gemini-helium": "gemini-helium-xhigh",
     "gemini/gemini-4-hydrogen": "gemini-4-hydrogen-xhigh",
     "gemini/gemini-4-neon": "gemini-4-neon-xhigh",
 }
 NEW_ALIASES = {"grok-4.7": "grok-4.6", "gpt-6-sol": "gpt-6-astra",
+               "gemini-helium-xhigh": "gemini-4-hydrogen-high",
                **{f"gemini-helium-{e}": f"gemini-4-hydrogen-{e}" for e in ("high", "medium", "low")},
                "gpt-6-luna": "gpt-6-astra", "gpt-6.1-sol": "gpt-6-sol",
                "claude-sonnet-5-5": "claude-sonnet-5", "claude-haiku-5-5": "claude-sonnet-5-5",
@@ -736,9 +736,8 @@ def cmd_build(args) -> int:
 
     for row in unavailable:
         selector = UNAVAILABLE_AGY[row["id"]]
-        reason = ("agy XHigh returned HTTP 403 PERMISSION_DENIED on 2026-12-19. Comparison only."
-                  if selector == "gemini-helium-xhigh" else "agy rejected XHigh; retained as an AA comparison only")
-        row.update(authority_eligible=False, unavailable_selector=selector, reference_reason=reason)
+        row.update(authority_eligible=False, unavailable_selector=selector,
+                   reference_reason="agy rejected XHigh; retained as an AA comparison only")
         row["transport_mapping"]["candidate_model_ids"] = []
         new["reference_configs"].append(row)
     new["aliases"] = [alias for alias in new["aliases"]

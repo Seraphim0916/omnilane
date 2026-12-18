@@ -215,6 +215,20 @@ class VendorPinSkipsUnprovenRowsTests(unittest.TestCase):
                     prior = self.lanes[lane][:self.lanes[lane].index(spec)]
                     self.assertEqual(sum(s.startswith("gemini ") for s in prior), dry.stderr.count(self.SKIP))
 
+    def test_helium_xhigh_priority_and_older_host_fallback(self):
+        for lane in ("consult", "live-search"):
+            for proofs, expected in (
+                (("gemini-4-hydrogen-high",), "gemini-4-hydrogen-high"),
+                (("gemini-helium-high", "gemini-4-hydrogen-high"), "gemini-helium-high"),
+                (("gemini-helium-xhigh", "gemini-helium-high"), "gemini-helium-xhigh"),
+            ):
+                with self.subTest(lane=lane, expected=expected):
+                    dry = self.fixture._run("--dry-run", "--vendor", "gemini", lane, "fixture",
+                                            env=self.overlay(*proofs))
+                    self.assertEqual(dry.returncode, 0, dry.stdout + dry.stderr)
+                    self.assertIn(f"model={expected}\n", dry.stdout)
+                    self.assertIn(self.candidate(lane, f"gemini {expected} -"), dry.stdout)
+
     def test_proven_carbon_is_still_selected(self):
         env = self.overlay("gemini-4-carbon-high", "gemini-4-carbon-low", "gemini-4-carbon-medium")
         for lane, selector in self.CARBON_LANES.items():

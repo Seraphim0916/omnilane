@@ -25,15 +25,17 @@ class Snapshot51(unittest.TestCase):
         snap = self.registry["snapshot"]
         self.assertEqual((snap["benchmark_version"], snap["as_of"]), ("5.1", "2026-12-19"))
         measured = {r["effort"]: r for r in self.rows if r["model"] == "gemini-helium"}
-        self.assertEqual(set(measured), {"high", "medium", "low"})
+        self.assertEqual(set(measured), {"xhigh", "high", "medium", "low"})
         for tier, row in measured.items():
             selector = "gemini-helium-" + tier
-            self.assertEqual(row["score_raw"], round(self.records[selector]["intelligenceIndex"], 2))
+            self.assertEqual(row["score_raw"], round(self.records[row["aa_slug"]]["intelligenceIndex"], 2))
             self.assertFalse(row["estimated"])
             self.assertFalse(row["transport_mapping"]["runtime_verified"])
             self.assertEqual(build_overlay.PROVEN[row["id"]][1], selector)
         refs = {r["aa_slug"] for r in self.registry["reference_configs"]}
-        self.assertTrue({"gemini-helium", "gemini-helium-minimal", "muse-wonder-full",
+        self.assertNotIn("gemini-helium", refs)
+        self.assertEqual(measured["xhigh"]["score"], 55)
+        self.assertTrue({"gemini-helium-minimal", "muse-wonder-full",
                          "muse-wonder", "muse-wonder-high", "muse-ember-1-1"} <= refs)
         self.assertFalse(any("argon" in row["id"] for row in self.rows))
         self.assertFalse(any("argon" in cid for cid in build_overlay.PROVEN))

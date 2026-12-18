@@ -9,6 +9,7 @@ Operator approval (approved): Staging scope only, 2026-12-19 operator directive 
 | gemini/gemini-4-neon-high | high | 56.83 | 57 | no | 60 | AA measured: https://artificialanalysis.ai/models/gemini-4-neon-high |
 | gemini/gemini-pro-orchestrator-g1-pro | None | 56.83 | 57 | yes | 54 | proxy: ['gemini/gemini-4-neon-high', 'gemini/gemini-4-carbon'] |
 | gemini/gemini-4-carbon | high | 55.12 | 55 | no | 60 | AA measured: https://artificialanalysis.ai/models/gemini-4-carbon |
+| gemini/gemini-helium | xhigh | 54.76 | 55 | no | new | AA measured: https://artificialanalysis.ai/models/gemini-helium |
 | gemini/gemini-4-carbon-medium | medium | 53.39 | 53 | no | 58 | AA measured: https://artificialanalysis.ai/models/gemini-4-carbon-medium |
 | gemini/gemini-4-neon-medium | medium | 50.51 | 51 | no | 55 | AA measured: https://artificialanalysis.ai/models/gemini-4-neon-medium |
 | gemini/gemini-4-carbon-low | low | 50.22 | 50 | no | 54 | AA measured: https://artificialanalysis.ai/models/gemini-4-carbon-low |
@@ -32,7 +33,6 @@ Operator approval (approved): Staging scope only, 2026-12-19 operator directive 
 |---|---|---|---|---|---|
 | gemini/gemini-helium-minimal | minimal | 20.88 | 21 | AA comparison only. No Minimal selector in agy 1.6.0. | https://artificialanalysis.ai/models/gemini-helium-minimal |
 | gemini/gemini-4-neon | xhigh | 59.1 | 59 | agy rejected XHigh; retained as an AA comparison only | https://artificialanalysis.ai/models/gemini-4-neon |
-| gemini/gemini-helium | xhigh | 54.76 | 55 | agy XHigh returned HTTP 403 PERMISSION_DENIED on 2026-12-19. Comparison only. | https://artificialanalysis.ai/models/gemini-helium |
 | gemini/gemini-4-hydrogen | xhigh | 49.93 | 50 | agy rejected XHigh; retained as an AA comparison only | https://artificialanalysis.ai/models/gemini-4-hydrogen |
 
 No current AA index. Moved to unknown_configs for gemini/gemini-4-argon, gemini/gemini-4-argon-medium, gemini/gemini-4-argon/low/unspecified, gemini/gemini-3-8-flash, gemini/gemini-3-8-flash-medium, gemini/gemini-3-8-flash-low, gemini/gemini-3-5-flash-lite

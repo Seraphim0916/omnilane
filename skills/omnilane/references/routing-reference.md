@@ -2,7 +2,7 @@
 
 ### Model aliases
 
-Snapshot `aa-v5.1-2026-12-19-v1` has 63 measurements, 6 derived scores, 73 aliases and 8 comparisons. Helium, Neon and Hydrogen XHigh are comparison-only. Every Helium target requires exact host transport proof. Argon is unscored. See [evidence](../../../docs/reports/aa-rebaseline-2026-12-19.md).
+Snapshot `aa-v5.1-2026-12-19-v1` has 64 measurements, 6 derived scores, 74 aliases and 7 comparisons. Neon and Hydrogen XHigh are comparison-only. All four Helium selectors passed CLI checks on MacStudio. Every Helium target requires exact host transport proof. Argon is unscored. See [evidence](../../../docs/reports/aa-rebaseline-2026-12-19.md).
 
 Earlier snapshot history:
 
@@ -66,6 +66,7 @@ Only currently scored aliases below may be considered. A catalog entry alone gra
 | GPT-6.1 Terra | codex | gpt-6.1-terra | high |
 | GPT-6 Luna | codex | gpt-6-luna | high |
 | Grok 4.7 | grok | grok-4.7 | high |
+| Gemini Helium XHigh | gemini | gemini-helium-xhigh | - |
 | Gemini Helium High | gemini | gemini-helium-high | - |
 | Gemini Helium Medium | gemini | gemini-helium-medium | - |
 | Gemini Helium Low | gemini | gemini-helium-low | - |

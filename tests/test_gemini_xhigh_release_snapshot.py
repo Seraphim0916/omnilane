@@ -31,11 +31,11 @@ class GeminiXHighReleaseSnapshotTests(unittest.TestCase):
         scored = self.policy["scored_configs"]
         reference = self.policy["reference_configs"]
         aliases = self.policy["aliases"]
-        self.assertEqual(sum(not row.get("estimated", False) for row in scored), 63)
+        self.assertEqual(sum(not row.get("estimated", False) for row in scored), 64)
         self.assertEqual(sum(bool(row.get("estimated", False)) for row in scored), 6)
-        self.assertEqual(len(reference), 8)
-        self.assertEqual(len(aliases), 73)
-        for model in ("gemini-4-hydrogen", "gemini-4-neon", "gemini-helium"):
+        self.assertEqual(len(reference), 7)
+        self.assertEqual(len(aliases), 74)
+        for model in ("gemini-4-hydrogen", "gemini-4-neon",):
             self.assertFalse(any(row.get("vendor") == "gemini" and row.get("model") == model
                                  and row.get("effort") == "xhigh" for row in scored))
             self.assertTrue(any(row.get("vendor") == "gemini" and row.get("model") == model
@@ -43,6 +43,7 @@ class GeminiXHighReleaseSnapshotTests(unittest.TestCase):
         serialized_aliases = json.dumps(aliases, ensure_ascii=False)
         self.assertNotIn("gemini-4-hydrogen-xhigh", serialized_aliases)
         self.assertNotIn("gemini-4-neon-xhigh", serialized_aliases)
+        self.assertIn("gemini-helium-xhigh", serialized_aliases)
 
     def test_xhigh_correction_belongs_to_0635_and_links_match(self):
         changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
@@ -69,7 +70,7 @@ class GeminiXHighReleaseSnapshotTests(unittest.TestCase):
                                if "Ceilings below use AA v5.1 scores" in part), "")
         self.assertTrue(ceiling_source, "skill caller score-ceiling source paragraph must exist")
         self.assertIn(SNAPSHOT_ID, ceiling_source, "skill caller score-ceiling source must point to the approved snapshot")
-        self.assertIn("63 measurements, 6 derived scores, 73 aliases and 8 comparisons", skill)
+        self.assertIn("64 measurements, 6 derived scores, 74 aliases and 7 comparisons", skill)
         self.assertIn("Gemini XHigh transport correction (approved", capability)
         self.assertIn(SNAPSHOT_ID, capability)
         self.assertIn("上一份快照", capability)

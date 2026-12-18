@@ -68,7 +68,8 @@ for cid, rid, ev in [
     # agy 1.5.5 lists Carbon only for Ultra / ADC sign-ins; a host without that access fails the probe.
     *[("gemini/gemini-4-carbon" + ("" if effort == "high" else f"-{effort}"), f"gemini-4-carbon-{effort}",
        f"agy-gemini-4-carbon-{effort}") for effort in ("high", "medium", "low")],
-    # The published XHigh selectors currently fail transport. Only probe the working tiers.
+    # AA's unsuffixed Helium row is XHigh. Hydrogen and Neon XHigh remain unverified.
+    ("gemini/gemini-helium", "gemini-helium-xhigh", "agy-gemini-helium-xhigh"),
     *[(f"gemini/{model}-{effort}", f"{model}-{effort}", f"agy-{model}-{effort}")
       for model in ("gemini-4-hydrogen", "gemini-4-neon", "gemini-helium") for effort in ("high", "medium", "low")],
 ]:

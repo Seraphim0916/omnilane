@@ -53,11 +53,11 @@ class GPT62AstraSolTests(unittest.TestCase):
         self.assertEqual(self.registry["snapshot"]["id"], "aa-v5.1-2026-12-19-v1")
         self.assertEqual(self.registry["snapshot"]["benchmark_version"], "5.1")
         self.assertEqual(self.registry["snapshot"]["as_of"], "2026-12-19")
-        self.assertEqual(len(self.registry["scored_configs"]), 69)
+        self.assertEqual(len(self.registry["scored_configs"]), 70)
         self.assertEqual(self.registry["coverage"]["by_vendor"], {
-            "codex": 22, "claude": 25, "gemini": 19, "grok": 3,
+            "codex": 22, "claude": 25, "gemini": 20, "grok": 3,
         })
-        self.assertEqual(self.registry["coverage"]["aliases"], 73)
+        self.assertEqual(self.registry["coverage"]["aliases"], 74)
 
     def test_ten_measured_astra_and_sol_rows_and_no_non_reasoning_rows(self) -> None:
         for model, expected in (("gpt-6.3-astra", EXPECTED_ASTRA_63), ("gpt-6.2-sol", EXPECTED_SOL_62)):

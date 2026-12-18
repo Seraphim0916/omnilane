@@ -35,7 +35,7 @@
   },
   "counts": {
     "aaRows": 643,
-    "catalogEntries": 135,
+    "catalogEntries": 136,
     "namedAliases": 18
   },
   "namedAliases": [
@@ -1488,6 +1488,30 @@
         "claude-4-5-haiku-reasoning"
       ],
       "mappingReason": "Dated runtime ID maps to AA Haiku 4.5 family, not a literal slug"
+    },
+    {
+      "vendor": "gemini",
+      "access": "cli",
+      "catalogModel": "gemini-helium-xhigh",
+      "lifecycle": "active",
+      "disposition": "default",
+      "routeRefs": [
+        {
+          "lane": "consult",
+          "position": "fallback",
+          "effort": "-"
+        },
+        {
+          "lane": "live-search",
+          "position": "fallback",
+          "effort": "-"
+        }
+      ],
+      "mappingStatus": "exact-configuration",
+      "aaSlugs": [
+        "gemini-helium"
+      ],
+      "mappingReason": "AA v5.1 aa-v5.1-2026-12-19-v1, exact effort and host proof required. Historical v4.2 inventory retained."
     },
     {
       "vendor": "gemini",

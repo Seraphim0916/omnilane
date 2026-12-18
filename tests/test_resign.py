@@ -740,10 +740,11 @@ class ResignTests(unittest.TestCase):
         self.assertEqual(self.run_resign(), resign.EXIT_OK, self.lines)
         self.assertEqual(sorted(self.probed["claude"]), rows)
 
-    def test_helium_probe_success_maps_three_exact_efforts(self):
+    def test_helium_probe_success_maps_four_exact_efforts(self):
         entries = [e for e in probe_sweep.plan("gemini") if "helium" in e["model"]]
         self.assertEqual([(e["config_id"], e["model"], e["effort"]) for e in entries],
-                         [("gemini/gemini-helium-high", "gemini-helium-high", None),
+                         [("gemini/gemini-helium", "gemini-helium-xhigh", None),
+                          ("gemini/gemini-helium-high", "gemini-helium-high", None),
                           ("gemini/gemini-helium-low", "gemini-helium-low", None),
                           ("gemini/gemini-helium-medium", "gemini-helium-medium", None)])
         mapping = next(m for m in self.vendor_mappings("gemini")

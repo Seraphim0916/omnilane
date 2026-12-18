@@ -17,12 +17,12 @@ The [Google announcement](https://blog.google/innovation-and-ai/models-and-resea
 
 - [112 AA pages, 65 scored model tiers](aa-v5.1-extract-2026-12-19.json), SHA-256 `8065d25a74364ec75145591d678f05295acd251400177dc17140537d57472158`. Resolved 26 field conflicts by the recorded merge rule. No index conflicts. No earlier scores filled into this extract. The extra spelling `claude-haiku-4-5` returned 404. Both canonical `claude-4-5-haiku` pages were captured.
 - AA removed scores for Argon and several legacy families. Previous measures and older comparison scores do not authorize dispatch. See the full difference below. The Orchestrator bound uses max(Neon High, Carbon High) = 57 for target checks only, never caller authority.
-- agy 1.6.0 listed four Helium selectors. XHigh returned HTTP 403 PERMISSION_DENIED. The stop rule prevented the other three requests. XHigh and Minimal (no selector) are comparison-only. High, Medium and Low are unverified candidates. A matching host proof is mandatory even for human requests. Unproven candidates fall through to the corresponding Hydrogen tier.
-- 63 AA-measured configurations (including six Claude tiers also exposed by agy), five matching-effort Mythos equivalents, one target-only proxy, eight comparisons, 73 aliases. The exact model and effort determine eligibility.
+- MacStudio agy 1.6.0 returned OK with exit 0 for XHigh, High, Medium and Low through the standard Headroom endpoint at 02:38–02:39 CST. The earlier 403 preceded the upstream endpoint correction. It did not establish model unavailability. All four tiers require exact host proof before routing. Minimal is comparison-only. In consult and live-search XHigh falls back to Helium High and then Hydrogen High. The other tiers retain their matching Hydrogen fallback.
+- 64 AA-measured configurations (including six Claude tiers also exposed by agy), five matching-effort Mythos equivalents, one target-only proxy, seven comparisons, 74 aliases. The exact model and effort determine eligibility.
 
 ## Lane decisions
 
-Six value lanes take the complete distinct picks in order, then keep still-scored fallbacks. A static chain cannot reproduce every non-monotone optimum. See the exact ceiling exceptions below. Triage moves to Terra Low (25, $63, 108 s/task) over Luna High (19, $68, 313 s/task). Consult keeps specialist blocks with Astra XHigh first. Fast-agentic retains Sol Medium because AA supplied no per-effort time-to-first-token, with Astra Low (73 s/task) ahead of Sol Low (138 s/task). Grok retains real-time search and quota relief. Neon High leads Gemini search by knowledge score, Carbon High leads overflow by Terminal-Bench 4.0. Arbitrate stays off.
+Six value lanes take the complete distinct picks in order, then keep still-scored fallbacks. A static chain cannot reproduce every non-monotone optimum. See the exact ceiling exceptions below. Triage moves to Terra Low (25, $63, 108 s/task) over Luna High (19, $68, 313 s/task). Consult keeps specialist blocks with Astra XHigh first. Fast-agentic retains Sol Medium because AA supplied no per-effort time-to-first-token, with Astra Low (73 s/task) ahead of Sol Low (138 s/task). Grok retains real-time search and quota relief. Neon High leads Gemini search by knowledge score, Carbon High leads overflow by Terminal-Bench 4.0. At equal rounded index 55, Carbon High (55.12) precedes Helium XHigh (54.76) in consult on raw quality. For search the knowledge scores are Neon High 53.77, Carbon High 53.50, Helium XHigh 47.97 and Helium High 46.53. Helium XHigh was not a value pick on any of the six computed lanes. No published Terminal-Bench 4.0, long-context mlcrOverall or AutomationBench score was imputed. Arbitrate stays off.
 
 | Lane | Old first | New first | Old Gemini | New Gemini |
 |---|---|---|---|---|
@@ -31,11 +31,11 @@ Six value lanes take the complete distinct picks in order, then keep still-score
 | triage | codex gpt-6-luna high | codex gpt-6.1-terra low | argon-high → hydrogen-high → neon-high → 3.8-flash-low | helium-low → hydrogen-low → neon-low |
 | hard-judgment | claude claude-fable-5-2 xhigh | claude claude-fable-5-2 xhigh | argon-high → hydrogen-high → neon-high → 3.8-flash-high → 3.8-flash-medium | helium-high → hydrogen-high → neon-high |
 | taste-final | claude claude-sonnet-5-5 xhigh | claude claude-sonnet-5-5 xhigh | argon-high → hydrogen-high → neon-high → 3.8-flash-medium | helium-high → hydrogen-high → neon-high |
-| consult | codex gpt-6.3-astra xhigh | codex gpt-6.3-astra xhigh | argon-high → hydrogen-high → neon-high → 3.8-flash-high | neon-high → carbon-high → helium-high → hydrogen-high |
+| consult | codex gpt-6.3-astra xhigh | codex gpt-6.3-astra xhigh | argon-high → hydrogen-high → neon-high → 3.8-flash-high | neon-high → carbon-high → helium-xhigh → helium-high → hydrogen-high |
 | ui-draft | gemini gemini-4-carbon-medium - | gemini gemini-4-carbon-medium - | carbon-medium → argon-medium → argon-high → hydrogen-high → neon-high → 3.8-flash-high → 3.8-flash-medium | carbon-medium → helium-high → hydrogen-high → neon-high |
 | long-context | codex gpt-6.2-astra xhigh | codex gpt-6.2-sol high | argon-high → hydrogen-high → neon-high → 3.8-flash-medium | helium-high → hydrogen-high → neon-high |
 | fast-agentic | codex gpt-6.2-sol medium | codex gpt-6.2-sol medium | argon-high → hydrogen-high → neon-high → 3.8-flash-medium | helium-medium → hydrogen-medium → helium-high → hydrogen-high → neon-high |
-| live-search | grok grok-4.7 high | grok grok-4.7 high | argon-high → hydrogen-high → neon-high → 3.8-flash-high | neon-high → carbon-high → helium-high → hydrogen-high |
+| live-search | grok grok-4.7 high | grok grok-4.7 high | argon-high → hydrogen-high → neon-high → 3.8-flash-high | neon-high → carbon-high → helium-xhigh → helium-high → hydrogen-high |
 | coding-overflow | grok grok-4.7 high | grok grok-4.7 high | argon-high → hydrogen-high → neon-high → 3.8-flash-high | carbon-high → neon-high → helium-high → hydrogen-high |
 | arbitrate | off - - | off - - | — | — |
 
@@ -219,7 +219,7 @@ The prior column includes historical comparison rows at their recorded versions.
 | gemini/gemini-4-neon-high | 59.82 → 60 | 56.83 → 57 | AA |
 | gemini/gemini-4-neon-low | 44.08 → 44 | 38.8 → 39 | AA |
 | gemini/gemini-4-neon-medium | 54.91 → 55 | 50.51 → 51 | AA |
-| gemini/gemini-helium | — | 54.76 → 55 | comparison |
+| gemini/gemini-helium | — | 54.76 → 55 | AA |
 | gemini/gemini-helium-high | — | 49.81 → 50 | AA |
 | gemini/gemini-helium-low | — | 25.11 → 25 | AA |
 | gemini/gemini-helium-medium | — | 39.92 → 40 | AA |
