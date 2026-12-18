@@ -37,7 +37,7 @@ REGISTRY = REPO / "config/aa-model-policy.json"
 PAGE = "https://artificialanalysis.ai/models/{slug}"
 UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/140.0 Safari/537.36")
-VENDOR_SLUG = re.compile(r"^(gpt|claude|gemini|grok)-")
+VENDOR_SLUG = re.compile(r"^(gpt|claude|gemini|grok|muse)-")
 KEEP = (
     "name", "intelligenceIndex", "intelligenceIndexIsEstimated", "releaseDate", "deprecated",
     "contextWindowTokens", "terminalBench21", "terminalbenchHard", "scicode", "hle", "gpqa",
@@ -52,6 +52,9 @@ KEEP = (
 # Rows this snapshot adds. identity mirrors the sibling rows of the same model.
 NEW_ROWS = [
     # (id, vendor, model, effort, reasoning, aa_slug, copy transport/shape from)
+    *[(f"gemini/gemini-helium{suffix}", "gemini", "gemini-helium", effort, "unspecified",
+       f"gemini-helium{suffix}", "gemini/gemini-4-hydrogen-" + ("high" if effort == "xhigh" else effort))
+      for effort in ("xhigh", "high", "medium", "low") for suffix in ["" if effort == "xhigh" else f"-{effort}"]],
     ("gemini/gemini-4-argon", "gemini", "gemini-4-argon", "high", "unspecified",
      "gemini-4-argon", "gemini/gemini-3-7-flash"),
     ("grok/grok-4-7", "grok", "grok-4.7", "xhigh", "reasoning", "grok-4-7", "grok/grok-4-6-xhigh"),
@@ -172,6 +175,12 @@ NEW_ROWS = [
 # reference_configs for comparison, like gemini-3-1-pro-preview, so no lane, alias
 # or caller resolves to them. (config id, vendor, model, effort, reasoning, AA slug, reason)
 REFERENCE_ROWS: list[tuple] = [
+    ("gemini/gemini-helium-minimal", "gemini", "gemini-helium", "minimal", "unspecified",
+     "gemini-helium-minimal", "AA comparison only. No Minimal selector in agy 1.6.0."),
+    *[(f"muse/{slug}", "muse", slug, effort, "reasoning", slug,
+       "AA comparison only. This registry has no Muse transport.")
+      for slug, effort in (("muse-wonder-full", "max"), ("muse-wonder", "max"),
+                           ("muse-wonder-high", "high"), ("muse-ember-1-1", "max"))],
     ("codex/gpt-6-3-astra-persistent", "codex", "gpt-6.3-astra", "persistent", "reasoning",
      "gpt-6-3-astra-persistent",
      "OpenAI persistent reasoning omits reasoning.effort and runs multi-hour background jobs; retained as an AA comparison only"),
@@ -180,13 +189,15 @@ REFERENCE_ROWS: list[tuple] = [
      "The free desktop seat identifies Muse Spark 1.3. Its effective effort is unverified. Max is a benchmark comparison only."),
 ]
 
-# Retain these measured scores for comparison and Orchestrator's conservative
-# bound. A listed agy selector returned INVALID_ARGUMENT on real requests.
+# These XHigh selectors are comparison-only. Helium was denied with HTTP
+# 403. Earlier Hydrogen and Neon probes returned INVALID_ARGUMENT.
 UNAVAILABLE_AGY = {
+    "gemini/gemini-helium": "gemini-helium-xhigh",
     "gemini/gemini-4-hydrogen": "gemini-4-hydrogen-xhigh",
     "gemini/gemini-4-neon": "gemini-4-neon-xhigh",
 }
 NEW_ALIASES = {"grok-4.7": "grok-4.6", "gpt-6-sol": "gpt-6-astra",
+               **{f"gemini-helium-{e}": f"gemini-4-hydrogen-{e}" for e in ("high", "medium", "low")},
                "gpt-6-luna": "gpt-6-astra", "gpt-6.1-sol": "gpt-6-sol",
                "claude-sonnet-5-5": "claude-sonnet-5", "claude-haiku-5-5": "claude-sonnet-5-5",
                "gemini-4-argon-high": "gemini-3.8-flash-high",
@@ -469,7 +480,8 @@ def rescore(row: dict, record: dict, version: str, as_of: str, report: str) -> N
 
 PROXY_MODEL = "gemini-pro-orchestrator-g1-pro"
 PROXY_ID = "gemini/" + PROXY_MODEL
-PROXY_OF = ("gemini/gemini-4-argon", "gemini/gemini-4-hydrogen")
+# Conservative target-only ceiling from the two scored Orchestrator families.
+PROXY_OF = ("gemini/gemini-4-neon-high", "gemini/gemini-4-carbon")
 EFFORT_ORDER = {effort: rank for rank, effort in enumerate(("low", "medium", "high", "xhigh", "max"))}
 
 MYTHOS_MODEL = "claude-mythos-5-2"
@@ -700,7 +712,7 @@ def cmd_build(args) -> int:
 
     # A reference row that NEW_ROWS now scores is no longer comparison-only.
     new["reference_configs"] = [row for row in new["reference_configs"]
-                                if row["id"] not in {r[0] for r in NEW_ROWS}]
+                                if row["id"] not in {r[0] for r in NEW_ROWS} and row["aa_slug"] in records]
     for row in new["reference_configs"]:
         if row["aa_slug"] in records:
             rescore(row, records[row["aa_slug"]], version, as_of, report(row["vendor"]))
@@ -709,21 +721,24 @@ def cmd_build(args) -> int:
         if cid in have_reference:
             continue
         if slug not in records:
-            sys.exit(f"build: {slug} is not in the extract")
+            # Reference-only entries never inherit a score from an older benchmark.
+            continue
         if not old["reference_configs"]:
             sys.exit(f"build: {cid} needs a reference row in the base to copy its shape")
         row = copy.deepcopy(old["reference_configs"][0])
         row.update(id=cid, vendor=vendor, model=model, effort=effort, reasoning=reasoning,
                    fallback=None, aa_slug=slug, source_urls=[PAGE.format(slug=slug)],
                    authority_eligible=False, reference_reason=reason)
-        row["transport_mapping"]["candidate_model_ids"] = []
+        row.pop("unavailable_selector", None)
+        row["transport_mapping"] = {"status": "unknown", "runtime_verified": False, "candidate_model_ids": []}
         rescore(row, records[slug], version, as_of, report(vendor))
         new["reference_configs"].append(row)
 
     for row in unavailable:
         selector = UNAVAILABLE_AGY[row["id"]]
-        row.update(authority_eligible=False, unavailable_selector=selector,
-                   reference_reason="agy rejected XHigh; retained as an AA comparison only")
+        reason = ("agy XHigh returned HTTP 403 PERMISSION_DENIED on 2026-12-19. Comparison only."
+                  if selector == "gemini-helium-xhigh" else "agy rejected XHigh; retained as an AA comparison only")
+        row.update(authority_eligible=False, unavailable_selector=selector, reference_reason=reason)
         row["transport_mapping"]["candidate_model_ids"] = []
         new["reference_configs"].append(row)
     new["aliases"] = [alias for alias in new["aliases"]
@@ -750,8 +765,8 @@ def cmd_build(args) -> int:
             clone["catalog_model"] = model
             # a gemini selector carries the effort (gemini-4-carbon-medium), as target_row reads it
             clone["candidate_config_ids"] = [cid for cid, v, m, e, _, slug, _ in NEW_ROWS
-                                             if RUNTIME_SELECTORS.get(slug, m) == model
-                                             or (v == "gemini" and f"{m}-{e}" == model)]
+                                             if cid in live_ids and (RUNTIME_SELECTORS.get(slug, m) == model
+                                             or (v == "gemini" and f"{m}-{e}" == model))]
             new["aliases"].insert(new["aliases"].index(template), clone)
 
     # A family alias lists candidates only. Never copy Fable's transport identity.
@@ -766,7 +781,7 @@ def cmd_build(args) -> int:
         vendors[row["vendor"]] = vendors.get(row["vendor"], 0) + 1
     new["coverage"] = {"scored_configs": len(scored), "reference_configs": len(new["reference_configs"]),
                        "unknown_configs": len(unknown), "aliases": len(new["aliases"]),
-                       "by_vendor": {v: vendors[v] for v in old["coverage"]["by_vendor"]}}
+                       "by_vendor": {v: vendors.get(v, 0) for v in old["coverage"]["by_vendor"]}}
     source = {"extract": str(Path(args.extract).resolve().relative_to(REPO)),
               "fetched_at": extract["fetched_at"]}
     if "sources" in extract:
@@ -832,7 +847,8 @@ def cmd_report(args) -> int:
     as_of, version = new["snapshot"]["as_of"], new["snapshot"]["benchmark_version"]
     out = REPO / "docs/reports"
     out.mkdir(parents=True, exist_ok=True)
-    for vendor in new["coverage"]["by_vendor"]:
+    vendors = sorted(set(new["coverage"]["by_vendor"]) | {r["vendor"] for r in new["reference_configs"]})
+    for vendor in vendors:
         lines = [f"# AA v{version} evidence: {vendor} ({as_of})", "",
                  f"Generated by `scripts/aa_rebaseline.py report` from `{new['snapshot']['source']['extract']}` "
                  f"(source sha256 `{new['snapshot']['source'].get('extract_sha256', new['snapshot']['source'].get('page_sha256'))[:16]}…`).", ""]
@@ -849,6 +865,13 @@ def cmd_report(args) -> int:
                          f"{before['score'] if before else 'new'} | "
                          f"{row.get('score_source', 'AA measured')}: "
                          f"{row.get('bound_from', row.get('proxy_of', row['source_urls'][0]))} |")
+        refs = [r for r in new["reference_configs"] if r["vendor"] == vendor]
+        if refs:
+            lines += ["", "## Comparison only", "",
+                      "| config | effort | raw | score | reason | source |", "|---|---|---|---|---|---|"]
+            for row in refs:
+                lines.append(f"| {row['id']} | {row['effort']} | {row['score_raw']} | {row['score']} | "
+                             f"{row['reference_reason']} | {row['source_urls'][0]} |")
         new_identities = {(r["vendor"], r["model"], r["effort"], r["reasoning"]) for r in new["scored_configs"]}
         gone = [cid for cid, row in old.items() if row["vendor"] == vendor
                 and cid not in {r["id"] for r in new["scored_configs"]}
@@ -859,15 +882,15 @@ def cmd_report(args) -> int:
             lines += ["", "Provider rejected XHigh; retained in reference_configs: " + ", ".join(unavailable)]
         withdrawn = [cid for cid in gone if cid not in RETIRED_ROWS and cid not in UNAVAILABLE_AGY]
         if withdrawn:
-            lines += ["", "No longer listed by AA, moved to unknown_configs: " + ", ".join(withdrawn)]
+            lines += ["", "No current AA index. Moved to unknown_configs for " + ", ".join(withdrawn)]
         if retired:
             lines += ["", "Retired by omnilane while still listed by AA, moved to unknown_configs:"]
             lines += [f"- {cid} ({RETIRED_ROWS[cid][0]}): {RETIRED_ROWS[cid][1]}" for cid in retired]
         # write where the rows point, so a same-day second snapshot never overwrites the first's report
-        target = next((REPO / r["evidence_report"] for r in new["scored_configs"] if r["vendor"] == vendor),
+        target = next((REPO / r["evidence_report"] for r in new["scored_configs"] + refs if r["vendor"] == vendor),
                       out / f"aa-{vendor}-evidence-{as_of}.md")
         target.write_text("\n".join(lines) + "\n")
-    print(f"report: wrote {len(new['coverage']['by_vendor'])} vendor reports under {out}")
+    print(f"report: wrote {len(vendors)} vendor reports under {out}")
     return 0
 
 
@@ -974,13 +997,10 @@ VALUE_LANES = {
 # A tool loop waits for every first token, so a slow starter is no fast row whatever it scores.
 VALUE_CAPS = {"fast-agentic": ("first answer token (s)", 10)}
 STRICT_LANES = {"hardest-coding", "hard-judgment", "taste-final", "long-context", "coding-overflow"}
-# AA v5.0.1 scores no below-max reasoning row of claude-opus-5, claude-sonnet-5, gpt-6-sol
-# or gpt-5.6-sol/luna/terra, so those families left the rule with that snapshot.
-VALUE_FAMILIES = {"claude-opus-5-5", "claude-fable-5-2", "claude-fable-5-1", "claude-sonnet-5-5",
-                  "claude-haiku-5-5", "claude-haiku-4-5", "gpt-6.3-astra", "gpt-6.2-astra", "gpt-6.2-sol",
-                  "gpt-6-astra", "gpt-6.1-sol", "gpt-6.1-terra", "gpt-6-luna",
-                  "grok-4.7", "grok-4.6", "gemini-3.8-flash", "gemini-4-argon",
-                  "gemini-4-carbon", "gemini-4-hydrogen", "gemini-4-neon"}
+# AA v5.1 families with a measured below-max reasoning configuration.
+VALUE_FAMILIES = {"claude-opus-5-5", "claude-fable-5-2", "claude-sonnet-5-5",
+                  "claude-haiku-5-5", "gpt-6.3-astra", "gpt-6.2-sol", "gpt-6.1-terra", "gpt-6-luna",
+                  "grok-4.7", "gemini-4-carbon", "gemini-4-hydrogen", "gemini-4-neon", "gemini-helium"}
 LOWER_IS_BETTER = {"minutes / task", "first answer token (s)", "hallucination rate"}
 
 

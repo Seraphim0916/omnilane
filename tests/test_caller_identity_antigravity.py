@@ -204,14 +204,14 @@ class AntigravityCallerIdentityTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "unsigned 64-bit"):
                 _pb_varint(1, value)
 
-    def test_valid_carbon_hydrogen_argon_and_argon_medium_policy(self) -> None:
+    def test_valid_carbon_hydrogen_helium_and_withdrawn_argon_policy(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             agy_dir = Path(tmp) / "agy"
             for cid, raw, expected_model, expected_effort in (
                 (CONV_UUID, b"gemini-4-carbon-medium", "gemini-4-carbon", "medium"),
                 (OTHER_UUID, b"gemini-4-hydrogen-medium", "gemini-4-hydrogen", "medium"),
-                ("11111111-2222-3333-4444-555555555555", b"gemini-4-argon-high", "gemini-4-argon", "high"),
-                ("33333333-2222-3333-4444-555555555555", b"gemini-4-argon-medium", "gemini-4-argon", "medium"),
+                ("11111111-2222-3333-4444-555555555555", b"gemini-helium-high", "gemini-helium", "high"),
+                ("33333333-2222-3333-4444-555555555555", b"gemini-helium-medium", "gemini-helium", "medium"),
             ):
                 _write_synthetic_db(agy_dir, cid, [(0, _build_executor_metadata(raw))])
                 launcher, selector, source = self._read_persisted(agy_dir, conv_id=cid)
@@ -222,9 +222,7 @@ class AntigravityCallerIdentityTests(unittest.TestCase):
                 self.assertIsNotNone(row, reason)
                 self.assertEqual(row["vendor"], "gemini")
 
-            # argon/low remains a derived upper-bound row (estimated=True,
-            # authority_eligible=False, score_source="upper-bound") and must be
-            # cleanly refused as a caller identity.
+            # Argon lost its AA score. No effort can authorize a caller.
             argon_low_cid = "22222222-2222-3333-4444-555555555555"
             _write_synthetic_db(agy_dir, argon_low_cid, [(0, _build_executor_metadata(b"gemini-4-argon-low"))])
             _, selector, _ = self._read_persisted(agy_dir, conv_id=argon_low_cid)

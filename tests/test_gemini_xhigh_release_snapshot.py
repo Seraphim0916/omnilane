@@ -7,7 +7,7 @@ import unittest
 
 
 ROOT = Path(__file__).resolve().parents[1]
-SNAPSHOT_ID = "aa-v5.0.2-2026-12-13-v1"
+SNAPSHOT_ID = "aa-v5.1-2026-12-19-v1"
 GEMINI_APPROVAL_BASIS = ("Vincent 2026-12-01 00:2x：「繼續迴圈 另外查看有沒有新版AA」；"
                         "Vincent 2026-11-19：「AA基準有更新就更新／然後我核准直接做到上線」")
 
@@ -21,7 +21,7 @@ class GeminiXHighReleaseSnapshotTests(unittest.TestCase):
         snapshot = self.policy["snapshot"]
         self.assertEqual(snapshot["id"], SNAPSHOT_ID)
         self.assertEqual(snapshot["approval"]["status"], "approved")
-        self.assertEqual(snapshot["approval"]["source"], "docs/reports/aa-rebaseline-2026-12-13.md")
+        self.assertEqual(snapshot["approval"]["source"], "docs/reports/aa-rebaseline-2026-12-19.md")
         score_report = (ROOT / snapshot["approval"]["source"]).read_text(encoding="utf-8")
         self.assertIn(snapshot["approval"]["basis"], score_report)
         report = (ROOT / "docs/reports/aa-gemini-evidence-2026-12-01.md").read_text(encoding="utf-8")
@@ -31,11 +31,11 @@ class GeminiXHighReleaseSnapshotTests(unittest.TestCase):
         scored = self.policy["scored_configs"]
         reference = self.policy["reference_configs"]
         aliases = self.policy["aliases"]
-        self.assertEqual(sum(not row.get("estimated", False) for row in scored), 93)
-        self.assertEqual(sum(bool(row.get("estimated", False)) for row in scored), 27)
-        self.assertEqual(len(reference), 5)
-        self.assertEqual(len(aliases), 70)
-        for model in ("gemini-4-hydrogen", "gemini-4-neon"):
+        self.assertEqual(sum(not row.get("estimated", False) for row in scored), 63)
+        self.assertEqual(sum(bool(row.get("estimated", False)) for row in scored), 6)
+        self.assertEqual(len(reference), 8)
+        self.assertEqual(len(aliases), 73)
+        for model in ("gemini-4-hydrogen", "gemini-4-neon", "gemini-helium"):
             self.assertFalse(any(row.get("vendor") == "gemini" and row.get("model") == model
                                  and row.get("effort") == "xhigh" for row in scored))
             self.assertTrue(any(row.get("vendor") == "gemini" and row.get("model") == model
@@ -66,10 +66,10 @@ class GeminiXHighReleaseSnapshotTests(unittest.TestCase):
         self.assertTrue(SNAPSHOT_ID in skill, "skill current snapshot must point to the approved snapshot")
         skill_section = skill.split("## Notes for your main model", 1)[1].split("\n## ", 1)[0]
         ceiling_source = next((part.strip().replace("\n", " ") for part in re.split(r"\n\s*\n", skill_section)
-                               if "Ceilings below use AA v5.0.2 scores" in part), "")
+                               if "Ceilings below use AA v5.1 scores" in part), "")
         self.assertTrue(ceiling_source, "skill caller score-ceiling source paragraph must exist")
         self.assertIn(SNAPSHOT_ID, ceiling_source, "skill caller score-ceiling source must point to the approved snapshot")
-        self.assertIn("93 列實測、27 列推導分數、70 個別名、5 列比較", skill)
+        self.assertIn("63 measurements, 6 derived scores, 73 aliases and 8 comparisons", skill)
         self.assertIn("Gemini XHigh transport correction (approved", capability)
         self.assertIn(SNAPSHOT_ID, capability)
         self.assertIn("上一份快照", capability)

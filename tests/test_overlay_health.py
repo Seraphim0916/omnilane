@@ -90,7 +90,7 @@ class OverlayHealthTests(unittest.TestCase):
         env, overlay = self.vendor_fixture()
         value = json.loads(overlay.read_text())
         reasons = {"codex": "canary failed", "grok": "CLI not found"}
-        for vendor, config_id in (("codex", "codex/gpt-6-astra"), ("grok", "grok/grok-4-6-xhigh")):
+        for vendor, config_id in (("codex", "codex/gpt-6-3-astra"), ("grok", "grok/grok-4-7")):
             row = next(r for r in REGISTRY["scored_configs"] if r["id"] == config_id)
             value["mappings"].append({
                 "config_id": config_id,
@@ -148,7 +148,7 @@ class OverlayHealthTests(unittest.TestCase):
 
     def test_unproven_configs_are_surfaced(self):
         overlay = self.overlay(unproven=[
-            {"config_id": "claude/claude-fable-5-1", "verdict_reason": "quota"}])
+            {"config_id": "claude/claude-fable-5-2", "verdict_reason": "quota"}])
         rc, level, message = run(overlay)
         self.assertEqual(level, "PASS", message)
         self.assertIn("unproven", message)

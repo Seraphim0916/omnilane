@@ -40,8 +40,8 @@ class NeonTests(unittest.TestCase):
         rows = {r["id"]: r for r in self.registry["scored_configs"]}
         aliases = {a["catalog_model"]: a for a in self.registry["aliases"]}
         planned = {p["model"] for p in probe_sweep.plan("gemini")}
-        for effort, raw, score in (("high", 59.82, 60),
-                                   ("medium", 54.91, 55), ("low", 44.08, 44)):
+        for effort, raw, score in (("high", 56.83, 57),
+                                   ("medium", 50.51, 51), ("low", 38.8, 39)):
             cid = "gemini/gemini-4-neon-" + effort
             selector = "gemini-4-neon-" + effort
             with self.subTest(effort=effort):
@@ -60,7 +60,7 @@ class NeonTests(unittest.TestCase):
         planned = {p["model"] for p in probe_sweep.plan("gemini")}
         aliases = {a["catalog_model"] for a in self.registry["aliases"]}
         chains = aa.lane_table(ROOT / "routing.yaml")
-        for family, score in (("hydrogen", 54), ("neon", 62)):
+        for family, score in (("hydrogen", 50), ("neon", 59)):
             model = "gemini-4-" + family
             cid, selector = "gemini/" + model, model + "-xhigh"
             row = refs[cid]
@@ -95,7 +95,7 @@ class NeonTests(unittest.TestCase):
             self.assertTrue(aa_policy.decide(registry, "fixture", **args)["allowed"])
         self.assertFalse(any(r["model"] == "gemini-pro-orchestrator-neon"
                              for r in registry["scored_configs"]))
-        caller_row = next(r for r in registry["scored_configs"] if r["id"] == "codex/gpt-6-2-astra")
+        caller_row = next(r for r in registry["scored_configs"] if r["id"] == "codex/gpt-6-3-astra")
         caller = {"schema_version": 1, "snapshot_id": registry["snapshot"]["id"], "kind": "model",
                   "caller": {key: caller_row[key] for key in aa_policy.IDENTITY_FIELDS},
                   "inherited_ceiling": caller_row["score"]}
@@ -104,16 +104,15 @@ class NeonTests(unittest.TestCase):
             caller_sha256="fixture-caller", operator_asserted_human=False)
         self.assertFalse(result["allowed"])
 
-    def test_only_high_is_a_fallback_after_hydrogen_in_all_active_lanes(self):
+    def test_neon_access_across_active_lanes(self):
         lanes = aa.lane_table(ROOT / "routing.yaml")
         self.assertEqual(len(lanes), 11)
         for lane, chain in lanes.items():
             with self.subTest(lane=lane):
-                hydrogen = ("gemini", "gemini-4-hydrogen-high", None)
-                neon = ("gemini", "gemini-4-neon-high", None)
-                self.assertEqual([r for r in chain if "neon" in r[1]], [neon])
-                self.assertEqual(chain.index(neon), chain.index(hydrogen) + 1)
-                self.assertGreater(chain.index(neon), 0)
+                tier = "low" if lane == "triage" else "high"
+                self.assertEqual([r for r in chain if "neon" in r[1]],
+                                 [("gemini", "gemini-4-neon-" + tier, None)])
+                self.assertGreater(next(i for i, r in enumerate(chain) if "neon" in r[1]), 0)
 
 
 if __name__ == "__main__":

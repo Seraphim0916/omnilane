@@ -30,7 +30,7 @@ class LineageTests(unittest.TestCase):
         # CLI tests use the exact approved bytes; only selector contracts are synthetic.
         self.policy = self.base/'registry.json'
         self.policy.write_bytes((ROOT/'config/aa-model-policy.json').read_bytes())
-        caller = next(r for r in self.registry['scored_configs'] if r['id']=='codex/gpt-6-1-sol-high')
+        caller = next(r for r in self.registry['scored_configs'] if r['id']=='codex/gpt-6-2-sol-high')
         self.context_value = {'schema_version':1,'snapshot_id':self.registry['snapshot']['id'],
             'kind':'model','caller':{k:caller[k] for k in aa_policy.IDENTITY_FIELDS}, 'inherited_ceiling':50}
         self.context = self.base/'caller.json'; self.context.write_text(json.dumps(self.context_value))
@@ -47,7 +47,7 @@ if '-o' in sys.argv:
         self.runtime_overlay=self.base/'runtime-overlay.json'
         mappings=[]
         for row in self.registry['scored_configs']:
-            if row['vendor']=='codex':
+            if row['vendor']=='codex' or row['id']=='claude/claude-fable-5-2-low':
                 mappings.append({'config_id':row['id'],'identity':{k:row[k] for k in aa_policy.IDENTITY_FIELDS},
                     'runtime_model':row['model'],'runtime_effort':row['effort'],'verification':'request-selector-contract'})
         overlay={'schema_version':1,'snapshot_id':self.registry['snapshot']['id'],'host':socket.gethostname(),
@@ -55,7 +55,7 @@ if '-o' in sys.argv:
         self.runtime_overlay.write_text(json.dumps(overlay))
         self.env={k:v for k,v in fixture_environment_with_isolated_tools(self).items() if not k.startswith('OMNILANE_') and k not in ('CODEX_BIN','CLAUDE_BIN')}
         self.env.update(OMNILANE_HOME=str(self.home), CODEX_BIN=str(spy), AA_SPY=str(self.marker), PATH=str(self.bins)+os.pathsep+self.env['PATH'], OMNILANE_INBOX='0', OMNILANE_AA_TRANSPORT_OVERLAY=str(self.runtime_overlay))
-        (self.home/'routing.local.yaml').write_text('aa-unit: codex gpt-6-astra xhigh | codex gpt-6.1-terra high\naa-vote: vote codex,claude 2\n')
+        (self.home/'routing.local.yaml').write_text('aa-unit: codex gpt-6.3-astra xhigh | codex gpt-6.1-terra high\naa-vote: vote claude,codex 2\n')
 
     def run_dispatch(self, *args, lane='aa-unit'):
         return subprocess.run(['bash',str(ROOT/'scripts/dispatch.sh'),'--caller-context',str(self.context),'--aa-policy',str(self.policy),'--timeout','10',*args,lane,'Bounded offline test'],env=self.env,cwd=ROOT,text=True,capture_output=True,timeout=30)
@@ -69,12 +69,12 @@ if '-o' in sys.argv:
         self.assertEqual(called['context']['inherited_ceiling'],50)
         self.assertIsNone(called['human'])
         job=next((self.home/'jobs').iterdir())
-        self.assertEqual(json.loads((job/'aa-authorizer.json').read_text())['caller']['model'],'gpt-6.1-sol')
+        self.assertEqual(json.loads((job/'aa-authorizer.json').read_text())['caller']['model'],'gpt-6.2-sol')
         self.assertEqual((job/'aa-child-context.json').stat().st_mode & 0o777,0o600)
         self.assertEqual(hashlib.sha256((job/'aa-registry.json').read_bytes()).hexdigest(),aa_policy.APPROVED_REGISTRY_SHA256)
 
     def test_explicit_upward_denied_without_provider(self):
-        r=self.run_dispatch('--executor','cli','--vendor','codex','--model','gpt-6-astra','--effort','xhigh')
+        r=self.run_dispatch('--executor','cli','--vendor','codex','--model','gpt-6.3-astra','--effort','xhigh')
         self.assertNotEqual(r.returncode,0)
         self.assertIn('target-above-effective-ceiling',r.stderr)
         self.assertFalse(self.marker.exists())
@@ -84,7 +84,7 @@ if '-o' in sys.argv:
         self.assertEqual(r.returncode,0,r.stderr)
         called=json.loads(self.marker.read_text().splitlines()[-1])
         self.assertIn('gpt-6.1-terra',called['args'])
-        self.assertNotIn('gpt-6-astra',called['args'])
+        self.assertNotIn('gpt-6.3-astra',called['args'])
 
     def test_retry_preserves_authorizer_target_and_ceiling(self):
         r=self.run_dispatch('--executor','cli','--vendor','codex','--model','gpt-6.1-terra','--effort','high','--target-config','codex/gpt-6-1-terra-high')
@@ -115,10 +115,10 @@ if '-o' in sys.argv:
         child=Path(plan['worker_contract']['caller_context_path'])
         self.assertEqual(json.loads(child.read_text())['caller']['model'],'gpt-6.1-terra')
         self.assertFalse(self.marker.exists())
-        self.assertEqual(plan['aa_policy']['target_score'],43)
+        self.assertEqual(plan['aa_policy']['target_score'],38)
 
     def test_native_upward_denied_before_provider_or_job(self):
-        r=self.run_dispatch('--executor','native','--vendor','codex','--model','gpt-6-astra','--effort','xhigh')
+        r=self.run_dispatch('--executor','native','--vendor','codex','--model','gpt-6.3-astra','--effort','xhigh')
         self.assertNotEqual(r.returncode,0)
         self.assertFalse(self.marker.exists())
         self.assertFalse((self.home/'jobs').exists())
@@ -134,22 +134,22 @@ if '-o' in sys.argv:
         gemini_home=self.base/'gemini-home'
         (gemini_home/'.gemini').mkdir(parents=True)
         self.env['HOME']=str(gemini_home)
-        row=next(r for r in self.registry['scored_configs'] if r['id']=='gemini/gemini-3-8-flash')
+        row=next(r for r in self.registry['scored_configs'] if r['id']=='gemini/gemini-4-hydrogen-high')
         spy=self.bins/'agy';spy.write_text((self.bins/'codex').read_text()+"\nprint(json.dumps({'event':'result','result':{'status':'SUCCESS','response':'SPY_GEMINI_OK'}}))\n");spy.chmod(0o755)
         self.env['AGY_BIN']=str(spy)
         overlay=json.loads(self.runtime_overlay.read_text())
         overlay['evidence'].append({'path':str(spy),'sha256':hashlib.sha256(spy.read_bytes()).hexdigest()})
         overlay['mappings'].append({'config_id':row['id'],'identity':{k:row[k] for k in aa_policy.IDENTITY_FIELDS},
-            'runtime_model':'gemini-3.8-flash-high','runtime_effort':'high',
+            'runtime_model':'gemini-4-hydrogen-high','runtime_effort':'high',
             'selector_type':'model_id_encoded_effort','verification':'request-selector-contract'})
         self.runtime_overlay.write_text(json.dumps(overlay))
         with (self.home/'routing.local.yaml').open('a') as f:
-            f.write('aa-gemini: gemini gemini-3.8-flash-high -\n')
+            f.write('aa-gemini: gemini gemini-4-hydrogen-high -\n')
 
     def test_cross_vendor_encoded_effort_provider_receives_exact_selector(self):
         self.configure_gemini_spy()
         # Isolate the one-shot spy from Gemini's default live/FIFO lifecycle.
-        r=self.run_dispatch('--background','--single-shot','--executor','cli','--vendor','gemini','--model','gemini-3.8-flash-high','--effort','-',lane='aa-gemini')
+        r=self.run_dispatch('--background','--single-shot','--executor','cli','--vendor','gemini','--model','gemini-4-hydrogen-high','--effort','-',lane='aa-gemini')
         self.assertEqual(r.returncode,0,r.stderr)
         job_id=r.stdout.strip()
         self.assertRegex(job_id,r'^\d{8}-\d{6}-\d+-\d+$')
@@ -170,16 +170,16 @@ if '-o' in sys.argv:
         called=json.loads(self.marker.read_text().splitlines()[-1])
         selector_index=called['args'].index('--model')
         self.assertEqual(called['args'][selector_index:selector_index+2],
-                         ['--model','gemini-3.8-flash-high'])
+                         ['--model','gemini-4-hydrogen-high'])
         self.assertEqual(called['context']['caller']['vendor'],'gemini')
-        self.assertEqual(called['context']['caller']['model'],'gemini-3.8-flash')
+        self.assertEqual(called['context']['caller']['model'],'gemini-4-hydrogen')
         self.assertEqual(called['context']['caller']['effort'],'high')
         self.assertEqual(called['context']['inherited_ceiling'],50)
         self.assertIsNone(called['human'])
 
     def test_cross_vendor_encoded_effort_conflict_never_invokes_provider(self):
         self.configure_gemini_spy()
-        r=self.run_dispatch('--executor','cli','--vendor','gemini','--model','gemini-3.8-flash-high','--effort','medium',lane='aa-gemini')
+        r=self.run_dispatch('--executor','cli','--vendor','gemini','--model','gemini-4-hydrogen-high','--effort','medium',lane='aa-gemini')
         self.assertNotEqual(r.returncode,0)
         self.assertIn('encoded-effort-conflict',r.stderr)
         self.assertFalse(self.marker.exists())
@@ -188,7 +188,7 @@ if '-o' in sys.argv:
         r=self.run_dispatch('--executor','cli','--vendor','codex','--model','gpt-6.1-terra','--effort','high')
         self.assertEqual(r.returncode,0,r.stderr)
         job=next((self.home/'jobs').iterdir())
-        row=next(r for r in self.registry['scored_configs'] if r['id']=='codex/gpt-5-6-terra')
+        row=next(r for r in self.registry['scored_configs'] if r['id']=='codex/gpt-6-1-terra-medium')
         lower={**self.context_value,'caller':{k:row[k] for k in aa_policy.IDENTITY_FIELDS},'inherited_ceiling':32}
         self.context.write_text(json.dumps(lower))
         r=subprocess.run(['bash',str(ROOT/'scripts/jobs.sh'),'retry',job.name,'--caller-context',str(self.context)],env=self.env,cwd=ROOT,text=True,capture_output=True,timeout=30)
@@ -209,7 +209,7 @@ if '-o' in sys.argv:
         r=subprocess.run(command,env=self.env,cwd=ROOT,text=True,capture_output=True,timeout=30)
         self.assertEqual(r.returncode,0,r.stderr)
         job=next((self.home/'jobs').iterdir())
-        row=next(r for r in self.registry['scored_configs'] if r['id']=='codex/gpt-5-6-terra')
+        row=next(r for r in self.registry['scored_configs'] if r['id']=='codex/gpt-6-1-terra-medium')
         self.context.write_text(json.dumps({**self.context_value,'caller':{k:row[k] for k in aa_policy.IDENTITY_FIELDS},'inherited_ceiling':32}))
         r=subprocess.run(['bash',str(ROOT/'scripts/jobs.sh'),'retry',job.name,'--caller-context',str(self.context)],env=self.env,cwd=ROOT,text=True,capture_output=True,timeout=30)
         self.assertNotEqual(r.returncode,0)
@@ -218,13 +218,13 @@ if '-o' in sys.argv:
 
     def test_encoded_effort_matching_explicit_value_is_allowed(self):
         self.configure_gemini_spy()
-        r=self.run_dispatch('--dry-run','--executor','cli','--vendor','gemini','--model','gemini-3.8-flash-high','--effort','high',lane='aa-gemini')
+        r=self.run_dispatch('--dry-run','--executor','cli','--vendor','gemini','--model','gemini-4-hydrogen-high','--effort','high',lane='aa-gemini')
         self.assertEqual(r.returncode,0,r.stderr)
         self.assertIn('downward-allowed',r.stdout)
         self.assertFalse(self.marker.exists())
 
     def counterfeit_luna_context(self, ceiling):
-        row=next(r for r in self.registry['scored_configs'] if r['id']=='codex/gpt-5-6-luna')
+        row=next(r for r in self.registry['scored_configs'] if r['id']=='codex/gpt-6-luna')
         self.context.write_text(json.dumps({**self.context_value,'caller':{k:row[k] for k in aa_policy.IDENTITY_FIELDS},'inherited_ceiling':ceiling}))
         return row
 
@@ -232,17 +232,17 @@ if '-o' in sys.argv:
         row=self.counterfeit_luna_context(60)
         row['score']=60
         self.policy.write_text(json.dumps(self.registry))
-        r=self.run_dispatch('--executor','cli','--vendor','codex','--model','gpt-6-astra','--effort','max')
+        r=self.run_dispatch('--executor','cli','--vendor','codex','--model','gpt-6.3-astra','--effort','max')
         self.assertNotEqual(r.returncode,0,r.stderr)
         self.assertFalse(self.marker.exists())
         self.assertIn('unapproved AA registry',r.stderr)
 
     def test_public_registry_target_score_deflation_is_rejected(self):
         self.counterfeit_luna_context(52)
-        row=next(r for r in self.registry['scored_configs'] if r['model']=='gpt-6-astra' and r['effort']=='max')
+        row=next(r for r in self.registry['scored_configs'] if r['model']=='gpt-6.3-astra' and r['effort']=='max')
         row['score']=40
         self.policy.write_text(json.dumps(self.registry))
-        r=self.run_dispatch('--executor','cli','--vendor','codex','--model','gpt-6-astra','--effort','max')
+        r=self.run_dispatch('--executor','cli','--vendor','codex','--model','gpt-6.3-astra','--effort','max')
         self.assertNotEqual(r.returncode,0,r.stderr)
         self.assertFalse(self.marker.exists())
         self.assertIn('unapproved AA registry',r.stderr)
@@ -272,7 +272,7 @@ if '-o' in sys.argv:
         self.assertEqual(before,digest)
         self.assertEqual(before,hashlib.sha256(self.policy.read_bytes()).hexdigest())
         row=next(r for r in registry['scored_configs'] if r['id']=='codex/gpt-6-1-terra-high')
-        self.assertEqual(row['score'],43)
+        self.assertEqual(row['score'],38)
         self.assertFalse(row['transport_mapping']['upstream_identity_verified'])
 
     def test_overlay_host_mismatch_fails_closed(self):

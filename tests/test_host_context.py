@@ -69,18 +69,18 @@ class HarnessSignalTests(unittest.TestCase):
 
 class ConfiguredModelTests(Fixture):
     def test_codex_profile_wins_over_the_top_level_model(self):
-        self.codex_config('model = "gpt-6-astra"\nprofile = "fast"\n[profiles.fast]\nmodel = "gpt-6-luna"\n')
+        self.codex_config('model = "gpt-6.3-astra"\nprofile = "fast"\n[profiles.fast]\nmodel = "gpt-6-luna"\n')
         self.assertEqual(host_context.configured_model("codex")[0], "gpt-6-luna")
-        self.codex_config('model = "gpt-6-astra"\n')
+        self.codex_config('model = "gpt-6.3-astra"\n')
         self.assertEqual(host_context.configured_model("codex"), (
-            "gpt-6-astra", {"file": str(self.codex / "config.toml"), "key": "model"}))
+            "gpt-6.3-astra", {"file": str(self.codex / "config.toml"), "key": "model"}))
 
     def test_the_pre_3_11_reader_finds_the_same_keys(self):
-        text = ('# comment\nmodel = "gpt-6-astra"  # trailing\nprofile = "fast"\n'
+        text = ('# comment\nmodel = "gpt-6.3-astra"  # trailing\nprofile = "fast"\n'
                 '[mcp_servers.x]\nmodel = "not-this"\n[profiles.fast]\nmodel = "gpt-6-luna"\n')
         value = host_context._toml_fallback(text)
         self.assertEqual((value["model"], value["profile"], value["profiles"]["fast"]["model"]),
-                         ("gpt-6-astra", "fast", "gpt-6-luna"))
+                         ("gpt-6.3-astra", "fast", "gpt-6-luna"))
 
     def test_claude_env_model_wins_over_the_settings_model(self):
         self.claude_settings({"model": "opus[1m]", "env": {"ANTHROPIC_MODEL": "claude-sonnet-5-5"}})
@@ -103,8 +103,8 @@ class ConfiguredModelTests(Fixture):
                          ("claude-opus-5-5", "opus[1m]"))
         self.assertEqual(host_context.exact_model("claude-code", "sonnet", registry, aliases),
                          ("claude-sonnet-5-5", "sonnet"))
-        self.assertEqual(host_context.exact_model("codex", "gpt-6-astra", registry, aliases),
-                         ("gpt-6-astra", None))
+        self.assertEqual(host_context.exact_model("codex", "gpt-6.3-astra", registry, aliases),
+                         ("gpt-6.3-astra", None))
         with self.assertRaisesRegex(host_context.HostContextError, "has no mapping"):
             host_context.exact_model("claude-code", "haiku", registry, aliases)
         with self.assertRaisesRegex(host_context.HostContextError, "does not score"):
@@ -113,7 +113,7 @@ class ConfiguredModelTests(Fixture):
 
 class InstallTests(Fixture):
     def test_install_writes_private_files_with_a_record(self):
-        self.codex_config('model = "gpt-6-astra"\n')
+        self.codex_config('model = "gpt-6.3-astra"\n')
         self.claude_settings({"model": "opus[1m]"})
         self.assertEqual(self.install(), 0, self.lines)
         claude = json.loads(self.host("claude-code").read_text())
@@ -125,7 +125,7 @@ class InstallTests(Fixture):
             self.assertEqual(host_context.verify(harness)["harness"], harness)
 
     def test_install_refuses_inside_a_harness(self):
-        self.codex_config('model = "gpt-6-astra"\n')
+        self.codex_config('model = "gpt-6.3-astra"\n')
         os.environ["CLAUDECODE"] = "1"
         self.assertEqual(self.install(), 2)
         self.assertIn("not a security boundary", self.lines[0])
@@ -138,7 +138,7 @@ class InstallTests(Fixture):
         self.assertTrue(any("claude-code: not written" in line and "no mapping" in line
                             for line in self.lines), self.lines)
         self.assertFalse(self.host("claude-code").exists())
-        self.codex_config('model = "gpt-6-astra"\n')
+        self.codex_config('model = "gpt-6.3-astra"\n')
         self.assertEqual(self.install(), 1)
         self.assertTrue(self.host("codex").exists())
 
@@ -146,14 +146,14 @@ class InstallTests(Fixture):
 class VerifyTests(Fixture):
     def setUp(self):
         super().setUp()
-        self.codex_config('model = "gpt-6-astra"\n')
+        self.codex_config('model = "gpt-6.3-astra"\n')
         self.assertEqual(self.install("codex"), 0, self.lines)
         self.path = self.host("codex")
 
     def test_same_size_edits_and_touched_times_are_both_seen(self):
         info = self.path.stat()
         text = self.path.read_text()
-        self.path.write_text(text.replace("gpt-6-astra", "gpt-6-astrb"))
+        self.path.write_text(text.replace("gpt-6.3-astra", "gpt-6-astrb"))
         os.utime(self.path, ns=(info.st_atime_ns, info.st_mtime_ns))
         with self.assertRaisesRegex(host_context.HostContextError, "changed after it was installed"):
             host_context.verify("codex")
@@ -181,10 +181,10 @@ class VerifyTests(Fixture):
 
     def test_the_context_gets_this_calls_workdir_and_mode_in_memory(self):
         context, value = host_context.build_context(str(self.base), "work", {"CODEX_THREAD_ID": "t"})
-        self.assertEqual(value["current_model"], "gpt-6-astra")
+        self.assertEqual(value["current_model"], "gpt-6.3-astra")
         cap = context["capabilities"][0]
         self.assertEqual((cap["model"], cap["modes"], cap["workdirs"], cap["efforts"]),
-                         ("gpt-6-astra", ["work"], [str(self.base.resolve())], ["unverified"]))
+                         ("gpt-6.3-astra", ["work"], [str(self.base.resolve())], ["unverified"]))
         self.assertEqual((context["inherits_caller_runtime"], context["caller_identity_verified"]), (True, False))
         with self.assertRaisesRegex(host_context.HostContextError, "no inherited worker"):
             host_context.build_context(str(self.base), "sysops", {"CODEX_THREAD_ID": "t"})
@@ -202,14 +202,14 @@ class CommandLineTests(Fixture):
 
     def test_install_and_resolve_reject_flags_that_do_not_apply(self):
         for argv in (("--install", "--workdir", str(self.base)), ("--install", "--mode", "work"),
-                     ("--install", "--vendor", "codex", "--model", "gpt-6-astra"),
+                     ("--install", "--vendor", "codex", "--model", "gpt-6.3-astra"),
                      ("--install", "--harness", "grok-build"), ("--install", "--resolve-host"),
                      ("--resolve-host",), ("--resolve-host", "--workdir", str(self.base))):
             with self.subTest(argv=argv):
                 self.assertEqual(self.run_main(*argv)[0], 2)
 
     def test_install_prints_the_files_and_resolve_prints_the_host_file(self):
-        self.codex_config('model = "gpt-6-astra"\n')
+        self.codex_config('model = "gpt-6.3-astra"\n')
         code, out, _ = self.run_main("--install", "--harness", "codex")
         self.assertEqual((code, out.strip()), (0, str(self.host("codex"))))
         os.environ["CODEX_THREAD_ID"] = "t"

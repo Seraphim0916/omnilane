@@ -35,7 +35,7 @@ class ExplicitProxyTests(unittest.TestCase):
 
     def dry(self, model, ceiling, proof=True):
         env = self.overlay(model) if proof else self.f.fixture.env.copy()
-        env, args = self.f.model_caller(env, 'codex/gpt-6-astra')
+        env, args = self.f.model_caller(env, 'codex/gpt-6-3-astra')
         path = Path(args[1]); caller = json.loads(path.read_text())
         caller['inherited_ceiling'] = ceiling
         path.write_text(json.dumps(caller))
@@ -56,7 +56,7 @@ class ExplicitProxyTests(unittest.TestCase):
         self.assertFalse(any(r.get('score_source') for r in build.value_pool(self.registry['scored_configs'])))
 
     def test_b_c_explicit_proxy_ceiling(self):
-        for ceiling, expected in [(54, 0), (57, 0), (53, 3)]:
+        for ceiling, expected in [(57, 0), (60, 0), (56, 3)]:
             result = self.dry(MODEL, ceiling)
             self.assertEqual(expected, result.returncode, result.stdout + result.stderr)
             self.assertIn('model=' + MODEL if expected == 0 else 'target-above-effective-ceiling',
@@ -71,19 +71,20 @@ class ExplicitProxyTests(unittest.TestCase):
         self.assertEqual(3, result.returncode, result.stdout + result.stderr)
         self.assertIn('target-transport', result.stderr)
 
-    def test_f_argon_medium_measured_and_low_bound(self):
-        for selector in ('gemini-4-argon-medium', 'gemini-4-argon-low'):
-            for ceiling, expected in [(48, 0), (47, 3)]:
-                with self.subTest(selector=selector, ceiling=ceiling):
-                    result = self.dry(selector, ceiling)
-                    self.assertEqual(expected, result.returncode, result.stdout + result.stderr)
+    def test_f_withdrawn_argon_has_no_scored_efforts(self):
+        for effort in ('high', 'medium', 'low'):
+            selector = 'gemini-4-argon-' + effort
+            result = self.dry(selector, 61, proof=False)
+            self.assertEqual(3, result.returncode, result.stdout + result.stderr)
+            self.assertNotIn('dry_run=yes', result.stdout)
+        self.assertFalse(any(r['model'] == 'gemini-4-argon' for r in self.registry['scored_configs']))
 
     def test_decision_records_proxy_provenance(self):
         from tests.test_aa_policy import aa_policy
         row = next(r for r in self.registry['scored_configs'] if r['id'] == build.PROXY_ID)
         row['transport_mapping'].update(status='verified', runtime_verified=True,
                                         runtime_model=MODEL, runtime_effort=None)
-        caller_row = next(r for r in self.registry['scored_configs'] if r['id'] == 'codex/gpt-6-astra')
+        caller_row = next(r for r in self.registry['scored_configs'] if r['id'] == 'codex/gpt-6-3-astra')
         caller = {'caller': {k: caller_row[k] for k in aa_policy.IDENTITY_FIELDS}, 'inherited_ceiling': 57}
         result = aa_policy.decide(self.registry, 'fixture', vendor='gemini', model=MODEL,
                                   effort=None, caller=caller, caller_sha256='fixture')
@@ -108,11 +109,11 @@ class DerivedCallerTests(unittest.TestCase):
         self.registry = json.loads((ROOT / 'config/aa-model-policy.json').read_text())
 
     def test_derived_callers_cannot_authorize_dispatch_or_inheritance(self):
-        # F-02: Argon low's upper bound must not authorize measured Argon high.
+        # A proxy bound cannot authorize a measured target.
         target = next(r for r in self.registry['scored_configs']
-                      if r['id'] == 'gemini/gemini-4-argon')
+                      if r['id'] == 'gemini/gemini-4-carbon')
         target['transport_mapping'].update(status='verified', runtime_verified=True,
-                                          runtime_model='gemini-4-argon-high', runtime_effort=None)
+                                          runtime_model='gemini-4-carbon-high', runtime_effort=None)
         for row in self.registry['scored_configs']:
             if not row.get('score_source'):
                 continue
@@ -120,7 +121,7 @@ class DerivedCallerTests(unittest.TestCase):
                 caller = {'caller': self.policy._row_identity(row), 'inherited_ceiling': 100}
                 decisions = [
                     self.policy.decide(self.registry, 'fixture', vendor='gemini',
-                                       model='gemini-4-argon-high', effort=None,
+                                       model='gemini-4-carbon-high', effort=None,
                                        caller=caller, caller_sha256='fixture'),
                     self.policy.decide_inherited(self.registry, 'fixture', caller=caller,
                                                  caller_sha256='fixture')]
@@ -168,7 +169,7 @@ class DerivedBuildTests(unittest.TestCase):
             capture = d / 'extract.json'; capture.write_text(json.dumps(extract))
             source = d / 'base.json'; source.write_text(json.dumps(base))
             target = d / 'policy.json'
-            args = SimpleNamespace(extract=str(capture), base=str(source), as_of='2026-12-13',
+            args = SimpleNamespace(extract=str(capture), base=str(source), as_of='2026-12-19',
                                    revision=1, approval='approved')
             with patch.object(build, 'REGISTRY', target), patch.object(build, 'REPO', d), \
                     contextlib.redirect_stdout(io.StringIO()):
@@ -176,9 +177,9 @@ class DerivedBuildTests(unittest.TestCase):
             return json.loads(target.read_text())
 
     def test_e_recompute_and_idempotence(self):
-        extract = json.loads((ROOT / 'docs/reports/aa-v5.0.2-extract-2026-12-13.json').read_text())
+        extract = json.loads((ROOT / 'docs/reports/aa-v5.1-extract-2026-12-19.json').read_text())
         base = json.loads((ROOT / 'config/aa-model-policy.json').read_text())
-        extract['records']['gemini-4-hydrogen']['intelligenceIndex'] = 60.2
+        extract['records']['gemini-4-carbon']['intelligenceIndex'] = 60.2
         result = self.rebuild(extract, base)
         row = next(r for r in result['scored_configs'] if r['id'] == build.PROXY_ID)
         self.assertEqual(60, row['score'])
@@ -189,17 +190,17 @@ class DerivedBuildTests(unittest.TestCase):
     def test_minimum_higher_bound_and_no_cross_model_guess(self):
         registry = json.loads((ROOT / 'config/aa-model-policy.json').read_text())
         measured = [r for r in registry['scored_configs'] if not r.get('score_source')]
-        unknown = copy.deepcopy(next(r for r in registry['scored_configs'] if r.get('score_source') == 'upper-bound'))
+        unknown = copy.deepcopy(next(r for r in registry['unknown_configs'] if r['model'] == 'gemini-4-argon'))
         unknown.update(vendor='gemini', model='gemini-4-hydrogen', effort='low', id='fixture/low')
         mystery = dict(unknown, id='fixture/unknown', model='unknown')
         scored, remaining = build.derive_scores(
             measured, [unknown, mystery], registry.get('reference_configs', []))
         bounded = next(r for r in scored if r['id'] == 'fixture/low')
-        self.assertEqual(41, bounded['score'])
+        self.assertEqual(36, bounded['score'])
         self.assertEqual('gemini/gemini-4-hydrogen-medium', bounded['bound_from'])
         self.assertEqual([mystery], remaining)
 
-    def test_proxy_uses_comparison_only_measured_sources(self):
+    def test_proxy_uses_active_measured_sources(self):
         registry = json.loads((ROOT / 'config/aa-model-policy.json').read_text())
         measured = [r for r in registry['scored_configs'] if not r.get('score_source')]
         comparison = registry.get('reference_configs', [])

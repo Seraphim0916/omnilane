@@ -21,6 +21,7 @@ class UnmappedModelTests(unittest.TestCase):
     def test_build_adds_measured_row_with_selector_but_without_transport_proof(self):
         base = json.loads(aa.REGISTRY.read_text())
         cid = "gemini/gemini-4-argon"
+        base["scored_configs"] = [r for r in base["scored_configs"] if r["model"] != "gemini-helium"]
         legacy = next(r.copy() for r in base["aliases"]
                       if r["catalog_model"] in ("gemini-4-argon", "gemini-4-argon-high"))
         legacy.update(catalog_model="gemini-4-argon", catalog_source="scripts/aa_rebaseline.py",
@@ -37,7 +38,10 @@ class UnmappedModelTests(unittest.TestCase):
                 extract=str(ROOT / "docs/reports/aa-v5.0.2-extract-2026-12-13.json"),
                 as_of="2026-12-13", revision=1, approval="approved",
             )
-            with patch.object(aa, "REGISTRY", registry), contextlib.redirect_stdout(io.StringIO()):
+            # Replay the historical release before Helium existed.
+            historical = [r for r in aa.NEW_ROWS if r[2] != "gemini-helium"]
+            with patch.object(aa, "REGISTRY", registry), patch.object(aa, "NEW_ROWS", historical), \
+                    contextlib.redirect_stdout(io.StringIO()):
                 self.assertEqual(aa.cmd_build(args), 0)
                 first = registry.read_bytes()
                 self.assertEqual(aa.cmd_build(args), 0)
@@ -48,7 +52,7 @@ class UnmappedModelTests(unittest.TestCase):
         self.assertEqual(row["transport_mapping"]["candidate_model_ids"], ["gemini-4-argon-high"])
         self.assertEqual(row["transport_mapping"]["status"], "unknown")
         self.assertFalse(row["transport_mapping"]["runtime_verified"])
-        self.assertIn(row, aa.value_pool(result["scored_configs"]))
+        self.assertNotIn(row, aa.value_pool(result["scored_configs"]))  # withdrawn from the current pool
         alias = next(r for r in result["aliases"] if r["catalog_model"] == "gemini-4-argon-high")
         self.assertFalse(any(r["catalog_model"] == "gemini-4-argon" for r in result["aliases"]))
         self.assertEqual(alias["candidate_config_ids"], [cid])

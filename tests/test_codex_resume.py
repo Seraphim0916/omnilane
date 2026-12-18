@@ -266,7 +266,7 @@ class ResumeCliTests(unittest.TestCase):
         fake.chmod(0o700)
         # All authorization evidence below is fixture-only, never host policy.
         registry = json.loads((ROOT / "config/aa-model-policy.json").read_text())
-        row = next(row for row in registry['scored_configs'] if row['id'] == 'codex/gpt-6-1-sol-high')
+        row = next(row for row in registry['scored_configs'] if row['id'] == 'codex/gpt-6-2-sol-high')
         policy = self.root / "policy.json"
         policy.write_bytes((ROOT / "config/aa-model-policy.json").read_bytes())
         selector, model, name = build_overlay.PROVEN[row['id']]

@@ -350,10 +350,10 @@ class RefusalTableTests(unittest.TestCase):
         good = {"allowed": False, "code": ABOVE, "target_score": 46, "effective_ceiling": 33,
                 "caller": {key: caller[key] for key in aa_policy.IDENTITY_FIELDS},
                 "message": "target score 46 exceeds effective caller ceiling 33",
-                "lane_requirement": {"lane": "consult", "target": "x", "score": 41,
+                "lane_requirement": {"lane": "consult", "target": "x", "score": 38,
                                      "required_caller_effort": "high"},
                 "required_caller_effort": "high",
-                "reason": ("lane consult's cheapest target x scores 41, above this caller's "
+                "reason": ("lane consult's cheapest target x scores 38, above this caller's "
                            "ceiling of 33. Relaunch the calling session at effort high or "
                            "higher, or have a human operator dispatch it.")}
         self.assertEqual(inconsistencies(self.registry, good, "consult"), [])
@@ -361,7 +361,7 @@ class RefusalTableTests(unittest.TestCase):
             # PR #52's case: a lane minimum below the ceiling still called "above" it.
             "below called above": dict(good, effective_ceiling=51, reason=good["reason"].replace(
                 "ceiling of 33", "ceiling of 51")),
-            "stray number": dict(good, reason=good["reason"].replace("scores 41", "scores 40")),
+            "stray number": dict(good, reason=good["reason"].replace("scores 38", "scores 40")),
             "effort too low": dict(good, required_caller_effort="low",
                                    reason=good["reason"].replace("effort high", "effort low")),
             "effort of another model": dict(good, required_caller_effort="xmax",

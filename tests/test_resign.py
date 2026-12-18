@@ -188,18 +188,18 @@ class SweepTests(unittest.TestCase):
 
     def test_a_real_selector_failure_is_recorded_not_retried(self):
         def verdicts(name, _attempt):
-            if "5_6-terra" in name:
+            if "6_1-terra" in name:
                 return "fail", "upstream 400: model is not supported", ""
             return "pass", "", ""
-        refused = [entry["name"] for entry in probe_sweep.plan("codex") if "5_6-terra" in entry["name"]]
-        self.assertIn("cx-gpt-5_6-terra-max", refused)
+        refused = [entry["name"] for entry in probe_sweep.plan("codex") if "6_1-terra" in entry["name"]]
+        self.assertIn("cx-gpt-6_1-terra-max", refused)
         run, calls = self.prober(verdicts)
         report = probe_sweep.sweep("codex", self.root, run_probe=run,
                                    manager=lambda: "Aqua", log=lambda _: None)
         self.assertEqual(report["outcome"], "done")
         self.assertEqual(len(report["failed"]), len(refused))
-        self.assertEqual(calls.count("cx-gpt-5_6-terra-max"), 1)
-        self.assertTrue((self.root / "evidence/cx-gpt-5_6-terra-max.json").exists())
+        self.assertEqual(calls.count("cx-gpt-6_1-terra-max"), 1)
+        self.assertTrue((self.root / "evidence/cx-gpt-6_1-terra-max.json").exists())
 
     def test_only_missing_probes_just_the_rows_without_evidence(self):
         names = [entry["name"] for entry in probe_sweep.plan("grok")]
@@ -617,42 +617,23 @@ class ResignTests(unittest.TestCase):
         self.assertEqual(self.vendor_mappings("grok"), [])
         self.assertTrue(all(finding in overlay["unproven"] for finding in findings))
 
+    def assert_selector_retires(self, vendor, cid):
+        # Simulate retirement of a currently scored selector after the fixture
+        # host verified it. Withdrawn 4.6 and Flash-Lite no longer have rows.
+        before = {mapping["config_id"] for mapping in self.vendor_mappings(vendor)}
+        self.assertIn(cid, before)
+        with patch.dict(build_overlay.PROVEN):
+            del build_overlay.PROVEN[cid]
+            self.update(vendor)
+            self.assertEqual(self.run_resign(vendor=[vendor]), resign.EXIT_OK, self.lines)
+        after = {mapping["config_id"] for mapping in self.vendor_mappings(vendor)}
+        self.assertEqual(after, before - {cid})
+
     def test_retired_agy_selectors_drop_without_allow_shrink(self):
-        retired = {
-            # AA v5.0.1 scores no 3.6/3.7 Flash row; 3.5 Flash-Lite is the scored agy row PROVEN omits.
-            "gemini/gemini-3-5-flash-lite": "gemini-3.5-flash-lite-high",
-        }
-        legacy = {cid: ("model_id_encoded_effort", model, "retired-" + model)
-                  for cid, model in retired.items()}
-        # Simulate a verified historical host; never use real provider state.
-        with patch.dict(build_overlay.PROVEN, legacy):
-            for _, _, name in legacy.values():
-                self.descriptor(self.sweep_root, name, "pass")
-            self.build(self.sweep_root)
-            self.live.write_bytes((self.sweep_root / "transport-contracts.local.json").read_bytes())
-        before = {mapping["config_id"] for mapping in self.vendor_mappings("gemini")}
-        self.assertTrue(retired.keys() <= before)
-        self.update("gemini")
-        self.assertEqual(self.run_resign(vendor=["gemini"]), resign.EXIT_OK, self.lines)
-        after = {mapping["config_id"] for mapping in self.vendor_mappings("gemini")}
-        self.assertEqual(after, before - retired.keys())
+        self.assert_selector_retires("gemini", "gemini/gemini-4-hydrogen-low")
 
     def test_retired_grok_selectors_drop_without_allow_shrink(self):
-        # AA v5.0.1 still scores grok-4.6 only at xhigh, the one grok row PROVEN no longer lists.
-        retired = {"grok/grok-4-6-xhigh"}
-        legacy = {cid: ("cli_reasoning_effort", build_overlay.ROWS[cid]["model"],
-                        "retired-" + cid.replace("/", "-")) for cid in retired}
-        with patch.dict(build_overlay.PROVEN, legacy):
-            for _, _, name in legacy.values():
-                self.descriptor(self.sweep_root, name, "pass")
-            self.build(self.sweep_root)
-            self.live.write_bytes((self.sweep_root / "transport-contracts.local.json").read_bytes())
-        before = {mapping["config_id"] for mapping in self.vendor_mappings("grok")}
-        self.assertTrue(retired <= before)
-        self.update("grok")
-        self.assertEqual(self.run_resign(vendor=["grok"]), resign.EXIT_OK, self.lines)
-        after = {mapping["config_id"] for mapping in self.vendor_mappings("grok")}
-        self.assertEqual(after, before - retired)
+        self.assert_selector_retires("grok", "grok/grok-4-7-low")
 
     def pinned(self, vendor):
         overlay = json.loads(self.live.read_text())
@@ -759,19 +740,19 @@ class ResignTests(unittest.TestCase):
         self.assertEqual(self.run_resign(), resign.EXIT_OK, self.lines)
         self.assertEqual(sorted(self.probed["claude"]), rows)
 
-    def test_argon_probe_success_maps_high_and_explicit_only_bounds(self):
-        entries = [e for e in probe_sweep.plan("gemini") if "argon" in e["model"]]
+    def test_helium_probe_success_maps_three_exact_efforts(self):
+        entries = [e for e in probe_sweep.plan("gemini") if "helium" in e["model"]]
         self.assertEqual([(e["config_id"], e["model"], e["effort"]) for e in entries],
-                         [("gemini/gemini-4-argon", "gemini-4-argon-high", None),
-                          ("gemini/gemini-4-argon-medium", "gemini-4-argon-medium", None),
-                          ("gemini/gemini-4-argon/low/unspecified", "gemini-4-argon-low", None)])
+                         [("gemini/gemini-helium-high", "gemini-helium-high", None),
+                          ("gemini/gemini-helium-low", "gemini-helium-low", None),
+                          ("gemini/gemini-helium-medium", "gemini-helium-medium", None)])
         mapping = next(m for m in self.vendor_mappings("gemini")
-                       if m["config_id"] == "gemini/gemini-4-argon")
+                       if m["config_id"] == "gemini/gemini-helium-high")
         self.assertEqual((mapping["runtime_model"], mapping["runtime_effort"]),
-                         ("gemini-4-argon-high", "high"))
+                         ("gemini-helium-high", "high"))
 
-    def test_new_argon_failure_keeps_existing_gemini_and_other_vendor_updates(self):
-        cid = "gemini/gemini-4-argon"
+    def test_new_helium_failure_keeps_existing_gemini_and_other_vendor_updates(self):
+        cid = "gemini/gemini-helium-high"
         entry = next(e for e in probe_sweep.plan("gemini") if e["config_id"] == cid)
         for path in (self.sweep_root / "evidence").glob(entry["name"] + ".*"):
             path.unlink()
@@ -792,8 +773,8 @@ class ResignTests(unittest.TestCase):
         self.assertIn(cid, {u["config_id"] for u in overlay["unproven"]})
         self.assertEqual(self.run_resign(check=True), resign.EXIT_OK, self.lines)
 
-    def test_new_argon_permission_failure_keeps_other_updates_but_returns_operator(self):
-        cid = "gemini/gemini-4-argon"
+    def test_new_helium_permission_failure_keeps_other_updates_but_returns_operator(self):
+        cid = "gemini/gemini-helium-high"
         entry = next(e for e in probe_sweep.plan("gemini") if e["config_id"] == cid)
         for path in (self.sweep_root / "evidence").glob(entry["name"] + ".*"):
             path.unlink()
@@ -811,7 +792,7 @@ class ResignTests(unittest.TestCase):
             path = evidence / (name + ".json")
             record = json.loads(path.read_text())
             record["exit_code"] = 1
-            stderr = "HTTP 403: permission-denied for gemini-4-argon-high"
+            stderr = "HTTP 403: permission-denied for gemini-helium-high"
             (evidence / (name + ".stderr")).write_text(stderr)
             result = probe_sweep.probe_module.verdict(
                 record, (evidence / (name + ".stdout")).read_text(), stderr,

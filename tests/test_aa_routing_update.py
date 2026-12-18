@@ -18,34 +18,27 @@ ROOT = Path(__file__).resolve().parents[1]
 DISPATCH = ROOT / "scripts" / "dispatch.sh"
 
 
-# 2026-11-13 AA v5.0.1 full-lane value rerank (0.63.0, snapshot aa-v5.0.1-2026-11-13-v2):
-# six value lanes place the full aa_rebaseline.py value chain first; Carbon heads hardest-coding
-# and ui-draft (with Opus 5.5 high next), Fable 5.2 xhigh heads hard-judgment, GPT-6.1 Sol xhigh
-# heads bulk-mechanical, and GPT-6 Astra medium heads long-context.
-# 2026-11-19：Neon high 僅加入備援，十二條車道首選維持不變。
+# AA v5.1 defaults. List reflects installed CLIs, dispatch also checks host proof.
 EXPECTED_DEFAULTS = {
-    # 2026-11-18 (aa-v5.0.1-2026-11-18-v1): GPT-6.2 Astra xhigh heads hardest-coding, long-context
-    # and consult, and GPT-6.2 Sol medium heads bulk-mechanical; Carbon stays #2/#3 in hardest-coding
-    # (for ceiling 54-61 and --vendor gemini) and heads ui-draft.
-    "hardest-coding": "codex gpt-6.2-astra xhigh",
+    "hardest-coding": "gemini gemini-4-carbon-high -",
     "bulk-mechanical": "codex gpt-6.2-sol medium",
-    "triage": "codex gpt-6-luna high",
+    "triage": "codex gpt-6.1-terra low",
     "hard-judgment": "claude claude-fable-5-2 xhigh",
     "taste-final": "claude claude-sonnet-5-5 xhigh",
     "consult": "codex gpt-6.3-astra xhigh",
     "ui-draft": "gemini gemini-4-carbon-medium -",
-    "long-context": "codex gpt-6.2-astra xhigh",
+    "long-context": "codex gpt-6.2-sol high",
     "fast-agentic": "codex gpt-6.2-sol medium",
     "live-search": "grok grok-4.7 high",
     "coding-overflow": "grok grok-4.7 high",
     "arbitrate": "off - -",
 }
 CARBON_PREFIX = {
-    "hardest-coding": ["codex gpt-6.2-astra xhigh", "gemini gemini-4-carbon-high -", "gemini gemini-4-carbon-low -"],
-    "ui-draft": ["gemini gemini-4-carbon-medium -", "gemini gemini-4-argon-medium -"],
+    "hardest-coding": ["gemini gemini-4-carbon-high -", "gemini gemini-4-carbon-low -"],
+    "ui-draft": ["gemini gemini-4-carbon-medium -"],
 }
-# Next value rung in line once unproven Carbon / Argon-medium Ultra rows are skipped.
-BEFORE_CARBON = {"hardest-coding": "claude claude-opus-5-5 high", "ui-draft": "claude claude-opus-5-5 high"}
+# Next value rung in line once unproven Carbon rows are skipped.
+BEFORE_CARBON = {"hardest-coding": "claude claude-opus-5-5 high", "ui-draft": "claude claude-opus-5-5 medium"}
 
 
 class AARoutingUpdateTests(unittest.TestCase):
@@ -110,47 +103,35 @@ class AARoutingUpdateTests(unittest.TestCase):
         self.assertEqual(0, result.returncode, result.stderr)
         self.assertEqual(EXPECTED_DEFAULTS, self._listed(result.stdout))
 
-    def test_argon_hydrogen_and_neon_precede_flash_under_expected_lane_heads(self) -> None:
-        """Verify bulk-mechanical (0.63.0 value head Sol xhigh) and four purpose lanes keep EXPECTED_DEFAULTS[lane] first and Argon high -> Hydrogen high -> Neon high -> Flash in order."""
-        lanes = {}
-        for line in (ROOT / "routing.yaml").read_text(encoding="utf-8").splitlines():
-            match = re.match(r"^([a-z-]+):\s*([^#]+)", line)
-            if match:
-                lanes[match.group(1)] = [item.strip() for item in match.group(2).split("|")]
-        for lane in ("bulk-mechanical", "triage", "fast-agentic", "live-search", "coding-overflow"):
+    def test_helium_precedes_hydrogen_and_withdrawn_rows_leave_all_lanes(self):
+        import sys
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import aa_rebaseline
+        lanes = aa_rebaseline.lane_table(ROOT / "routing.yaml")
+        self.assertEqual(len(lanes), 11)
+        for lane, chain in lanes.items():
             with self.subTest(lane=lane):
-                chain = lanes[lane]
-                argon = "gemini gemini-4-argon-high -"
-                self.assertEqual(1, chain.count(argon))
-                flash = next(i for i, item in enumerate(chain)
-                             if item.startswith("gemini gemini-3.8-flash-"))
-                # 2026-11-19：Argon → Hydrogen → Neon → Flash，既有首選不變。
-                self.assertEqual("gemini gemini-4-hydrogen-high -", chain[flash - 2])
-                self.assertEqual("gemini gemini-4-neon-high -", chain[flash - 1])
-                self.assertEqual(flash - 3, chain.index(argon))
-                self.assertEqual(EXPECTED_DEFAULTS[lane], chain[0])
+                self.assertTrue(any("helium" in m for _, m, _ in chain))
+                for i, (_, m, _) in enumerate(chain):
+                    self.assertNotIn("argon", m)
+                    self.assertNotIn("3.8-flash", m)
+                    if m.startswith("gemini-helium-"):
+                        self.assertEqual(chain[i + 1][1], m.replace("helium", "4-hydrogen"))
 
-    def test_agy_only_host_selects_argon_in_every_flash_lane(self) -> None:
+    def test_agy_only_host_lists_candidates_but_refuses_without_proof(self):
         env = self.env.copy()
         env.update({name: str(self.bin / "not-installed")
                     for name in ("CODEX_BIN", "CLAUDE_BIN", "GROK_BIN")})
         result = self._run("--list", env=env)
         self.assertEqual(0, result.returncode, result.stderr)
         selected = self._listed(result.stdout)
-        # --list shows the first installed vendor's row; Carbon heads two lanes, Argon every other one
-        # (Gemini 4 Hydrogen high sits right after Argon, 2026-11-13).
-        carbon = {"hardest-coding": "gemini gemini-4-carbon-high -", "ui-draft": "gemini gemini-4-carbon-medium -"}
         for lane in EXPECTED_DEFAULTS.keys() - {"arbitrate"}:
-            self.assertEqual(selected[lane].split("#", 1)[0].strip(),
-                             carbon.get(lane, "gemini gemini-4-argon-high -"), lane)
-        # Dispatch, unlike --list, needs Carbon's transport proof even for the human exemption.
-        for lane in ("hardest-coding", "ui-draft"):
-            dry = self._run("--dry-run", lane, "fixture", env=env)
-            self.assertEqual(0, dry.returncode, dry.stdout + dry.stderr)
-            self.assertIn("model=gemini-4-argon-high\n", dry.stdout, lane)
-        consult = self._run("--dry-run", "--vendor", "gemini", "consult", "fixture", env=env)
-        self.assertEqual(0, consult.returncode, consult.stdout + consult.stderr)
-        self.assertIn("model=gemini-4-argon-high\n", consult.stdout)
+            self.assertTrue(selected[lane].startswith("gemini gemini-"), lane)
+        for lane in ("hardest-coding", "ui-draft", "consult"):
+            dry = self._run("--dry-run", "--vendor", "gemini", lane, "fixture", env=env)
+            self.assertEqual(3, dry.returncode, dry.stdout + dry.stderr)
+            self.assertIn("target-transport", dry.stderr)
+            self.assertNotIn("dry_run=yes", dry.stdout)
 
     def test_carbon_heads_its_two_lanes_in_routing_yaml(self) -> None:
         lanes = {}
@@ -162,18 +143,16 @@ class AARoutingUpdateTests(unittest.TestCase):
             self.assertEqual(head + [BEFORE_CARBON[lane]], lanes[lane][:len(head) + 1], lane)
         for lane, chain in lanes.items():
             if lane not in CARBON_PREFIX:
-                self.assertFalse(any("gemini-4-carbon" in item for item in chain), lane)
+                self.assertNotIn("gemini-4-carbon", chain[0], lane)
 
     def test_human_lane_dispatch_skips_unproven_carbon(self) -> None:
-        # With Codex installed, hardest-coding selects GPT-6.2 Astra xhigh; without Codex, it
-        # skips unproven Carbon high/low and lands on Opus 5.5 high, matching ui-draft.
         dry_default = self._run("--dry-run", "hardest-coding", "fixture")
         self.assertEqual(0, dry_default.returncode, dry_default.stdout + dry_default.stderr)
-        self.assertIn("model=gpt-6.2-astra\n", dry_default.stdout)
-        self.assertIn("effort=xhigh\n", dry_default.stdout)
+        self.assertIn("model=claude-opus-5-5\n", dry_default.stdout)
+        self.assertIn("effort=high\n", dry_default.stdout)
         no_codex = self.env.copy()
         no_codex["CODEX_BIN"] = str(self.bin / "not-installed")
-        expected = {"hardest-coding": ("claude-opus-5-5", "high"), "ui-draft": ("claude-opus-5-5", "high")}
+        expected = {"hardest-coding": ("claude-opus-5-5", "high"), "ui-draft": ("claude-opus-5-5", "medium")}
         for lane, (model, effort) in expected.items():
             with self.subTest(lane=lane):
                 env = no_codex if lane == "hardest-coding" else self.env

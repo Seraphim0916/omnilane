@@ -134,7 +134,7 @@ class OverlayHealthInProcessTests(unittest.TestCase):
         self.assertEqual(level, "PASS")
         self.assertTrue(message.startswith("verified mappings: none"), message)
         self.assertIn("codex not installed; skipped", message)
-        overlay = self.overlay(unproven=[{"config_id": "claude/claude-fable-5-1", "verdict_reason": "quota"}])
+        overlay = self.overlay(unproven=[{"config_id": "claude/claude-fable-5-2", "verdict_reason": "quota"}])
         code, lines = self.check(overlay)
         self.assertEqual(code, 0)
         # The summary plus exactly one warning row; a check that drops the warnings must fail here.
@@ -143,11 +143,11 @@ class OverlayHealthInProcessTests(unittest.TestCase):
         self.assertIn("1 config(s) recorded unproven", lines[0][1])
         level, message, row = lines[1]
         self.assertEqual(level, "WARN")
-        self.assertTrue(message.startswith("claude/claude-fable-5-1: requested model=claude-fable-5-1, "), message)
+        self.assertTrue(message.startswith("claude/claude-fable-5-2: requested model=claude-fable-5-2, "), message)
         self.assertIn("conclusive: quota", message)
         row = json.loads(row)
         self.assertEqual((row["config_id"], row["vendor"], row["requested_model"], row["failure_class"], row["reason"]),
-                         ("claude/claude-fable-5-1", "claude", "claude-fable-5-1", "conclusive", "quota"))
+                         ("claude/claude-fable-5-2", "claude", "claude-fable-5-2", "conclusive", "quota"))
 
     def test_tagged_drift_degrades_the_vendor(self):
         level, message = self.single(self.overlay(evidence={"sha256": "0" * 64, "vendor": "codex"}))
@@ -157,8 +157,8 @@ class OverlayHealthInProcessTests(unittest.TestCase):
 
     def test_selector_only_and_pending_mappings_are_called_out(self):
         overlay = self.overlay(evidence={"vendor": "codex"}, mappings=[
-            self.mapping("codex/gpt-6-astra", evidence_tier="selector-only"),
-            self.mapping("grok/grok-4-6-xhigh", evidence_tier="billed-model",
+            self.mapping("codex/gpt-6-3-astra", evidence_tier="selector-only"),
+            self.mapping("grok/grok-4-7", evidence_tier="billed-model",
                          pending_recheck={"reason": "CLI not found", "at": "2026-10-03T00:00:00+00:00",
                                           "consecutive_runs": 1}),
         ])
@@ -170,8 +170,8 @@ class OverlayHealthInProcessTests(unittest.TestCase):
 
     def test_pending_option_prints_only_pending_vendors(self):
         overlay = self.overlay(mappings=[
-            self.mapping("grok/grok-4-6-xhigh", pending_recheck={"reason": "quota"}),
-            self.mapping("codex/gpt-6-astra"),
+            self.mapping("grok/grok-4-7", pending_recheck={"reason": "quota"}),
+            self.mapping("codex/gpt-6-3-astra"),
         ])
         code, lines = self.check(overlay, "--pending")
         self.assertEqual((code, lines), (None, [["pending re-check: grok: quota"]]))

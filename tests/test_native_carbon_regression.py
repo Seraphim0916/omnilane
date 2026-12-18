@@ -147,7 +147,7 @@ class NativeCarbonProofTests(unittest.TestCase):
         for request in ("-", ""):
             with self.subTest(request=request):
                 args, _ = self.prepare("high", request, "human")
-                model = "gemini-4-argon-high"
+                model = "fixture-unrestricted"
                 self.fixture.ctx["current_model"] = model
                 self.fixture.ctx["capabilities"][0]["model"] = model
                 self.fixture.save_context()

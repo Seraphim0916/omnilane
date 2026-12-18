@@ -746,6 +746,9 @@ class DispatchModeContracts(unittest.TestCase):
 
     def dispatch(self, vendor: str, mode: str, *extra: str) -> subprocess.CompletedProcess[str]:
         lane = "live-search" if vendor == "grok" else "long-context"
+        if vendor == "gemini":
+            # Test mode negotiation independently of the shipped host proof requirements.
+            (self.home / "routing.local.yaml").write_text("long-context: gemini fixture-gemini -\n")
         return subprocess.run(
             [
                 "/bin/bash",

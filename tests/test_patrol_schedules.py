@@ -1,4 +1,5 @@
 """Deterministic interleavings over real native records, without spawning agents."""
+import offline_env  # Apply the direct test isolation contract.
 import contextlib
 import io
 import json

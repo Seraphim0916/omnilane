@@ -2,7 +2,9 @@
 
 ### Model aliases
 
-目前的已核准快照 `aa-v5.0.2-2026-12-13-v1`：93 列實測、27 列推導分數、70 個別名、5 列比較資料；`approval.status` 為 `approved`。新增 **GPT-6.3 Astra**（`gpt-6.3-astra`：max 64、xhigh 62、high 61、medium 57、low 43；persistent 63 無一般推理強度選擇器，僅列 `reference_configs` 比較）：用途排序車道 `consult` 的 Codex 代表升為 `codex gpt-6.3-astra xhigh` 與 `high`，價值車道因 AA v5.0.2 尚未公佈 GPT-6.3 Astra 之 Terminal-Bench 4.0、HLE、Briefcase 分項與 mlcrOverall 而維持首選不變，四個非 max 檔位併入備援鏈並同步納入 `subscription-tiers.json`、`configure.sh` 與 `transport-compatibility.json`。Neon XHigh 與 Hydrogen XHigh 僅保留比較，不進派工、別名或傳輸探測。五列 Mythos 5.2 分數逐檔比照 Fable 5.2，來源見 `docs/reports/claude-mythos-5-2-scores.md`。
+Snapshot `aa-v5.1-2026-12-19-v1` has 63 measurements, 6 derived scores, 73 aliases and 8 comparisons. Helium, Neon and Hydrogen XHigh are comparison-only. Every Helium target requires exact host transport proof. Argon is unscored. See [evidence](../../../docs/reports/aa-rebaseline-2026-12-19.md).
+
+Earlier snapshot history:
 
 Previous approved snapshot `aa-v5.0.1-2026-11-18-v1` (2026-11-18, 86 measured rows plus 22 derived explicit-only bounds; see `docs/reports/aa-rebaseline-2026-11-18.md`):
 
@@ -52,29 +54,21 @@ Anthropic's `claude-haiku-5-5` ID and all five efforts (Claude Code v2.1.293+) w
 Do not infer dispatchability from these AA scores; host transport probes are still required.
 
 
+Only currently scored aliases below may be considered. A catalog entry alone grants no authority.
+
 | Alias | Vendor | Model | Effort |
 |---|---|---|---|
-| Opus | claude | claude-opus-5 | max |
-| Opus 5.5 | claude | claude-opus-5-5 | xhigh |
 | Fable 5.2 | claude | claude-fable-5-2 | xhigh |
-| Fable 5.1 | claude | claude-fable-5-1 | xhigh |
 | Sonnet 5.5 | claude | claude-sonnet-5-5 | high |
 | Haiku 5.5 | claude | claude-haiku-5-5 | medium |
-| Haiku / Haiku 4.5 (legacy) | claude | claude-haiku-4-5 | - |
-| Terra | codex | gpt-5.6-terra | max |
-| Luna | codex | gpt-5.6-luna | max |
 | GPT-6.3 Astra | codex | gpt-6.3-astra | xhigh |
-| GPT-6.2 Astra | codex | gpt-6.2-astra | xhigh |
 | GPT-6.2 Sol | codex | gpt-6.2-sol | medium |
-| Astra | codex | gpt-6-astra | xhigh |
-| GPT-6.1 Sol | codex | gpt-6.1-sol | xhigh |
 | GPT-6.1 Terra | codex | gpt-6.1-terra | high |
-| GPT-6 Sol | codex | gpt-6-sol | max |
 | GPT-6 Luna | codex | gpt-6-luna | high |
 | Grok 4.7 | grok | grok-4.7 | high |
-| Gemini 3.8 Flash High | gemini | gemini-3.8-flash-high | - |
-| Gemini 4 Argon High | gemini | gemini-4-argon-high | - |
-| Gemini 4 Argon Medium | gemini | gemini-4-argon-medium | - |
+| Gemini Helium High | gemini | gemini-helium-high | - |
+| Gemini Helium Medium | gemini | gemini-helium-medium | - |
+| Gemini Helium Low | gemini | gemini-helium-low | - |
 | Gemini 4 Carbon High | gemini | gemini-4-carbon-high | - |
 | Gemini 4 Carbon Medium | gemini | gemini-4-carbon-medium | - |
 | Gemini 4 Carbon Low | gemini | gemini-4-carbon-low | - |
@@ -84,8 +78,6 @@ Do not infer dispatchability from these AA scores; host transport probes are sti
 | Gemini 4 Neon High | gemini | gemini-4-neon-high | - |
 | Gemini 4 Neon Medium | gemini | gemini-4-neon-medium | - |
 | Gemini 4 Neon Low | gemini | gemini-4-neon-low | - |
-| Gemini 3.8 Flash Medium | gemini | gemini-3.8-flash-medium | - |
-| Gemini 3.8 Flash Low | gemini | gemini-3.8-flash-low | - |
 | Kimi | kimi | kimi-code/k3 | - |
 | Qwen | qwen | qwen3.8-max | - |
 | OpenCode | opencode | provider/model form, or `-` for its own default | - |
@@ -98,8 +90,8 @@ subject to policy. OpenRouter is advise-only, uses its own API key, and requires
 an explicit model slug. Do not substitute another vendor if the requested one
 is missing.
 
-Examples: "Ask Opus to challenge this architecture" →
-`omnilane route --vendor claude --model claude-opus-5 --effort max consult "challenge this architecture"`.
+Examples: "Ask Opus 5.5 to challenge this architecture" →
+`omnilane route --vendor claude --model claude-opus-5-5 --effort max consult "challenge this architecture"`.
 「請 Grok 查最新公開資訊」→ `omnilane route --vendor grok consult "查最新公開資訊"`.
 「哪個模型適合檢查大型 repo？」→ answer only.
 

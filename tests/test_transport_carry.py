@@ -22,9 +22,9 @@ import build_overlay
 import transport_compat as compat
 
 TARGETS = {
-    "codex": "codex/gpt-6-1-sol-high",
+    "codex": "codex/gpt-6-2-sol-high",
     "claude": "claude/claude-opus-5-5-high",
-    "gemini": "gemini/gemini-3-8-flash",
+    "gemini": "gemini/gemini-4-hydrogen-high",
     "grok": "grok/grok-4-7-high",
 }
 
@@ -305,7 +305,7 @@ class CarryTests(unittest.TestCase):
                    OMNILANE_AA_TRANSPORT_OVERLAY=str(self.path))
         fake_home = Path(env["OMNILANE_HOME"])
         fake_home.mkdir()
-        (fake_home / "routing.local.yaml").write_text("coding: codex gpt-6.1-sol high\n")
+        (fake_home / "routing.local.yaml").write_text("coding: codex gpt-6.2-sol high\n")
         for model, expected in ((self.rows[TARGETS["codex"]]["model"], 0), ("new-model", 1)):
             command = ["bash", str(ROOT / "scripts/dispatch.sh"), "--dry-run",
                        "--vendor", "codex", "--model", model, "--effort", "high",

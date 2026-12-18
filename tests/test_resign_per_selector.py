@@ -48,8 +48,8 @@ class SelectorFixture:
         existing.ResignTests.setUp(self)
         self.entries = probe_sweep.plan("gemini")
         self.failures = {e["config_id"]: "quota" for e in self.entries if "claude" in e["model"]}
-        # Hydrogen 與 Neon 各保留三個探測目標：共 22 個，其中 6 個既有 Claude 配額失敗測試替身。
-        self.assertEqual((len(self.entries), len(self.failures)), (22, 6))
+        # 12 measured Gemini selectors, one proxy and six Claude quota fixtures.
+        self.assertEqual((len(self.entries), len(self.failures)), (19, 6))
         self.calls = []
         self.lines = []
         self.smoke_calls = []
@@ -480,14 +480,14 @@ build_overlay.main(["--root", sys.argv[2]])
         self.assertEqual(preview.returncode, resign.EXIT_DRIFT, preview.stderr)
         budget = json.loads(preview.stdout)["vendors"]["claude"]
         self.assertEqual((len(budget["locally_reverified_config_ids"]), len(budget["carried_config_ids"]),
-                          budget["planned_probe_requests"], budget["planned_real_requests"]), (5, 31, 0, 1))
+                          budget["planned_probe_requests"], budget["planned_real_requests"]), (5, 20, 0, 1))
         self.assertFalse(trace.exists())
         self.assertEqual(self.live.read_bytes(), original)
         run = subprocess.run(command, env=env, cwd=self.base, capture_output=True, text=True, timeout=55)
         self.assertEqual(run.returncode, 0, run.stderr)
         result = json.loads(run.stdout)
         self.assertTrue(result["installed"])
-        self.assertEqual(result["verified"]["after"]["claude"], 36)
+        self.assertEqual(result["verified"]["after"]["claude"], 25)
         self.assertTrue(result["smoke"]["claude"]["ok"])
         self.assertEqual(self.overlay()["snapshot_id"], build_overlay.REGISTRY["snapshot"]["id"])
         self.assertEqual([line.split()[0] for line in trace.read_text().splitlines()], ["json"])
@@ -526,7 +526,7 @@ build_overlay.main(["--root", sys.argv[2]])
                 self.assertLessEqual(len(calls), budget["max_real_requests"])
                 self.assertCountEqual([line.split()[0] for line in calls], ["json"] * 6 if expected_requests else [])
                 mappings = {m["config_id"] for m in self.overlay()["mappings"] if m["identity"]["vendor"] == "claude"}
-                self.assertEqual(len(mappings), 35)
+                self.assertEqual(len(mappings), 24)
                 self.assertNotIn(failed["config_id"], mappings)
         self.assertFalse(network_attempts.exists())
 
@@ -634,7 +634,9 @@ class SelectorResignTests(SelectorFixture, unittest.TestCase):
 
     def assert_archive_mismatch_refused(self, mutate_snapshot, mutate_overlay=None):
         overlay = self.engine_changed_overlay(keep_current_additions=True)
-        config_id = overlay["mappings"][0]["config_id"]
+        # Choose a selector present in every historical engine archive.
+        config_id = "claude/claude-opus-5-5-high"
+        self.assertIn(config_id, {m["config_id"] for m in overlay["mappings"]})
         archive, archive_sha = transport_compat.archive()
         historical_engine = retry_fixture.previous_engine_snapshot(overlay)["engine"]
         changed_archive = copy.deepcopy(archive)
@@ -705,7 +707,7 @@ class SelectorResignTests(SelectorFixture, unittest.TestCase):
         text = doctor.stdout + doctor.stderr
         self.assertIn("recorded unproven", text)
         self.assertIn("omnilane resign --vendor claude", text)
-        self.assertNotIn("verified mappings: claude 31", text)
+        self.assertNotIn("verified mappings: claude 20", text)
 
     def test_unfinished_vendor_loses_old_engine_verified_count(self):
         self.live.write_text(json.dumps(self.engine_changed_overlay()))
@@ -764,9 +766,9 @@ class SelectorResignTests(SelectorFixture, unittest.TestCase):
     def test_vendor_sequence_keeps_preexisting_conclusive_failures_unverified(self):
         failures = {
             "claude": set(),
-            "codex": {"codex/gpt-oss-120b/low/reasoning"},
+            "codex": {"codex/gpt-6-1-terra-low"},
             "gemini": {"gemini/gemini-pro-orchestrator-g1-pro"},
-            "grok": {f"grok/grok-4.6/{effort}/reasoning" for effort in ("low", "medium", "high")},
+            "grok": {"grok/grok-4-7-low", "grok/grok-4-7-high"},
         }
         self.failures = {cid: "missing-token" for ids in failures.values() for cid in ids}
         for vendor, ids in failures.items():
@@ -819,7 +821,7 @@ class SelectorResignTests(SelectorFixture, unittest.TestCase):
         self.update("gemini")
         self.assertEqual(self.run_case(), 60, self.lines)
         self.assertCountEqual(self.calls, [entry["config_id"] for entry in self.entries])
-        self.assertEqual(resign.verified(self.live)["gemini"], 16)
+        self.assertEqual(resign.verified(self.live)["gemini"], 13)
         self.assertEqual(len(self.pending()), 6)
         self.assertEqual(self.overlay()["snapshot_id"], build_overlay.REGISTRY["snapshot"]["id"])
 
@@ -828,7 +830,7 @@ class SelectorResignTests(SelectorFixture, unittest.TestCase):
         self.update("gemini")
         self.assertEqual(self.run_case(all_vendors=True), 60, self.lines)
         overlay = self.overlay()
-        self.assertEqual(resign.verified(self.live)["gemini"], 16)
+        self.assertEqual(resign.verified(self.live)["gemini"], 13)
         self.assertEqual(set(self.pending()), set(self.failures))
         self.assertEqual(overlay["snapshot_id"], build_overlay.REGISTRY["snapshot"]["id"])
         for cid, item in self.pending().items():
@@ -841,7 +843,7 @@ class SelectorResignTests(SelectorFixture, unittest.TestCase):
         self.assertEqual(self.run_case(), 0, self.lines)
         self.assertEqual(set(self.calls), set(m["config_id"] for m in old["mappings"]
                                              if m["identity"]["vendor"] == "gemini" and "claude" in m["runtime_model"]))
-        self.assertEqual(resign.verified(self.live)["gemini"], 22)
+        self.assertEqual(resign.verified(self.live)["gemini"], 19)
         self.assertEqual(self.pending(), {})
 
     def test_non_environment_failure_holds_vendor_and_preserves_original_proofs(self):
@@ -877,7 +879,7 @@ class SelectorResignTests(SelectorFixture, unittest.TestCase):
         self.assertEqual(self.run_case(), 60, self.lines)
         self.assertEqual(self.run_case("--allow-shrink"), 20, self.lines)
         self.assertEqual(self.pending(), {})
-        self.assertEqual(resign.verified(self.live)["gemini"], 16)
+        self.assertEqual(resign.verified(self.live)["gemini"], 13)
 
     def test_partial_check_doctor_and_refusal_name_selector_and_reason(self):
         for path in self.bins.values():
@@ -981,7 +983,7 @@ class SelectorResignTests(SelectorFixture, unittest.TestCase):
         self.calls.clear()
         self.assertEqual(self.run_case(), 60, self.lines)
         self.assertEqual(set(self.calls), set(self.failures))
-        self.assertEqual(resign.verified(self.live)["gemini"], 16)
+        self.assertEqual(resign.verified(self.live)["gemini"], 13)
         self.assertTrue(all(u["pending_recheck"]["consecutive_runs"] == 2 for u in self.pending().values()))
 
     def test_all_environment_failures_remain_pending_but_are_not_partial_success(self):
@@ -990,16 +992,16 @@ class SelectorResignTests(SelectorFixture, unittest.TestCase):
         self.assertEqual(self.run_case("--daily"), 20, self.lines)
         self.assertEqual(self.summary["re_signed"], [])
         self.assertNotIn("gemini", self.summary.get("partially_re_signed", {}))
-        self.assertEqual(len(self.pending()), 22)
+        self.assertEqual(len(self.pending()), 19)
         self.assertEqual(resign.verified(self.live)["gemini"], 0)
         self.assertEqual(self.smoke_calls, [])
-        self.assertEqual(verification_status.load()["pending"]["gemini"]["pending_count"], 22)
+        self.assertEqual(verification_status.load()["pending"]["gemini"]["pending_count"], 19)
         self.assertEqual(self.run_case("--check"), 10, self.lines)
         self.failures.clear()
         self.calls.clear()
         self.assertEqual(self.run_case(), 0, self.lines)
-        self.assertEqual(len(self.calls), 22)
-        self.assertEqual(resign.verified(self.live)["gemini"], 22)
+        self.assertEqual(len(self.calls), 19)
+        self.assertEqual(resign.verified(self.live)["gemini"], 19)
 
     def test_corrupted_pending_proof_is_reported_and_cannot_dispatch(self):
         self.update("gemini")
@@ -1016,7 +1018,7 @@ class SelectorResignTests(SelectorFixture, unittest.TestCase):
         self.assertEqual(self.calls, [])
         self.assertEqual(self.live.read_bytes(), before)
         self.assertFalse(self.decision(pending)['allowed'])
-        self.assertEqual(resign.verified(self.live)['gemini'], 16)
+        self.assertEqual(resign.verified(self.live)['gemini'], 13)
         self.assertEqual(self.summary['vendors']['gemini']['invalidated_evidence'],
                          [pending['config_id']])
         self.assertIn('1 row(s) invalidated', '\n'.join(self.lines))
@@ -1033,7 +1035,7 @@ class SelectorFixTests(SelectorFixture, unittest.TestCase):
         self.assertEqual(self.run_case(), 0, self.lines)  # An interactive retry refreshes saved daily status too.
         self.assertEqual(len(self.calls), 6)
         self.assertEqual(self.summary["held"], [])
-        self.assertEqual(resign.verified(self.live)["gemini"], 21)
+        self.assertEqual(resign.verified(self.live)["gemini"], 18)
         self.assertEqual(self.pending(), {})
         row = next(u for u in self.overlay()["unproven"] if u["config_id"] == cid)
         self.assertEqual(row["verdict_reason"], "client-record-mismatch")
@@ -1058,7 +1060,7 @@ class SelectorFixTests(SelectorFixture, unittest.TestCase):
         self.failures = {cid: "weak-proof"}
         self.assertEqual(self.run_case(), 0, self.lines)
         self.assertEqual(self.summary["held"], [])
-        self.assertEqual(resign.verified(self.live)["gemini"], 21)
+        self.assertEqual(resign.verified(self.live)["gemini"], 18)
         self.assertEqual(self.pending(), {})
         self.assertFalse(self.decision(next(e for e in self.entries if e["config_id"] == cid))["allowed"])
 
@@ -1066,7 +1068,7 @@ class SelectorFixTests(SelectorFixture, unittest.TestCase):
         with patch(__name__ + ".QUOTA", "quota exhausted"):
             self.update("gemini")
             self.assertEqual(self.run_case(interactive=False), 60, self.lines)
-            self.assertEqual(len(self.calls), 22)
+            self.assertEqual(len(self.calls), 19)
             self.calls.clear()
             self.assertEqual(self.run_case(interactive=False), 60, self.lines)
             self.assertEqual(len(self.calls), 6)
@@ -1136,7 +1138,7 @@ class SelectorFixTests(SelectorFixture, unittest.TestCase):
             self.assertEqual(len(self.calls), 5)
             self.assertNotIn(cid, self.calls)
             self.assertEqual(self.pending(), {cid: before})
-            self.assertEqual(resign.verified(self.live)["gemini"], 21)
+            self.assertEqual(resign.verified(self.live)["gemini"], 18)
 
     def test_unattended_allow_shrink_drops_pending_without_bypassing_reset(self):
         self.update("gemini")
@@ -1160,12 +1162,12 @@ class SelectorFixTests(SelectorFixture, unittest.TestCase):
         self.assertIn(gap, state["grok"]["config_ids"])
         self.assertEqual(state["gemini"]["pending_count"], 6)
         verification_status.record(60, summary={"partially_re_signed": {"gemini":
-            {"verified_count": 16, "pending_count": 6, "config_ids": sorted(self.failures)}},
+            {"verified_count": 13, "pending_count": 6, "config_ids": sorted(self.failures)}},
             "still_unprobed": {"grok": [gap]}})
         self.assertIn(gap, verification_status.load()["pending"]["grok"]["config_ids"])
         before = copy.deepcopy(verification_status.load()["pending"]["grok"])
         verification_status.record(60, summary={"partially_re_signed": {"gemini":
-            {"verified_count": 16, "pending_count": 6, "config_ids": sorted(self.failures)}}})
+            {"verified_count": 13, "pending_count": 6, "config_ids": sorted(self.failures)}}})
         self.assertEqual(verification_status.load()["pending"]["grok"], before)
 
     def test_check_does_not_mask_non_pending_conditions(self):
@@ -1201,7 +1203,7 @@ class SelectorFixTests(SelectorFixture, unittest.TestCase):
         self.assertEqual(self.run_case("--daily"), 60, self.lines)
         text = "\n".join(self.lines)
         self.assertNotIn("automatic verification did not complete", text)
-        self.assertIn("16 verified", text)
+        self.assertIn("13 verified", text)
         self.assertIn("6", text)
         self.assertIn("omnilane resign", text)
 

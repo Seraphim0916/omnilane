@@ -32,8 +32,8 @@ class HydrogenRegistryTests(unittest.TestCase):
 
     def test_three_dispatchable_rows_with_encoded_selectors(self):
         rows = {row["id"]: row for row in self.registry["scored_configs"]}
-        expected = {"gemini/gemini-4-hydrogen-high": ("high", 51),
-                    "gemini/gemini-4-hydrogen-medium": ("medium", 41), "gemini/gemini-4-hydrogen-low": ("low", 27)}
+        expected = {"gemini/gemini-4-hydrogen-high": ("high", 47),
+                    "gemini/gemini-4-hydrogen-medium": ("medium", 36), "gemini/gemini-4-hydrogen-low": ("low", 22)}
         for config_id, selector in HYDROGEN:
             with self.subTest(config_id=config_id):
                 row = rows[config_id]
@@ -42,26 +42,17 @@ class HydrogenRegistryTests(unittest.TestCase):
                 self.assertFalse(row["transport_mapping"]["runtime_verified"])
                 self.assertIn(config_id, aa_policy.HUMAN_TRANSPORT_PROOF_REQUIRED)
 
-    def test_hydrogen_high_sits_right_after_argon(self):
-        # Hydrogen high never precedes Argon high, so every `--vendor gemini` call Argon serves
-        # today stays on Argon.
-        hydrogen, argon = "gemini gemini-4-hydrogen-high -", "gemini gemini-4-argon-high -"
-        lanes = {}
-        for line in (fixtures.ROOT / "routing.yaml").read_text(encoding="utf-8").splitlines():
-            match = re.match(r"^([a-z-]+):\s*([^#]+)", line)
-            if match:
-                lanes[match.group(1)] = [item.strip() for item in match.group(2).split("|")]
-        with_argon = [lane for lane, chain in lanes.items() if argon in chain]
-        self.assertEqual(len(with_argon), 11)
+    def test_matching_hydrogen_is_adjacent_to_helium(self):
+        lanes = _lanes()
+        self.assertEqual(len(lanes), 12)
         for lane, chain in lanes.items():
-            with self.subTest(lane=lane):
-                others = [item for item in chain if "gemini-4-hydrogen" in item and item != hydrogen]
-                self.assertEqual(others, [])
-                if lane in with_argon:
-                    self.assertEqual(chain.count(hydrogen), 1)
-                    self.assertEqual(chain.index(argon) + 1, chain.index(hydrogen))
-                else:
-                    self.assertNotIn(hydrogen, chain)
+            if lane == "arbitrate":
+                continue
+            matches = [s for s in chain if "gemini-4-hydrogen-" in s]
+            self.assertTrue(matches, lane)
+            for item in matches:
+                self.assertGreater(chain.index(item), 0)
+                self.assertEqual(chain[chain.index(item) - 1], item.replace("4-hydrogen", "helium"))
 
 
 class HydrogenPolicyTests(unittest.TestCase):
@@ -122,16 +113,13 @@ class HydrogenDispatchTests(unittest.TestCase):
                     self.assertIn("target-transport", result.stderr)
                     self.assertIn("runtime-mapping-unverified", result.stderr)
 
-    def test_pinned_gemini_still_selects_argon_without_hydrogen_proof(self):
-        # hardest-coding and ui-draft start their Gemini rows with Carbon; the pin skips the
-        # unproven Carbon rows there and reaches Argon like every other lane.
-        for lane in routing_tests.EXPECTED_DEFAULTS:
-            if lane == "arbitrate":
-                continue
+    def test_pinned_gemini_without_any_proof_denies(self):
+        for lane in routing_tests.EXPECTED_DEFAULTS.keys() - {"arbitrate"}:
             with self.subTest(lane=lane):
                 dry = self.fixture._run("--dry-run", "--vendor", "gemini", lane, "fixture")
-                self.assertEqual(0, dry.returncode, dry.stdout + dry.stderr)
-                self.assertIn("model=gemini-4-argon-high\n", dry.stdout)
+                self.assertEqual(3, dry.returncode, dry.stdout + dry.stderr)
+                self.assertIn("target-transport", dry.stderr)
+                self.assertNotIn("dry_run=yes", dry.stdout)
 
     def test_lane_dispatch_never_selects_hydrogen(self):
         for lane in routing_tests.EXPECTED_DEFAULTS:
@@ -155,7 +143,7 @@ def _lanes():
 class VendorPinSkipsUnprovenRowsTests(unittest.TestCase):
     """`--vendor gemini` without --model passes over same-vendor rows this host has no proof for."""
 
-    ARGON = "gemini gemini-4-argon-high -"
+    HELIUM = "gemini gemini-helium-high -"
     CARBON_LANES = {"hardest-coding": "gemini-4-carbon-high", "ui-draft": "gemini-4-carbon-medium"}
     SKIP = "no transport proof on this host"
 
@@ -212,19 +200,20 @@ class VendorPinSkipsUnprovenRowsTests(unittest.TestCase):
         chain = self.lanes[lane]
         return f"candidate={chain.index(spec) + 1}/{len(chain)}\n"
 
-    def test_unproven_carbon_lanes_fall_through_to_argon(self):
-        for lane in self.CARBON_LANES:
-            with self.subTest(lane=lane):
-                dry = self.fixture._run("--dry-run", "--vendor", "gemini", lane, "fixture")
-                self.assertEqual(0, dry.returncode, dry.stdout + dry.stderr)
-                self.assertIn("model=gemini-4-argon-high\n", dry.stdout)
-                self.assertIn(self.candidate(lane, self.ARGON), dry.stdout)
-                self.assertIn(self.SKIP, dry.stderr)
-                self.assertIn("runtime-mapping-unverified", dry.stderr)
-                before_argon = self.lanes[lane][:self.lanes[lane].index(self.ARGON)]
-                skipped = [spec for spec in before_argon
-                           if "gemini-4-carbon" in spec or "gemini-4-argon-medium" in spec]
-                self.assertEqual(len(skipped), dry.stderr.count(self.SKIP))
+    def test_proven_hydrogen_fallback_and_helium_priority(self):
+        for selectors, selected in [(("gemini-4-hydrogen-high",), "gemini-4-hydrogen-high"),
+                                    (("gemini-4-hydrogen-high", "gemini-helium-high"), "gemini-helium-high")]:
+            for lane in self.CARBON_LANES:
+                with self.subTest(lane=lane, selected=selected):
+                    dry = self.fixture._run("--dry-run", "--vendor", "gemini", lane, "fixture",
+                                            env=self.overlay(*selectors))
+                    self.assertEqual(0, dry.returncode, dry.stdout + dry.stderr)
+                    self.assertIn(f"model={selected}\n", dry.stdout)
+                    spec = "gemini " + selected + " -"
+                    self.assertIn(self.candidate(lane, spec), dry.stdout)
+                    self.assertIn("runtime-mapping-unverified", dry.stderr)
+                    prior = self.lanes[lane][:self.lanes[lane].index(spec)]
+                    self.assertEqual(sum(s.startswith("gemini ") for s in prior), dry.stderr.count(self.SKIP))
 
     def test_proven_carbon_is_still_selected(self):
         env = self.overlay("gemini-4-carbon-high", "gemini-4-carbon-low", "gemini-4-carbon-medium")
@@ -247,36 +236,32 @@ class VendorPinSkipsUnprovenRowsTests(unittest.TestCase):
                 self.assertNotIn(self.SKIP, result.stderr)
 
     CEILING = "above the caller ceiling"
-    PROVEN = ("gemini-4-carbon-high", "gemini-4-carbon-low", "gemini-4-argon-high",
-              "gemini-4-hydrogen-high", "gemini-3.8-flash-medium")
+    PROVEN = ("gemini-4-carbon-high", "gemini-4-carbon-low", "gemini-helium-high",
+              "gemini-4-hydrogen-high", "gemini-4-neon-high")
 
-    def test_ceiling_52_passes_proven_carbon_and_selects_argon(self):
+    def test_ceiling_48_skips_helium_for_hydrogen(self):
         env, caller = self.model_caller(self.overlay(*self.PROVEN), "claude/claude-opus-5-5-high")
         dry = self.fixture._run("--dry-run", *caller, "--vendor", "gemini", "hardest-coding",
                                 "fixture", env=env)
         self.assertEqual(0, dry.returncode, dry.stdout + dry.stderr)
-        self.assertIn("model=gemini-4-argon-high\n", dry.stdout)
-        self.assertIn(self.candidate("hardest-coding", self.ARGON), dry.stdout)
-        self.assertIn("score 60 is above the caller ceiling 52", dry.stderr)
-        self.assertIn("score 54 is above the caller ceiling 52", dry.stderr)
-        self.assertEqual(2, dry.stderr.count(self.CEILING))
+        self.assertIn("model=gemini-4-hydrogen-high\n", dry.stdout)
+        self.assertIn(self.candidate("hardest-coding", "gemini gemini-4-hydrogen-high -"), dry.stdout)
+        for model, score in zip(self.PROVEN, (55, 50, 50)):
+            self.assertIn(f"(gemini {model} -): score {score} is above the caller ceiling 48", dry.stderr)
+        self.assertEqual(3, dry.stderr.count(self.CEILING))
         self.assertNotIn(self.SKIP, dry.stderr)
 
-    def test_ceiling_49_passes_argon_too(self):
-        env, caller = self.model_caller(self.overlay(*self.PROVEN), "claude/claude-fable-5-1")
+    def test_ceiling_50_allows_helium_when_carbon_low_unproven(self):
+        env, caller = self.model_caller(self.overlay("gemini-helium-high", "gemini-4-hydrogen-high"),
+                                        "gemini/gemini-helium-high")
         dry = self.fixture._run("--dry-run", *caller, "--vendor", "gemini", "hardest-coding",
                                 "fixture", env=env)
         self.assertEqual(0, dry.returncode, dry.stdout + dry.stderr)
-        self.assertIn("model=gemini-3.8-flash-medium\n", dry.stdout)
-        self.assertIn(self.candidate("hardest-coding", "gemini gemini-3.8-flash-medium -"), dry.stdout)
-        for model, score in (("gemini-4-carbon-high", 60), ("gemini-4-carbon-low", 54),
-                             ("gemini-4-argon-high", 51), ("gemini-4-hydrogen-high", 51)):
-            self.assertIn(f"(gemini {model} -): score {score} is above the caller ceiling 49",
-                          dry.stderr)
-        self.assertEqual(4, dry.stderr.count(self.CEILING))
+        self.assertIn("model=gemini-helium-high\n", dry.stdout)
+        self.assertIn(self.candidate("hardest-coding", self.HELIUM), dry.stdout)
 
-    def test_ceiling_49_without_a_usable_row_reports_the_first_refusal(self):
-        env, caller = self.model_caller(self.overlay(*self.PROVEN[:4]), "claude/claude-fable-5-1")
+    def test_ceiling_41_without_a_usable_row_reports_the_first_refusal(self):
+        env, caller = self.model_caller(self.overlay(*self.PROVEN), "codex/gpt-6-1-terra-xhigh")
         result = self.fixture._run("--dry-run", *caller, "--vendor", "gemini", "hardest-coding",
                                    "fixture", env=env)
         self.assertEqual(3, result.returncode, result.stdout + result.stderr)
@@ -295,17 +280,17 @@ class VendorPinSkipsUnprovenRowsTests(unittest.TestCase):
         self.assertIn("target-above-effective-ceiling", result.stderr)
         self.assertNotIn(self.CEILING, result.stderr)
 
-    def test_model_caller_reaches_proven_argon_past_unproven_carbon(self):
-        env = self.overlay("gemini-4-argon-high")
-        env, caller = self.model_caller(env, "gemini/gemini-4-argon")
+    def test_model_caller_reaches_proven_helium_past_unproven_carbon(self):
+        env = self.overlay("gemini-helium-high")
+        env, caller = self.model_caller(env, "gemini/gemini-helium-high")
         dry = self.fixture._run("--dry-run", *caller, "--vendor", "gemini", "hardest-coding",
                                 "fixture", env=env)
         self.assertEqual(0, dry.returncode, dry.stdout + dry.stderr)
-        self.assertIn("model=gemini-4-argon-high\n", dry.stdout)
-        self.assertIn(self.candidate("hardest-coding", self.ARGON), dry.stdout)
+        self.assertIn("model=gemini-helium-high\n", dry.stdout)
+        self.assertIn(self.candidate("hardest-coding", self.HELIUM), dry.stdout)
 
     def test_conflicting_explicit_effort_refuses_without_skipping(self):
-        env, caller = self.model_caller(self.fixture.env, "gemini/gemini-4-argon")
+        env, caller = self.model_caller(self.fixture.env, "gemini/gemini-helium-high")
         result = self.fixture._run("--dry-run", *caller, "--vendor", "gemini",
                                    "--effort", "medium", "hardest-coding", "fixture", env=env)
         self.assertEqual(3, result.returncode, result.stdout + result.stderr)
@@ -318,7 +303,7 @@ class VendorPinSkipsUnprovenRowsTests(unittest.TestCase):
 
     def test_all_unproven_rows_report_the_first_refusal(self):
         # A model caller has no human exemption, so nothing in the Gemini block is proven.
-        env, caller = self.model_caller(self.fixture.env, "gemini/gemini-4-argon")
+        env, caller = self.model_caller(self.fixture.env, "gemini/gemini-helium-high")
         result = self.fixture._run("--dry-run", *caller, "--vendor", "gemini", "hardest-coding",
                                    "fixture", env=env)
         self.assertEqual(3, result.returncode, result.stdout + result.stderr)
@@ -330,7 +315,7 @@ class VendorPinSkipsUnprovenRowsTests(unittest.TestCase):
 
     def test_json_only_refusal_keeps_the_explicit_refusal_shape(self):
         # JSON-only refusals start with the decision line; held skip notes must not precede it.
-        env, caller = self.model_caller(self.fixture.env, "gemini/gemini-4-argon")
+        env, caller = self.model_caller(self.fixture.env, "gemini/gemini-helium-high")
         env["OMNILANE_REFUSAL_JSON_ONLY"] = "1"
         pinned = self.fixture._run("--dry-run", *caller, "--vendor", "gemini", "hardest-coding",
                                    "fixture", env=env)
@@ -343,16 +328,18 @@ class VendorPinSkipsUnprovenRowsTests(unittest.TestCase):
         self.assertEqual("gemini-4-carbon-high", refusal["target_request"]["model"])
         self.assertEqual("target-transport", refusal["failed_gate"])
 
-    def test_argon_led_lanes_do_not_skip(self):
-        argon_led = [lane for lane, chain in self.lanes.items()
-                     if self.ARGON in chain and lane not in self.CARBON_LANES]
-        self.assertEqual(9, len(argon_led))
-        for lane in argon_led:
+    def test_first_proven_gemini_slot_needs_no_skip(self):
+        for lane, chain in self.lanes.items():
+            if lane == "arbitrate":
+                continue
+            spec = next(s for s in chain if s.startswith("gemini "))
+            selector = spec.split()[1]
             with self.subTest(lane=lane):
-                dry = self.fixture._run("--dry-run", "--vendor", "gemini", lane, "fixture")
+                dry = self.fixture._run("--dry-run", "--vendor", "gemini", lane, "fixture",
+                                        env=self.overlay(selector))
                 self.assertEqual(0, dry.returncode, dry.stdout + dry.stderr)
-                self.assertIn("model=gemini-4-argon-high\n", dry.stdout)
-                self.assertIn(self.candidate(lane, self.ARGON), dry.stdout)
+                self.assertIn(f"model={selector}\n", dry.stdout)
+                self.assertIn(self.candidate(lane, spec), dry.stdout)
                 self.assertNotIn(self.SKIP, dry.stderr)
 
 

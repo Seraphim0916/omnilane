@@ -75,8 +75,8 @@ class ReadSelectorTests(unittest.TestCase):
             ["/Users/x/.grok/downloads/grok-1.0.25-macos-aarch64", "-m", "grok-4.6",
              "--reasoning-effort", "low"]),
             ("grok", "grok-4.6", "low"))
-        self.assertEqual(caller_identity.read_selector(["agy", "--model", "gemini-3.8-flash-low"]),
-                         ("gemini", "gemini-3.8-flash-low", None))
+        self.assertEqual(caller_identity.read_selector(["agy", "--model", "gemini-helium-low"]),
+                         ("gemini", "gemini-helium-low", None))
 
     def test_profile_switch_app_server_is_codex(self):
         argv = ["/Users/x/.local/share/codex-profile-switch/releases/auto-0.154.0/bin/codex-modified",
@@ -114,7 +114,7 @@ class CodexConfigTests(unittest.TestCase):
 
     def test_config_uses_toml_string_decoding(self):
         self.assertEqual(caller_identity.read_selector([
-            "codex", "exec", "--config=model=\"gpt-\\u0036-astra\""])[1], "gpt-6-astra")
+            "codex", "exec", "--config=model=\"gpt-\\u0036.3-astra\""])[1], "gpt-6.3-astra")
 
     def test_non_string_model_config_refuses(self):
         with self.assertRaisesRegex(ValueError, "model.*string"):
@@ -581,7 +581,7 @@ class RolloutCallerTests(unittest.TestCase):
         from io import StringIO
         out, err = StringIO(), StringIO()
         # gpt-5.6-sol has no AA v5.0.1 score; whoami needs a scored model at the turn's effort.
-        self.records = [dict(r, payload=dict(r["payload"], model="gpt-6.1-sol"))
+        self.records = [dict(r, payload=dict(r["payload"], model="gpt-6.2-sol"))
                         if r["type"] == "turn_context" else r for r in self.records]
         self.write_records()
         with patch.object(caller_identity, "read_caller", return_value=self.read()), \
@@ -658,7 +658,13 @@ class ResolveTests(unittest.TestCase):
         self.assertIsNone(row)
         self.assertIn("--effort", reason)
         row, _ = self.resolve("claude", "claude-haiku-4-5", None)
-        self.assertEqual(row["id"], "claude/claude-4-5-haiku-reasoning")
+        self.assertIsNone(row)  # 4.5 was withdrawn.
+        reg = registry()
+        default = dict(next(r for r in reg["scored_configs"] if r["id"] == "claude/claude-haiku-5-5-low"),
+                       effort=None, id="claude/fixture-default", model="fixture-default")
+        reg["scored_configs"].append(default)
+        row, _ = caller_identity.resolve(reg, "claude", "fixture-default", None)
+        self.assertEqual(row["id"], default["id"])
 
     def test_codex_none_is_non_reasoning_and_an_absent_effort_refuses(self):
         row, _ = self.resolve("codex", "gpt-6.1-terra", "none")
@@ -668,8 +674,8 @@ class ResolveTests(unittest.TestCase):
         self.assertIn("effort", reason)
 
     def test_gemini_effort_is_decoded_from_the_model_id(self):
-        row, _ = self.resolve("gemini", "gemini-3.8-flash-low", None)
-        self.assertEqual(row["id"], "gemini/gemini-3-8-flash-low")
+        row, _ = self.resolve("gemini", "gemini-helium-low", None)
+        self.assertEqual(row["id"], "gemini/gemini-helium-low")
 
     def test_aliases_and_unscored_models_refuse(self):
         for selector in (("claude", "opus", "high"), ("claude", "claude-opus-9", "max")):
@@ -799,7 +805,7 @@ class WriteContextTests(unittest.TestCase):
             path = caller_identity.write_context(row, reg, Path(tmp))
             value, _ = aa_policy.load_caller(path, reg)
             self.assertEqual(value["caller"], {key: row[key] for key in aa_policy.IDENTITY_FIELDS})
-            self.assertEqual(value["inherited_ceiling"], 52)
+            self.assertEqual(value["inherited_ceiling"], 48)
             first = path.stat().st_mtime_ns
             self.assertEqual(caller_identity.write_context(row, reg, Path(tmp)), path)
             self.assertEqual(path.stat().st_mtime_ns, first)
@@ -808,15 +814,15 @@ class WriteContextTests(unittest.TestCase):
 class DegradedCallerTests(unittest.TestCase):
     def test_the_floor_is_the_lowest_scored_row_of_the_model(self):
         reg = registry()
-        row = caller_identity.floor_row(reg, "codex", "gpt-6-astra")
+        row = caller_identity.floor_row(reg, "codex", "gpt-6.3-astra")
         scores = [r["score"] for r in reg["scored_configs"]
-                  if r["vendor"] == "codex" and r["model"] == "gpt-6-astra"]
+                  if r["vendor"] == "codex" and r["model"] == "gpt-6.3-astra"]
         self.assertEqual(row["score"], min(scores))
         self.assertIsNone(caller_identity.floor_row(reg, "codex", "no-such-model"))
 
     def test_the_degraded_context_is_marked_and_kept_apart(self):
         reg = registry()
-        row = caller_identity.floor_row(reg, "codex", "gpt-6-astra")
+        row = caller_identity.floor_row(reg, "codex", "gpt-6.3-astra")
         with tempfile.TemporaryDirectory() as tmp:
             exact = caller_identity.write_context(row, reg, Path(tmp))
             degraded = caller_identity.write_context(row, reg, Path(tmp), effort_unverified=True)
@@ -828,16 +834,16 @@ class DegradedCallerTests(unittest.TestCase):
 
     def test_the_gate_holds_a_degraded_caller_to_the_floor(self):
         reg = registry()
-        row = caller_identity.floor_row(reg, "codex", "gpt-6-astra")
+        row = caller_identity.floor_row(reg, "codex", "gpt-6.3-astra")
         caller = {"schema_version": 1, "snapshot_id": reg["snapshot"]["id"], "kind": "model",
                   "caller": {key: row[key] for key in aa_policy.IDENTITY_FIELDS},
                   "inherited_ceiling": row["score"], "effort_unverified": True}
         # astra high and xhigh both score 55 in AA v5.0.1; medium (52) is the one effort
         # whose own row is the lowest that reaches it.
-        target = next(r for r in reg["scored_configs"] if r["id"] == "codex/gpt-6-astra-medium")
+        target = next(r for r in reg["scored_configs"] if r["id"] == "codex/gpt-6-3-astra-medium")
         target["transport_mapping"].update(status="verified", runtime_verified=True,
-                                           runtime_model="gpt-6-astra", runtime_effort="medium")
-        decision = aa_policy.decide(reg, "0" * 64, vendor="codex", model="gpt-6-astra",
+                                           runtime_model="gpt-6.3-astra", runtime_effort="medium")
+        decision = aa_policy.decide(reg, "0" * 64, vendor="codex", model="gpt-6.3-astra",
                                     effort="medium", caller=caller, caller_sha256="1" * 64)
         self.assertFalse(decision["allowed"])
         self.assertEqual(decision["code"], "target-above-effective-ceiling")
@@ -848,7 +854,7 @@ class DegradedCallerTests(unittest.TestCase):
 
     def test_a_degraded_marker_above_the_floor_is_refused(self):
         reg = registry()
-        row = next(r for r in reg["scored_configs"] if r["id"] == "codex/gpt-6-astra-xhigh")
+        row = next(r for r in reg["scored_configs"] if r["id"] == "codex/gpt-6-3-astra-xhigh")
         caller = {"schema_version": 1, "snapshot_id": reg["snapshot"]["id"], "kind": "model",
                   "caller": {key: row[key] for key in aa_policy.IDENTITY_FIELDS},
                   "inherited_ceiling": row["score"], "effort_unverified": True}
@@ -859,7 +865,7 @@ class DegradedCallerTests(unittest.TestCase):
 
     def test_effort_unverified_may_only_be_true(self):
         reg = registry()
-        row = caller_identity.floor_row(reg, "codex", "gpt-6-astra")
+        row = caller_identity.floor_row(reg, "codex", "gpt-6.3-astra")
         with tempfile.TemporaryDirectory() as tmp:
             path = caller_identity.write_context(row, reg, Path(tmp), effort_unverified=True)
             for bad in (False, 1, "true"):
@@ -876,7 +882,7 @@ class DegradedCallerTests(unittest.TestCase):
                                    effort="high", caller=None, caller_sha256=None)
         self.assertEqual((missing["failed_gate"], missing["next_command"]),
                          ("caller-identity", "omnilane whoami"))
-        row = caller_identity.floor_row(reg, "codex", "gpt-6-astra")
+        row = caller_identity.floor_row(reg, "codex", "gpt-6.3-astra")
         caller = {"schema_version": 1, "snapshot_id": reg["snapshot"]["id"], "kind": "model",
                   "caller": {key: row[key] for key in aa_policy.IDENTITY_FIELDS},
                   "inherited_ceiling": row["score"]}
@@ -889,8 +895,8 @@ class DegradedCallerTests(unittest.TestCase):
 
 class EligibleLanesTests(unittest.TestCase):
     ROUTING = ("# comment\n"
-               "hardest: codex gpt-6-astra medium | claude claude-fable-5-2 max\n"
-               "cheap: codex gpt-6-luna high | gemini gemini-3.8-flash-low -\n"
+               "hardest: codex gpt-6.3-astra medium | claude claude-fable-5-2 max\n"
+               "cheap: codex gpt-6-luna high | gemini gemini-helium-low -\n"
                "panel: vote codex,claude -\n"
                "closed: off - -\n")
 
@@ -911,7 +917,7 @@ class EligibleLanesTests(unittest.TestCase):
     def refusal(self, **extra):
         value = {"allowed": False, "code": "target-above-effective-ceiling", "effective_ceiling": 46,
                  "inherited_ceiling": 46, "caller_score": 46, "caller_degraded": True,
-                 "caller": {"vendor": "codex", "model": "gpt-6-astra"}}
+                 "caller": {"vendor": "codex", "model": "gpt-6.3-astra"}}
         value.update(extra)
         return json.dumps(value)
 
@@ -924,7 +930,7 @@ class EligibleLanesTests(unittest.TestCase):
     def test_names_the_effort_that_reaches_the_lanes_cheapest_target(self):
         value = json.loads(self.annotate(self.refusal(), lane="hardest"))
         self.assertEqual(value["lane_requirement"],
-                         {"lane": "hardest", "target": "codex/gpt-6-astra-medium", "score": 52,
+                         {"lane": "hardest", "target": "codex/gpt-6-3-astra-medium", "score": 54,
                           "required_caller_effort": "medium"})
         self.assertEqual(value["required_caller_effort"], "medium")
         self.assertIn("recorded no effort", value["reason"])
@@ -1012,15 +1018,15 @@ class EligibleLanesTests(unittest.TestCase):
                   "inherited_ceiling": caller_row["score"]}
         if degraded:
             caller["effort_unverified"] = True
-        target = next(r for r in reg["scored_configs"] if r["id"] == "codex/gpt-6-astra-xhigh")
+        target = next(r for r in reg["scored_configs"] if r["id"] == "codex/gpt-6-3-astra-xhigh")
         target["transport_mapping"].update(status="verified", runtime_verified=True,
-                                           runtime_model="gpt-6-astra", runtime_effort="xhigh")
-        return aa_policy.decide(reg, "0" * 64, vendor="codex", model="gpt-6-astra", effort="xhigh",
+                                           runtime_model="gpt-6.3-astra", runtime_effort="xhigh")
+        return aa_policy.decide(reg, "0" * 64, vendor="codex", model="gpt-6.3-astra", effort="xhigh",
                                 caller=caller, caller_sha256="1" * 64)
 
     def test_an_explicit_vendor_refusal_keeps_the_gates_reason_and_effort(self):
         reg = registry()
-        routing = (ROOT / "routing.yaml").read_text()
+        routing = "consult: codex gpt-6.3-astra xhigh | codex gpt-6-luna high\n"
         rows = {"recorded": caller_identity.resolve(reg, "claude", "claude-opus-5-5", "medium")[0],
                 "degraded": caller_identity.floor_row(reg, "claude", "claude-opus-5-5")}
         for label, row in rows.items():
@@ -1063,7 +1069,7 @@ class WhoamiCommandTests(unittest.TestCase):
         self.assertEqual(path.parent, Path(self.tmp.name) / "caller-context")
         value = json.loads(path.read_text())
         self.assertEqual(value["caller"]["effort"], "high")
-        self.assertEqual(value["inherited_ceiling"], 52)
+        self.assertEqual(value["inherited_ceiling"], 48)
         self.assertIn("claude/claude-opus-5-5-high", result.stderr)
 
     def test_mythos_high_whoami_uses_its_own_identity_and_ceiling(self):
@@ -1072,23 +1078,23 @@ class WhoamiCommandTests(unittest.TestCase):
         value = json.loads(Path(result.stdout.strip()).read_text())
         self.assertEqual(value["caller"]["model"], "claude-mythos-5-2")
         self.assertEqual(value["caller"]["effort"], "high")
-        self.assertEqual(value["inherited_ceiling"], 62)
+        self.assertEqual(value["inherited_ceiling"], 58)
 
     def test_the_omnilane_subcommand_reaches_the_same_answer(self):
-        result = self.run_whoami("claude", "--model", "claude-opus-5", "--effort", "max", via_cli=True)
+        result = self.run_whoami("claude", "--model", "claude-opus-5-5", "--effort", "max", via_cli=True)
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(json.loads(Path(result.stdout.strip()).read_text())["inherited_ceiling"], 44)
+        self.assertEqual(json.loads(Path(result.stdout.strip()).read_text())["inherited_ceiling"], 55)
 
     def test_a_codex_launch_without_an_effort_degrades_to_the_floor(self):
-        result = self.run_whoami("codex", "exec", "-m", "gpt-6-astra")
+        result = self.run_whoami("codex", "exec", "-m", "gpt-6.3-astra")
         self.assertEqual(result.returncode, 0, result.stderr)
         path = Path(result.stdout.strip())
-        self.assertEqual(path.name, "codex--gpt-6-astra--effort-unverified.json")
+        self.assertEqual(path.name, "codex--gpt-6-3-astra--effort-unverified.json")
         value = json.loads(path.read_text())
         self.assertIs(value["effort_unverified"], True)
-        self.assertEqual(value["inherited_ceiling"], 43)
+        self.assertEqual(value["inherited_ceiling"], 39)
         self.assertIn("unrecorded effort", result.stderr)
-        self.assertIn("ceiling 43", result.stderr)
+        self.assertIn("ceiling 39", result.stderr)
 
     def test_an_unscored_codex_model_without_an_effort_still_refuses(self):
         result = self.run_whoami("codex", "exec", "-m", "gpt-0-nothing")
@@ -1114,7 +1120,7 @@ class WhoamiCommandTests(unittest.TestCase):
         self.assertIn("--inherits-caller-runtime", result.stderr)
 
     def test_native_context_for_an_unrecorded_effort_only_serves_inherit(self):
-        result = self.native_context("codex", "exec", "-m", "gpt-6-astra",
+        result = self.native_context("codex", "exec", "-m", "gpt-6.3-astra",
                                      flags=("--inherits-caller-runtime", "--mode", "work"))
         self.assertEqual(result.returncode, 0, result.stderr)
         value = json.loads(Path(result.stdout.strip()).read_text())
@@ -1141,7 +1147,7 @@ class WhoamiCommandTests(unittest.TestCase):
 
     def test_native_context_does_not_let_the_host_contradict_a_readable_caller(self):
         result = self.native_context("claude", "--model", "claude-opus-5", "--effort", "high",
-                                     flags=("--vendor", "claude", "--model", "claude-fable-5-1"))
+                                     flags=("--vendor", "claude", "--model", "claude-fable-5-2"))
         self.assertEqual((result.returncode, result.stdout), (2, ""))
         self.assertIn("reads as claude/claude-opus-5", result.stderr)
 
@@ -1187,7 +1193,7 @@ class DispatchReadsCallerTests(unittest.TestCase):
                         PATH=str(bins) + os.pathsep + self.env["PATH"], OMNILANE_INBOX="0",
                         OMNILANE_AA_TRANSPORT_OVERLAY=str(overlay))
         (self.home / "routing.local.yaml").write_text(
-            "aa-unit: codex gpt-6-astra xhigh | codex gpt-6.1-terra high\n")
+            "aa-unit: codex gpt-6.3-astra xhigh | codex gpt-6.1-terra high\n")
 
     def dispatch(self, *extra, launcher):
         command = " ".join(shlex.quote(part) for part in (
@@ -1207,7 +1213,7 @@ class DispatchReadsCallerTests(unittest.TestCase):
     def test_a_max_launcher_reaches_the_top_candidate(self):
         result = self.dispatch(launcher=["claude", "--model", "claude-fable-5-2", "--effort", "max"])
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertEqual(self.models_sent(), ["gpt-6-astra"])
+        self.assertEqual(self.models_sent(), ["gpt-6.3-astra"])
         self.assertIn("claude/claude-fable-5-2", result.stderr)
 
     def test_a_high_launcher_is_held_to_its_own_ceiling(self):
@@ -1216,7 +1222,7 @@ class DispatchReadsCallerTests(unittest.TestCase):
         self.assertEqual(self.models_sent(), ["gpt-6.1-terra"])
 
     def test_an_explicit_context_outranks_the_launcher(self):
-        row = next(r for r in self.registry["scored_configs"] if r["id"] == "codex/gpt-6-astra-medium")
+        row = next(r for r in self.registry["scored_configs"] if r["id"] == "codex/gpt-6-3-astra-medium")
         context = Path(self.tmp.name) / "caller.json"
         context.write_text(json.dumps({
             "schema_version": 1, "snapshot_id": self.registry["snapshot"]["id"], "kind": "model",
@@ -1230,7 +1236,7 @@ class DispatchReadsCallerTests(unittest.TestCase):
         result = self.dispatch("--operator-asserted-human",
                                launcher=["claude", "--model", "claude-opus-5", "--effort", "high"])
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertEqual(self.models_sent(), ["gpt-6-astra"])
+        self.assertEqual(self.models_sent(), ["gpt-6.3-astra"])
 
     def test_an_undecidable_launcher_is_refused_before_any_provider(self):
         result = self.dispatch(launcher=["claude", "--model", "claude-opus-5"])

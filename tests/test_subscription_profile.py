@@ -18,19 +18,18 @@ import subscription_detect as sd  # noqa: E402
 import subscription_plan as sp  # noqa: E402
 
 FIXTURE = REPO / "tests" / "fixtures" / "subscription-plan-expected.routing.local.yaml"
-EXTRACT = REPO / "docs" / "reports" / "aa-v5.0.2-extract-2026-12-01.json"
+EXTRACT = REPO / "docs" / "reports" / "aa-v5.1-extract-2026-12-19.json"
 FIXTURE_TIERS = {"claude": "max_20x", "codex": "plus", "gemini": "pro", "grok": "premium"}
 
 # Lanes where the rule's head differs from the controller's hand-made 2026-12-06 profile.
 # Each is reported for a decision instead of bending the rule (see docs/subscription-profile.md).
 KNOWN_DIFFERENCES = {
     "hardest-coding": ("gemini", "gemini-4-carbon-high", "-"),
-    "triage": ("gemini", "gemini-4-hydrogen-high", "-"),
+    "triage": ("claude", "claude-haiku-5-5", "low"),
     "hard-judgment": ("claude", "claude-fable-5-2", "xhigh"),
     "consult": ("codex", "gpt-6.3-astra", "xhigh"),
     "ui-draft": ("gemini", "gemini-4-carbon-medium", "-"),
-    "long-context": ("codex", "gpt-6.2-astra", "xhigh"),
-    "fast-agentic": ("gemini", "gemini-4-hydrogen-high", "-"),
+    "fast-agentic": ("gemini", "gemini-helium-medium", "-"),
     "coding-overflow": ("grok", "grok-4.7", "high"),
 }
 

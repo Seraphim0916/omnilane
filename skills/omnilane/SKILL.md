@@ -97,14 +97,14 @@ Use `omnilane list` or `omnilane route --explain LANE` for the effective route.
 <!-- BEGIN GENERATED FIRST CHOICES -->
 | Lane | Shipped first choice |
 |---|---|
-| `hardest-coding` | `codex gpt-6.2-astra xhigh` |
+| `hardest-coding` | `gemini gemini-4-carbon-high -` |
 | `bulk-mechanical` | `codex gpt-6.2-sol medium` |
-| `triage` | `codex gpt-6-luna high` |
+| `triage` | `codex gpt-6.1-terra low` |
 | `hard-judgment` | `claude claude-fable-5-2 xhigh` |
 | `taste-final` | `claude claude-sonnet-5-5 xhigh` |
 | `consult` | `codex gpt-6.3-astra xhigh` |
 | `ui-draft` | `gemini gemini-4-carbon-medium -` |
-| `long-context` | `codex gpt-6.2-astra xhigh` |
+| `long-context` | `codex gpt-6.2-sol high` |
 | `fast-agentic` | `codex gpt-6.2-sol medium` |
 | `live-search` | `grok grok-4.7 high` |
 | `coding-overflow` | `grok grok-4.7 high` |
@@ -341,8 +341,8 @@ start|status|url|stop` runs a read-only board of jobs; it cannot dispatch.
 These never widen what you may execute yourself. With no matching row, use the
 lane table; do not assume an older model is equivalent.
 
-Ceilings below use AA v5.0.2 scores in `aa-v5.0.2-2026-12-13-v1`
-(scoped refresh 2026-12-13). The five Mythos 5.2 ceilings use the approved scores
+Ceilings below use AA v5.1 scores in `aa-v5.1-2026-12-19-v1`
+(refresh 2026-12-19). The five Mythos 5.2 ceilings use the approved scores
 from Fable 5.2 at matching effort. Derived target-only bounds cannot authorize
 caller ceilings.
 They are score-only: an inherited ceiling, a failed host probe or a vendor quota
@@ -352,6 +352,6 @@ See [model and ceiling notes](references/model-notes.md).
 
 ## Reference
 
-目前的已核准快照 `aa-v5.0.2-2026-12-13-v1`：93 列實測、27 列推導分數、70 個別名、5 列比較資料；`approval.status` 為 `approved`。Neon XHigh 與 Hydrogen XHigh 僅保留比較，不進派工、別名或傳輸探測。五列 Mythos 5.2 分數逐檔比照 Fable 5.2，來源見 `docs/reports/claude-mythos-5-2-scores.md`。
+Snapshot `aa-v5.1-2026-12-19-v1` has 63 measurements, 6 derived scores, 73 aliases and 8 comparisons. Helium, Neon and Hydrogen XHigh are comparison-only. Every Helium target requires exact host transport proof. Argon is unscored. See [evidence](../../docs/reports/aa-rebaseline-2026-12-19.md).
 
 Read the [routing reference](references/routing-reference.md) for exact aliases, caller identity, context, job records and operator-only settings.

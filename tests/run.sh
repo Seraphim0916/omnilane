@@ -340,7 +340,7 @@ test_dispatch_validate_routing_contract() {
 printf executed > "$VALIDATE_EXECUTED_MARKER"
 EOF
   chmod +x "$gate"
-  printf 'probe: codex gpt-6.2-astra low | exec "%s" -\n' "$gate" \
+  printf 'probe: codex gpt-6.3-astra low | exec "%s" -\n' "$gate" \
     > "$home/routing.local.yaml"
   cat >> "$home/routing.local.yaml" <<'EOF'
 hardest-coding: off
@@ -373,7 +373,7 @@ EOF
   malformed="$(OMNILANE_HOME="$home" /bin/bash "$ROOT/scripts/dispatch.sh" \
     --validate 2>&1)"
   rc_malformed=$?
-  printf 'offline: codex gpt-6.2-astra low\n' > "$home/routing.local.yaml"
+  printf 'offline: codex gpt-6.3-astra low\n' > "$home/routing.local.yaml"
   unreachable="$(OMNILANE_HOME="$home" CODEX_BIN="$home/missing-codex" \
     /bin/bash "$ROOT/scripts/dispatch.sh" --validate 2>&1)"
   rc_unreachable=$?
@@ -410,7 +410,7 @@ printf executed > "$JSON_EXECUTED_MARKER"
 EOF
   chmod +x "$gate"
   {
-    printf 'probe: codex gpt-6.2-astra low | exec "%s" -\n' "$gate"
+    printf 'probe: codex gpt-6.3-astra low | exec "%s" -\n' "$gate"
     printf 'hostile: vote "model\twith-tab" 1\n'
   } > "$home/routing.local.yaml"
 
@@ -4644,6 +4644,15 @@ test_configure_model_catalogs() {
       fail "$name" "$vendor menu failed: $out"
       return
     fi
+    if [[ "$expected" == gemini-3.8-flash-* ]]; then
+      # The menu still lists these legacy selectors. AA v5.1 withdrew them.
+      if ! grep -Fq "'$vendor $expected' is an alias or a bare model" "$home/out" ||
+          grep -Fq "hardest-coding: $vendor $expected " "$home/.omnilane/routing.local.yaml"; then
+        fail "$name" "withdrawn selector '$expected' was not refused"
+        return
+      fi
+      continue
+    fi
     if ! grep -Fq "hardest-coding: $vendor $expected " "$home/.omnilane/routing.local.yaml"; then
       fail "$name" "$vendor did not write expected model '$expected'"
       return
@@ -4657,15 +4666,16 @@ claude|2|16|1|claude-haiku-5-5
 claude|2|24|1|claude-haiku-4-5
 claude|2|26|3|claude-mythos-5-2
 grok|3|1||grok-4.7
-gemini|4|1||gemini-4-argon-high
-gemini|4|2||gemini-4-argon-medium
-gemini|4|4||gemini-4-carbon-medium
-gemini|4|6||gemini-4-hydrogen-high
-gemini|4|9||gemini-4-neon-high
-gemini|4|10||gemini-4-neon-medium
-gemini|4|11||gemini-4-neon-low
-gemini|4|13||gemini-3.8-flash-high
-gemini|4|15||gemini-3.8-flash-low
+gemini|4|1||gemini-helium-high
+gemini|4|2||gemini-helium-medium
+gemini|4|3||gemini-helium-low
+gemini|4|5||gemini-4-carbon-medium
+gemini|4|7||gemini-4-hydrogen-high
+gemini|4|10||gemini-4-neon-high
+gemini|4|11||gemini-4-neon-medium
+gemini|4|12||gemini-4-neon-low
+gemini|4|14||gemini-3.8-flash-high
+gemini|4|16||gemini-3.8-flash-low
 kimi|5|5||kimi-k2.5
 qwen|6|9||qwen3-coder-flash
 opencode|7|13||openrouter/qwen/qwen3-coder-plus

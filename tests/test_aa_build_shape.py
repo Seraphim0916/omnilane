@@ -19,7 +19,7 @@ sys.path.insert(0, str(REPO / "scripts" / "lib"))
 sys.path.insert(0, str(REPO / "scripts"))
 import aa_rebaseline  # noqa: E402
 
-EXTRACT = REPO / "docs/reports/aa-v5.0.2-extract-2026-12-13.json"
+EXTRACT = REPO / "docs/reports/aa-v5.1-extract-2026-12-19.json"
 TARGET = "claude/claude-fable-5-2-low"
 
 
@@ -33,7 +33,7 @@ class BuildShapeTests(unittest.TestCase):
             base_path = Path(tmp) / "base.json"
             base_path.write_text(json.dumps(base))
             output = Path(tmp) / "policy.json"
-            args = SimpleNamespace(extract=str(extract), base=str(base_path), as_of="2026-12-13",
+            args = SimpleNamespace(extract=str(extract), base=str(base_path), as_of="2026-12-19",
                                    revision=1, approval="proposed")
             with patch.object(aa_rebaseline, "REGISTRY", output), \
                     patch.object(aa_rebaseline, "NEW_ROWS", new_rows), \
@@ -92,19 +92,21 @@ class BuildShapeTests(unittest.TestCase):
                     rows = [r for r in rebuilt["scored_configs"] if r["id"] == "claude/" + slug]
                     self.assertEqual(len(rows), 1)
                     self.assertEqual((rows[0]["proxy_of"], rows[0]["score_raw"], rows[0]["estimated"]),
-                                     (["claude/claude-fable-5-2-high"], 61.87, True))
+                                     (["claude/claude-fable-5-2-high"], 58.05, True))
 
     def test_a_missing_shape_falls_back_to_a_scored_row_of_the_vendor(self):
         # Without the Fable 5.2 rows in the base, build adds them again from NEW_ROWS.
         base = self.without(lambda r: not r["id"].startswith("claude/claude-fable-5-2"))
-        shape = next(r[-1] for r in aa_rebaseline.NEW_ROWS if r[0] == TARGET)
+        shape = "claude/claude-sonnet-5-5-low"
+        present = [tuple(row[:-1]) + (shape,) if row[0] == TARGET else row
+                   for row in aa_rebaseline.NEW_ROWS]
         self.assertIn(shape, {r["id"] for r in base["scored_configs"]})
         missing = [tuple(row[:-1]) + ("claude/no-such-row",) if row[0] == TARGET else row
                    for row in aa_rebaseline.NEW_ROWS]
         self.assertNotIn("claude/no-such-row", {r["id"] for r in base["scored_configs"]})
         rebuilt = self.build(base, missing)
         self.assertIn(TARGET, {r["id"] for r in json.loads(rebuilt)["scored_configs"]})
-        self.assertEqual(rebuilt, self.build(base, aa_rebaseline.NEW_ROWS))
+        self.assertEqual(rebuilt, self.build(base, present))
 
     def test_a_vendor_with_no_scored_base_row_stops_the_build(self):
         base = self.without(lambda r: r["vendor"] != "claude")

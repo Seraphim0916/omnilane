@@ -692,11 +692,11 @@ class InheritedWorkerTests(unittest.TestCase):
             self.env.pop(name, None)
         registry = json.loads((ROOT / "config/aa-model-policy.json").read_text())
         rows = [r for r in registry["scored_configs"]
-                if r["vendor"] == "codex" and r["model"] == "gpt-6-astra"]
+                if r["vendor"] == "codex" and r["model"] == "gpt-6.3-astra"]
         self.floor = min(rows, key=lambda r: (r["score"], r["id"]))
         self.snapshot = registry["snapshot"]["id"]
-        self.ctx.update(inherits_caller_runtime=True, current_model="gpt-6-astra")
-        self.ctx["capabilities"][0]["model"] = "gpt-6-astra"
+        self.ctx.update(inherits_caller_runtime=True, current_model="gpt-6.3-astra")
+        self.ctx["capabilities"][0]["model"] = "gpt-6.3-astra"
         self.save_context()
         self.caller = self.base / "caller.json"
         self.write_caller(self.floor, degraded=True)
@@ -721,7 +721,7 @@ class InheritedWorkerTests(unittest.TestCase):
         self.assertEqual((plan["executor"], plan["executor_reason"], plan["state"]),
                          ("native", "inherited-caller-runtime", "pending"))
         self.assertEqual((plan["vendor"], plan["model"], plan["effort"]),
-                         ("codex", "gpt-6-astra", "inherited"))
+                         ("codex", "gpt-6.3-astra", "inherited"))
         contract = plan["worker_contract"]
         self.assertIs(contract["model_override"], False)
         self.assertIs(contract["satisfies_lane_target"], False)
@@ -736,7 +736,7 @@ class InheritedWorkerTests(unittest.TestCase):
         top = dict(self.floor)
         registry = json.loads((ROOT / "config/aa-model-policy.json").read_text())
         top = max((r for r in registry["scored_configs"]
-                   if r["vendor"] == "codex" and r["model"] == "gpt-6-astra"), key=lambda r: r["score"])
+                   if r["vendor"] == "codex" and r["model"] == "gpt-6.3-astra"), key=lambda r: r["score"])
         self.write_caller(top, ceiling=40)
         plan = json.loads(self.inherit("--dry-run").stdout)
         self.assertEqual(plan["aa_policy"]["effective_ceiling"], 40)
@@ -792,7 +792,7 @@ class InheritedWorkerTests(unittest.TestCase):
         self.assertIs(plan["caller_identity_verified"], False)
         self.assertEqual(plan["caller_identity_source"], "host-asserted")
         self.assertEqual((plan["vendor"], plan["model"], plan["effort"]),
-                         ("codex", "gpt-6-astra", "inherited"))
+                         ("codex", "gpt-6.3-astra", "inherited"))
         self.assertIs(plan["worker_contract"]["satisfies_lane_target"], False)
         self.assertNotIn("caller_context", plan["worker_contract"])
         job = self.home / "jobs" / plan["job_id"]
@@ -826,7 +826,7 @@ class InheritedWorkerTests(unittest.TestCase):
                       "no harness signal", result.stderr)
         self.assert_no_jobs()
 
-    def install_host_file(self, model="gpt-6-astra"):
+    def install_host_file(self, model="gpt-6.3-astra"):
         codex_home = self.base / "codex-home"
         codex_home.mkdir(exist_ok=True)
         (codex_home / "config.toml").write_text(f'model = "{model}"\n')
@@ -843,7 +843,7 @@ class InheritedWorkerTests(unittest.TestCase):
         result = self.route(context=False)
         plan = json.loads(result.stdout)
         self.assertEqual((plan["state"], plan["harness"], plan["vendor"], plan["model"]),
-                         ("pending", "codex", "codex", "gpt-6-astra"))
+                         ("pending", "codex", "codex", "gpt-6.3-astra"))
         self.assertIs(plan["caller_identity_verified"], False)
         self.assertIs(plan["worker_contract"]["satisfies_lane_target"], False)
         self.assertEqual(plan["fallback"]["host_context"],
@@ -856,7 +856,7 @@ class InheritedWorkerTests(unittest.TestCase):
         host = self.install_host_file()
         self.env["CODEX_THREAD_ID"] = "fixture-thread"
         stat_before = host.stat()
-        host.write_text(host.read_text().replace("gpt-6-astra", "gpt-6-luna"))
+        host.write_text(host.read_text().replace("gpt-6.3-astra", "gpt-6-luna"))
         os.utime(host, ns=(stat_before.st_atime_ns, stat_before.st_mtime_ns))
         result = self.route(context=False, expected=4)
         self.assertIn("changed after it was installed", result.stderr)
@@ -896,7 +896,7 @@ class InheritedWorkerTests(unittest.TestCase):
         plan = json.loads(result.stdout)
         self.assertEqual((plan["state"], plan["executor"], plan["inherit"], plan["effort"]),
                          ("pending", "native", True, "inherited"))
-        self.assertEqual((plan["vendor"], plan["model"]), ("codex", "gpt-6-astra"))
+        self.assertEqual((plan["vendor"], plan["model"]), ("codex", "gpt-6.3-astra"))
         self.assertIs(plan["caller_identity_verified"], False)
         self.assertIs(plan["worker_contract"]["satisfies_lane_target"], False)
         evidence = self.summary_evidence(result)
@@ -940,7 +940,7 @@ class InheritedWorkerTests(unittest.TestCase):
 
     def test_a_verified_caller_never_falls_back(self):
         best = max((r for r in json.loads((ROOT / "config/aa-model-policy.json").read_text())["scored_configs"]
-                    if r["vendor"] == "codex" and r["model"] == "gpt-6-astra"), key=lambda r: r["score"])
+                    if r["vendor"] == "codex" and r["model"] == "gpt-6.3-astra"), key=lambda r: r["score"])
         self.write_caller(best)
         result = self.route("--caller-context", str(self.caller), expected=None)
         self.assertNotIn("falling back to --inherit", result.stderr)
@@ -951,7 +951,7 @@ class InheritedWorkerTests(unittest.TestCase):
         self.assertEqual(plan["aa_policy"]["code"], "native-inherited-allowed")
 
     def test_inherit_overrides_nothing(self):
-        for flag in (("--vendor", "codex"), ("--model", "gpt-6-astra"), ("--effort", "xhigh")):
+        for flag in (("--vendor", "codex"), ("--model", "gpt-6.3-astra"), ("--effort", "xhigh")):
             with self.subTest(flag=flag):
                 self.assertIn("overrides nothing", self.inherit(*flag, expected=2).stderr)
 

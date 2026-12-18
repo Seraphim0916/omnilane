@@ -133,17 +133,19 @@ class GrokUnconfinedTests(unittest.TestCase):
         path.write_text(json.dumps(overlay))
         return path
 
-    def test_shipped_coding_overflow_skips_grok_before_argon_without_opt_in(self):
-        # Gemini 4 Hydrogen high sits right after Argon high, so Argon is selected (2/6) whether or not
-        # this host has proven Hydrogen; the proven case must still resolve to Argon, not Hydrogen.
+    def test_shipped_coding_overflow_skips_grok_and_unproven_gemini_without_opt_in(self):
         for proof in (False, True):
             with self.subTest(hydrogen_proof=proof):
                 flags = ("--transport-overlay", str(self.hydrogen_overlay())) if proof else ()
                 result = self.work("--dry-run", *flags, lane="coding-overflow")
-                self.assert_ok(result)
-                self.assertIn("vendor=gemini\n", result.stdout)
-                self.assertIn("model=gemini-4-argon-high\n", result.stdout)
-                self.assertIn("candidate=2/6\n", result.stdout)
+                if proof:
+                    self.assert_ok(result)
+                    self.assertIn("vendor=gemini\n", result.stdout)
+                    self.assertIn("model=gemini-4-hydrogen-high\n", result.stdout)
+                    self.assertIn("candidate=5/6\n", result.stdout)
+                else:
+                    self.assertEqual(result.returncode, 3)
+                    self.assertIn("disabled", result.stderr)
                 self.assertFalse(self.marker.exists())
                 # The fixture is live: an explicit Hydrogen selector is allowed only with the proof.
                 explicit = self.work("--dry-run", *flags, "--vendor", "gemini", "--model",

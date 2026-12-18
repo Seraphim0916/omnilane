@@ -75,7 +75,7 @@ class ExactAAPolicyTests(unittest.TestCase):
         )
 
     def test_mythos_cites_the_matching_fable_score_and_has_its_own_selector(self):
-        tiers = {"max": 65, "xhigh": 62, "high": 62, "medium": 56, "low": 54}
+        tiers = {"max": 62, "xhigh": 59, "high": 58, "medium": 54, "low": 51}
         for effort, score in tiers.items():
             with self.subTest(effort=effort):
                 suffix = "" if effort == "max" else "-" + effort
@@ -102,11 +102,11 @@ class ExactAAPolicyTests(unittest.TestCase):
         accepted = self.decide(target, target)
         self.assertTrue(accepted["allowed"], accepted)
         self.assertTrue(accepted["target_estimated"])
-        self.assertEqual(accepted["effective_ceiling"], 62)
-        limited = self.decide(target, target, ceiling=61)
+        self.assertEqual(accepted["effective_ceiling"], 58)
+        limited = self.decide(target, target, ceiling=57)
         self.assertFalse(limited["allowed"])
         self.assertEqual((limited["effective_ceiling"], limited["code"]),
-                         (61, "target-above-effective-ceiling"))
+                         (57, "target-above-effective-ceiling"))
 
     def test_model_equivalence_does_not_grant_authority_to_other_estimates(self):
         other = self.row("gemini/gemini-pro-orchestrator-g1-pro")
@@ -120,26 +120,26 @@ class ExactAAPolicyTests(unittest.TestCase):
 
     def test_frozen_registry_coverage_and_estimates(self):
         validated = aa_policy._validate_registry(copy.deepcopy(self.real))
-        self.assertEqual(len(validated["scored_configs"]), 120)
-        self.assertEqual(sum(row["estimated"] for row in validated["scored_configs"]), 27)
+        self.assertEqual(len(validated["scored_configs"]), 69)
+        self.assertEqual(sum(row["estimated"] for row in validated["scored_configs"]), 6)
         self.assertEqual(validated["coverage"]["by_vendor"], {
-            "codex": 54, "claude": 36, "gemini": 23, "grok": 7,
+            "codex": 22, "claude": 25, "gemini": 19, "grok": 3,
         })
 
     def test_same_score_is_allowed(self):
         result = self.decide("codex/gpt-6-2-sol-medium", "claude/claude-opus-5-5-high")
         self.assertTrue(result["allowed"])
         self.assertEqual(result["code"], "same-score-allowed")
-        self.assertEqual(result["target_score"], 52)
+        self.assertEqual(result["target_score"], 48)
 
     def test_unknown_model_lists_vendor_selectors_without_resign(self):
         for stale in (False, True):
             self.registry["_stale_transport_vendors"] = ["gemini"] if stale else []
-            for model in ("gemini-4-argon", "gemini-3.8-flash"):
+            for model in ("gemini-4-carbon", "gemini-helium"):
                 with self.subTest(model=model, stale=stale):
                     result = aa_policy.decide(
                         self.registry, "fixture-sha", vendor="gemini", model=model,
-                        effort=None, caller=self.context("codex/gpt-6-astra"),
+                        effort=None, caller=self.context("codex/gpt-6-3-astra"),
                         caller_sha256="caller-sha")
                     self.assertFalse(result["allowed"])
                     self.assertIsNone(result["target_config_id"])
@@ -147,8 +147,8 @@ class ExactAAPolicyTests(unittest.TestCase):
                     self.assertEqual(result["failed_gate"], "target-model-name")
                     self.assertEqual(result["next_command"], "omnilane list")
                     for key in ("message", "message_zh_tw"):
-                        self.assertIn("gemini-4-argon-high", result[key])
-                        self.assertIn("gemini-3.8-flash-high", result[key])
+                        self.assertIn("gemini-4-carbon-high", result[key])
+                        self.assertIn("gemini-helium-high", result[key])
                         self.assertNotIn("resign", result[key])
                         self.assertNotIn("gpt-", result[key])
                     self.assertNotIn("effort None", result["message"])
@@ -161,45 +161,45 @@ class ExactAAPolicyTests(unittest.TestCase):
                 with self.subTest(stale=stale, effort=effort):
                     result = aa_policy.decide(
                         self.registry, "fixture-sha", vendor="gemini",
-                        model="gemini-4-argon-high", effort=effort,
-                        caller=self.context("codex/gpt-6-astra"), caller_sha256="caller-sha")
+                        model="gemini-4-carbon-high", effort=effort,
+                        caller=self.context("codex/gpt-6-3-astra"), caller_sha256="caller-sha")
                     self.assertEqual(result["code"], "unknown-target-runtime" if stale
                                      else "runtime-mapping-unverified")
                     self.assertEqual(result["failed_gate"], "target-transport")
                     self.assertIn("resign", result["next_command"])
 
     def test_unknown_model_suggestions_follow_runtime_aliases(self):
-        row = self.verify_mapping("gemini/gemini-4-argon", "fixture-argon-high")
+        row = self.verify_mapping("gemini/gemini-4-carbon", "fixture-carbon-high")
         row["transport_mapping"]["selector_type"] = "model_id_encoded_effort"
         _, code, detail = aa_policy._runtime_target(
             self.registry, "gemini", "missing-model", None, None)
         self.assertEqual(code, "unknown-model-name")
-        self.assertIn("fixture-argon-high", detail["available_models"])
-        self.assertNotIn("gemini-4-argon-high", detail["available_models"])
+        self.assertIn("fixture-carbon-high", detail["available_models"])
+        self.assertNotIn("gemini-4-carbon-high", detail["available_models"])
         self.assertEqual(detail["available_models"], sorted(set(detail["available_models"])))
         result = aa_policy.decide(
-            self.registry, "fixture-sha", vendor="gemini", model="fixture-argon-high",
-            effort=None, caller=self.context("codex/gpt-6-astra"),
+            self.registry, "fixture-sha", vendor="gemini", model="fixture-carbon-high",
+            effort=None, caller=self.context("codex/gpt-6-3-astra"),
             caller_sha256="caller-sha")
         self.assertTrue(result["allowed"], result)
 
     def test_unmatched_effort_is_a_selector_error(self):
-        self.verify_mapping("codex/gpt-6-astra")
+        self.verify_mapping("codex/gpt-6-3-astra")
         result = aa_policy.decide(
-            self.registry, "fixture-sha", vendor="codex", model="gpt-6-astra",
-            effort="nonexistent", caller=self.context("codex/gpt-6-astra"),
+            self.registry, "fixture-sha", vendor="codex", model="gpt-6.3-astra",
+            effort="nonexistent", caller=self.context("codex/gpt-6-3-astra"),
             caller_sha256="caller-sha")
         self.assertEqual(result["code"], "unknown-model-name")
         self.assertEqual(result["next_command"], "omnilane list")
         for key in ("message", "message_zh_tw"):
             self.assertIn("nonexistent", result[key])
-            self.assertIn("gpt-6-astra", result[key])
+            self.assertIn("gpt-6.3-astra", result[key])
             self.assertNotIn("resign", result[key])
         self.assertIn("no configuration matches", result["message"])
         self.assertIn("找不到符合", result["message_zh_tw"])
 
     def test_known_unverified_plain_models_keep_transport_guidance(self):
-        for config_id in ("grok/grok-4-6-xhigh", "codex/gpt-6-astra"):
+        for config_id in ("grok/grok-4-7", "codex/gpt-6-3-astra"):
             row = self.row(config_id)
             mapping = row["transport_mapping"]
             for partial in (False, True):
@@ -213,7 +213,7 @@ class ExactAAPolicyTests(unittest.TestCase):
                             result = aa_policy.decide(
                                 self.registry, "fixture-sha", vendor=row["vendor"],
                                 model=row["model"], effort=effort,
-                                caller=self.context("codex/gpt-6-astra"),
+                                caller=self.context("codex/gpt-6-3-astra"),
                                 caller_sha256="caller-sha", target_config=config_id)
                             self.assertFalse(result["allowed"])
                             self.assertEqual(result["code"], "unknown-target-runtime" if stale
@@ -224,52 +224,52 @@ class ExactAAPolicyTests(unittest.TestCase):
                                 self.assertEqual(result["candidate_config_ids"], [config_id])
 
     def test_encoded_effort_conflict_is_independent_of_verification(self):
-        row = self.row("gemini/gemini-4-argon")
+        row = self.row("gemini/gemini-4-carbon")
         for state in ("candidate", "partial", "verified"):
             if state == "partial":
-                row["transport_mapping"]["runtime_model"] = "gemini-4-argon-high"
+                row["transport_mapping"]["runtime_model"] = "gemini-4-carbon-high"
             elif state == "verified":
-                self.verify_mapping(row["id"], "gemini-4-argon-high")
+                self.verify_mapping(row["id"], "gemini-4-carbon-high")
                 row["transport_mapping"]["selector_type"] = "model_id_encoded_effort"
             with self.subTest(state=state):
                 result = aa_policy.decide(
                     self.registry, "fixture-sha", vendor="gemini",
-                    model="gemini-4-argon-high", effort="low",
-                    caller=self.context("codex/gpt-6-astra"), caller_sha256="caller-sha")
+                    model="gemini-4-carbon-high", effort="low",
+                    caller=self.context("codex/gpt-6-3-astra"), caller_sha256="caller-sha")
                 self.assertFalse(result["allowed"])
                 self.assertEqual(result["code"], "encoded-effort-conflict")
                 self.assertEqual(result["encoded_effort"], "high")
                 self.assertEqual(result["effort"], "low")
 
     def test_suggestions_respect_target_config_and_use_registered_aliases(self):
-        config_id = "gemini/gemini-4-argon"
+        config_id = "gemini/gemini-4-carbon"
         for verified in (False, True):
-            alias = "fixture-argon-high" if verified else "gemini-4-argon-high"
+            alias = "fixture-carbon-high" if verified else "gemini-4-carbon-high"
             if verified:
                 row = self.verify_mapping(config_id, alias)
                 row["transport_mapping"]["selector_type"] = "model_id_encoded_effort"
             with self.subTest(verified=verified):
                 result = aa_policy.decide(
                     self.registry, "fixture-sha", vendor="gemini", model="missing-model",
-                    effort=None, caller=self.context("codex/gpt-6-astra"),
+                    effort=None, caller=self.context("codex/gpt-6-3-astra"),
                     caller_sha256="caller-sha", target_config=config_id)
                 self.assertEqual(result["code"], "unknown-model-name")
                 self.assertEqual(result["available_models"], [alias])
                 for key in ("message", "message_zh_tw"):
                     self.assertIn(alias, result[key])
-                    self.assertNotIn("gemini-3.8-flash-high", result[key])
+                    self.assertNotIn("gemini-helium-high", result[key])
 
     def test_suggestions_do_not_claim_transport_or_ceiling_approval(self):
         for verified in (False, True):
             if verified:
-                row = self.verify_mapping("gemini/gemini-4-argon", "gemini-4-argon-high")
+                row = self.verify_mapping("gemini/gemini-4-carbon", "gemini-4-carbon-high")
                 row["transport_mapping"]["selector_type"] = "model_id_encoded_effort"
             with self.subTest(verified=verified):
                 result = aa_policy.decide(
                     self.registry, "fixture-sha", vendor="gemini", model="missing-model",
-                    effort=None, caller=self.context("codex/gpt-6-astra", ceiling=1),
+                    effort=None, caller=self.context("codex/gpt-6-3-astra", ceiling=1),
                     caller_sha256="caller-sha")
-                self.assertIn("gemini-4-argon-high", result["available_models"])
+                self.assertIn("gemini-4-carbon-high", result["available_models"])
                 self.assertIn("Registered", result["message"])
                 self.assertIn("transport verification", result["message"])
                 self.assertIn("caller ceiling", result["message"])
@@ -278,19 +278,19 @@ class ExactAAPolicyTests(unittest.TestCase):
                 self.assertIn("呼叫端上限", result["message_zh_tw"])
                 attempted = aa_policy.decide(
                     self.registry, "fixture-sha", vendor="gemini",
-                    model="gemini-4-argon-high", effort=None,
-                    caller=self.context("codex/gpt-6-astra", ceiling=1),
+                    model="gemini-4-carbon-high", effort=None,
+                    caller=self.context("codex/gpt-6-3-astra", ceiling=1),
                     caller_sha256="caller-sha")
                 self.assertFalse(attempted["allowed"])
                 self.assertEqual(attempted["code"], "target-above-effective-ceiling" if verified
                                  else "runtime-mapping-unverified")
 
     def test_unknown_vendor_has_localized_empty_suggestions(self):
-        for config_id in (None, "gemini/gemini-4-argon"):
+        for config_id in (None, "gemini/gemini-4-carbon"):
             with self.subTest(target_config=config_id):
                 result = aa_policy.decide(
                     self.registry, "fixture-sha", vendor="unknown-vendor", model="missing-model",
-                    effort=None, caller=self.context("codex/gpt-6-astra"),
+                    effort=None, caller=self.context("codex/gpt-6-3-astra"),
                     caller_sha256="caller-sha", target_config=config_id)
                 self.assertFalse(result["allowed"])
                 self.assertEqual(result["code"], "unknown-model-name")
@@ -306,43 +306,43 @@ class ExactAAPolicyTests(unittest.TestCase):
     def test_unknown_selector_preserves_base_decision_fields(self):
         result = aa_policy.decide(
             self.registry, "fixture-sha", vendor="gemini", model="missing-model", effort=None,
-            caller=self.context("codex/gpt-6-astra"), caller_sha256="caller-sha")
+            caller=self.context("codex/gpt-6-3-astra"), caller_sha256="caller-sha")
         self.assertEqual(result["schema_version"], 1)
         self.assertEqual(result["target_request"], {
             "vendor": "gemini", "model": "missing-model", "effort": None})
-        self.assertEqual(result["caller_score"], 57)
-        self.assertEqual(result["effective_ceiling"], 57)
+        self.assertEqual(result["caller_score"], 61)
+        self.assertEqual(result["effective_ceiling"], 61)
         self.assertEqual(result["caller_context_sha256"], "caller-sha")
         self.assertIsNone(result["target_score"])
         self.assertIsNone(result["child_context"])
         self.assertFalse(result["allowed"])
 
     def test_within_display_grade_upward_is_denied(self):
-        result = self.decide("claude/claude-fable-5-1-xhigh", "codex/gpt-6-astra-medium")
+        result = self.decide("claude/claude-fable-5-2-low", "codex/gpt-6-3-astra-medium")
         self.assertFalse(result["allowed"])
-        self.assertEqual((result["caller_score"], result["target_score"]), (50, 52))
+        self.assertEqual((result["caller_score"], result["target_score"]), (51, 54))
         self.assertEqual(result["code"], "target-above-effective-ceiling")
 
     def test_cross_vendor_down_allowed_and_up_denied(self):
-        down = self.decide("codex/gpt-6-astra", "gemini/gemini-3-8-flash",
-                           runtime_model="gemini-3.8-flash-high", runtime_effort=None)
-        up = self.decide("gemini/gemini-3-8-flash", "codex/gpt-6-astra")
+        down = self.decide("codex/gpt-6-3-astra", "gemini/gemini-helium-high",
+                           runtime_model="gemini-helium-high", runtime_effort=None)
+        up = self.decide("gemini/gemini-helium-high", "codex/gpt-6-3-astra")
         self.assertTrue(down["allowed"])
         self.assertEqual(down["code"], "downward-allowed")
         self.assertFalse(up["allowed"])
 
     def test_estimated_row_keeps_score_and_estimated_flag(self):
         # AA v5.0.1 marks no score as estimated, so the fixture marks one.
-        self.row("codex/gpt-6-1-sol-low").update(estimated=True, evidence_marker="estimated")
-        result = self.decide("codex/gpt-6-astra", "codex/gpt-6-1-sol-low")
+        self.row("codex/gpt-6-2-sol-low").update(estimated=True, evidence_marker="estimated")
+        result = self.decide("codex/gpt-6-3-astra", "codex/gpt-6-2-sol-low")
         self.assertTrue(result["allowed"])
-        self.assertEqual(result["target_score"], 35)
+        self.assertEqual(result["target_score"], 36)
         self.assertTrue(result["target_estimated"])
 
     def test_unknown_caller_model_effort_reasoning_and_fallback_deny(self):
-        base = self.context("codex/gpt-6-astra")
+        base = self.context("codex/gpt-6-3-astra")
         mutations = {
-            "model": "gpt-6-astra-family",
+            "model": "gpt-6.3-astra-family",
             "effort": "ultra",
             "reasoning": "displayed-grade",
             "fallback": "unverified-fallback",
@@ -360,16 +360,16 @@ class ExactAAPolicyTests(unittest.TestCase):
 
     def test_caller_ceiling_propagates_and_inherited_ceiling_narrows(self):
         result = self.decide(
-            "codex/gpt-6-astra", "codex/gpt-6-astra-low", ceiling=43
+            "codex/gpt-6-3-astra", "codex/gpt-6-3-astra-low", ceiling=43
         )
         self.assertTrue(result["allowed"])
         self.assertEqual(result["effective_ceiling"], 43)
         self.assertEqual(result["child_context"]["inherited_ceiling"], 43)
         narrowed = self.decide(
-            "codex/gpt-6-astra", "codex/gpt-6-sol", ceiling=43
+            "codex/gpt-6-3-astra", "codex/gpt-6-2-sol", ceiling=43
         )
         self.assertFalse(narrowed["allowed"])
-        self.assertEqual((narrowed["target_score"], narrowed["effective_ceiling"]), (44, 43))
+        self.assertEqual((narrowed["target_score"], narrowed["effective_ceiling"]), (54, 43))
 
     def test_missing_caller_context_has_actionable_structured_diagnosis(self):
         result = aa_policy.decide(
@@ -381,23 +381,23 @@ class ExactAAPolicyTests(unittest.TestCase):
         self.assertIn("--caller-context", result["message"])
 
     def test_unverified_transport_and_grok_discarded_effort_deny(self):
-        caller = self.context("codex/gpt-6-astra")
+        caller = self.context("codex/gpt-6-3-astra")
         result = aa_policy.decide(
-            self.registry, "fixture-sha", vendor="codex", model="gpt-6.1-sol",
+            self.registry, "fixture-sha", vendor="codex", model="gpt-6.2-sol",
             effort="high", caller=caller, caller_sha256="caller-sha"
         )
         self.assertFalse(result["allowed"])
         self.assertEqual(result["code"], "runtime-mapping-unverified")
-        self.verify_mapping("grok/grok-4-6-xhigh")
+        self.verify_mapping("grok/grok-4-7")
         grok = aa_policy.decide(
-            self.registry, "fixture-sha", vendor="grok", model="grok-4.6",
+            self.registry, "fixture-sha", vendor="grok", model="grok-4.7",
             effort="xhigh", caller=caller, caller_sha256="caller-sha"
         )
         self.assertFalse(grok["allowed"])
         self.assertEqual(grok["code"], "runtime-effort-discarded")
 
     def test_grok_overlay_requires_exact_selector_evidence(self):
-        row = self.row("grok/grok-4-6-xhigh")
+        row = self.row("grok/grok-4-7")
         evidence = self.base / "selector-proof.txt"
         evidence.write_text("fixture CLI selector evidence")
         mapping = dict(config_id=row["id"], identity=aa_policy._row_identity(row),
@@ -417,7 +417,7 @@ class ExactAAPolicyTests(unittest.TestCase):
                 elif kind == "wrong-effort":
                     entry["runtime_effort"] = "invalid-value"
                 elif kind == "wrong-vendor":
-                    other = self.row("codex/gpt-6-astra")
+                    other = self.row("codex/gpt-6-3-astra")
                     entry.update(config_id=other["id"], identity=aa_policy._row_identity(other),
                                  runtime_model=other["model"], runtime_effort=other["effort"])
                 path.write_text(json.dumps(candidate))
@@ -434,10 +434,10 @@ class ExactAAPolicyTests(unittest.TestCase):
                             aa_policy.apply_transport_overlay(registry)
 
     def test_grok_requires_verified_cli_effort_contract(self):
-        row = self.verify_mapping("grok/grok-4-6-xhigh")
+        row = self.verify_mapping("grok/grok-4-7")
         mapping = row["transport_mapping"]
         mapping.update(selector_type="cli_reasoning_effort", cli_flag="--reasoning-effort")
-        target, code, _ = aa_policy._runtime_target(self.registry, "grok", "grok-4.6", "xhigh", None)
+        target, code, _ = aa_policy._runtime_target(self.registry, "grok", "grok-4.7", "xhigh", None)
         self.assertEqual(code, "runtime-mapping-verified")
         self.assertEqual(target["id"], row["id"])
         for field, value, expected in (
@@ -448,22 +448,22 @@ class ExactAAPolicyTests(unittest.TestCase):
             with self.subTest(field=field):
                 original = mapping[field]
                 mapping[field] = value
-                target, code, _ = aa_policy._runtime_target(self.registry, "grok", "grok-4.6", "xhigh", None)
+                target, code, _ = aa_policy._runtime_target(self.registry, "grok", "grok-4.7", "xhigh", None)
                 self.assertIsNone(target)
                 self.assertEqual(code, expected)
                 mapping[field] = original
-        target, code, _ = aa_policy._runtime_target(self.registry, "grok", "grok-4.6", None, None)
+        target, code, _ = aa_policy._runtime_target(self.registry, "grok", "grok-4.7", None, None)
         self.assertIsNone(target)
         self.assertEqual(code, "unknown-target-runtime")
 
     def test_grok_guard_rejects_verified_mapping_that_discards_effort(self):
         # This malformed mapping passes generic matching, so only the Grok
         # selector guard can deny it. The public overlay loader rejects it too.
-        row = self.verify_mapping("grok/grok-4-6-xhigh", runtime_effort=None)
+        row = self.verify_mapping("grok/grok-4-7", runtime_effort=None)
         row["transport_mapping"].update(
             selector_type="cli_reasoning_effort", cli_flag="--reasoning-effort")
         target, code, _ = aa_policy._runtime_target(
-            self.registry, "grok", "grok-4.6", None, None)
+            self.registry, "grok", "grok-4.7", None, None)
         self.assertIsNone(target)
         self.assertEqual(code, "runtime-effort-discarded")
 
@@ -496,7 +496,7 @@ class ExactAAPolicyTests(unittest.TestCase):
                     self.assertEqual(result["code"], "runtime-mapping-unverified")
                     self.assertIn("omnilane resign --vendor gemini", result["next_command"])
             with self.subTest(selector=selector, alias="target-config only"):
-                self.assertFalse(self.human("gemini-4-argon-high", config_id)["allowed"])
+                self.assertFalse(self.human("gemini-4-carbon-high", config_id)["allowed"])
 
     def test_human_exemption_refuses_pending_or_invalidated_carbon_proof(self):
         self.registry["_transport_pending_recheck"] = {"gemini/gemini-4-carbon": "quota"}
@@ -522,8 +522,8 @@ class ExactAAPolicyTests(unittest.TestCase):
                 self.assertEqual(result["code"], "operator-asserted-human-exemption")
 
     def test_human_exemption_unchanged_for_other_unproven_models(self):
-        for vendor, model in (("gemini", "gemini-4-argon-high"), ("gemini", "gemini-3.8-flash-high"),
-                              ("codex", "gpt-6-astra"), ("claude", "claude-fable-5-2")):
+        for vendor, model in (("gemini", "gemini-3.8-flash-high"), ("gemini", "gemini-3.1-pro-low"),
+                              ("codex", "gpt-6.3-astra"), ("claude", "claude-fable-5-2")):
             with self.subTest(model=model):
                 result = self.human(model, vendor=vendor)
                 self.assertTrue(result["allowed"])
@@ -534,9 +534,9 @@ REGISTRY_PATH = ROOT / "config" / "aa-model-policy.json"
 IDENTITY_FIELDS = ("vendor", "model", "effort", "reasoning", "fallback")
 TARGETS = {
     "codex": ("codex/gpt-6-luna-low", "gpt-6-luna", "low", "model_and_effort"),
-    "claude": ("claude/claude-4-5-haiku-reasoning", "claude-haiku-4-5", None, "model_and_effort"),
-    "grok": ("grok/grok-4-6-xhigh", "grok-4.6", "xhigh", "cli_reasoning_effort"),
-    "gemini": ("gemini/gemini-3-8-flash", "gemini-3.8-flash-high", "high", "model_id_encoded_effort"),
+    "claude": ("claude/claude-haiku-5-5-low", "claude-haiku-5-5", "low", "model_and_effort"),
+    "grok": ("grok/grok-4-7", "grok-4.7", "xhigh", "cli_reasoning_effort"),
+    "gemini": ("gemini/gemini-helium-high", "gemini-helium-high", "high", "model_id_encoded_effort"),
 }
 
 

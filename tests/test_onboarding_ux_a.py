@@ -27,11 +27,11 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class NoOverlayRefusalTests(unittest.TestCase):
     def decide(self, registry):
-        caller = next(row for row in registry["scored_configs"] if row["id"] == "codex/gpt-6-astra")
+        caller = next(row for row in registry["scored_configs"] if row["id"] == "codex/gpt-6-3-astra")
         context = {"schema_version": 1, "snapshot_id": registry["snapshot"]["id"], "kind": "model",
                    "caller": {key: caller[key] for key in aa_policy.IDENTITY_FIELDS},
                    "inherited_ceiling": caller["score"]}
-        return aa_policy.decide(registry, "fixture-sha", vendor="codex", model="gpt-6.1-sol",
+        return aa_policy.decide(registry, "fixture-sha", vendor="codex", model="gpt-6.2-sol",
                                 effort="high", caller=context, caller_sha256="caller-sha")
 
     def load(self, overlay):

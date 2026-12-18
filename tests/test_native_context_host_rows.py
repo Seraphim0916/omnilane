@@ -77,14 +77,14 @@ class HostRowsTests(unittest.TestCase):
     def test_rows_for_the_caller_harness_are_appended(self):
         self.write_rows({"schema_version": 1, "harnesses": {
             "claude-code": [{"model": "claude-sonnet-5-5", "efforts": ["low", "high"]},
-                            {"model": "claude-fable-5-1", "efforts": ["xhigh"]}],
+                            {"model": "claude-fable-5-2", "efforts": ["xhigh"]}],
             "codex": [{"model": "gpt-not-scored", "efforts": ["high"]}]}})
         code, _, stderr = self.run_main()
         self.assertEqual(code, 0, stderr)
         value = self.produced()
         caps = value["capabilities"]
         self.assertEqual([(c["model"], c["efforts"]) for c in caps],
-                         [("claude-opus-5-5", ["medium"]), ("claude-fable-5-1", ["xhigh"]),
+                         [("claude-opus-5-5", ["medium"]), ("claude-fable-5-2", ["xhigh"]),
                           ("claude-sonnet-5-5", ["high", "low"])])
         for cap in caps[1:]:
             self.assertEqual(cap["modes"], caps[0]["modes"])

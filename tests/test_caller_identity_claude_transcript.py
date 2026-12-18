@@ -265,8 +265,8 @@ class ClaudeTranscriptTests(unittest.TestCase):
         self.assertIn("effort missing after model switch", stderr)
         self.assertFalse((self.home / "output/caller-context").exists())
 
-    def test_missing_effort_with_scored_default_still_uses_unverified_floor(self):
-        model = "claude-haiku-4-5"
+    def test_missing_effort_with_dated_haiku_still_uses_unverified_floor(self):
+        model = "claude-haiku-5-5"
         self.write_records(self.record(message={"model": model + "-20251001"},
                                        effort=None, perTurnEffort=None))
         registry, _ = caller_identity.load_registry(ROOT / "config/aa-model-policy.json")

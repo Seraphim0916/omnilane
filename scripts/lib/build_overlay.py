@@ -70,7 +70,7 @@ for cid, rid, ev in [
        f"agy-gemini-4-carbon-{effort}") for effort in ("high", "medium", "low")],
     # The published XHigh selectors currently fail transport. Only probe the working tiers.
     *[(f"gemini/{model}-{effort}", f"{model}-{effort}", f"agy-{model}-{effort}")
-      for model in ("gemini-4-hydrogen", "gemini-4-neon") for effort in ("high", "medium", "low")],
+      for model in ("gemini-4-hydrogen", "gemini-4-neon", "gemini-helium") for effort in ("high", "medium", "low")],
 ]:
     PROVEN[cid] = ("model_id_encoded_effort", rid, ev)
 
@@ -115,6 +115,9 @@ for model in ("claude-fable-5-1", "claude-fable-5-2", "claude-mythos-5-2"):
     for effort in ALL_EFFORTS:
         cid = f"claude/{model}" + ("" if effort == "max" else f"-{effort}")
         PROVEN[cid] = ("model_and_effort", model, f"cl-{model}-{effort}")
+
+# A withdrawn or comparison-only row is never a candidate for a host proof.
+PROVEN = {cid: mapping for cid, mapping in PROVEN.items() if cid in ROWS}
 
 # The same per-host overrides scripts/lib/common.sh vendor_bin() gives the runners.
 @lru_cache(maxsize=None)

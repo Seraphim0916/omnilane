@@ -27,15 +27,17 @@ MAX_BYTES = 1_048_576
 # Approval anchor for the frozen AA source bytes. Updating these constants is a
 # governance change, never a caller argument/environment override.
 # scripts/aa_rebaseline.py regenerates the registry; it never touches this pin.
-APPROVED_BENCHMARK_VERSION = "5.0.2"
-APPROVED_AS_OF = "2026-12-13"
-APPROVED_REGISTRY_SHA256 = "e42393660921d68890b0de4711b4b4bd1799940dc9b0c24ec0a61fa633ae5d6c"
+APPROVED_BENCHMARK_VERSION = "5.1"
+APPROVED_AS_OF = "2026-12-19"
+APPROVED_REGISTRY_SHA256 = "128fa24c8e4a3a4e01a2c788e116d0a9212bd1940716928ed39cef57252f888a"
 
 # Google sells Gemini 4 Carbon only to AI Ultra / ADC sign-ins (agy 1.5.5), so an installed agy
 # says nothing about whether this host may run it. The human-operator exemption lifts the
 # score ceiling only; these rows still need transport proof on every path.
 # Gemini 4 Hydrogen and Argon Medium follow the same rule until a host probe proves their selectors.
 HUMAN_TRANSPORT_PROOF_REQUIRED = frozenset((
+    "gemini/gemini-helium", "gemini/gemini-helium-high",
+    "gemini/gemini-helium-medium", "gemini/gemini-helium-low",
     "gemini/gemini-4-argon-medium",
     "gemini/gemini-4-carbon", "gemini/gemini-4-carbon-medium", "gemini/gemini-4-carbon-low",
     "gemini/gemini-4-hydrogen", "gemini/gemini-4-hydrogen-high", "gemini/gemini-4-hydrogen-medium",
@@ -685,6 +687,11 @@ def _runtime_target(registry: dict[str, Any], vendor: str, model: str,
 
 def _requires_human_transport_proof(registry: dict[str, Any], vendor: str, model: str,
                                     target_config: str | None) -> bool:
+    # A reference-only or withdrawn selector can have no scored transport row.
+    # Never turn this absence into a human exemption for Helium or Argon.
+    if (vendor == "gemini" and (model or "").startswith(("gemini-helium", "gemini-4-argon"))) or (
+            (target_config or "").startswith(("gemini/gemini-helium", "gemini/gemini-4-argon"))):
+        return True
     for row in registry["scored_configs"]:
         if row["id"] not in HUMAN_TRANSPORT_PROOF_REQUIRED and not row.get("score_source"):
             continue

@@ -37,7 +37,14 @@ def previous_engine_snapshot(overlay):
 
 def old_engine_overlay(overlay, *, keep_current_additions=False):
     historical = previous_engine_snapshot(overlay)
-    selectors = historical["selectors"]
+    # A changed proxy formula is a new contract even when its ID survived.
+    # Simulate an older engine only for selectors with identical row contracts.
+    current = transport_compat.archive()[0]["snapshots"][overlay["snapshot_id"]]
+    rows = {r["id"]: transport_compat.row_contract(r) for r in current["rows"]}
+    selectors = {r["id"]: historical["selectors"][r["id"]] for r in historical["rows"]
+                 if historical["selectors"].get(r["id"]) is not None
+                 and historical["selectors"][r["id"]] == current["selectors"].get(r["id"])
+                 and transport_compat.row_contract(r) == rows.get(r["id"])}
     # A historical host lacks later additions. A mixed-age host can have genuine
     # current-engine proofs for them; keep those untouched when isolating a corruption check.
     if not keep_current_additions:

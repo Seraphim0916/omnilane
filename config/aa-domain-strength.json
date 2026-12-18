@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "snapshot_id": "aa-v5.0.2-2026-12-13-v1",
-  "registry_sha256": "bfd93a8e9d7265d9dcb8075af502485d1c3569b49287eade664f03236cf4438a",
+  "snapshot_id": "aa-v5.1-2026-12-19-v1",
+  "registry_sha256": "6eafd271561d147c0b69d8118f79cbeb576de72d1f0c62fa9886d254bf19cbb8",
   "measurements": [
     {
       "lane": "hardest-coding",
@@ -9,8 +9,8 @@
       "config_id": "claude/claude-fable-5-2",
       "value": 0.595959595959596,
       "unit": "ratio",
-      "observed_at": "2026-12-01",
-      "source_ref": "docs/reports/aa-v5.0.2-extract-2026-12-01.json#/records/claude-fable-5-2/terminalBench40",
+      "observed_at": "2026-12-19",
+      "source_ref": "docs/reports/aa-v5.1-extract-2026-12-19.json#/records/claude-fable-5-2/terminalBench40",
       "evidence_kind": "measured",
       "missing_reason": null
     },
@@ -20,30 +20,30 @@
       "config_id": "claude/claude-fable-5-2",
       "value": 0.677083333333333,
       "unit": "ratio",
-      "observed_at": "2026-12-01",
-      "source_ref": "docs/reports/aa-v5.0.2-extract-2026-12-01.json#/records/claude-fable-5-2/scicode",
+      "observed_at": "2026-12-19",
+      "source_ref": "docs/reports/aa-v5.1-extract-2026-12-19.json#/records/claude-fable-5-2/scicode",
       "evidence_kind": "measured",
       "missing_reason": null
     },
     {
       "lane": "hardest-coding",
       "measure_id": "terminal-bench-4.0",
-      "config_id": "codex/gpt-6-2-astra",
-      "value": 0.641414141414141,
+      "config_id": "codex/gpt-6-2-sol",
+      "value": 0.601010101010101,
       "unit": "ratio",
-      "observed_at": "2026-12-01",
-      "source_ref": "docs/reports/aa-v5.0.2-extract-2026-12-01.json#/records/gpt-6-2-astra/terminalBench40",
+      "observed_at": "2026-12-19",
+      "source_ref": "docs/reports/aa-v5.1-extract-2026-12-19.json#/records/gpt-6-2-sol/terminalBench40",
       "evidence_kind": "measured",
       "missing_reason": null
     },
     {
       "lane": "hardest-coding",
       "measure_id": "scicode",
-      "config_id": "codex/gpt-6-2-astra",
+      "config_id": "codex/gpt-6-2-sol",
       "value": null,
       "unit": "ratio",
-      "observed_at": "2026-12-01",
-      "source_ref": "docs/reports/aa-v5.0.2-extract-2026-12-01.json#/records/gpt-6-2-astra/scicode",
+      "observed_at": "2026-12-19",
+      "source_ref": "docs/reports/aa-v5.1-extract-2026-12-19.json#/records/gpt-6-2-sol/scicode",
       "evidence_kind": "unknown",
       "missing_reason": "The archived AA extract contains null for this field."
     }

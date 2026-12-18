@@ -18,7 +18,7 @@ class ConfigShapeTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             base = Path(directory)
             (base / 'config.toml').write_text(
-                'model = "gpt-6-astra"\nmodel_context_window = 100000\n'
+                'model = "gpt-6.3-astra"\nmodel_context_window = 100000\n'
                 'developer_instructions = """\nKeep going.\nmodel = "fake"\n"""\n'
                 "notes = '''\nliteral instructions\n'''\n"
                 'features.multi_agent = true\n'
@@ -39,7 +39,7 @@ class ConfigShapeTests(unittest.TestCase):
                 stdin=subprocess.DEVNULL, timeout=60)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             target = base / 'output/native-context/host/codex.json'
-            self.assertEqual(json.loads(target.read_text())['current_model'], 'gpt-6-astra')
+            self.assertEqual(json.loads(target.read_text())['current_model'], 'gpt-6.3-astra')
             with patch.dict(os.environ, {'OMNILANE_HOME': str(base / 'output')}):
                 self.assertEqual(hc.verify('codex')['source_detail']['key'], 'model')
 

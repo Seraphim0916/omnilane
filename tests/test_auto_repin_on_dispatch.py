@@ -50,7 +50,7 @@ class AutoRepinOnDispatchTests(unittest.TestCase):
         _write_fake_cli(self.cli_path, "#!/bin/sh\nif [ \"$1\" = \"--version\" ]; then echo 'codex 1.0.0'; exit 0; fi\nexit 0\n")
 
         self.registry = json.loads((ROOT / "config/aa-model-policy.json").read_text(encoding="utf-8"))
-        self.cid = "codex/gpt-6-1-sol-high"
+        self.cid = "codex/gpt-6-2-sol-high"
         row = next(r for r in self.registry["scored_configs"] if r["id"] == self.cid)
         selector, model, name = build_overlay.PROVEN[self.cid]
 
@@ -184,7 +184,7 @@ class AutoRepinOnDispatchTests(unittest.TestCase):
         res = subprocess.run(
             ["bash", str(ROOT / "scripts/dispatch.sh"), "--caller-context", str(self.caller_ctx),
              "--transport-overlay", str(self.overlay_path),
-             "--vendor", "codex", "--model", "gpt-6.1-sol", "--effort", "high",
+             "--vendor", "codex", "--model", "gpt-6.2-sol", "--effort", "high",
              "bulk-mechanical", "ping"],
             env=dict(os.environ, OMNILANE_AUTO_REPIN="0"),
             capture_output=True, text=True, check=False,
@@ -209,7 +209,7 @@ class AutoRepinOnDispatchTests(unittest.TestCase):
         # dispatch.sh --dry-run
         subprocess.run(
             ["bash", str(ROOT / "scripts/dispatch.sh"), "--dry-run", "--operator-asserted-human",
-             "--vendor", "codex", "--model", "gpt-6-1-sol", "--effort", "high",
+             "--vendor", "codex", "--model", "gpt-6-2-sol", "--effort", "high",
              "bulk-mechanical", "ping"],
             capture_output=True, check=False,
         )
@@ -226,8 +226,8 @@ class AutoRepinOnDispatchTests(unittest.TestCase):
         self.assertEqual(self.overlay_path.read_bytes(), before_bytes)
 
     def test_06_multi_row_single_tampered_probe_fails_closed(self):
-        # Add a second verified row (codex/gpt-6-1-sol-medium) so overlay has 2 rows.
-        cid2 = "codex/gpt-6-1-sol-medium"
+        # Add a second verified row (codex/gpt-6-2-sol-medium) so overlay has 2 rows.
+        cid2 = "codex/gpt-6-2-sol-medium"
         row2 = next(r for r in self.registry["scored_configs"] if r["id"] == cid2)
         sel2, model2, name2 = build_overlay.PROVEN[cid2]
         from probe_fixture import write_probe
@@ -330,7 +330,7 @@ class AutoRepinOnDispatchTests(unittest.TestCase):
         res = subprocess.run(
             ["bash", str(ROOT / "scripts/dispatch.sh"), "--caller-context", str(self.caller_ctx),
              "--transport-overlay", str(self.overlay_path),
-             "--vendor", "codex", "--model", "gpt-6.1-sol", "--effort", "high",
+             "--vendor", "codex", "--model", "gpt-6.2-sol", "--effort", "high",
              "bulk-mechanical", "ping"],
             env=dict(os.environ),
             capture_output=True, text=True, check=False,
@@ -350,7 +350,7 @@ class AutoRepinOnDispatchTests(unittest.TestCase):
             ["bash", str(ROOT / "scripts/dispatch.sh"), "--no-auto-repin",
              "--caller-context", str(self.caller_ctx),
              "--transport-overlay", str(self.overlay_path),
-             "--vendor", "codex", "--model", "gpt-6.1-sol", "--effort", "high",
+             "--vendor", "codex", "--model", "gpt-6.2-sol", "--effort", "high",
              "bulk-mechanical", "ping"],
             env=dict(os.environ),
             capture_output=True, text=True, check=False,

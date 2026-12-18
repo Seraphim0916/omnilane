@@ -25,11 +25,11 @@ import subscription_plan  # noqa: E402
 
 
 EXPECTED_ASTRA_63 = {
-    "codex/gpt-6-3-astra": ("max", 64.03, 64),
-    "codex/gpt-6-3-astra-xhigh": ("xhigh", 62.17, 62),
-    "codex/gpt-6-3-astra-high": ("high", 61.05, 61),
-    "codex/gpt-6-3-astra-medium": ("medium", 57.24, 57),
-    "codex/gpt-6-3-astra-low": ("low", 43.24, 43),
+    "codex/gpt-6-3-astra": ("max", 61.46, 61),
+    "codex/gpt-6-3-astra-xhigh": ("xhigh", 58.93, 59),
+    "codex/gpt-6-3-astra-high": ("high", 57.64, 58),
+    "codex/gpt-6-3-astra-medium": ("medium", 53.68, 54),
+    "codex/gpt-6-3-astra-low": ("low", 38.63, 39),
 }
 
 
@@ -39,16 +39,18 @@ class ScopedScores(unittest.TestCase):
         source = reg['snapshot']['source']
         data = (ROOT / source['extract']).read_bytes()
         self.assertEqual(hashlib.sha256(data).hexdigest(), source['extract_sha256'])
-        records = json.loads(data)['scoped_observations']
-        self.assertEqual(len(records), 15)
+        records = json.loads(data)['records']
+        self.assertEqual(len(records), 65)
         for model, expected in (
-            ('gpt-6.3-astra', dict(low=43, medium=57, high=61, xhigh=62, max=64)),
-            ('grok-4.7', dict(xhigh=35, high=35, low=31)),
+            ('gpt-6.3-astra', dict(low=39, medium=54, high=58, xhigh=59, max=61)),
+            ('grok-4.7', dict(xhigh=34, high=33, low=28)),
         ):
             actual = {r['effort']: r['score'] for r in reg['scored_configs'] if r['model'] == model}
             self.assertEqual(actual, expected)
-        refs = [r for r in reg['reference_configs'] if r['model'] in ('gpt-6.3-astra', 'muse-spark-1.3')]
-        self.assertEqual({r['effort']: r['score'] for r in refs}, {'max': 37, 'persistent': 63})
+        refs = [r for r in reg['reference_configs'] if r['vendor'] == 'muse']
+        self.assertEqual({r['aa_slug']: r['score'] for r in refs},
+                         {'muse-wonder-full': 46, 'muse-wonder': 40, 'muse-wonder-high': 36, 'muse-ember-1-1': 37})
+        self.assertFalse(any(r['effort'] == 'persistent' for r in reg['reference_configs']))
         self.assertTrue(all(r['authority_eligible'] is False for r in refs))
         self.assertFalse(any(r['vendor'] == 'muse' or r['model'] == 'grok-4.3' for r in reg['scored_configs']))
         unscored = [r for r in reg['unknown_configs'] if r['model'] in ('grok-4.3', 'muse-spark-1.3')]
@@ -58,7 +60,7 @@ class ScopedScores(unittest.TestCase):
             if row.get('aa_slug') in records:
                 item = records[row['aa_slug']]
                 self.assertEqual(row['score_raw'], round(item['intelligenceIndex'], 2))
-                self.assertEqual(row['effort'], item['effort']['slug'])
+                self.assertEqual(row['effort'], item['effort_label'])
                 self.assertFalse(row['transport_mapping']['runtime_verified'])
 
     def test_gpt_6_3_astra_catalog_alias_proven_and_transport_compat(self):
@@ -103,7 +105,7 @@ class ScopedScores(unittest.TestCase):
 
         floor = caller_identity.floor_row(reg, "codex", "gpt-6.3-astra")
         self.assertIsNotNone(floor)
-        self.assertEqual((floor["effort"], floor["score"]), ("low", 43))
+        self.assertEqual((floor["effort"], floor["score"]), ("low", 39))
         for effort in ("low", "medium", "high", "xhigh", "max"):
             row, err = caller_identity.resolve(reg, "codex", "gpt-6.3-astra", effort)
             self.assertIsNotNone(row, err)
@@ -128,13 +130,13 @@ class ScopedScores(unittest.TestCase):
         self.assertEqual(lanes["consult"][:4], [
             ("codex", "gpt-6.3-astra", "xhigh"),
             ("codex", "gpt-6.3-astra", "high"),
-            ("codex", "gpt-6.2-astra", "xhigh"),
-            ("codex", "gpt-6.2-astra", "high"),
+            ("codex", "gpt-6.2-sol", "xhigh"),
+            ("claude", "claude-fable-5-2", "xhigh"),
         ])
         # Value-lane heads stay on measured sub-benchmarks while GPT-6.3 Astra sub-benchmarks are unpublished.
-        self.assertEqual(lanes["hardest-coding"][0], ("codex", "gpt-6.2-astra", "xhigh"))
+        self.assertEqual(lanes["hardest-coding"][0], ("gemini", "gemini-4-carbon-high", None))
         self.assertEqual(lanes["bulk-mechanical"][0], ("codex", "gpt-6.2-sol", "medium"))
-        self.assertEqual(lanes["long-context"][0], ("codex", "gpt-6.2-astra", "xhigh"))
+        self.assertEqual(lanes["long-context"][0], ("codex", "gpt-6.2-sol", "high"))
         self.assertEqual(lanes["ui-draft"][0], ("gemini", "gemini-4-carbon-medium", None))
 
         for lane in ("hardest-coding", "hard-judgment", "taste-final", "consult", "ui-draft", "long-context"):

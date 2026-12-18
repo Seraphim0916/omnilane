@@ -1,5 +1,5 @@
 <!-- omnilane-routing:start -->
-<!-- source: codex-s / MacStudio; repo omnilane; registry aa-v5.0.2-2026-12-13-v1 -->
+<!-- source: codex-s / MacStudio; repo omnilane; registry aa-v5.1-2026-12-19-v1 -->
 ## omnilane — model routing and executor selection
 
 Do authorized work directly by default and attach evidence. Verify uncertainty.

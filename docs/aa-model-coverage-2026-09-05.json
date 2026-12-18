@@ -35,7 +35,7 @@
   },
   "counts": {
     "aaRows": 643,
-    "catalogEntries": 133,
+    "catalogEntries": 135,
     "namedAliases": 18
   },
   "namedAliases": [
@@ -361,7 +361,7 @@
         },
         {
           "lane": "consult",
-          "position": "primary",
+          "position": "default",
           "effort": "xhigh"
         },
         {
@@ -372,6 +372,11 @@
         {
           "lane": "ui-draft",
           "position": "fallback",
+          "effort": "low"
+        },
+        {
+          "lane": "ui-draft",
+          "position": "fallback",
           "effort": "xhigh"
         },
         {
@@ -383,11 +388,6 @@
           "lane": "ui-draft",
           "position": "fallback",
           "effort": "medium"
-        },
-        {
-          "lane": "ui-draft",
-          "position": "fallback",
-          "effort": "low"
         },
         {
           "lane": "long-context",
@@ -412,144 +412,28 @@
         {
           "lane": "fast-agentic",
           "position": "fallback",
-          "effort": "medium"
+          "effort": "low"
         },
         {
           "lane": "fast-agentic",
           "position": "fallback",
-          "effort": "low"
+          "effort": "medium"
         }
       ],
       "mappingStatus": "no-aa-row",
       "aaSlugs": [],
-      "mappingReason": "Not among the 643 rows of this v4.2 inventory; config/aa-model-policy.json scores it from AA v5.0.2 snapshot aa-v5.0.2-2026-12-13-v1 as gpt-6-3-astra (max), gpt-6-3-astra-xhigh, -high, -medium and -low (gpt-6-3-astra-persistent is comparison-only in reference_configs)"
+      "mappingReason": "AA v5.1 aa-v5.1-2026-12-19-v1, exact effort and host proof required. Historical v4.2 inventory retained."
     },
     {
       "vendor": "codex",
       "access": "cli",
       "catalogModel": "gpt-6.2-astra",
       "lifecycle": "active",
-      "disposition": "default",
-      "routeRefs": [
-        {
-          "lane": "hardest-coding",
-          "position": "primary",
-          "effort": "xhigh"
-        },
-        {
-          "lane": "hardest-coding",
-          "position": "fallback",
-          "effort": "low"
-        },
-        {
-          "lane": "hardest-coding",
-          "position": "fallback",
-          "effort": "high"
-        },
-        {
-          "lane": "hardest-coding",
-          "position": "fallback",
-          "effort": "medium"
-        },
-        {
-          "lane": "bulk-mechanical",
-          "position": "fallback",
-          "effort": "low"
-        },
-        {
-          "lane": "hard-judgment",
-          "position": "fallback",
-          "effort": "xhigh"
-        },
-        {
-          "lane": "hard-judgment",
-          "position": "fallback",
-          "effort": "high"
-        },
-        {
-          "lane": "hard-judgment",
-          "position": "fallback",
-          "effort": "medium"
-        },
-        {
-          "lane": "hard-judgment",
-          "position": "fallback",
-          "effort": "low"
-        },
-        {
-          "lane": "taste-final",
-          "position": "fallback",
-          "effort": "xhigh"
-        },
-        {
-          "lane": "taste-final",
-          "position": "fallback",
-          "effort": "high"
-        },
-        {
-          "lane": "consult",
-          "position": "fallback",
-          "effort": "xhigh"
-        },
-        {
-          "lane": "consult",
-          "position": "fallback",
-          "effort": "high"
-        },
-        {
-          "lane": "ui-draft",
-          "position": "fallback",
-          "effort": "xhigh"
-        },
-        {
-          "lane": "ui-draft",
-          "position": "fallback",
-          "effort": "high"
-        },
-        {
-          "lane": "ui-draft",
-          "position": "fallback",
-          "effort": "medium"
-        },
-        {
-          "lane": "ui-draft",
-          "position": "fallback",
-          "effort": "low"
-        },
-        {
-          "lane": "long-context",
-          "position": "primary",
-          "effort": "xhigh"
-        },
-        {
-          "lane": "long-context",
-          "position": "fallback",
-          "effort": "high"
-        },
-        {
-          "lane": "long-context",
-          "position": "fallback",
-          "effort": "medium"
-        },
-        {
-          "lane": "long-context",
-          "position": "fallback",
-          "effort": "low"
-        },
-        {
-          "lane": "fast-agentic",
-          "position": "fallback",
-          "effort": "medium"
-        },
-        {
-          "lane": "fast-agentic",
-          "position": "fallback",
-          "effort": "low"
-        }
-      ],
+      "disposition": "explicit-consult",
+      "routeRefs": [],
       "mappingStatus": "no-aa-row",
       "aaSlugs": [],
-      "mappingReason": "Not among the 643 rows of this v4.2 inventory; config/aa-model-policy.json scores it from AA v5.0.2 as gpt-6-2-astra (max), gpt-6-2-astra-xhigh, -high, -medium and -low"
+      "mappingReason": "Historical mapping only. No current score in aa-v5.1-2026-12-19-v1."
     },
     {
       "vendor": "codex",
@@ -580,7 +464,7 @@
         },
         {
           "lane": "bulk-mechanical",
-          "position": "primary",
+          "position": "default",
           "effort": "medium"
         },
         {
@@ -604,9 +488,49 @@
           "effort": "xhigh"
         },
         {
+          "lane": "hard-judgment",
+          "position": "fallback",
+          "effort": "high"
+        },
+        {
+          "lane": "hard-judgment",
+          "position": "fallback",
+          "effort": "medium"
+        },
+        {
+          "lane": "hard-judgment",
+          "position": "fallback",
+          "effort": "low"
+        },
+        {
           "lane": "taste-final",
           "position": "fallback",
           "effort": "xhigh"
+        },
+        {
+          "lane": "taste-final",
+          "position": "fallback",
+          "effort": "high"
+        },
+        {
+          "lane": "taste-final",
+          "position": "fallback",
+          "effort": "medium"
+        },
+        {
+          "lane": "taste-final",
+          "position": "fallback",
+          "effort": "low"
+        },
+        {
+          "lane": "consult",
+          "position": "fallback",
+          "effort": "xhigh"
+        },
+        {
+          "lane": "long-context",
+          "position": "default",
+          "effort": "high"
         },
         {
           "lane": "long-context",
@@ -614,43 +538,37 @@
           "effort": "low"
         },
         {
-          "lane": "fast-agentic",
+          "lane": "long-context",
+          "position": "fallback",
+          "effort": "xhigh"
+        },
+        {
+          "lane": "long-context",
           "position": "fallback",
           "effort": "medium"
+        },
+        {
+          "lane": "fast-agentic",
+          "position": "default",
+          "effort": "medium"
+        },
+        {
+          "lane": "fast-agentic",
+          "position": "fallback",
+          "effort": "low"
         }
       ],
       "mappingStatus": "no-aa-row",
       "aaSlugs": [],
-      "mappingReason": "Not among the 643 rows of this v4.2 inventory; config/aa-model-policy.json scores it from AA v5.0.2 as gpt-6-2-sol (max), gpt-6-2-sol-xhigh, -high, -medium and -low"
+      "mappingReason": "AA v5.1 aa-v5.1-2026-12-19-v1, exact effort and host proof required. Historical v4.2 inventory retained."
     },
     {
       "vendor": "codex",
       "access": "cli",
       "catalogModel": "gpt-6-astra",
       "lifecycle": "active",
-      "disposition": "default",
-      "routeRefs": [
-        {
-          "lane": "hardest-coding",
-          "position": "fallback",
-          "effort": "max"
-        },
-        {
-          "lane": "hard-judgment",
-          "position": "fallback",
-          "effort": "max"
-        },
-        {
-          "lane": "taste-final",
-          "position": "fallback",
-          "effort": "xhigh"
-        },
-        {
-          "lane": "consult",
-          "position": "primary",
-          "effort": "xhigh"
-        }
-      ],
+      "disposition": "explicit-consult",
+      "routeRefs": [],
       "mappingStatus": "family",
       "aaSlugs": [
         "gpt-6-astra",
@@ -660,51 +578,25 @@
         "gpt-6-astra-non-reasoning",
         "gpt-6-astra-xhigh"
       ],
-      "mappingReason": "AA effort is encoded by row slug; runtime effort is separate"
+      "mappingReason": "Historical mapping only. No current score in aa-v5.1-2026-12-19-v1."
     },
     {
       "vendor": "codex",
       "access": "cli",
       "catalogModel": "gpt-6.1-sol",
       "lifecycle": "active",
-      "disposition": "default",
-      "routeRefs": [
-        {
-          "lane": "hardest-coding",
-          "position": "fallback",
-          "effort": "xhigh"
-        },
-        {
-          "lane": "bulk-mechanical",
-          "position": "primary",
-          "effort": "medium"
-        },
-        {
-          "lane": "hard-judgment",
-          "position": "fallback",
-          "effort": "xhigh"
-        },
-        {
-          "lane": "ui-draft",
-          "position": "fallback",
-          "effort": "high"
-        },
-        {
-          "lane": "fast-agentic",
-          "position": "primary",
-          "effort": "medium"
-        }
-      ],
+      "disposition": "explicit-consult",
+      "routeRefs": [],
       "mappingStatus": "no-aa-row",
       "aaSlugs": [],
-      "mappingReason": "Not among the 643 rows of this v4.2 inventory; config/aa-model-policy.json scores it from AA v4.3.2 as gpt-6-1-sol (max), gpt-6-1-sol-xhigh, -high, -medium and -low"
+      "mappingReason": "Historical mapping only. No current score in aa-v5.1-2026-12-19-v1."
     },
     {
       "vendor": "codex",
       "access": "cli",
       "catalogModel": "gpt-6.1-terra",
       "lifecycle": "active",
-      "disposition": "fallback",
+      "disposition": "default",
       "routeRefs": [
         {
           "lane": "hardest-coding",
@@ -722,6 +614,16 @@
           "effort": "medium"
         },
         {
+          "lane": "hardest-coding",
+          "position": "fallback",
+          "effort": "low"
+        },
+        {
+          "lane": "bulk-mechanical",
+          "position": "fallback",
+          "effort": "xhigh"
+        },
+        {
           "lane": "bulk-mechanical",
           "position": "fallback",
           "effort": "high"
@@ -732,6 +634,21 @@
           "effort": "medium"
         },
         {
+          "lane": "bulk-mechanical",
+          "position": "fallback",
+          "effort": "low"
+        },
+        {
+          "lane": "triage",
+          "position": "default",
+          "effort": "low"
+        },
+        {
+          "lane": "taste-final",
+          "position": "fallback",
+          "effort": "xhigh"
+        },
+        {
           "lane": "ui-draft",
           "position": "fallback",
           "effort": "high"
@@ -739,46 +656,35 @@
         {
           "lane": "ui-draft",
           "position": "fallback",
+          "effort": "medium"
+        },
+        {
+          "lane": "ui-draft",
+          "position": "fallback",
+          "effort": "low"
+        },
+        {
+          "lane": "fast-agentic",
+          "position": "fallback",
           "effort": "low"
         },
         {
           "lane": "fast-agentic",
           "position": "fallback",
           "effort": "medium"
-        },
-        {
-          "lane": "fast-agentic",
-          "position": "fallback",
-          "effort": "low"
         }
       ],
       "mappingStatus": "no-aa-row",
       "aaSlugs": [],
-      "mappingReason": "Not among the 643 rows of this v4.2 inventory; config/aa-model-policy.json scores it from AA v4.3.2 as gpt-6-1-terra (max), gpt-6-1-terra-xhigh, -high, -medium, -low and -non-reasoning"
+      "mappingReason": "AA v5.1 aa-v5.1-2026-12-19-v1, exact effort and host proof required. Historical v4.2 inventory retained."
     },
     {
       "vendor": "codex",
       "access": "cli",
       "catalogModel": "gpt-6-sol",
       "lifecycle": "active",
-      "disposition": "default",
-      "routeRefs": [
-        {
-          "lane": "fast-agentic",
-          "position": "primary",
-          "effort": "high"
-        },
-        {
-          "lane": "bulk-mechanical",
-          "position": "fallback",
-          "effort": "high"
-        },
-        {
-          "lane": "ui-draft",
-          "position": "fallback",
-          "effort": "medium"
-        }
-      ],
+      "disposition": "explicit-consult",
+      "routeRefs": [],
       "mappingStatus": "no-aa-row",
       "aaSlugs": [],
       "mappingReason": "Not among the 643 rows of this v4.2 inventory; config/aa-model-policy.json scores it from AA v4.3.2 as gpt-6-sol (max), gpt-6-sol-xhigh, -high, -medium, -low and -non-reasoning"
@@ -791,14 +697,104 @@
       "disposition": "default",
       "routeRefs": [
         {
-          "lane": "triage",
-          "position": "primary",
+          "lane": "hardest-coding",
+          "position": "fallback",
+          "effort": "xhigh"
+        },
+        {
+          "lane": "hardest-coding",
+          "position": "fallback",
           "effort": "high"
+        },
+        {
+          "lane": "hardest-coding",
+          "position": "fallback",
+          "effort": "medium"
+        },
+        {
+          "lane": "hardest-coding",
+          "position": "fallback",
+          "effort": "low"
+        },
+        {
+          "lane": "bulk-mechanical",
+          "position": "fallback",
+          "effort": "low"
+        },
+        {
+          "lane": "triage",
+          "position": "fallback",
+          "effort": "high"
+        },
+        {
+          "lane": "triage",
+          "position": "fallback",
+          "effort": "medium"
+        },
+        {
+          "lane": "hard-judgment",
+          "position": "fallback",
+          "effort": "high"
+        },
+        {
+          "lane": "hard-judgment",
+          "position": "fallback",
+          "effort": "medium"
+        },
+        {
+          "lane": "hard-judgment",
+          "position": "fallback",
+          "effort": "low"
+        },
+        {
+          "lane": "taste-final",
+          "position": "fallback",
+          "effort": "xhigh"
+        },
+        {
+          "lane": "taste-final",
+          "position": "fallback",
+          "effort": "high"
+        },
+        {
+          "lane": "taste-final",
+          "position": "fallback",
+          "effort": "medium"
+        },
+        {
+          "lane": "taste-final",
+          "position": "fallback",
+          "effort": "low"
+        },
+        {
+          "lane": "ui-draft",
+          "position": "fallback",
+          "effort": "xhigh"
+        },
+        {
+          "lane": "ui-draft",
+          "position": "fallback",
+          "effort": "low"
+        },
+        {
+          "lane": "long-context",
+          "position": "fallback",
+          "effort": "xhigh"
+        },
+        {
+          "lane": "long-context",
+          "position": "fallback",
+          "effort": "high"
+        },
+        {
+          "lane": "long-context",
+          "position": "fallback",
+          "effort": "low"
         }
       ],
       "mappingStatus": "no-aa-row",
       "aaSlugs": [],
-      "mappingReason": "Not among the 643 rows of this v4.2 inventory; config/aa-model-policy.json scores it from AA v4.3.2 as gpt-6-luna (max), gpt-6-luna-xhigh, -high, -medium, -low and -non-reasoning"
+      "mappingReason": "AA v5.1 aa-v5.1-2026-12-19-v1, exact effort and host proof required. Historical v4.2 inventory retained."
     },
     {
       "vendor": "codex",
@@ -816,19 +812,8 @@
       "access": "cli",
       "catalogModel": "gpt-5.6-sol",
       "lifecycle": "active",
-      "disposition": "default",
-      "routeRefs": [
-        {
-          "lane": "bulk-mechanical",
-          "position": "primary",
-          "effort": "high"
-        },
-        {
-          "lane": "ui-draft",
-          "position": "primary",
-          "effort": "high"
-        }
-      ],
+      "disposition": "explicit-consult",
+      "routeRefs": [],
       "mappingStatus": "family",
       "aaSlugs": [
         "gpt-5-6-sol",
@@ -845,14 +830,8 @@
       "access": "cli",
       "catalogModel": "gpt-5.6-terra",
       "lifecycle": "active",
-      "disposition": "fallback",
-      "routeRefs": [
-        {
-          "lane": "long-context",
-          "position": "fallback",
-          "effort": "max"
-        }
-      ],
+      "disposition": "explicit-consult",
+      "routeRefs": [],
       "mappingStatus": "family",
       "aaSlugs": [
         "gpt-5-6-terra",
@@ -869,19 +848,8 @@
       "access": "cli",
       "catalogModel": "gpt-5.6-luna",
       "lifecycle": "active",
-      "disposition": "default",
-      "routeRefs": [
-        {
-          "lane": "triage",
-          "position": "primary",
-          "effort": "high"
-        },
-        {
-          "lane": "fast-agentic",
-          "position": "fallback",
-          "effort": "high"
-        }
-      ],
+      "disposition": "explicit-consult",
+      "routeRefs": [],
       "mappingStatus": "family",
       "aaSlugs": [
         "gpt-5-6-luna",
@@ -1083,13 +1051,18 @@
       "routeRefs": [
         {
           "lane": "hardest-coding",
-          "position": "primary",
+          "position": "fallback",
           "effort": "xhigh"
         },
         {
           "lane": "hard-judgment",
-          "position": "primary",
+          "position": "default",
           "effort": "xhigh"
+        },
+        {
+          "lane": "hard-judgment",
+          "position": "fallback",
+          "effort": "high"
         },
         {
           "lane": "hard-judgment",
@@ -1100,6 +1073,11 @@
           "lane": "hard-judgment",
           "position": "fallback",
           "effort": "low"
+        },
+        {
+          "lane": "consult",
+          "position": "fallback",
+          "effort": "xhigh"
         }
       ],
       "mappingStatus": "no-aa-row",
@@ -1111,34 +1089,8 @@
       "access": "cli",
       "catalogModel": "claude-fable-5-1",
       "lifecycle": "active",
-      "disposition": "default",
-      "routeRefs": [
-        {
-          "lane": "hardest-coding",
-          "position": "primary",
-          "effort": "max"
-        },
-        {
-          "lane": "hard-judgment",
-          "position": "primary",
-          "effort": "xhigh"
-        },
-        {
-          "lane": "taste-final",
-          "position": "primary",
-          "effort": "xhigh"
-        },
-        {
-          "lane": "consult",
-          "position": "fallback",
-          "effort": "xhigh"
-        },
-        {
-          "lane": "ui-draft",
-          "position": "fallback",
-          "effort": "xhigh"
-        }
-      ],
+      "disposition": "explicit-consult",
+      "routeRefs": [],
       "mappingStatus": "family",
       "aaSlugs": [
         "claude-fable-5-1",
@@ -1147,7 +1099,7 @@
         "claude-fable-5-1-medium",
         "claude-fable-5-1-xhigh"
       ],
-      "mappingReason": "AA family/effort rows matched after punctuation normalization; AA slugs are not runtime IDs"
+      "mappingReason": "Historical mapping only. No current score in aa-v5.1-2026-12-19-v1."
     },
     {
       "vendor": "claude",
@@ -1158,18 +1110,38 @@
       "routeRefs": [
         {
           "lane": "hardest-coding",
-          "position": "primary",
+          "position": "fallback",
+          "effort": "high"
+        },
+        {
+          "lane": "hardest-coding",
+          "position": "fallback",
+          "effort": "medium"
+        },
+        {
+          "lane": "hardest-coding",
+          "position": "fallback",
           "effort": "xhigh"
         },
         {
-          "lane": "hard-judgment",
-          "position": "primary",
-          "effort": "max"
+          "lane": "hardest-coding",
+          "position": "fallback",
+          "effort": "low"
         },
         {
-          "lane": "taste-final",
-          "position": "primary",
-          "effort": "max"
+          "lane": "bulk-mechanical",
+          "position": "fallback",
+          "effort": "medium"
+        },
+        {
+          "lane": "hard-judgment",
+          "position": "fallback",
+          "effort": "medium"
+        },
+        {
+          "lane": "hard-judgment",
+          "position": "fallback",
+          "effort": "low"
         },
         {
           "lane": "consult",
@@ -1178,13 +1150,38 @@
         },
         {
           "lane": "ui-draft",
-          "position": "primary",
+          "position": "fallback",
+          "effort": "medium"
+        },
+        {
+          "lane": "ui-draft",
+          "position": "fallback",
+          "effort": "high"
+        },
+        {
+          "lane": "ui-draft",
+          "position": "fallback",
+          "effort": "low"
+        },
+        {
+          "lane": "long-context",
+          "position": "fallback",
           "effort": "xhigh"
+        },
+        {
+          "lane": "long-context",
+          "position": "fallback",
+          "effort": "medium"
+        },
+        {
+          "lane": "fast-agentic",
+          "position": "fallback",
+          "effort": "low"
         },
         {
           "lane": "live-search",
           "position": "fallback",
-          "effort": "medium"
+          "effort": "low"
         }
       ],
       "mappingStatus": "no-aa-row",
@@ -1196,14 +1193,8 @@
       "access": "cli",
       "catalogModel": "claude-opus-5",
       "lifecycle": "active",
-      "disposition": "fallback",
-      "routeRefs": [
-        {
-          "lane": "long-context",
-          "position": "fallback",
-          "effort": "medium"
-        }
-      ],
+      "disposition": "explicit-consult",
+      "routeRefs": [],
       "mappingStatus": "family",
       "aaSlugs": [
         "claude-opus-5",
@@ -1224,7 +1215,22 @@
         {
           "lane": "hardest-coding",
           "position": "fallback",
+          "effort": "xhigh"
+        },
+        {
+          "lane": "hardest-coding",
+          "position": "fallback",
           "effort": "high"
+        },
+        {
+          "lane": "hardest-coding",
+          "position": "fallback",
+          "effort": "medium"
+        },
+        {
+          "lane": "hardest-coding",
+          "position": "fallback",
+          "effort": "low"
         },
         {
           "lane": "bulk-mechanical",
@@ -1232,14 +1238,34 @@
           "effort": "high"
         },
         {
-          "lane": "triage",
+          "lane": "bulk-mechanical",
+          "position": "fallback",
+          "effort": "medium"
+        },
+        {
+          "lane": "hard-judgment",
+          "position": "fallback",
+          "effort": "medium"
+        },
+        {
+          "lane": "hard-judgment",
           "position": "fallback",
           "effort": "low"
         },
         {
           "lane": "taste-final",
-          "position": "fallback",
+          "position": "default",
           "effort": "xhigh"
+        },
+        {
+          "lane": "taste-final",
+          "position": "fallback",
+          "effort": "high"
+        },
+        {
+          "lane": "long-context",
+          "position": "fallback",
+          "effort": "low"
         },
         {
           "lane": "fast-agentic",
@@ -1261,22 +1287,17 @@
         {
           "lane": "hardest-coding",
           "position": "fallback",
-          "effort": "xhigh"
-        },
-        {
-          "lane": "bulk-mechanical",
-          "position": "fallback",
-          "effort": "xhigh"
-        },
-        {
-          "lane": "bulk-mechanical",
-          "position": "fallback",
           "effort": "high"
         },
         {
-          "lane": "bulk-mechanical",
+          "lane": "hardest-coding",
           "position": "fallback",
           "effort": "medium"
+        },
+        {
+          "lane": "hardest-coding",
+          "position": "fallback",
+          "effort": "low"
         },
         {
           "lane": "bulk-mechanical",
@@ -1286,10 +1307,25 @@
         {
           "lane": "triage",
           "position": "fallback",
-          "effort": "medium"
+          "effort": "low"
         },
         {
           "lane": "triage",
+          "position": "fallback",
+          "effort": "medium"
+        },
+        {
+          "lane": "hard-judgment",
+          "position": "fallback",
+          "effort": "high"
+        },
+        {
+          "lane": "hard-judgment",
+          "position": "fallback",
+          "effort": "medium"
+        },
+        {
+          "lane": "hard-judgment",
           "position": "fallback",
           "effort": "low"
         },
@@ -1302,6 +1338,26 @@
           "lane": "taste-final",
           "position": "fallback",
           "effort": "high"
+        },
+        {
+          "lane": "taste-final",
+          "position": "fallback",
+          "effort": "medium"
+        },
+        {
+          "lane": "taste-final",
+          "position": "fallback",
+          "effort": "low"
+        },
+        {
+          "lane": "long-context",
+          "position": "fallback",
+          "effort": "medium"
+        },
+        {
+          "lane": "long-context",
+          "position": "fallback",
+          "effort": "low"
         }
       ],
       "mappingStatus": "no-aa-row",
@@ -1313,19 +1369,8 @@
       "access": "cli",
       "catalogModel": "claude-sonnet-5",
       "lifecycle": "active",
-      "disposition": "fallback",
-      "routeRefs": [
-        {
-          "lane": "bulk-mechanical",
-          "position": "fallback",
-          "effort": "high"
-        },
-        {
-          "lane": "live-search",
-          "position": "fallback",
-          "effort": "high"
-        }
-      ],
+      "disposition": "explicit-consult",
+      "routeRefs": [],
       "mappingStatus": "family",
       "aaSlugs": [
         "claude-sonnet-5",
@@ -1421,25 +1466,14 @@
       "access": "cli",
       "catalogModel": "claude-haiku-4-5",
       "lifecycle": "active",
-      "disposition": "fallback",
-      "routeRefs": [
-        {
-          "lane": "triage",
-          "position": "fallback",
-          "effort": "-"
-        },
-        {
-          "lane": "fast-agentic",
-          "position": "fallback",
-          "effort": "-"
-        }
-      ],
+      "disposition": "explicit-consult",
+      "routeRefs": [],
       "mappingStatus": "family-alias",
       "aaSlugs": [
         "claude-4-5-haiku",
         "claude-4-5-haiku-reasoning"
       ],
-      "mappingReason": "AA names reasoning modes separately; runtime alias does not"
+      "mappingReason": "Historical mapping only. No current score in aa-v5.1-2026-12-19-v1."
     },
     {
       "vendor": "claude",
@@ -1458,7 +1492,7 @@
     {
       "vendor": "gemini",
       "access": "cli",
-      "catalogModel": "gemini-4-argon-high",
+      "catalogModel": "gemini-helium-high",
       "lifecycle": "active",
       "disposition": "default",
       "routeRefs": [
@@ -1469,12 +1503,7 @@
         },
         {
           "lane": "bulk-mechanical",
-          "position": "default",
-          "effort": "-"
-        },
-        {
-          "lane": "triage",
-          "position": "default",
+          "position": "fallback",
           "effort": "-"
         },
         {
@@ -1504,49 +1533,63 @@
         },
         {
           "lane": "fast-agentic",
-          "position": "default",
+          "position": "fallback",
           "effort": "-"
         },
         {
           "lane": "live-search",
-          "position": "default",
+          "position": "fallback",
           "effort": "-"
         },
         {
           "lane": "coding-overflow",
-          "position": "default",
+          "position": "fallback",
           "effort": "-"
         }
       ],
       "mappingStatus": "exact-configuration",
       "aaSlugs": [
-        "gemini-4-argon"
+        "gemini-helium-high"
       ],
-      "mappingReason": "AA v4.3.2 snapshot aa-v4.3.2-2026-10-14-v1 was approved by the operator on 2026-10-18 and measures Gemini 4 Argon (High); agy encodes high in its selector. Host proof still required; absent from the historical v4.2 aaModels capture."
+      "mappingReason": "AA v5.1 aa-v5.1-2026-12-19-v1, exact effort and host proof required. Historical v4.2 inventory retained."
     },
     {
       "vendor": "gemini",
       "access": "cli",
-      "catalogModel": "gemini-4-argon-medium",
+      "catalogModel": "gemini-helium-medium",
       "lifecycle": "active",
-      "disposition": "fallback",
+      "disposition": "default",
       "routeRefs": [
         {
-          "lane": "hardest-coding",
-          "position": "fallback",
-          "effort": "-"
-        },
-        {
-          "lane": "ui-draft",
+          "lane": "fast-agentic",
           "position": "fallback",
           "effort": "-"
         }
       ],
       "mappingStatus": "exact-configuration",
       "aaSlugs": [
-        "gemini-4-argon-medium"
+        "gemini-helium-medium"
       ],
-      "mappingReason": "AA v5.0.1 snapshot aa-v5.0.1-2026-11-17-v1 (approved 2026-11-17) scores Gemini 4 Argon (Medium) at 48 (raw 47.60), replacing its conservative High bound; agy encodes medium in its selector for Google AI Ultra sign-ins. Placed by `aa_rebaseline.py value` at #2 in ui-draft and in hardest-coding's Gemini tail after Hydrogen High; host transport proof still required; absent from the historical v4.2 aaModels capture."
+      "mappingReason": "AA v5.1 aa-v5.1-2026-12-19-v1, exact effort and host proof required. Historical v4.2 inventory retained."
+    },
+    {
+      "vendor": "gemini",
+      "access": "cli",
+      "catalogModel": "gemini-helium-low",
+      "lifecycle": "active",
+      "disposition": "default",
+      "routeRefs": [
+        {
+          "lane": "triage",
+          "position": "fallback",
+          "effort": "-"
+        }
+      ],
+      "mappingStatus": "exact-configuration",
+      "aaSlugs": [
+        "gemini-helium-low"
+      ],
+      "mappingReason": "AA v5.1 aa-v5.1-2026-12-19-v1, exact effort and host proof required. Historical v4.2 inventory retained."
     },
     {
       "vendor": "gemini",
@@ -1557,7 +1600,22 @@
       "routeRefs": [
         {
           "lane": "hardest-coding",
-          "position": "primary",
+          "position": "default",
+          "effort": "-"
+        },
+        {
+          "lane": "consult",
+          "position": "fallback",
+          "effort": "-"
+        },
+        {
+          "lane": "live-search",
+          "position": "fallback",
+          "effort": "-"
+        },
+        {
+          "lane": "coding-overflow",
+          "position": "fallback",
           "effort": "-"
         }
       ],
@@ -1565,7 +1623,7 @@
       "aaSlugs": [
         "gemini-4-carbon"
       ],
-      "mappingReason": "Proposed AA v5.0.1 snapshot aa-v5.0.1-2026-11-12-v1 scores Gemini 4 Carbon (High); agy 1.5.5 encodes the effort in its selector for Google AI Ultra / ADC sign-ins. Host proof still required; absent from the historical v4.2 aaModels capture."
+      "mappingReason": "AA v5.1 aa-v5.1-2026-12-19-v1, exact effort and host proof required. Historical v4.2 inventory retained."
     },
     {
       "vendor": "gemini",
@@ -1576,7 +1634,7 @@
       "routeRefs": [
         {
           "lane": "ui-draft",
-          "position": "primary",
+          "position": "default",
           "effort": "-"
         }
       ],
@@ -1584,7 +1642,7 @@
       "aaSlugs": [
         "gemini-4-carbon-medium"
       ],
-      "mappingReason": "Proposed AA v5.0.1 snapshot aa-v5.0.1-2026-11-12-v1 scores Gemini 4 Carbon (Medium); agy 1.5.5 encodes the effort in its selector for Google AI Ultra / ADC sign-ins. Host proof still required; absent from the historical v4.2 aaModels capture."
+      "mappingReason": "AA v5.1 aa-v5.1-2026-12-19-v1, exact effort and host proof required. Historical v4.2 inventory retained."
     },
     {
       "vendor": "gemini",
@@ -1603,14 +1661,14 @@
       "aaSlugs": [
         "gemini-4-carbon-low"
       ],
-      "mappingReason": "Proposed AA v5.0.1 snapshot aa-v5.0.1-2026-11-12-v1 scores Gemini 4 Carbon (Low); agy 1.5.5 encodes the effort in its selector for Google AI Ultra / ADC sign-ins. Host proof still required; absent from the historical v4.2 aaModels capture."
+      "mappingReason": "AA v5.1 aa-v5.1-2026-12-19-v1, exact effort and host proof required. Historical v4.2 inventory retained."
     },
     {
       "vendor": "gemini",
       "access": "cli",
       "catalogModel": "gemini-4-hydrogen-high",
       "lifecycle": "active",
-      "disposition": "fallback",
+      "disposition": "default",
       "routeRefs": [
         {
           "lane": "hardest-coding",
@@ -1619,11 +1677,6 @@
         },
         {
           "lane": "bulk-mechanical",
-          "position": "fallback",
-          "effort": "-"
-        },
-        {
-          "lane": "triage",
           "position": "fallback",
           "effort": "-"
         },
@@ -1672,40 +1725,52 @@
       "aaSlugs": [
         "gemini-4-hydrogen-high"
       ],
-      "mappingReason": "AA v5.0.1 snapshot aa-v5.0.1-2026-11-13-v1 (approved 2026-11-13) scores Gemini 4 Hydrogen (High); agy 1.5.7 listed this selector on the build host on 2026-11-13 and encodes the effort in it. Placed right after Argon High in every lane that lists Argon, so the first Gemini row that `--vendor gemini` pins is unchanged; not an `aa_rebaseline.py value` pick. Host proof still required; absent from the historical v4.2 aaModels capture."
+      "mappingReason": "AA v5.1 aa-v5.1-2026-12-19-v1, exact effort and host proof required. Historical v4.2 inventory retained."
     },
     {
       "vendor": "gemini",
       "access": "cli",
       "catalogModel": "gemini-4-hydrogen-medium",
       "lifecycle": "active",
-      "disposition": "explicit-consult",
-      "routeRefs": [],
+      "disposition": "default",
+      "routeRefs": [
+        {
+          "lane": "fast-agentic",
+          "position": "fallback",
+          "effort": "-"
+        }
+      ],
       "mappingStatus": "exact-configuration",
       "aaSlugs": [
         "gemini-4-hydrogen-medium"
       ],
-      "mappingReason": "AA v5.0.1 snapshot aa-v5.0.1-2026-11-13-v1 (approved 2026-11-13) scores Gemini 4 Hydrogen (Medium); agy 1.5.7 listed this selector on the build host on 2026-11-13 and encodes the effort in it. No lane lists it because `aa_rebaseline.py value` places it nowhere; explicit selection only. Host proof still required; absent from the historical v4.2 aaModels capture."
+      "mappingReason": "AA v5.1 aa-v5.1-2026-12-19-v1, exact effort and host proof required. Historical v4.2 inventory retained."
     },
     {
       "vendor": "gemini",
       "access": "cli",
       "catalogModel": "gemini-4-hydrogen-low",
       "lifecycle": "active",
-      "disposition": "explicit-consult",
-      "routeRefs": [],
+      "disposition": "default",
+      "routeRefs": [
+        {
+          "lane": "triage",
+          "position": "fallback",
+          "effort": "-"
+        }
+      ],
       "mappingStatus": "exact-configuration",
       "aaSlugs": [
         "gemini-4-hydrogen-low"
       ],
-      "mappingReason": "AA v5.0.1 snapshot aa-v5.0.1-2026-11-13-v1 (approved 2026-11-13) scores Gemini 4 Hydrogen (Low); agy 1.5.7 listed this selector on the build host on 2026-11-13 and encodes the effort in it. No lane lists it because `aa_rebaseline.py value` places it nowhere; explicit selection only. Host proof still required; absent from the historical v4.2 aaModels capture."
+      "mappingReason": "AA v5.1 aa-v5.1-2026-12-19-v1, exact effort and host proof required. Historical v4.2 inventory retained."
     },
     {
       "vendor": "gemini",
       "access": "cli",
       "catalogModel": "gemini-4-neon-high",
       "lifecycle": "active",
-      "disposition": "fallback",
+      "disposition": "default",
       "routeRefs": [
         {
           "lane": "hardest-coding",
@@ -1714,11 +1779,6 @@
         },
         {
           "lane": "bulk-mechanical",
-          "position": "fallback",
-          "effort": "-"
-        },
-        {
-          "lane": "triage",
           "position": "fallback",
           "effort": "-"
         },
@@ -1767,7 +1827,7 @@
       "aaSlugs": [
         "gemini-4-neon-high"
       ],
-      "mappingReason": "AA v5.0.2 已核准快照 aa-v5.0.2-2026-12-13-v1（approved）；agy 選取器已列出，仍須主機傳輸證明。high 在 Hydrogen high 後作備援，未獲 value 選入。"
+      "mappingReason": "AA v5.1 aa-v5.1-2026-12-19-v1, exact effort and host proof required. Historical v4.2 inventory retained."
     },
     {
       "vendor": "gemini",
@@ -1780,20 +1840,26 @@
       "aaSlugs": [
         "gemini-4-neon-medium"
       ],
-      "mappingReason": "AA v5.0.2 已核准快照 aa-v5.0.2-2026-12-13-v1（approved）；agy 選取器已列出，仍須主機傳輸證明。僅供明確指定，未列入預設車道。"
+      "mappingReason": "AA v5.1 aa-v5.1-2026-12-19-v1, exact effort and host proof required. Historical v4.2 inventory retained."
     },
     {
       "vendor": "gemini",
       "access": "cli",
       "catalogModel": "gemini-4-neon-low",
       "lifecycle": "active",
-      "disposition": "explicit-consult",
-      "routeRefs": [],
+      "disposition": "default",
+      "routeRefs": [
+        {
+          "lane": "triage",
+          "position": "fallback",
+          "effort": "-"
+        }
+      ],
       "mappingStatus": "exact-configuration",
       "aaSlugs": [
         "gemini-4-neon-low"
       ],
-      "mappingReason": "AA v5.0.2 已核准快照 aa-v5.0.2-2026-12-13-v1（approved）；agy 選取器已列出，仍須主機傳輸證明。僅供明確指定，未列入預設車道。"
+      "mappingReason": "AA v5.1 aa-v5.1-2026-12-19-v1, exact effort and host proof required. Historical v4.2 inventory retained."
     },
     {
       "vendor": "gemini",
@@ -1811,92 +1877,39 @@
       "access": "cli",
       "catalogModel": "gemini-3.8-flash-high",
       "lifecycle": "active",
-      "disposition": "fallback",
-      "routeRefs": [
-        {
-          "lane": "hardest-coding",
-          "position": "fallback",
-          "effort": "-"
-        },
-        {
-          "lane": "bulk-mechanical",
-          "position": "fallback",
-          "effort": "-"
-        },
-        {
-          "lane": "taste-final",
-          "position": "fallback",
-          "effort": "-"
-        },
-        {
-          "lane": "ui-draft",
-          "position": "fallback",
-          "effort": "-"
-        },
-        {
-          "lane": "live-search",
-          "position": "fallback",
-          "effort": "-"
-        },
-        {
-          "lane": "coding-overflow",
-          "position": "fallback",
-          "effort": "-"
-        }
-      ],
+      "disposition": "explicit-consult",
+      "routeRefs": [],
       "mappingStatus": "exact-configuration",
       "aaSlugs": [
         "gemini-3-8-flash"
       ],
-      "mappingReason": "AA omits high suffix for its high row"
+      "mappingReason": "Historical mapping only. No current score in aa-v5.1-2026-12-19-v1."
     },
     {
       "vendor": "gemini",
       "access": "cli",
       "catalogModel": "gemini-3.8-flash-medium",
       "lifecycle": "active",
-      "disposition": "default",
-      "routeRefs": [
-        {
-          "lane": "consult",
-          "position": "fallback",
-          "effort": "-"
-        },
-        {
-          "lane": "long-context",
-          "position": "primary",
-          "effort": "-"
-        }
-      ],
+      "disposition": "explicit-consult",
+      "routeRefs": [],
       "mappingStatus": "exact-configuration",
       "aaSlugs": [
         "gemini-3-8-flash-medium"
       ],
-      "mappingReason": "Strength is encoded in runtime model ID"
+      "mappingReason": "Historical mapping only. No current score in aa-v5.1-2026-12-19-v1."
     },
     {
       "vendor": "gemini",
       "access": "cli",
       "catalogModel": "gemini-3.8-flash-low",
       "lifecycle": "active",
-      "disposition": "default",
-      "routeRefs": [
-        {
-          "lane": "triage",
-          "position": "fallback",
-          "effort": "-"
-        },
-        {
-          "lane": "fast-agentic",
-          "position": "primary",
-          "effort": "-"
-        }
-      ],
+      "disposition": "explicit-consult",
+      "routeRefs": [],
       "mappingStatus": "exact-configuration",
       "aaSlugs": [
         "gemini-3-8-flash-low"
       ],
-      "mappingReason": "Strength is encoded in runtime model ID"
+      "mappingReason": "Historical mapping only. No current score in aa-v5.1-2026-12-19-v1."
     },
     {
       "vendor": "gemini",
@@ -1977,14 +1990,14 @@
           "effort": "high"
         },
         {
-          "lane": "consult",
+          "lane": "hardest-coding",
           "position": "fallback",
-          "effort": "high"
+          "effort": "low"
         },
         {
-          "lane": "coding-overflow",
-          "position": "primary",
-          "effort": "high"
+          "lane": "bulk-mechanical",
+          "position": "fallback",
+          "effort": "low"
         },
         {
           "lane": "hard-judgment",
@@ -1992,13 +2005,43 @@
           "effort": "high"
         },
         {
+          "lane": "hard-judgment",
+          "position": "fallback",
+          "effort": "low"
+        },
+        {
           "lane": "taste-final",
           "position": "fallback",
           "effort": "high"
         },
         {
+          "lane": "taste-final",
+          "position": "fallback",
+          "effort": "low"
+        },
+        {
+          "lane": "consult",
+          "position": "fallback",
+          "effort": "high"
+        },
+        {
+          "lane": "ui-draft",
+          "position": "fallback",
+          "effort": "low"
+        },
+        {
+          "lane": "long-context",
+          "position": "fallback",
+          "effort": "low"
+        },
+        {
           "lane": "live-search",
-          "position": "primary",
+          "position": "default",
+          "effort": "high"
+        },
+        {
+          "lane": "coding-overflow",
+          "position": "default",
           "effort": "high"
         }
       ],
@@ -2038,14 +2081,8 @@
       "access": "cli",
       "catalogModel": "kimi-code/k3",
       "lifecycle": "active",
-      "disposition": "fallback",
-      "routeRefs": [
-        {
-          "lane": "coding-overflow",
-          "position": "fallback",
-          "effort": "-"
-        }
-      ],
+      "disposition": "explicit-consult",
+      "routeRefs": [],
       "mappingStatus": "no-aa-row",
       "aaSlugs": [],
       "mappingReason": "Kimi Code CLI alias, not an AA row; AA lists kimi-k3 under the API ID and this inventory has no verified one-to-one row for the CLI alias"
@@ -2066,14 +2103,8 @@
       "access": "cli",
       "catalogModel": "kimi-k3",
       "lifecycle": "active",
-      "disposition": "fallback",
-      "routeRefs": [
-        {
-          "lane": "coding-overflow",
-          "position": "fallback",
-          "effort": "-"
-        }
-      ],
+      "disposition": "explicit-consult",
+      "routeRefs": [],
       "mappingStatus": "family",
       "aaSlugs": [
         "kimi-k3",
@@ -2113,14 +2144,8 @@
       "access": "cli",
       "catalogModel": "qwen3.8-max",
       "lifecycle": "active",
-      "disposition": "fallback",
-      "routeRefs": [
-        {
-          "lane": "coding-overflow",
-          "position": "fallback",
-          "effort": "-"
-        }
-      ],
+      "disposition": "explicit-consult",
+      "routeRefs": [],
       "mappingStatus": "exact-release",
       "aaSlugs": [
         "qwen3-8-max"
@@ -2206,14 +2231,8 @@
       "access": "cli",
       "catalogModel": "qwen3-coder-plus",
       "lifecycle": "active",
-      "disposition": "fallback",
-      "routeRefs": [
-        {
-          "lane": "coding-overflow",
-          "position": "fallback",
-          "effort": "-"
-        }
-      ],
+      "disposition": "explicit-consult",
+      "routeRefs": [],
       "mappingStatus": "no-aa-row",
       "aaSlugs": [],
       "mappingReason": "Catalog value is retained for compatibility, but no verified like-for-like AA row was found"

@@ -30,7 +30,7 @@ class NarrowResignTests(RetryFixture, unittest.TestCase):
         super().setUp()
         self.all_rows = {row["config_id"] for row in probe_sweep.plan("claude")}
         self.mythos = {cid for cid in self.all_rows if "mythos" in cid}
-        self.assertEqual((len(self.mythos), len(self.all_rows)), (5, 36))
+        self.assertEqual((len(self.mythos), len(self.all_rows)), (5, 25))
         self.version = "1.0.0 (Claude Code)"
         self.smokes = []
         self.install_old_fixture()
@@ -137,7 +137,7 @@ class NarrowResignTests(RetryFixture, unittest.TestCase):
         self.assertEqual(self.smokes, ["claude"])
         self.assertIn("將對 claude 發 1 個真實請求", self.log)
         self.assertEqual(self.overlay()["snapshot_id"], build_overlay.REGISTRY["snapshot"]["id"])
-        self.assertEqual(resign.verified(self.live)["claude"], 36)
+        self.assertEqual(resign.verified(self.live)["claude"], 25)
         past = {m["config_id"]: m for m in json.loads(before)["mappings"]}
         for m in self.overlay()["mappings"]:
             if m["config_id"] not in self.all_rows:
@@ -203,7 +203,7 @@ class NarrowResignTests(RetryFixture, unittest.TestCase):
     def assert_deterministic_install(self, failed):
         overlay = self.overlay()
         self.assertEqual(overlay["snapshot_id"], build_overlay.REGISTRY["snapshot"]["id"])
-        self.assertEqual(resign.verified(self.live)["claude"], 35)
+        self.assertEqual(resign.verified(self.live)["claude"], 24)
         ids = {m["config_id"] for m in overlay["mappings"] if m["identity"]["vendor"] == "claude"}
         self.assertEqual(ids, self.all_rows - {failed})
         self.assertIn(failed, self.summary["deterministic_failures"]["claude"])
@@ -267,7 +267,7 @@ class NarrowResignTests(RetryFixture, unittest.TestCase):
         self.assertEqual(self.invoke(), resign.EXIT_OK, self.log)
         self.assertEqual(self.calls, [self.failed])
         self.assertEqual(self.smokes, ["claude"])
-        self.assertEqual(resign.verified(self.live)["claude"], 36)
+        self.assertEqual(resign.verified(self.live)["claude"], 25)
 
     def test_recovery_with_an_answer_retry_stays_within_the_preview_limit(self):
         self.interrupt_batch()

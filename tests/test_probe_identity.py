@@ -295,7 +295,7 @@ class ProbeAndOverlayTests(unittest.TestCase):
         import probe_sweep
         directory = self.root / "evidence"
         directory.mkdir(exist_ok=True)
-        row = builder.ROWS["claude/claude-opus-5"]
+        row = builder.ROWS["claude/claude-opus-5-5"]
         record = {"command": probe_sweep.command("claude", row["model"], row["effort"]), "exit_code": 0,
                   "timed_out": False, "probed_at": "2026-09-09T00:00:00+00:00",
                   "verdict_reason": "fixture-reason",
@@ -344,12 +344,12 @@ class ProbeAndOverlayTests(unittest.TestCase):
         self.evidence("pass")
         self.evidence("fail", "fail")
         proven = {
-            "claude/claude-opus-5": ("model_and_effort", "claude-opus-5", "pass"),
+            "claude/claude-opus-5-5": ("model_and_effort", "claude-opus-5-5", "pass"),
             "claude/claude-sonnet-5-5": ("model_and_effort", "claude-sonnet-5-5", "fail"),
         }
         overlay, manifest, _ = self.build(proven)
-        self.assertEqual([row["config_id"] for row in overlay["mappings"]], ["claude/claude-opus-5"])
-        self.assertEqual(list(manifest["probe_runs"]), ["claude/claude-opus-5"])
+        self.assertEqual([row["config_id"] for row in overlay["mappings"]], ["claude/claude-opus-5-5"])
+        self.assertEqual(list(manifest["probe_runs"]), ["claude/claude-opus-5-5"])
         self.assertEqual(overlay["unproven"], [{"config_id": "claude/claude-sonnet-5-5",
                                               "verdict_reason": "fixture-reason", "observed_model": "fixture-model",
                                               "probed_at": "2026-09-09T00:00:00+00:00"}])
@@ -368,7 +368,7 @@ class ProbeAndOverlayTests(unittest.TestCase):
         failed_id = "claude/claude-sonnet-5-5"
         for snapshot in (registry, reloaded):
             rows = {row["id"]: row for row in snapshot["scored_configs"]}
-            self.assertTrue(rows["claude/claude-opus-5"]["transport_mapping"]["runtime_verified"])
+            self.assertTrue(rows["claude/claude-opus-5-5"]["transport_mapping"]["runtime_verified"])
             self.assertIsNot(rows[failed_id]["transport_mapping"].get("runtime_verified"), True)
         self.assertIn(failed_id, reloaded["_transport_invalidated_evidence"])
         caller = max(reloaded["scored_configs"], key=lambda row: row["score"])
@@ -387,17 +387,17 @@ class ProbeAndOverlayTests(unittest.TestCase):
 
     def test_legacy_negative_response_is_unproven_after_rejudging(self):
         self.evidence("old-format", None, exit_code=1, probed_at=None)
-        proven = {"claude/claude-opus-5": ("model_and_effort", "claude-opus-5", "old-format")}
+        proven = {"claude/claude-opus-5-5": ("model_and_effort", "claude-opus-5-5", "old-format")}
         overlay, manifest, _ = self.build(proven)
         self.assertEqual(overlay["mappings"], [])
         self.assertEqual(overlay["unproven"][0]["verdict_reason"], "exit-code: 1")
-        self.assertIn("claude/claude-opus-5", manifest["failed_probe_runs"])
+        self.assertIn("claude/claude-opus-5-5", manifest["failed_probe_runs"])
 
     def test_complete_legacy_success_is_rejudged_without_rewriting_evidence(self):
         self.evidence("old-format", None)
         path = self.root / "evidence/old-format.json"
         before = path.read_bytes()
-        proven = {"claude/claude-opus-5": ("model_and_effort", "claude-opus-5", "old-format")}
+        proven = {"claude/claude-opus-5-5": ("model_and_effort", "claude-opus-5-5", "old-format")}
         overlay, _, _ = self.build(proven)
         self.assertEqual(len(overlay["mappings"]), 1)
         self.assertEqual(overlay["unproven"], [])
@@ -412,7 +412,7 @@ class ProbeAndOverlayTests(unittest.TestCase):
                 descriptor["verdict"] = value
                 path.write_text(json.dumps(descriptor))
                 overlay, manifest, stdout = self.build({
-                    "claude/claude-opus-5": ("model_and_effort", "claude-opus-5", "bad")})
+                    "claude/claude-opus-5-5": ("model_and_effort", "claude-opus-5-5", "bad")})
                 self.assertEqual(overlay["mappings"], [])
                 self.assertEqual(manifest["probe_runs"], {})
                 self.assertEqual(len(overlay["unproven"]), 1)
