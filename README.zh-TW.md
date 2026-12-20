@@ -86,6 +86,15 @@ omnilane jobs list && omnilane jobs wait JOB_ID --timeout 60 && omnilane jobs re
 | 結束碼 60：`partially-re-signed` | 通過的選擇參數已安裝；保留項目待重查，不能派工。需要處理的結束碼 20 優先。 | `omnilane resign --vendor VENDOR` — 待原因解除後執行 |
 | 結束碼 20：`operator-or-login-needed`，或下一步包含 `--approve`、`--allow-shrink`、`--record-signers` 或信任／撤銷旗標 | 這是操作者決策，不是助理可自行核准的權限。 | `omnilane doctor` — 由真人檢查證據，再於終端機執行指定動作 |
 
+## v0.66.0 新功能
+
+- **升級後請在每台主機執行 `omnilane resign`：**已核准的評分快照換成 `aa-v5.1-2026-12-19-v1`（AA Intelligence Index v5.1），傳輸證明要更新。執行檔沒變的列沿用舊證據，只探測沒有證據的新列。
+- **AA v5.1、Gemini Helium 與 GPT-6.3 Astra：**Gemini Helium XHigh／High／Medium／Low（55／50／40／25）加入十一條車道作備援，每台主機都要先有傳輸證明。GPT-6.3 Astra 評分為 61／59／58／54／39（`max`／`xhigh`／`high`／`medium`／`low`）。和 `v0.65.0` 相比有五條車道換首選：`hardest-coding` 改為 Gemini 4 Carbon（High）、`triage` 改為 GPT-6.1 Terra（low）、`consult` 改為 GPT-6.3 Astra（xhigh）、`long-context` 改為 GPT-6.2 Sol（high）、`fast-agentic` 改為 GPT-6.2 Sol（medium）。
+- **依訂閱規劃路由：**`omnilane subscription detect|show|set|plan` 偵測各供應商的訂閱方案、記錄你宣告的檔位，並依實際持有的訂閱規劃本機路由。不加 `--apply` 不寫任何檔案。
+- **`omnilane workload-suite`：**二十九題真實工作題，分 `smoke` 與 `hard` 兩層，每題有確定性檢查，用來確認車道選擇在實際工作上成立。預設只預演。
+- **模型名稱檢查更清楚：**`--validate` 與 `configure set` 遇到不精確的模型名稱會失敗並提示完整寫法，評分表沒有列的模型只給警告。`omnilane list --defaults` 可用，並標出來自 `routing.local.yaml` 的車道。
+- 升級：`npm i -g omnilane@0.66.0`。
+
 ## v0.65.0 新功能
 
 - **派工時自動重釘：**供應商 CLI 在已核准的簽章者與安裝來源下更新後，`omnilane route`／`omnilane dispatch` 會先就地重釘覆蓋檔再決定是否拒絕：不送任何模型請求、留 `.before-carry-*` 備份、在 `stderr` 印一行，然後繼續派工。任一閘門（鎖、證據完整性、簽章者／來源、`--version` 檢查）不過就照樣拒絕，覆蓋檔不動。唯讀指令（`--dry-run`、`--json`、`--explain`、`--list`、`--validate`、`doctor`、`resign --check`）不會重釘。可用 `--no-auto-repin` 或 `OMNILANE_AUTO_REPIN=0` 關閉。

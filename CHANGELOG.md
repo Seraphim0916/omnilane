@@ -6,13 +6,27 @@ semantic version tags.
 
 ## [Unreleased]
 
+## [0.66.0] - 2026-12-20
+
 ### Added
 
 - 新增 `omnilane workload-suite`：二十九題真實工作題分兩層——`smoke` 十九題（修錯、重構、寫測試、維運診斷、設定審查、長文問答、台灣用語、資料擷取、程式審查、規劃等，用來確認供應商能做實際工作）與 `hard` 十題（心算程式輸出、對全部日期驗證的正規表達式、唯一解排程謎題、文件字串與程式碼不符的三處缺陷、16 KB 日誌計數、三跳查詢、六步連續編輯加算術、十二步相依順序、台灣用語改寫，用來分辨模型檔位），每題有確定性檢查，用來核對路由表的車道選擇在實際工作上是否成立。預設為乾跑（只解析路由、印出各供應商預計的真實請求數＝題數×重複次數）；真跑必須明示 `--run`、`--max-items-per-vendor` 與 `--out`，`--tier` 選層、`--repeats 1..5` 重複並回報每題通過次數（例如 2/3），平行度上限 2，每個供應商最多 100 次請求，走一般 `dispatch.sh` 路徑（降階上限與額度預檢照常生效）。定位為路由煙霧／回歸檢查，不是排名證據（校準時最便宜的 Claude 檔位幾乎全過）。需要執行模型所寫程式的題目只在 macOS `sandbox-exec` 沙盒內跑（無網路、不能 fork 或執行其他程式、只能寫暫存目錄，另有 CPU、檔案大小、記憶體上限），沒有可用沙盒就回報 `unavailable` 並在送出任何請求前停止；通過必須由測試程式印出帶隨機 nonce 的結果行，提早結束不算通過；Ctrl-C 立即停止排程、取消進行中的工作並寫出部分結果（結束碼 130）。寫測試題（`tests-slugify`）不執行模型寫的測試檔，只讀取其中字面的 `assertEqual(slugify("…"), "…")` 檢查值，由評分程式自己拿去比對正確與四個錯誤實作；記憶體上限改以每數毫秒讀取實體用量（含壓縮頁）監看。既有 `omnilane benchmark` 與 `benchmarks/workloads.tsv` 不變。[說明](benchmarks/README.md)
+- 新增 `omnilane subscription detect|show|set|plan [--apply]`：偵測各供應商的訂閱方案、記錄使用者宣告的檔位，並依實際持有的訂閱規劃本機路由。方案資料隨附於 `config/subscription-tiers.json`（含來源、價格、模型與額度池類別）。不加 `--apply` 不寫任何檔案；套用時先備份、可預演、失敗自動還原。宣告的檔位名稱只接受 `[a-z0-9_]+`；`routing.local.yaml` 是符號連結時 `plan --apply` 會拒絕（結束碼 3）；宣告的檔位蓋過偵測結果時會明示（`--json` 欄位 `declared_overrides_detected`）。
+- Gemini Helium 四個檔位進評分表：XHigh 55、High 50、Medium 40、Low 25。Helium 在十一條啟用車道中作為備援，`consult` 與 `live-search` 把 XHigh 排在 High 前面；每台主機仍要先有該選擇參數的傳輸證明才能派工。舊的 Hydrogen 備援保留。
+- GPT-6.3 Astra 進評分表（`max`／`xhigh`／`high`／`medium`／`low` 為 61／59／58／54／39），成為 `consult` 車道首選，並加入其他車道的備援鏈。
 
 ### Changed
 
 - 車道證據稽核（2026-12-14 操作者補核准，原話「補核准」；變更已於 2026-12-06 合入 main 並生效）：依 `aa-v5.0.2-2026-12-01-v1` 重排三條車道的順位，其餘九條不變。fast-agentic 把 GPT-6.2 Sol medium、low 移到最前，hard-judgment 把 Gemini 4 Argon high 提前，long-context 加入 GPT-6 Luna xhigh。逐車道證據與評級見 `docs/reports/lane-evidence-2026-12-06.md`。
+- 評分表重定基準到 Artificial Analysis Intelligence Index v5.1，快照 `aa-v5.1-2026-12-19-v1`（70 列計分、115 列未計分、7 列僅供比較、74 個別名）。操作者 2026-12-19 指示，原話「派工去更新AA跟把omnilane路由重排」。**升級後請在每台主機執行 `omnilane resign`**：快照換版後要更新傳輸證明，執行檔沒變的列沿用舊證據，只探測沒有證據的新列。和 `0.65.0` 相比有五條車道換首選：`hardest-coding` 改為 Gemini 4 Carbon（High）、`triage` 改為 GPT-6.1 Terra（low）、`consult` 改為 GPT-6.3 Astra（xhigh）、`long-context` 改為 GPT-6.2 Sol（high）、`fast-agentic` 改為 GPT-6.2 Sol（medium）；其餘車道首選不變。逐車道依據見 `docs/reports/aa-rebaseline-2026-12-19.md`。
+- `--validate` 與 `omnilane configure set` 對模型名稱的檢查分三類：評分表對得上的選擇參數照常接受；不精確的名稱（目錄別名如 `sonnet`，或少了檔位的模型名）判 `FAIL inexact-model` 並提示完整寫法；評分表沒有列的模型只給 `WARN unregistered-model`、結束碼 0，互動選單會多問一次確認（預設否）。沒有評分表資料的執行器（`exec`、`vote`、OpenAI 相容）不檢查。`--validate` 可在前後加 `--aa-policy FILE`。
+- `omnilane list` 會把旗標傳下去：`--defaults` 生效，`--json` 與 `--defaults` 順序不拘；來自 `routing.local.yaml` 的車道在行尾標 `# local`，隨附車道的輸出不變。
+- `omnilane whoami` 在 Claude 桌面版尚未寫出呼叫者資料時會先重試，再回結束碼 75。
+
+### Fixed
+
+- agy 1.6.0：不再產生已失效的 `unsandboxed(*)` 權限規則（agy 1.6.0 會忽略這類規則並在 `stderr` 警告）；指令拒絕規則與終端機沙盒保留，私有政策改為整份替換，續接時不會留下舊規則。
+- `omnilane verify` 以實體檔建立本機 Claude 連結，發行內容不含符號連結。
 
 ## [0.65.0] - 2026-12-02
 
@@ -2049,7 +2063,8 @@ work to the wrong model, and records the evidence behind the shipped defaults.
 - Initial shared routing table, cross-vendor dispatcher, runners, installer,
   and baseline lint fixes.
 
-[Unreleased]: https://github.com/Seraphim0916/omnilane/compare/v0.65.0...HEAD
+[Unreleased]: https://github.com/Seraphim0916/omnilane/compare/v0.66.0...HEAD
+[0.66.0]: https://github.com/Seraphim0916/omnilane/compare/v0.65.0...v0.66.0
 [0.65.0]: https://github.com/Seraphim0916/omnilane/compare/v0.64.0...v0.65.0
 [0.64.0]: https://github.com/Seraphim0916/omnilane/compare/v0.63.5...v0.64.0
 [0.63.5]: https://github.com/Seraphim0916/omnilane/compare/v0.63.4...v0.63.5

@@ -86,6 +86,15 @@ In this table, replace `VENDOR` and `MODEL` with the names in your diagnostic. R
 | Exit 60: `partially-re-signed` | Verified selectors are installed; retained selectors are pending re-check and cannot dispatch. Exit 20 holds take precedence. | `omnilane resign --vendor VENDOR` — after the pending cause clears |
 | Exit 20: `operator-or-login-needed`, or next step includes `--approve`, `--allow-shrink`, `--record-signers` or a trust/revoke flag | This is an operator decision, not permission for an assistant to approve itself. | `omnilane doctor` — a human reviews the evidence and runs the indicated action in a terminal |
 
+## What's new in v0.66.0
+
+- **After upgrading, run `omnilane resign` on each host:** the approved scoring snapshot is now `aa-v5.1-2026-12-19-v1` (AA Intelligence Index v5.1), so transport proofs must be refreshed. Proofs for unchanged executables carry over; only rows without evidence are probed.
+- **AA v5.1, Gemini Helium and GPT-6.3 Astra:** Gemini Helium XHigh / High / Medium / Low (55 / 50 / 40 / 25) join as fallbacks in 11 lanes, each needing per-host transport proof. GPT-6.3 Astra is scored 61 / 59 / 58 / 54 / 39 (`max` / `xhigh` / `high` / `medium` / `low`). Five lane heads changed since `v0.65.0`: `hardest-coding` → Gemini 4 Carbon (High), `triage` → GPT-6.1 Terra (low), `consult` → GPT-6.3 Astra (xhigh), `long-context` → GPT-6.2 Sol (high), `fast-agentic` → GPT-6.2 Sol (medium).
+- **Subscription-aware routing:** `omnilane subscription detect|show|set|plan` detects vendor plans, records the tiers you declare and plans local routing for the subscriptions you actually hold. Nothing is written without `--apply`.
+- **`omnilane workload-suite`:** 29 real-work items in a `smoke` tier and a `hard` tier, each with a deterministic check, to confirm that lane choices hold on actual work. Dry run by default.
+- **Clearer model-name checks:** `--validate` and `configure set` fail an inexact model name with a hint naming the full selector, and only warn on a model the scoring table does not list. `omnilane list --defaults` now works and marks lanes read from `routing.local.yaml`.
+- Upgrade: `npm i -g omnilane@0.66.0`.
+
 ## What's new in v0.65.0
 
 - **Automatic re-pin on dispatch:** when a vendor CLI updates under an already-approved signer and install source, `omnilane route` / `omnilane dispatch` re-pins the overlay in place before refusing — 0 model requests, a `.before-carry-*` backup, one `stderr` line, and the dispatch continues. Any failed gate (lock, evidence integrity, signer/origin, `--version` canary) refuses without modifying the overlay. Read-only commands (`--dry-run`, `--json`, `--explain`, `--list`, `--validate`, `doctor`, `resign --check`) never re-pin. Disable with `--no-auto-repin` or `OMNILANE_AUTO_REPIN=0`.

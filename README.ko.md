@@ -86,6 +86,15 @@ omnilane jobs list && omnilane jobs wait JOB_ID --timeout 60 && omnilane jobs re
 | 종료 코드 60: `partially-re-signed` | 통과한 선택자는 설치되었습니다. 보존된 행은 재확인 대기 중이며 디스패치할 수 없습니다. 종료 코드 20에 해당하는 보류가 우선합니다. | `omnilane resign --vendor VENDOR` — 대기 원인이 해결된 뒤 실행 |
 | 종료 코드 20: `operator-or-login-needed`, 또는 다음 단계에 `--approve`, `--allow-shrink`, `--record-signers` 또는 신뢰／철회 플래그가 있음 | 운영자의 판단 사항이며 어시스턴트가 자신을 승인할 수 있다는 뜻이 아닙니다. | `omnilane doctor` — 사람이 증거를 검토하고 지정된 동작을 터미널에서 실행 |
 
+## v0.66.0 새 기능
+
+- **업그레이드 후 각 호스트에서 `omnilane resign`을 실행하세요:** 승인된 점수 스냅샷이 `aa-v5.1-2026-12-19-v1`(AA Intelligence Index v5.1)로 바뀌어 전송 증명을 갱신해야 합니다. 실행 파일이 바뀌지 않은 행은 기존 증거를 이어 쓰고, 증거가 없는 새 행만 프로브합니다.
+- **AA v5.1, Gemini Helium, GPT-6.3 Astra:** Gemini Helium XHigh / High / Medium / Low(55 / 50 / 40 / 25)가 11개 레인의 대체 후보로 추가되며, 호스트별 전송 증명이 필요합니다. GPT-6.3 Astra 점수는 61 / 59 / 58 / 54 / 39(`max` / `xhigh` / `high` / `medium` / `low`)입니다. `v0.65.0` 이후 5개 레인의 1순위가 바뀌었습니다: `hardest-coding` → Gemini 4 Carbon(High), `triage` → GPT-6.1 Terra(low), `consult` → GPT-6.3 Astra(xhigh), `long-context` → GPT-6.2 Sol(high), `fast-agentic` → GPT-6.2 Sol(medium).
+- **구독에 맞춘 라우팅:** `omnilane subscription detect|show|set|plan`이 벤더 요금제를 감지하고, 선언한 등급을 기록하며, 실제 보유한 구독에 맞춰 로컬 라우팅을 계획합니다. `--apply` 없이는 아무것도 쓰지 않습니다.
+- **`omnilane workload-suite`:** 실제 작업 29문항을 `smoke`와 `hard` 두 단계로 나누고 문항마다 결정적 검사를 두어, 레인 선택이 실제 작업에서 성립하는지 확인합니다. 기본값은 드라이런입니다.
+- **모델 이름 검사 개선:** `--validate`와 `configure set`은 부정확한 모델 이름을 실패 처리하고 전체 셀렉터를 알려 주며, 점수표에 없는 모델은 경고만 합니다. `omnilane list --defaults`가 동작하고 `routing.local.yaml`에서 읽은 레인을 표시합니다.
+- 업그레이드: `npm i -g omnilane@0.66.0`.
+
 ## v0.65.0 새 기능
 
 - **디스패치 시 자동 재고정:** 승인된 서명자와 설치 출처 아래에서 벤더 CLI가 업데이트되면 `omnilane route`/`omnilane dispatch`가 거부하기 전에 오버레이를 제자리에서 재고정합니다. 모델 요청 0건, `.before-carry-*` 백업 보존, `stderr` 한 줄 출력 후 디스패치를 계속합니다. 게이트(잠금, 증거 무결성, 서명자/출처, `--version` 확인)를 하나라도 통과하지 못하면 오버레이를 바꾸지 않고 거부합니다. 읽기 전용 명령(`--dry-run`, `--json`, `--explain`, `--list`, `--validate`, `doctor`, `resign --check`)은 재고정하지 않습니다. `--no-auto-repin` 또는 `OMNILANE_AUTO_REPIN=0`으로 끌 수 있습니다.

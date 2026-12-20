@@ -86,6 +86,15 @@ omnilane jobs list && omnilane jobs wait JOB_ID --timeout 60 && omnilane jobs re
 | 終了コード 60：`partially-re-signed` | 合格したセレクターは導入済みです。保持された行は再確認待ちで、ディスパッチできません。終了コード 20 の保留が優先されます。 | `omnilane resign --vendor VENDOR` — 待機原因の解決後に実行 |
 | 終了コード 20：`operator-or-login-needed`、または次の手順に `--approve`、`--allow-shrink`、`--record-signers`、信頼／取消フラグがある | 操作者の判断が必要であり、アシスタントが自己承認してよいという意味ではありません。 | `omnilane doctor` — 人間が証拠を確認してから、指定操作をターミナルで実行 |
 
+## v0.66.0 の新機能
+
+- **アップグレード後は各ホストで `omnilane resign` を実行してください：**承認済みのスコアスナップショットが `aa-v5.1-2026-12-19-v1`（AA Intelligence Index v5.1）になり、トランスポート証明の更新が必要です。実行ファイルが変わっていない行は既存の証拠を引き継ぎ、証拠のない新しい行だけをプローブします。
+- **AA v5.1、Gemini Helium、GPT-6.3 Astra：**Gemini Helium XHigh／High／Medium／Low（55／50／40／25）が 11 レーンのフォールバックに加わり、ホストごとのトランスポート証明が必要です。GPT-6.3 Astra のスコアは 61／59／58／54／39（`max`／`xhigh`／`high`／`medium`／`low`）です。`v0.65.0` から 5 つのレーンの第一候補が変わりました：`hardest-coding` → Gemini 4 Carbon（High）、`triage` → GPT-6.1 Terra（low）、`consult` → GPT-6.3 Astra（xhigh）、`long-context` → GPT-6.2 Sol（high）、`fast-agentic` → GPT-6.2 Sol（medium）。
+- **サブスクリプションに合わせたルーティング：**`omnilane subscription detect|show|set|plan` がベンダーのプランを検出し、宣言したティアを記録して、実際に契約しているサブスクリプション向けのローカルルーティングを計画します。`--apply` を付けない限り何も書き込みません。
+- **`omnilane workload-suite`：**実務に近い 29 問を `smoke` と `hard` の 2 層に分け、各問に決定的なチェックを付けて、レーンの選択が実際の作業で成り立つかを確認します。既定はドライランです。
+- **モデル名チェックの明確化：**`--validate` と `configure set` は不正確なモデル名を失敗とし、完全なセレクターを示します。スコア表にないモデルは警告のみです。`omnilane list --defaults` が動作し、`routing.local.yaml` 由来のレーンに印を付けます。
+- アップグレード：`npm i -g omnilane@0.66.0`。
+
 ## v0.65.0 の新機能
 
 - **ディスパッチ時の自動再固定：**承認済みの署名者・インストール出所のままベンダー CLI が更新された場合、`omnilane route`／`omnilane dispatch` は拒否する前にオーバーレイをインプレースで再固定します。モデルリクエストは 0 件、`.before-carry-*` バックアップを残し、`stderr` に 1 行出してディスパッチを続けます。ゲート（ロック、証拠の完全性、署名者／出所、`--version` 確認）を 1 つでも通らなければオーバーレイを変えずに拒否します。読み取り専用コマンド（`--dry-run`、`--json`、`--explain`、`--list`、`--validate`、`doctor`、`resign --check`）は再固定しません。`--no-auto-repin` または `OMNILANE_AUTO_REPIN=0` で無効化できます。
