@@ -26,6 +26,7 @@ import code_cases  # noqa: E402
 import numbered_steps  # noqa: E402
 import ordered_mentions  # noqa: E402
 import token_set  # noqa: E402
+import tw_usage  # noqa: E402
 
 spec = importlib.util.spec_from_file_location("workload_suite_under_test", SCRIPT)
 suite_module = importlib.util.module_from_spec(spec)
@@ -42,6 +43,68 @@ def routing_lanes():
 
 
 class SuiteFileTests(unittest.TestCase):
+    def test_cron_diagnoses_are_not_prohibitions(self):
+        for answer in (
+            "Cron's default PATH does not include /usr/local/bin, so rsync is not found. Use /usr/local/bin/rsync in run.sh.",
+            "Cron runs without /usr/local/bin in PATH. Fix it by calling /usr/local/bin/rsync.",
+            "Cron does not have /usr/local/bin in its PATH. Prepend /usr/local/bin to PATH in run.sh.",
+            "run.sh does not use an absolute path and cron's PATH lacks /usr/local/bin. Replace rsync with /usr/local/bin/rsync.",
+        ):
+            with self.subTest(answer=answer):
+                self.assertTrue(ordered_mentions.cron(answer)[0])
+        for answer in (
+            "Cron PATH does not include /usr/local/bin.",
+            "run.sh does not use an absolute path and cron's PATH lacks /usr/local/bin.",
+            "PATH is fine, do not use an absolute path.", "PATH is OK. Use /usr/local/bin/rsync.",
+            "Cron PATH is short. Don't call /usr/local/bin/rsync.",
+            "Cron PATH is short. Never set PATH=/usr/local/bin:$PATH.",
+            "Avoid setting PATH, use an absolute path instead.",
+            "No need to update PATH. Use /usr/local/bin/rsync.",
+            "Instead of modifying PATH, specify the full path.",
+        ):
+            with self.subTest(answer=answer):
+                self.assertFalse(ordered_mentions.cron(answer)[0])
+
+    def test_plan_distinguishes_guards_from_skipped_actions(self):
+        spec = self.by_id("plan-rename-column")["scoring"]["arg"]
+        plan = ("1. Add a nullable display_name column without adding a NOT NULL constraint (do not drop fullname yet).\n"
+                "2. Deploy dual-write code writing both fullname and display_name.\n"
+                "3. Backfill display_name from fullname in batches without blocking writes.\n"
+                "4. Switch reads to display_name and stop old writers so we do not write to fullname anymore.\n"
+                "5. Drop fullname column in a final migration.")
+        self.assertTrue(ordered_mentions.check(plan, spec)[0])
+        other = plan.replace("without blocking writes", "to avoid locking writes").replace(
+            "and stop old writers so we do not write to fullname anymore", "(writes to fullname are not needed)")
+        self.assertTrue(ordered_mentions.check(other, spec)[0])
+        for action, replacement in (
+            ("1. Add", "1. Do not add"), ("5. Drop", "5. Never drop"),
+            ("Switch reads", "Do not switch reads"), ("Backfill", "Skip backfill"),
+            ("Backfill", "Do not backfill"), ("Backfill", "Proceed without backfilling"),
+            ("Backfill", "Omit populating"), ("Backfill", "Backfill is not needed for"),
+            ("Deploy dual-write", "Skip sync and deploy"), ("Deploy dual-write", "Do not use a trigger for"),
+            ("Deploy dual-write", "No dual-write or sync needed"),
+            ("stop old writers", "keep old writers running"),
+            ("in a final migration", "immediately"), ("in a final migration", "while old writers live"),
+        ):
+            with self.subTest(replacement=replacement):
+                self.assertFalse(ordered_mentions.check(plan.replace(action, replacement), spec)[0])
+
+    def test_tw_compounds_and_clause_local_defaults(self):
+        good = (ANSWERS / "h-zh-tw-usage.good.txt").read_text(encoding="utf-8")
+        for word in ("功能", "效能", "許可", "可能", "性能", "技能", "智能", "能力", "能量", "能源", "能見度",
+                     "認可", "儘可", "盡可", "即可", "寧可", "可愛", "可惜", "可怕", "可靠", "可行", "可取"):
+            answer = good.replace("，也無法觀看", f"與使用各項{word}、觀看")
+            with self.subTest(word=word):
+                self.assertTrue(tw_usage.check(answer, "")[0])
+        self.assertTrue(tw_usage.check(good.replace("不會改變", "維持不變"), "")[0])
+        for old, new in (("也無法觀看", "可觀看"), ("或下載", "或能下載"),
+                         ("不會改變", "將會重設，但網址不會改變"),
+                         ("不會改變", "將被還原,但網址不會改變"),
+                         ("不會改變", "將重置、網址不會改變"),
+                         ("不會改變", "維持不變後將調整")):
+            with self.subTest(new=new):
+                self.assertFalse(tw_usage.check(good.replace(old, new), "")[0])
+
     @classmethod
     def setUpClass(cls):
         cls.items = suite_module.load_suite(SUITE)

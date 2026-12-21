@@ -134,6 +134,19 @@ def vectors(key):
 
 
 class PairedTests(unittest.TestCase):
+    def test_optional_mapping_fence_and_notice_variants(self):
+        for item in ("W02a", "W02b"):
+            obj = dict(json.loads(fixture(item)), evidence_by_defect=None)
+            for answer in (json.dumps(obj), "```JSON\n" + fixture(item) + "\n```"):
+                with self.subTest(item=item, answer=answer[:10]):
+                    self.assertTrue(capability.grade(item, answer)["pass"])
+        for phrase in ("暫停唯讀存取", "暫停提供唯讀存取"):
+            answer = fixture("W08a").replace("不提供唯讀存取", phrase).replace("禁止寫入", "停止寫入")
+            with self.subTest(phrase=phrase):
+                self.assertTrue(capability.grade("W08a", answer)["pass"])
+                self.assertFalse(capability.grade("W08b", answer)["pass"])
+                self.assertFalse(capability.grade("W08a", answer.replace("停止寫入", "可以寫入"))["pass"])
+
     def test_all_vectors(self):
         for i in range(1, 9):
             for variant in "ab":

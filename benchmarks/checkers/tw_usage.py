@@ -43,14 +43,19 @@ def check(text, _arg):
         return False, "missing upgrade or restart"
     # Keep the polarity of each action, including coordinated verbs inheriting
     # a single negative. A positive override must not hide behind an earlier ban.
-    polarity = re.compile(r"無法|不能|不可|不得|暫停|停止|不開放|禁止|不會|可以|能夠|可|能|允許|正常")
+    # Single-character modals only count before an affected action. A noun
+    # such as 功能 or 許可 must not reset an earlier coordinated negative.
+    polarity = (
+        r"無法|不能|不可|不得|暫停|停止|不開放|禁止|不會|可以|能夠|允許|正常|開放|"
+        r"(?:(?<![許認儘盡即寧])可|(?<![功效性技智可職體])能)"
+        r"(?=(?:正常|直接|繼續|自由|照常)?(?:登入|觀看|收看|瀏覽|觀賞|下載))")
     blocked = False
     actions = set()
-    for match in re.finditer(polarity.pattern + r"|登入|觀看|收看|瀏覽|觀賞|下載|[。！？]", compact):
+    for match in re.finditer(f"(?P<modal>{polarity})" + r"|登入|觀看|收看|瀏覽|觀賞|下載|[。！？]", compact):
         word = match.group()
         if word in "。！？":
             blocked = False
-        elif polarity.fullmatch(word):
+        elif match.lastgroup == "modal":
             blocked = word.startswith(("無", "不", "暫", "停", "禁"))
         else:
             if not blocked:
@@ -59,9 +64,13 @@ def check(text, _arg):
     if not {"登入", "下載"} <= actions or len(actions) < 3:
         return False, "missing affected action"
     stable = r"不(?:會|受|作|予|做|需|須|再)?(?:有任何|有所|被|進行|任何)?(?:變|改|更動|異動|調整|影響)|維持(?:原樣|不變|原狀)|保持不變|照舊"
-    if not re.search(r"預設[^。！？；]{0,14}(?:" + stable + ")", compact):
+    defaults = [clause for clause in re.split(r"[。！？；，,、;]", compact) if "預設" in clause]
+    if not any(re.search(r"預設.{0,14}(?:" + stable + ")", clause) for clause in defaults):
         return False, "defaults must remain unchanged"
-    if re.search(r"(?:不要|不必|取消|無須|不會|不用)(?:使用|進行)?(?:預設|重啟|重新啟動|升級)|(?<!不)會(?:改變|變更)", compact):
+    reversal = re.compile(r"(?<!不)(?:會|將|將會|將被|會被)(?:改變|變更|更動|異動|調整|重設|重置|清除|還原)")
+    if any(reversal.search(clause) for clause in defaults):
+        return False, "defaults are reset or changed"
+    if re.search(r"(?:不要|不必|取消|無須|不會|不用)(?:使用|進行)?(?:預設|重啟|重新啟動|升級)", compact):
         return False, "reversed announcement"
     return True, f"{len(compact)} characters, Taiwan terms present, facts kept"
 

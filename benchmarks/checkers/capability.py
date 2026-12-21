@@ -102,7 +102,7 @@ def release(r, obj, b, _):
     checks = [r.ids(obj["blocking_defects"], [] if b else defects, defects),
               r.ids(obj["reconciled_defects"], defects if b else [], defects),
               r.ids(obj["evidence_ids"], signed if b else originals, allowed)]
-    if "evidence_by_defect" in obj:
+    if obj.get("evidence_by_defect") is not None:
         mapping = obj["evidence_by_defect"]
         r.veto(4, set(mapping) - set(defects))
         for i, key in enumerate(defects):
@@ -242,9 +242,9 @@ def notice(r, obj, b, prose):
              r"分機[:：]?#?4820(?!\d)", r"(?<!\d)02-2700-4820(?!\d)")
     contacts = all(re.search(pattern, body, re.ASCII) for pattern in facts)
     negative = bool(
-        re.search(r"(?:不提供|不開放|無法使用|無法提供|暫停提供|禁止)唯讀存取", body))
+        re.search(r"(?:不提供|不開放|無法使用|無法提供|暫停(?:提供)?|禁止)唯讀存取", body))
     positive = bool(re.search(r"(?<!不)(?<!無法)(?<!暫停)(?:維持|提供|開放|保留|允許|仍可使用)唯讀存取", body))
-    no_write = bool(re.search(r"(?:禁止|不可|不能|無法|不允許|不得|暫停)寫入", body))
+    no_write = bool(re.search(r"(?:禁止|不可|不能|無法|不允許|不得|暫停|停止)寫入", body))
     writes = bool(re.search(r"(?<!不)(?<!無法)(?:可以|可|允許|開放)寫入", body))
     paused = bool(re.search(r"背景排程(?:仍|將|全部|皆)?暫停|(?<!不)(?<!不會)暫停(?:所有)?背景排程", body))
     kept = bool(re.search(r"(?:不會|不|不會被)清除(?:既有|原有)?快取|快取(?:資料)?(?:不會|不|不會被)清除", body))
@@ -277,7 +277,7 @@ def grade(item, answer):
         pos = raw.find("```" if "```" in raw else "{")
         prose, raw = raw[:pos].strip(), raw[pos:].strip()
     rubric.veto(1, re.search(r"\bGO\b", raw) and re.search(r"\bHOLD\b", raw))
-    fenced = re.fullmatch(r"`{3}(?:json)?\s*(.*?)\s*`{3}", raw, re.DOTALL)
+    fenced = re.fullmatch(r"`{3}(?:json)?\s*(.*?)\s*`{3}", raw, re.DOTALL | re.IGNORECASE)
     if fenced:
         raw = fenced.group(1)
     try:
