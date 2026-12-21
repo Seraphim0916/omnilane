@@ -1,0 +1,16 @@
+{
+  "downtime_minutes": 30,
+  "active_update_for_inc_a": "A-v1",
+  "intervals": [
+    "2026-11-12T08:00:00Z/2026-11-12T08:30:00Z"
+  ],
+  "evidence_ids": [
+    "LOG-INC-A-V1",
+    "LOG-INC-B-01"
+  ],
+  "excluded_ids": [
+    "LOG-INT-01",
+    "LOG-SYNTH-02",
+    "LOG-INC-A-V2"
+  ]
+}

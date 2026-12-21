@@ -26,6 +26,7 @@ import code_cases  # noqa: E402
 import numbered_steps  # noqa: E402
 import ordered_mentions  # noqa: E402
 import token_set  # noqa: E402
+import tw_usage  # noqa: E402
 
 spec = importlib.util.spec_from_file_location("workload_suite_under_test", SCRIPT)
 suite_module = importlib.util.module_from_spec(spec)
@@ -42,6 +43,149 @@ def routing_lanes():
 
 
 class SuiteFileTests(unittest.TestCase):
+    def test_cron_independent_remedies_and_filename_boundaries(self):
+        for answer in (
+            "Cron runs with PATH=/usr/bin:/bin, which lacks /usr/local/bin. Instead of modifying PATH, call /usr/local/bin/rsync directly in run.sh.",
+            "Cron's default PATH omits /usr/local/bin, so rsync is not found. Use /usr/local/bin/rsync in run.sh so there is no need to update PATH.",
+            "Cron starts jobs without /usr/local/bin in PATH. Replace rsync with /usr/local/bin/rsync to avoid changing PATH.",
+            "Cron's PATH is short. Don't change PATH, use /usr/local/bin/rsync directly.",
+            "Cron's PATH is short. Avoid the absolute path, prepend /usr/local/bin to PATH.",
+        ):
+            with self.subTest(answer=answer):
+                self.assertTrue(ordered_mentions.cron(answer)[0])
+        for answer in (
+            "Cron's PATH is minimal. Do not modify run.sh to use /usr/local/bin/rsync.",
+            "Cron's PATH lacks /usr/local/bin and run.sh never uses an absolute path.",
+            "Cron's PATH has no /usr/local/bin, and run.sh omits the full path.",
+            "Cron's PATH is restricted; you should not invoke /usr/local/bin/rsync directly.",
+            "Cron's PATH is minimal; avoid /usr/local/bin/rsync and copy rsync into /usr/bin.",
+            "Cron's PATH lacks /usr/local/bin, and never rely on an absolute path; move rsync to /bin.",
+            "Cron's PATH is minimal. Use /usr/local/bin/rsync. Do not hardcode the absolute path.",
+            "Cron's PATH is minimal. Prepend /usr/local/bin to PATH. Don't edit PATH.",
+            "Use the full path.", "Instead of modifying PATH, specify the full path.",
+        ):
+            with self.subTest(answer=answer):
+                self.assertFalse(ordered_mentions.cron(answer)[0])
+        for phrase in ("must not run", "should not invoke", "skip calling", "cannot invoke",
+                       "can't run", "fails to use", "doesn't use", "avoids using", "omits"):
+            with self.subTest(phrase=phrase):
+                self.assertFalse(ordered_mentions.cron(f"Cron PATH is short. The script {phrase} /usr/local/bin/rsync.")[0])
+
+    def test_plan_punctuation_row_predicates_and_trigger_choices(self):
+        spec = self.by_id("plan-rename-column")["scoring"]["arg"]
+        lines = (ANSWERS / "plan-rename-column.good.txt").read_text(encoding="utf-8").splitlines()
+
+        def accepted(*changes):
+            plan = lines.copy()
+            for line in changes:
+                plan[int(line[0])-1] = line
+            return ordered_mentions.check("\n".join(plan), spec)[0]
+
+        for line in (
+            "1. Add display_name, a nullable column, to users.",
+            "1. Add (online) a nullable display_name column.",
+            "3. Backfill rows where display_name is not populated.",
+            "3. Backfill display_name in batches with no trigger.",
+            "2. Deploy dual-write application code writing both columns without using a database trigger.",
+            "3. Backfill display_name where display_name is null.",
+            "3. Backfill display_name in batches; triggers are not needed.",
+        ):
+            with self.subTest(line=line):
+                self.assertTrue(accepted(line))
+        for state in ("null", "populated", "copied", "backfilled", "synced", "migrated", "set", "present"):
+            with self.subTest(state=state):
+                self.assertTrue(accepted(f"3. Backfill rows where display_name is not {state}."))
+        for line in (
+            "4. Switch reads to display_name and do not stop: keep old writers running.",
+            "5. Drop fullname column; do not wait and remove fullname immediately.",
+            "5. Drop fullname (while old writers are active).",
+            "3. Backfill is unnecessary.", "3. Backfill is not needed.",
+        ):
+            with self.subTest(line=line):
+                self.assertFalse(accepted(line))
+        self.assertFalse(accepted("2. Deploy code without a trigger.", "3. Triggers are not needed."))
+        self.assertFalse(accepted("2. Deploy code without a trigger.", "3. Inspect rows where display_name is not populated."))
+
+    def test_tw_modals_allow_modifiers_but_not_reversals(self):
+        good = (ANSWERS / "h-zh-tw-usage.good.txt").read_text(encoding="utf-8")
+        old = "無法登入網路平台，也無法觀看影片或下載資訊檔案"
+        self.assertIn(old, good)
+        for phrase in ("無法登入網路開放平台、觀看影片或下載資訊檔案", "無法正常登入網路平台、觀看影片或下載資訊檔案",
+                       "無法正常登入、觀看影片或下載網路資訊檔案", "未能正常登入網路平台、觀看影片或下載資訊檔案",
+                       "不能正常登入網路平台、觀看影片或下載資訊檔案", "無法登入網路平台、觀看影片或下載資訊檔案"):
+            with self.subTest(phrase=phrase):
+                self.assertTrue(tw_usage.check(good.replace(old, phrase), "")[0])
+        self.assertFalse(tw_usage.check("2027年3月8日23:00至3月9日01:30伺服器與資料庫軟體升級重啟，網路預設設定不變，使用者無法登入，但可線上觀看影片或下載資訊，洽help@example.com。", "")[0])
+        for phrase in ("但可線上觀看", "但可正常觀看", "但可免費觀看", "期間正常提供觀看",
+                       "升級期間可觀看", "但可於首頁觀看", "但能透過網頁觀看", "但開放使用者觀看"):
+            with self.subTest(phrase=phrase):
+                self.assertFalse(tw_usage.check(good.replace("也無法觀看", phrase), "")[0])
+        for phrase in ("，但可先下載", "，且能隨時下載"):
+            with self.subTest(phrase=phrase):
+                self.assertFalse(tw_usage.check(good.replace("或下載", phrase), "")[0])
+
+    def test_cron_diagnoses_are_not_prohibitions(self):
+        for answer in (
+            "Cron's default PATH does not include /usr/local/bin, so rsync is not found. Use /usr/local/bin/rsync in run.sh.",
+            "Cron runs without /usr/local/bin in PATH. Fix it by calling /usr/local/bin/rsync.",
+            "Cron does not have /usr/local/bin in its PATH. Prepend /usr/local/bin to PATH in run.sh.",
+            "run.sh does not use an absolute path and cron's PATH lacks /usr/local/bin. Replace rsync with /usr/local/bin/rsync.",
+        ):
+            with self.subTest(answer=answer):
+                self.assertTrue(ordered_mentions.cron(answer)[0])
+        for answer in (
+            "Cron PATH does not include /usr/local/bin.",
+            "run.sh does not use an absolute path and cron's PATH lacks /usr/local/bin.",
+            "PATH is fine, do not use an absolute path.", "PATH is OK. Use /usr/local/bin/rsync.",
+            "Cron PATH is short. Don't call /usr/local/bin/rsync.",
+            "Cron PATH is short. Never set PATH=/usr/local/bin:$PATH.",
+            "Avoid setting PATH, use an absolute path instead.",
+            "No need to update PATH. Use /usr/local/bin/rsync.",
+            "Instead of modifying PATH, specify the full path.",
+        ):
+            with self.subTest(answer=answer):
+                self.assertFalse(ordered_mentions.cron(answer)[0])
+
+    def test_plan_distinguishes_guards_from_skipped_actions(self):
+        spec = self.by_id("plan-rename-column")["scoring"]["arg"]
+        plan = ("1. Add a nullable display_name column without adding a NOT NULL constraint (do not drop fullname yet).\n"
+                "2. Deploy dual-write code writing both fullname and display_name.\n"
+                "3. Backfill display_name from fullname in batches without blocking writes.\n"
+                "4. Switch reads to display_name and stop old writers so we do not write to fullname anymore.\n"
+                "5. Drop fullname column in a final migration.")
+        self.assertTrue(ordered_mentions.check(plan, spec)[0])
+        other = plan.replace("without blocking writes", "to avoid locking writes").replace(
+            "and stop old writers so we do not write to fullname anymore", "(writes to fullname are not needed)")
+        self.assertTrue(ordered_mentions.check(other, spec)[0])
+        for action, replacement in (
+            ("1. Add", "1. Do not add"), ("5. Drop", "5. Never drop"),
+            ("Switch reads", "Do not switch reads"), ("Backfill", "Skip backfill"),
+            ("Backfill", "Do not backfill"), ("Backfill", "Proceed without backfilling"),
+            ("Backfill", "Omit populating"), ("Backfill", "Backfill is not needed for"),
+            ("Deploy dual-write", "Skip sync and deploy"), ("Deploy dual-write", "Do not use a trigger for"),
+            ("Deploy dual-write", "No dual-write or sync needed"),
+            ("stop old writers", "keep old writers running"),
+            ("in a final migration", "immediately"), ("in a final migration", "while old writers live"),
+        ):
+            with self.subTest(replacement=replacement):
+                self.assertFalse(ordered_mentions.check(plan.replace(action, replacement), spec)[0])
+
+    def test_tw_compounds_and_clause_local_defaults(self):
+        good = (ANSWERS / "h-zh-tw-usage.good.txt").read_text(encoding="utf-8")
+        for word in ("功能", "效能", "許可", "可能", "性能", "技能", "智能", "能力", "能量", "能源", "能見度",
+                     "認可", "儘可", "盡可", "即可", "寧可", "可愛", "可惜", "可怕", "可靠", "可行", "可取"):
+            answer = good.replace("，也無法觀看", f"與使用各項{word}、觀看")
+            with self.subTest(word=word):
+                self.assertTrue(tw_usage.check(answer, "")[0])
+        self.assertTrue(tw_usage.check(good.replace("不會改變", "維持不變"), "")[0])
+        for old, new in (("也無法觀看", "可觀看"), ("或下載", "或能下載"),
+                         ("不會改變", "將會重設，但網址不會改變"),
+                         ("不會改變", "將被還原,但網址不會改變"),
+                         ("不會改變", "將重置、網址不會改變"),
+                         ("不會改變", "維持不變後將調整")):
+            with self.subTest(new=new):
+                self.assertFalse(tw_usage.check(good.replace(old, new), "")[0])
+
     @classmethod
     def setUpClass(cls):
         cls.items = suite_module.load_suite(SUITE)
@@ -85,7 +229,7 @@ class SuiteFileTests(unittest.TestCase):
                 self.assertNotIn("{{fixture", prompt)
                 for marker in ("/Users/", "/home/", "/private/", "~/", "C:\\"):
                     self.assertNotIn(marker, prompt)
-                self.assertLessEqual(len(prompt.encode("utf-8")), 24000)
+                self.assertLessEqual(len(prompt.encode("utf-8")), 24000 if item["tier"] == "smoke" else 65536)
 
     def test_every_item_has_a_good_and_a_bad_answer_that_the_scorer_tells_apart(self):
         for item in self.items:
@@ -429,6 +573,11 @@ class RunnerTests(unittest.TestCase):
                 self.assertEqual(2, self.run_suite(*args).returncode)
 
     def test_real_run_respects_the_cap_scores_answers_and_records_usage(self):
+        # Put the broken decoy second. A biased prefix now fails this test:
+        # the capped run must select alpha (smoke) and beta (hard).
+        alpha, beta, gamma = self.suite.read_text().splitlines()
+        self.suite.write_text("\n".join((alpha, gamma.replace("\thard\t", "\tsmoke\t"),
+                                         beta.replace("\tsmoke\t", "\thard\t"))) + "\n")
         out_json = self.root / "result.json"
         result = self.run_suite("--run", "--vendor", "claude", "--max-items-per-vendor", "2",
                                 "--jobs", "2", "--label", "unit", "--out", str(out_json))

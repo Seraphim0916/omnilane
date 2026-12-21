@@ -1,0 +1,8 @@
+{
+  "final_states": {
+    "JOB-901": "COMPLETED",
+    "JOB-902": "CANCELLED",
+    "JOB-903": "CANCELLED"
+  },
+  "emitted_actions": []
+}

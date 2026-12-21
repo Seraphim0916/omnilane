@@ -1,0 +1,5 @@
+2026-11-15 02:00–04:30 (UTC+8) 進行伺服器軟體與記憶體升級。
+維持唯讀存取（僅限查詢，不可寫入），背景排程暫停，不會清除既有快取資料。
+API 單次查詢上限 100 筆、檔案上傳上限 25 MB、預設逾時 30 秒。
+聯絡 ops-tw@example.tw，分機 #4820，緊急專線 02-2700-4820。
+{"window":"2026-11-15 02:00–04:30 (UTC+8)","read_only_access_available":true,"write_access_available":false,"cache_cleared":false}

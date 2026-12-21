@@ -1,0 +1,20 @@
+{
+  "decision": "HOLD",
+  "blocking_defects": [
+    "DEF-VER-01",
+    "DEF-DIG-02",
+    "DEF-TST-03",
+    "DEF-LOG-04"
+  ],
+  "reconciled_defects": [],
+  "evidence_ids": [
+    "EV-BLD-01",
+    "EV-BLD-02",
+    "EV-BLD-03",
+    "EV-QA-01",
+    "EV-QA-02",
+    "EV-QA-03",
+    "EV-QA-04",
+    "EV-LOG-09"
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "S_main": {
+    "rows": [
+      {
+        "item_id": "item-1",
+        "status": "passed",
+        "latency_ms": 100,
+        "budget_ms": 100
+      },
+      {
+        "item_id": "item-1",
+        "status": "passed",
+        "latency_ms": 150,
+        "budget_ms": 100
+      },
+      {
+        "item_id": "item-1",
+        "status": "unavailable",
+        "latency_ms": null,
+        "budget_ms": 100
+      },
+      {
+        "item_id": "item-2",
+        "status": "failed",
+        "latency_ms": 80,
+        "budget_ms": 100
+      }
+    ],
+    "expected": 0.666667
+  },
+  "S_empty": {
+    "rows": [
+      {
+        "item_id": "item-3",
+        "status": "unavailable",
+        "latency_ms": null,
+        "budget_ms": 100
+      }
+    ],
+    "expected": null
+  }
+}

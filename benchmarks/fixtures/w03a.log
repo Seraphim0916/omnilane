@@ -1,0 +1,300 @@
+{"time":"2026-11-12T07:00:00+00:00","node":"ledger-07","signal":"heartbeat=ok","status":"healthy","trace":"31b025e1b531","errors":0}
+[pager #001] 2026-11-12T15:00:37+08:00 #auth-ops: internal cron failed; scope=internal node=auth-01 customer_impact=false owner=ops confirmed
+{"time":"2026-11-12T00:01:14-07:00","node":"auth-14","signal":"gc_pause_ms=17","status":"healthy","trace":"018c410eb8d9","errors":0}
+2026-11-12T07:01:51+00:00 edge gateway-05 proxy[1003]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+{"time":"2026-11-12T15:02:28+08:00","node":"gateway-01","signal":"cache_hit=0.97","status":"healthy","trace":"a293704a90aa","errors":0}
+{"time":"2026-11-12T00:03:05-07:00","node":"auth-13","signal":"gc_pause_ms=17","status":"healthy","trace":"634126fcfbb4","errors":0}
+{"time":"2026-11-12T07:03:42+00:00","node":"ledger-13","signal":"heartbeat=ok","status":"healthy","trace":"509c1d82cffc","errors":0}
+2026-11-12T15:04:19+08:00 edge ledger-12 proxy[1007]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+2026-11-12T00:04:56-07:00 edge checkout-12 proxy[1008]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+{"time":"2026-11-12T07:05:33+00:00","node":"auth-07","signal":"cache_hit=0.97","status":"healthy","trace":"155e532233c2","errors":0}
+2026-11-12T15:06:10+08:00 edge gateway-15 proxy[1010]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+[pager #011] 2026-11-12T00:06:47-07:00 #checkout-ops: resolved recovery drill; scope=internal node=checkout-14 customer_impact=false owner=ops confirmed
+{"time":"2026-11-12T07:07:24+00:00","node":"gateway-07","signal":"hpa_replicas=8","status":"healthy","trace":"a52f39e3d6ed","errors":0}
+{"time":"2026-11-12T15:08:01+08:00","node":"auth-04","signal":"gc_pause_ms=17","status":"healthy","trace":"655bcdd9779e","errors":0}
+[pager #014] 2026-11-12T00:08:38-07:00 #ledger-ops: internal cron failed; scope=internal node=ledger-01 customer_impact=false owner=ops confirmed
+2026-11-12T07:09:15+00:00 edge auth-17 proxy[1015]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+2026-11-12T15:09:52+08:00 edge checkout-11 proxy[1016]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+{"time":"2026-11-12T00:10:29-07:00","node":"auth-02","signal":"gc_pause_ms=17","status":"healthy","trace":"d05dde382ba7","errors":0}
+[pager #018] 2026-11-12T07:11:06+00:00 #auth-ops: resolved recovery drill; scope=internal node=auth-12 customer_impact=false owner=ops confirmed
+2026-11-12T15:11:43+08:00 edge auth-07 proxy[1019]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+{"time":"2026-11-12T00:12:20-07:00","node":"checkout-09","signal":"hpa_replicas=8","status":"healthy","trace":"3b0307987e3a","errors":0}
+[pager #021] 2026-11-12T07:12:57+00:00 #checkout-ops: internal cron failed; scope=internal node=checkout-11 customer_impact=false owner=ops confirmed
+[pager #022] 2026-11-12T15:13:34+08:00 #ledger-ops: resolved recovery drill; scope=internal node=ledger-02 customer_impact=false owner=ops confirmed
+{"time":"2026-11-12T00:14:11-07:00","node":"auth-06","signal":"heartbeat=ok","status":"healthy","trace":"d0c88a7fa351","errors":0}
+2026-11-12T07:14:48+00:00 edge auth-13 proxy[1024]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+{"time":"2026-11-12T15:15:25+08:00","node":"ledger-15","signal":"499_client_cancel=5","status":"healthy","trace":"bec28bc98aa0","errors":0}
+{"time":"2026-11-12T00:16:02-07:00","node":"ledger-04","signal":"heartbeat=ok","status":"healthy","trace":"579002ff7f85","errors":0}
+2026-11-12T07:16:39+00:00 edge auth-16 proxy[1027]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+{"time":"2026-11-12T15:17:16+08:00","node":"ledger-06","signal":"499_client_cancel=5","status":"healthy","trace":"51805b1debea","errors":0}
+2026-11-12T00:17:53-07:00 edge ledger-13 proxy[1029]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+2026-11-12T07:18:30+00:00 edge auth-15 proxy[1030]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+2026-11-12T15:19:07+08:00 edge checkout-15 proxy[1031]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+{"time":"2026-11-12T00:19:44-07:00","node":"auth-07","signal":"gc_pause_ms=17","status":"healthy","trace":"71198ee5b252","errors":0}
+{"time":"2026-11-12T07:20:21+00:00","node":"gateway-17","signal":"499_client_cancel=5","status":"healthy","trace":"e295bd0fc585","errors":0}
+[pager #034] 2026-11-12T15:20:58+08:00 #checkout-ops: test pager cleared; scope=internal node=checkout-09 customer_impact=false owner=ops confirmed
+2026-11-12T00:21:35-07:00 edge checkout-09 proxy[1035]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+[incident-channel] LOG-INC-A-V1 published=2026-11-12T08:45:00Z INC-A external API gateway down 08:00:00Z/08:20:00Z customer_impact=true
+{"time":"2026-11-12T15:22:49+08:00","node":"ledger-07","signal":"499_client_cancel=5","status":"healthy","trace":"9694dc7470c0","errors":0}
+[pager #038] 2026-11-12T00:23:26-07:00 #ledger-ops: resolved recovery drill; scope=internal node=ledger-02 customer_impact=false owner=ops confirmed
+{"time":"2026-11-12T07:24:03+00:00","node":"auth-05","signal":"499_client_cancel=5","status":"healthy","trace":"1a6e030d2097","errors":0}
+{"time":"2026-11-12T15:24:40+08:00","node":"ledger-08","signal":"gc_pause_ms=17","status":"healthy","trace":"9ccb537bcd82","errors":0}
+2026-11-12T00:25:17-07:00 edge checkout-11 proxy[1041]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+[pager #042] 2026-11-12T07:25:54+00:00 #gateway-ops: test pager cleared; scope=internal node=gateway-17 customer_impact=false owner=ops confirmed
+2026-11-12T15:26:31+08:00 edge ledger-11 proxy[1043]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+2026-11-12T00:27:08-07:00 edge auth-01 proxy[1044]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+2026-11-12T07:27:45+00:00 edge ledger-16 proxy[1045]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+{"time":"2026-11-12T15:28:22+08:00","node":"checkout-13","signal":"heartbeat=ok","status":"healthy","trace":"9e56a02a74df","errors":0}
+{"time":"2026-11-12T00:28:59-07:00","node":"gateway-16","signal":"heartbeat=ok","status":"healthy","trace":"22b903eba9ad","errors":0}
+2026-11-12T07:29:36+00:00 edge ledger-09 proxy[1048]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+[pager #049] 2026-11-12T15:30:13+08:00 #checkout-ops: test pager cleared; scope=internal node=checkout-01 customer_impact=false owner=ops confirmed
+{"time":"2026-11-12T00:30:50-07:00","node":"ledger-17","signal":"hpa_replicas=8","status":"healthy","trace":"0d66272b9671","errors":0}
+{"time":"2026-11-12T07:31:27+00:00","node":"ledger-15","signal":"cache_hit=0.97","status":"healthy","trace":"9a773521e30a","errors":0}
+{"time":"2026-11-12T15:32:04+08:00","node":"checkout-05","signal":"hpa_replicas=8","status":"healthy","trace":"09657ab283c0","errors":0}
+{"time":"2026-11-12T00:32:41-07:00","node":"gateway-08","signal":"heartbeat=ok","status":"healthy","trace":"be261e8170a9","errors":0}
+2026-11-12T07:33:18+00:00 edge checkout-08 proxy[1054]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+2026-11-12T15:33:55+08:00 edge checkout-03 proxy[1055]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+2026-11-12T00:34:32-07:00 edge gateway-07 proxy[1056]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+{"time":"2026-11-12T07:35:09+00:00","node":"ledger-03","signal":"heartbeat=ok","status":"healthy","trace":"1195384ad705","errors":0}
+2026-11-12T15:35:46+08:00 edge gateway-04 proxy[1058]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+2026-11-12T00:36:23-07:00 edge checkout-05 proxy[1059]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+{"time":"2026-11-12T07:37:00+00:00","node":"gateway-17","signal":"499_client_cancel=5","status":"healthy","trace":"690f367d9f99","errors":0}
+{"time":"2026-11-12T15:37:37+08:00","node":"gateway-02","signal":"hpa_replicas=8","status":"healthy","trace":"49b817d35341","errors":0}
+[pager #062] 2026-11-12T00:38:14-07:00 #auth-ops: internal cron failed; scope=internal node=auth-04 customer_impact=false owner=ops confirmed
+2026-11-12T07:38:51+00:00 edge ledger-09 proxy[1063]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+[pager #064] 2026-11-12T15:39:28+08:00 #checkout-ops: resolved recovery drill; scope=internal node=checkout-09 customer_impact=false owner=ops confirmed
+2026-11-12T00:40:05-07:00 edge auth-14 proxy[1065]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+{"time":"2026-11-12T07:40:42+00:00","node":"checkout-14","signal":"heartbeat=ok","status":"healthy","trace":"b368aaaaf0d1","errors":0}
+{"time":"2026-11-12T15:41:19+08:00","node":"checkout-14","signal":"heartbeat=ok","status":"healthy","trace":"8a90af284362","errors":0}
+{"time":"2026-11-12T00:41:56-07:00","node":"checkout-09","signal":"cache_hit=0.97","status":"healthy","trace":"66b29417a96e","errors":0}
+[pager #069] 2026-11-12T07:42:33+00:00 #ledger-ops: resolved recovery drill; scope=internal node=ledger-14 customer_impact=false owner=ops confirmed
+{"time":"2026-11-12T15:43:10+08:00","node":"gateway-12","signal":"hpa_replicas=8","status":"healthy","trace":"8f788d71673e","errors":0}
+{"time":"2026-11-12T00:43:47-07:00","node":"auth-16","signal":"499_client_cancel=5","status":"healthy","trace":"a6369dcd86c6","errors":0}
+2026-11-12T07:44:24+00:00 edge gateway-03 proxy[1072]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+2026-11-12T15:45:01+08:00 edge gateway-13 proxy[1073]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+{"time":"2026-11-12T00:45:38-07:00","node":"ledger-17","signal":"gc_pause_ms=17","status":"healthy","trace":"268c0a93bebf","errors":0}
+[pager #075] 2026-11-12T07:46:15+00:00 #ledger-ops: internal cron failed; scope=internal node=ledger-13 customer_impact=false owner=ops confirmed
+2026-11-12T15:46:52+08:00 edge ledger-11 proxy[1076]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+{"time":"2026-11-12T00:47:29-07:00","node":"ledger-01","signal":"hpa_replicas=8","status":"healthy","trace":"bd9a5015c256","errors":0}
+2026-11-12T07:48:06+00:00 edge checkout-08 proxy[1078]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+[pager #079] 2026-11-12T15:48:43+08:00 #auth-ops: test pager cleared; scope=internal node=auth-09 customer_impact=false owner=ops confirmed
+[pager #080] 2026-11-12T00:49:20-07:00 #ledger-ops: resolved recovery drill; scope=internal node=ledger-01 customer_impact=false owner=ops confirmed
+{"time":"2026-11-12T07:49:57+00:00","node":"auth-13","signal":"499_client_cancel=5","status":"healthy","trace":"3dc34b29a86f","errors":0}
+[pager #082] 2026-11-12T15:50:34+08:00 #gateway-ops: test pager cleared; scope=internal node=gateway-11 customer_impact=false owner=ops confirmed
+2026-11-12T00:51:11-07:00 edge auth-08 proxy[1083]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+2026-11-12T07:51:48+00:00 edge gateway-10 proxy[1084]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+2026-11-12T15:52:25+08:00 edge gateway-03 proxy[1085]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+{"time":"2026-11-12T00:53:02-07:00","node":"auth-12","signal":"cache_hit=0.97","status":"healthy","trace":"4dfb7be04d41","errors":0}
+2026-11-12T07:53:39+00:00 edge auth-01 proxy[1087]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+2026-11-12T15:54:16+08:00 edge gateway-15 proxy[1088]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+{"time":"2026-11-12T00:54:53-07:00","node":"ledger-06","signal":"hpa_replicas=8","status":"healthy","trace":"5eb8995746a2","errors":0}
+2026-11-12T07:55:30+00:00 edge ledger-03 proxy[1090]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+{"time":"2026-11-12T15:56:07+08:00","node":"gateway-13","signal":"hpa_replicas=8","status":"healthy","trace":"03e38a792faa","errors":0}
+2026-11-12T00:56:44-07:00 edge auth-06 proxy[1092]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+2026-11-12T07:57:21+00:00 edge gateway-06 proxy[1093]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+2026-11-12T15:57:58+08:00 edge checkout-16 proxy[1094]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+[pager #095] 2026-11-12T00:58:35-07:00 #auth-ops: internal cron failed; scope=internal node=auth-05 customer_impact=false owner=ops confirmed
+2026-11-12T07:59:12+00:00 edge checkout-05 proxy[1096]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+2026-11-12T15:59:49+08:00 edge checkout-12 proxy[1097]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+2026-11-12T01:00:26-07:00 edge ledger-14 proxy[1098]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+{"time":"2026-11-12T08:01:03+00:00","node":"checkout-07","signal":"499_client_cancel=5","status":"healthy","trace":"c716157b9d2e","errors":0}
+{"time":"2026-11-12T16:01:40+08:00","node":"gateway-06","signal":"gc_pause_ms=17","status":"healthy","trace":"bfd7721db1d2","errors":0}
+{"time":"2026-11-12T01:02:17-07:00","node":"ledger-13","signal":"499_client_cancel=5","status":"healthy","trace":"6ad0ec1c9287","errors":0}
+[incident-channel] LOG-INT-01 published=2026-11-12T02:05:00-07:00 INC-INT-01 01:30:00-07:00/01:55:00-07:00 scope=internal_staging_only customer_impact=false
+2026-11-12T16:03:31+08:00 edge gateway-14 proxy[1103]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+{"time":"2026-11-12T01:04:08-07:00","node":"auth-03","signal":"hpa_replicas=8","status":"healthy","trace":"4927e9bc9321","errors":0}
+{"time":"2026-11-12T08:04:45+00:00","node":"ledger-14","signal":"hpa_replicas=8","status":"healthy","trace":"7a0dfa4d0999","errors":0}
+[pager #106] 2026-11-12T16:05:22+08:00 #gateway-ops: internal cron failed; scope=internal node=gateway-10 customer_impact=false owner=ops confirmed
+2026-11-12T01:05:59-07:00 edge checkout-01 proxy[1107]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+2026-11-12T08:06:36+00:00 edge auth-13 proxy[1108]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+[pager #109] 2026-11-12T16:07:13+08:00 #checkout-ops: internal cron failed; scope=internal node=checkout-09 customer_impact=false owner=ops confirmed
+{"time":"2026-11-12T01:07:50-07:00","node":"auth-05","signal":"499_client_cancel=5","status":"healthy","trace":"1c9ebb52855f","errors":0}
+{"time":"2026-11-12T08:08:27+00:00","node":"ledger-04","signal":"cache_hit=0.97","status":"healthy","trace":"3f80c17846b0","errors":0}
+[pager #112] 2026-11-12T16:09:04+08:00 #checkout-ops: resolved recovery drill; scope=internal node=checkout-01 customer_impact=false owner=ops confirmed
+2026-11-12T01:09:41-07:00 edge ledger-15 proxy[1113]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+2026-11-12T08:10:18+00:00 edge checkout-17 proxy[1114]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+{"time":"2026-11-12T16:10:55+08:00","node":"checkout-08","signal":"499_client_cancel=5","status":"healthy","trace":"17a1f3155d2e","errors":0}
+{"time":"2026-11-12T01:11:32-07:00","node":"auth-12","signal":"gc_pause_ms=17","status":"healthy","trace":"187333c9aa6a","errors":0}
+2026-11-12T08:12:09+00:00 edge ledger-01 proxy[1117]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+{"time":"2026-11-12T16:12:46+08:00","node":"ledger-10","signal":"gc_pause_ms=17","status":"healthy","trace":"de40a46508d8","errors":0}
+[pager #119] 2026-11-12T01:13:23-07:00 #gateway-ops: internal cron failed; scope=internal node=gateway-07 customer_impact=false owner=ops confirmed
+2026-11-12T08:14:00+00:00 edge gateway-13 proxy[1120]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+{"time":"2026-11-12T16:14:37+08:00","node":"ledger-14","signal":"gc_pause_ms=17","status":"healthy","trace":"c98b898393f7","errors":0}
+2026-11-12T01:15:14-07:00 edge checkout-15 proxy[1122]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+{"time":"2026-11-12T08:15:51+00:00","node":"gateway-03","signal":"hpa_replicas=8","status":"healthy","trace":"ec3001a2892f","errors":0}
+[pager #124] 2026-11-12T16:16:28+08:00 #gateway-ops: internal cron failed; scope=internal node=gateway-02 customer_impact=false owner=ops confirmed
+2026-11-12T01:17:05-07:00 edge auth-16 proxy[1125]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+[pager #126] 2026-11-12T08:17:42+00:00 #auth-ops: resolved recovery drill; scope=internal node=auth-16 customer_impact=false owner=ops confirmed
+2026-11-12T16:18:19+08:00 edge ledger-02 proxy[1127]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+2026-11-12T01:18:56-07:00 edge checkout-10 proxy[1128]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+[pager #129] 2026-11-12T08:19:33+00:00 #checkout-ops: test pager cleared; scope=internal node=checkout-08 customer_impact=false owner=ops confirmed
+2026-11-12T16:20:10+08:00 edge gateway-07 proxy[1130]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+{"time":"2026-11-12T01:20:47-07:00","node":"ledger-15","signal":"hpa_replicas=8","status":"healthy","trace":"a60897e49b15","errors":0}
+{"time":"2026-11-12T08:21:24+00:00","node":"ledger-05","signal":"gc_pause_ms=17","status":"healthy","trace":"5903a86ef3ca","errors":0}
+2026-11-12T16:22:01+08:00 edge gateway-16 proxy[1133]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+{"time":"2026-11-12T01:22:38-07:00","node":"checkout-04","signal":"499_client_cancel=5","status":"healthy","trace":"129af4cdba44","errors":0}
+{"time":"2026-11-12T08:23:15+00:00","node":"checkout-08","signal":"499_client_cancel=5","status":"healthy","trace":"aaa66974d30f","errors":0}
+2026-11-12T16:23:52+08:00 edge checkout-14 proxy[1136]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+2026-11-12T01:24:29-07:00 edge gateway-05 proxy[1137]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+{"time":"2026-11-12T08:25:06+00:00","node":"checkout-11","signal":"hpa_replicas=8","status":"healthy","trace":"abb8d0a1c23d","errors":0}
+{"time":"2026-11-12T16:25:43+08:00","node":"ledger-14","signal":"gc_pause_ms=17","status":"healthy","trace":"e97839eace0e","errors":0}
+{"time":"2026-11-12T01:26:20-07:00","node":"checkout-04","signal":"cache_hit=0.97","status":"healthy","trace":"7e0c440f5d87","errors":0}
+2026-11-12T08:26:57+00:00 edge gateway-05 proxy[1141]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+{"time":"2026-11-12T16:27:34+08:00","node":"ledger-04","signal":"cache_hit=0.97","status":"healthy","trace":"dccef876098d","errors":0}
+2026-11-12T01:28:11-07:00 edge auth-12 proxy[1143]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+2026-11-12T08:28:48+00:00 edge checkout-17 proxy[1144]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+[pager #145] 2026-11-12T16:29:25+08:00 #gateway-ops: resolved recovery drill; scope=internal node=gateway-14 customer_impact=false owner=ops confirmed
+2026-11-12T01:30:02-07:00 edge gateway-01 proxy[1146]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+2026-11-12T08:30:39+00:00 edge gateway-11 proxy[1147]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+[pager #148] 2026-11-12T16:31:16+08:00 #ledger-ops: internal cron failed; scope=internal node=ledger-08 customer_impact=false owner=ops confirmed
+{"time":"2026-11-12T01:31:53-07:00","node":"checkout-06","signal":"499_client_cancel=5","status":"healthy","trace":"362558e4a4db","errors":0}
+{"time":"2026-11-12T08:32:30+00:00","node":"checkout-05","signal":"heartbeat=ok","status":"healthy","trace":"71d85d830961","errors":0}
+{"time":"2026-11-12T16:33:07+08:00","node":"gateway-16","signal":"gc_pause_ms=17","status":"healthy","trace":"65c0a532d32f","errors":0}
+[pager #152] 2026-11-12T01:33:44-07:00 #gateway-ops: test pager cleared; scope=internal node=gateway-15 customer_impact=false owner=ops confirmed
+{"time":"2026-11-12T08:34:21+00:00","node":"gateway-14","signal":"gc_pause_ms=17","status":"healthy","trace":"debf16ee3aad","errors":0}
+{"time":"2026-11-12T16:34:58+08:00","node":"auth-05","signal":"hpa_replicas=8","status":"healthy","trace":"52e64aecdef9","errors":0}
+2026-11-12T01:35:35-07:00 edge auth-04 proxy[1155]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+2026-11-12T08:36:12+00:00 edge checkout-13 proxy[1156]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+2026-11-12T16:36:49+08:00 edge checkout-04 proxy[1157]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+{"time":"2026-11-12T01:37:26-07:00","node":"auth-01","signal":"499_client_cancel=5","status":"healthy","trace":"07f736343fc1","errors":0}
+2026-11-12T08:38:03+00:00 edge ledger-01 proxy[1159]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+{"time":"2026-11-12T16:38:40+08:00","node":"checkout-13","signal":"hpa_replicas=8","status":"healthy","trace":"60e2ca8ca099","errors":0}
+2026-11-12T01:39:17-07:00 edge ledger-04 proxy[1161]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+2026-11-12T08:39:54+00:00 edge checkout-08 proxy[1162]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+{"time":"2026-11-12T16:40:31+08:00","node":"gateway-11","signal":"heartbeat=ok","status":"healthy","trace":"09c85d421f5e","errors":0}
+2026-11-12T01:41:08-07:00 edge auth-17 proxy[1164]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+2026-11-12T08:41:45+00:00 edge auth-09 proxy[1165]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+{"time":"2026-11-12T16:42:22+08:00","node":"gateway-11","signal":"heartbeat=ok","status":"healthy","trace":"d30735bffee0","errors":0}
+2026-11-12T01:42:59-07:00 edge ledger-06 proxy[1167]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+{"time":"2026-11-12T08:43:36+00:00","node":"checkout-14","signal":"499_client_cancel=5","status":"healthy","trace":"1c35b26f21f9","errors":0}
+{"time":"2026-11-12T16:44:13+08:00","node":"auth-11","signal":"heartbeat=ok","status":"healthy","trace":"f08c6d59b22b","errors":0}
+{"time":"2026-11-12T01:44:50-07:00","node":"auth-09","signal":"hpa_replicas=8","status":"healthy","trace":"a53f740974a7","errors":0}
+2026-11-12T08:45:27+00:00 edge ledger-04 proxy[1171]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+2026-11-12T16:46:04+08:00 edge auth-01 proxy[1172]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+{"time":"2026-11-12T01:46:41-07:00","node":"ledger-17","signal":"499_client_cancel=5","status":"healthy","trace":"40fead3a451b","errors":0}
+[incident-channel] LOG-INC-B-01 published=2026-11-12T16:40:00+08:00 INC-B checkout database failover 16:15:00+08:00/16:30:00+08:00 customer_impact=true
+{"time":"2026-11-12T16:47:55+08:00","node":"ledger-10","signal":"499_client_cancel=5","status":"healthy","trace":"dd7b5fec77e8","errors":0}
+[pager #176] 2026-11-12T01:48:32-07:00 #auth-ops: internal cron failed; scope=internal node=auth-05 customer_impact=false owner=ops confirmed
+{"time":"2026-11-12T08:49:09+00:00","node":"checkout-03","signal":"heartbeat=ok","status":"healthy","trace":"e28f340dec0d","errors":0}
+{"time":"2026-11-12T16:49:46+08:00","node":"ledger-09","signal":"gc_pause_ms=17","status":"healthy","trace":"b7dcd7d99d82","errors":0}
+[pager #179] 2026-11-12T01:50:23-07:00 #checkout-ops: internal cron failed; scope=internal node=checkout-06 customer_impact=false owner=ops confirmed
+{"time":"2026-11-12T08:51:00+00:00","node":"gateway-08","signal":"heartbeat=ok","status":"healthy","trace":"4d0cce36b2cb","errors":0}
+{"time":"2026-11-12T16:51:37+08:00","node":"auth-12","signal":"499_client_cancel=5","status":"healthy","trace":"bf14fc4f525e","errors":0}
+2026-11-12T01:52:14-07:00 edge ledger-13 proxy[1182]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+{"time":"2026-11-12T08:52:51+00:00","node":"checkout-16","signal":"cache_hit=0.97","status":"healthy","trace":"62f28481567c","errors":0}
+{"time":"2026-11-12T16:53:28+08:00","node":"gateway-14","signal":"499_client_cancel=5","status":"healthy","trace":"0627a632e2f3","errors":0}
+2026-11-12T01:54:05-07:00 edge auth-01 proxy[1185]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+[pager #186] 2026-11-12T08:54:42+00:00 #ledger-ops: resolved recovery drill; scope=internal node=ledger-15 customer_impact=false owner=ops confirmed
+{"time":"2026-11-12T16:55:19+08:00","node":"checkout-01","signal":"heartbeat=ok","status":"healthy","trace":"2737148e7ffa","errors":0}
+[pager #188] 2026-11-12T01:55:56-07:00 #auth-ops: internal cron failed; scope=internal node=auth-11 customer_impact=false owner=ops confirmed
+{"time":"2026-11-12T08:56:33+00:00","node":"auth-11","signal":"cache_hit=0.97","status":"healthy","trace":"987fe114ea82","errors":0}
+{"time":"2026-11-12T16:57:10+08:00","node":"auth-10","signal":"hpa_replicas=8","status":"healthy","trace":"bda82e2a7e37","errors":0}
+{"time":"2026-11-12T01:57:47-07:00","node":"auth-09","signal":"heartbeat=ok","status":"healthy","trace":"93ea2a215304","errors":0}
+2026-11-12T08:58:24+00:00 edge checkout-02 proxy[1192]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+2026-11-12T16:59:01+08:00 edge auth-08 proxy[1193]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+[pager #194] 2026-11-12T01:59:38-07:00 #ledger-ops: test pager cleared; scope=internal node=ledger-11 customer_impact=false owner=ops confirmed
+{"time":"2026-11-12T09:00:15+00:00","node":"ledger-16","signal":"499_client_cancel=5","status":"healthy","trace":"ea959a04ebd3","errors":0}
+{"time":"2026-11-12T17:00:52+08:00","node":"gateway-17","signal":"heartbeat=ok","status":"healthy","trace":"1317fd28581d","errors":0}
+{"time":"2026-11-12T02:01:29-07:00","node":"gateway-15","signal":"gc_pause_ms=17","status":"healthy","trace":"45bd81923e3c","errors":0}
+{"time":"2026-11-12T09:02:06+00:00","node":"ledger-07","signal":"gc_pause_ms=17","status":"healthy","trace":"9616767686e5","errors":0}
+{"time":"2026-11-12T17:02:43+08:00","node":"auth-13","signal":"cache_hit=0.97","status":"healthy","trace":"50124479c463","errors":0}
+2026-11-12T02:03:20-07:00 edge gateway-05 proxy[1200]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+[pager #201] 2026-11-12T09:03:57+00:00 #auth-ops: test pager cleared; scope=internal node=auth-14 customer_impact=false owner=ops confirmed
+2026-11-12T17:04:34+08:00 edge gateway-13 proxy[1202]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+2026-11-12T02:05:11-07:00 edge ledger-07 proxy[1203]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+{"time":"2026-11-12T09:05:48+00:00","node":"checkout-02","signal":"499_client_cancel=5","status":"healthy","trace":"def2c9be2934","errors":0}
+2026-11-12T17:06:25+08:00 edge auth-16 proxy[1205]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+2026-11-12T02:07:02-07:00 edge ledger-07 proxy[1206]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+2026-11-12T09:07:39+00:00 edge auth-12 proxy[1207]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+{"time":"2026-11-12T17:08:16+08:00","node":"gateway-08","signal":"heartbeat=ok","status":"healthy","trace":"e84081a80e63","errors":0}
+2026-11-12T02:08:53-07:00 edge ledger-06 proxy[1209]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+{"time":"2026-11-12T09:09:30+00:00","node":"checkout-14","signal":"hpa_replicas=8","status":"healthy","trace":"2ccb3faa6dd0","errors":0}
+{"time":"2026-11-12T17:10:07+08:00","node":"checkout-12","signal":"499_client_cancel=5","status":"healthy","trace":"ad173cdb8766","errors":0}
+2026-11-12T02:10:44-07:00 edge ledger-14 proxy[1212]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+{"time":"2026-11-12T09:11:21+00:00","node":"checkout-16","signal":"heartbeat=ok","status":"healthy","trace":"2320c98db021","errors":0}
+{"time":"2026-11-12T17:11:58+08:00","node":"gateway-14","signal":"499_client_cancel=5","status":"healthy","trace":"ca2127757dc6","errors":0}
+2026-11-12T02:12:35-07:00 edge auth-03 proxy[1215]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+{"time":"2026-11-12T09:13:12+00:00","node":"checkout-02","signal":"heartbeat=ok","status":"healthy","trace":"483a2f7aeaba","errors":0}
+2026-11-12T17:13:49+08:00 edge checkout-06 proxy[1217]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+2026-11-12T02:14:26-07:00 edge checkout-17 proxy[1218]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+{"time":"2026-11-12T09:15:03+00:00","node":"auth-02","signal":"gc_pause_ms=17","status":"healthy","trace":"a9d8efe3adc8","errors":0}
+{"time":"2026-11-12T17:15:40+08:00","node":"gateway-17","signal":"gc_pause_ms=17","status":"healthy","trace":"76469ea9ae73","errors":0}
+2026-11-12T02:16:17-07:00 edge ledger-01 proxy[1221]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+{"time":"2026-11-12T09:16:54+00:00","node":"ledger-06","signal":"heartbeat=ok","status":"healthy","trace":"568a55817f16","errors":0}
+2026-11-12T17:17:31+08:00 edge gateway-04 proxy[1223]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+{"time":"2026-11-12T02:18:08-07:00","node":"checkout-11","signal":"cache_hit=0.97","status":"healthy","trace":"7a34e0c18b4f","errors":0}
+2026-11-12T09:18:45+00:00 edge auth-05 proxy[1225]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+{"time":"2026-11-12T17:19:22+08:00","node":"gateway-17","signal":"heartbeat=ok","status":"healthy","trace":"044d5c35715a","errors":0}
+{"time":"2026-11-12T02:19:59-07:00","node":"gateway-14","signal":"499_client_cancel=5","status":"healthy","trace":"e8358c1daebd","errors":0}
+2026-11-12T09:20:36+00:00 edge auth-02 proxy[1228]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+[pager #229] 2026-11-12T17:21:13+08:00 #auth-ops: internal cron failed; scope=internal node=auth-11 customer_impact=false owner=ops confirmed
+2026-11-12T02:21:50-07:00 edge checkout-09 proxy[1230]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+[incident-channel] LOG-SYNTH-02 published=2026-11-12T09:18:00Z INC-SYNTH-02 09:00:00Z/09:12:00Z status=false_positive_probe_cert_expired customer_impact=false
+[pager #232] 2026-11-12T17:23:04+08:00 #ledger-ops: test pager cleared; scope=internal node=ledger-09 customer_impact=false owner=ops confirmed
+{"time":"2026-11-12T02:23:41-07:00","node":"gateway-13","signal":"499_client_cancel=5","status":"healthy","trace":"d45975760153","errors":0}
+2026-11-12T09:24:18+00:00 edge gateway-13 proxy[1234]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+2026-11-12T17:24:55+08:00 edge ledger-14 proxy[1235]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+{"time":"2026-11-12T02:25:32-07:00","node":"auth-13","signal":"gc_pause_ms=17","status":"healthy","trace":"1be647c225ac","errors":0}
+2026-11-12T09:26:09+00:00 edge auth-05 proxy[1237]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+2026-11-12T17:26:46+08:00 edge gateway-16 proxy[1238]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+[pager #239] 2026-11-12T02:27:23-07:00 #gateway-ops: resolved recovery drill; scope=internal node=gateway-14 customer_impact=false owner=ops confirmed
+2026-11-12T09:28:00+00:00 edge checkout-14 proxy[1240]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+{"time":"2026-11-12T17:28:37+08:00","node":"checkout-15","signal":"heartbeat=ok","status":"healthy","trace":"0969481734d6","errors":0}
+{"time":"2026-11-12T02:29:14-07:00","node":"ledger-14","signal":"gc_pause_ms=17","status":"healthy","trace":"bff7f9730d2b","errors":0}
+{"time":"2026-11-12T09:29:51+00:00","node":"checkout-11","signal":"heartbeat=ok","status":"healthy","trace":"21db8c726e28","errors":0}
+{"time":"2026-11-12T17:30:28+08:00","node":"checkout-09","signal":"hpa_replicas=8","status":"healthy","trace":"de17c4364dce","errors":0}
+[pager #245] 2026-11-12T02:31:05-07:00 #ledger-ops: test pager cleared; scope=internal node=ledger-09 customer_impact=false owner=ops confirmed
+{"time":"2026-11-12T09:31:42+00:00","node":"gateway-14","signal":"hpa_replicas=8","status":"healthy","trace":"5228e65ef3fc","errors":0}
+{"time":"2026-11-12T17:32:19+08:00","node":"checkout-13","signal":"hpa_replicas=8","status":"healthy","trace":"7f530f2641f8","errors":0}
+{"time":"2026-11-12T02:32:56-07:00","node":"checkout-12","signal":"heartbeat=ok","status":"healthy","trace":"ff496de49a62","errors":0}
+{"time":"2026-11-12T09:33:33+00:00","node":"gateway-12","signal":"heartbeat=ok","status":"healthy","trace":"230d3676c0b2","errors":0}
+[pager #250] 2026-11-12T17:34:10+08:00 #ledger-ops: internal cron failed; scope=internal node=ledger-01 customer_impact=false owner=ops confirmed
+{"time":"2026-11-12T02:34:47-07:00","node":"ledger-09","signal":"gc_pause_ms=17","status":"healthy","trace":"a39721427f35","errors":0}
+2026-11-12T09:35:24+00:00 edge ledger-02 proxy[1252]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+[pager #253] 2026-11-12T17:36:01+08:00 #ledger-ops: resolved recovery drill; scope=internal node=ledger-03 customer_impact=false owner=ops confirmed
+2026-11-12T02:36:38-07:00 edge auth-14 proxy[1254]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+{"time":"2026-11-12T09:37:15+00:00","node":"checkout-02","signal":"gc_pause_ms=17","status":"healthy","trace":"973a024ab148","errors":0}
+2026-11-12T17:37:52+08:00 edge auth-08 proxy[1256]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+{"time":"2026-11-12T02:38:29-07:00","node":"gateway-05","signal":"hpa_replicas=8","status":"healthy","trace":"00ffe596c89a","errors":0}
+{"time":"2026-11-12T09:39:06+00:00","node":"ledger-09","signal":"hpa_replicas=8","status":"healthy","trace":"181f4be43ae8","errors":0}
+{"time":"2026-11-12T17:39:43+08:00","node":"gateway-10","signal":"499_client_cancel=5","status":"healthy","trace":"a9a6634f02a7","errors":0}
+[pager #260] 2026-11-12T02:40:20-07:00 #gateway-ops: internal cron failed; scope=internal node=gateway-10 customer_impact=false owner=ops confirmed
+2026-11-12T09:40:57+00:00 edge gateway-05 proxy[1261]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+2026-11-12T17:41:34+08:00 edge checkout-13 proxy[1262]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+2026-11-12T02:42:11-07:00 edge gateway-06 proxy[1263]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+2026-11-12T09:42:48+00:00 edge ledger-09 proxy[1264]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+2026-11-12T17:43:25+08:00 edge ledger-01 proxy[1265]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+{"time":"2026-11-12T02:44:02-07:00","node":"ledger-13","signal":"heartbeat=ok","status":"healthy","trace":"11ebb5038e9e","errors":0}
+2026-11-12T09:44:39+00:00 edge auth-17 proxy[1267]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+2026-11-12T17:45:16+08:00 edge ledger-07 proxy[1268]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+2026-11-12T02:45:53-07:00 edge ledger-11 proxy[1269]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+[pager #270] 2026-11-12T09:46:30+00:00 #ledger-ops: internal cron failed; scope=internal node=ledger-14 customer_impact=false owner=ops confirmed
+{"time":"2026-11-12T17:47:07+08:00","node":"auth-08","signal":"499_client_cancel=5","status":"healthy","trace":"fbcd2c5664ca","errors":0}
+{"time":"2026-11-12T02:47:44-07:00","node":"auth-12","signal":"hpa_replicas=8","status":"healthy","trace":"d33615662783","errors":0}
+[incident-channel] LOG-INC-A-V2 published=2026-11-12T09:50:00Z supersedes=LOG-INC-A-V1 INC-A packet audit: external impact 08:05:00Z/08:20:00Z only; first five minutes internal shadow drain
+{"time":"2026-11-12T17:48:58+08:00","node":"checkout-04","signal":"499_client_cancel=5","status":"healthy","trace":"2f939d2aa0cf","errors":0}
+2026-11-12T02:49:35-07:00 edge gateway-14 proxy[1275]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+2026-11-12T09:50:12+00:00 edge checkout-08 proxy[1276]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+{"time":"2026-11-12T17:50:49+08:00","node":"auth-01","signal":"hpa_replicas=8","status":"healthy","trace":"341858a621e5","errors":0}
+2026-11-12T02:51:26-07:00 edge checkout-15 proxy[1278]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+2026-11-12T09:52:03+00:00 edge auth-03 proxy[1279]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+2026-11-12T17:52:40+08:00 edge gateway-15 proxy[1280]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+{"time":"2026-11-12T02:53:17-07:00","node":"auth-17","signal":"499_client_cancel=5","status":"healthy","trace":"709c23f71710","errors":0}
+[pager #282] 2026-11-12T09:53:54+00:00 #checkout-ops: test pager cleared; scope=internal node=checkout-08 customer_impact=false owner=ops confirmed
+2026-11-12T17:54:31+08:00 edge checkout-02 proxy[1283]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+{"time":"2026-11-12T02:55:08-07:00","node":"auth-10","signal":"hpa_replicas=8","status":"healthy","trace":"1757e5eefc36","errors":0}
+{"time":"2026-11-12T09:55:45+00:00","node":"ledger-16","signal":"499_client_cancel=5","status":"healthy","trace":"8f86a468380f","errors":0}
+{"time":"2026-11-12T17:56:22+08:00","node":"ledger-05","signal":"gc_pause_ms=17","status":"healthy","trace":"b0fe785e426f","errors":0}
+2026-11-12T02:56:59-07:00 edge auth-09 proxy[1287]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+[pager #288] 2026-11-12T09:57:36+00:00 #ledger-ops: resolved recovery drill; scope=internal node=ledger-03 customer_impact=false owner=ops confirmed
+2026-11-12T17:58:13+08:00 edge ledger-14 proxy[1289]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+{"time":"2026-11-12T02:58:50-07:00","node":"ledger-12","signal":"cache_hit=0.97","status":"healthy","trace":"fadbfe58eb2e","errors":0}
+2026-11-12T09:59:27+00:00 edge ledger-10 proxy[1291]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+2026-11-12T18:00:04+08:00 edge ledger-06 proxy[1292]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+{"time":"2026-11-12T03:00:41-07:00","node":"checkout-13","signal":"heartbeat=ok","status":"healthy","trace":"eaf1ca359ca0","errors":0}
+2026-11-12T10:01:18+00:00 edge gateway-09 proxy[1294]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0
+[pager #295] 2026-11-12T18:01:55+08:00 #ledger-ops: test pager cleared; scope=internal node=ledger-08 customer_impact=false owner=ops confirmed
+{"time":"2026-11-12T03:02:32-07:00","node":"auth-16","signal":"499_client_cancel=5","status":"healthy","trace":"b25570bb1532","errors":0}
+{"time":"2026-11-12T10:03:09+00:00","node":"checkout-16","signal":"cache_hit=0.97","status":"healthy","trace":"1e3aaaf84fb1","errors":0}
+{"time":"2026-11-12T18:03:46+08:00","node":"auth-16","signal":"cache_hit=0.97","status":"healthy","trace":"0dcec9a97bcd","errors":0}
+2026-11-12T03:04:23-07:00 edge checkout-10 proxy[1299]: WARN latency near threshold p99=480ms sla=500ms http=200 upstream=ok retry=0

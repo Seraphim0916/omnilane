@@ -1,8 +1,10 @@
 # Reviewed Antigravity release paths, one Git path per line.
 LICENSE
 VERSION
+benchmarks/build_capability.py
 benchmarks/checkers/_common.py
 benchmarks/checkers/_sandbox.py
+benchmarks/checkers/capability.py
 benchmarks/checkers/code_cases.py
 benchmarks/checkers/expected/extract-orders.json
 benchmarks/checkers/expected/bulk-rename.txt
@@ -25,6 +27,9 @@ benchmarks/fixtures/handbook-contacts.txt
 benchmarks/fixtures/inventory.txt
 benchmarks/fixtures/runbook-pager.txt
 benchmarks/fixtures/runbook-windows.txt
+benchmarks/fixtures/w03-manifest.json
+benchmarks/fixtures/w03a.log
+benchmarks/fixtures/w03b.log
 benchmarks/real-workloads.tsv
 benchmarks/workloads.tsv
 bin/omnilane

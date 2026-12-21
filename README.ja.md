@@ -91,7 +91,7 @@ omnilane jobs list && omnilane jobs wait JOB_ID --timeout 60 && omnilane jobs re
 - **アップグレード後は各ホストで `omnilane resign` を実行してください：**承認済みのスコアスナップショットが `aa-v5.1-2026-12-19-v1`（AA Intelligence Index v5.1）になり、トランスポート証明の更新が必要です。実行ファイルが変わっていない行は既存の証拠を引き継ぎ、証拠のない新しい行だけをプローブします。
 - **AA v5.1、Gemini Helium、GPT-6.3 Astra：**Gemini Helium XHigh／High／Medium／Low（55／50／40／25）が 11 レーンのフォールバックに加わり、ホストごとのトランスポート証明が必要です。GPT-6.3 Astra のスコアは 61／59／58／54／39（`max`／`xhigh`／`high`／`medium`／`low`）です。`v0.65.0` から 5 つのレーンの第一候補が変わりました：`hardest-coding` → Gemini 4 Carbon（High）、`triage` → GPT-6.1 Terra（low）、`consult` → GPT-6.3 Astra（xhigh）、`long-context` → GPT-6.2 Sol（high）、`fast-agentic` → GPT-6.2 Sol（medium）。
 - **サブスクリプションに合わせたルーティング：**`omnilane subscription detect|show|set|plan` がベンダーのプランを検出し、宣言したティアを記録して、実際に契約しているサブスクリプション向けのローカルルーティングを計画します。`--apply` を付けない限り何も書き込みません。
-- **`omnilane workload-suite`：**実務に近い 29 問を `smoke` と `hard` の 2 層に分け、各問に決定的なチェックを付けて、レーンの選択が実際の作業で成り立つかを確認します。既定はドライランです。
+- **`omnilane workload-suite`：**実務に近い 45 問を `smoke` (19)、`hard` (10)、`capability` (16) の 3 層に分け、各問に決定的なチェックを付けて、レーンの選択が実際の作業で成り立つかを確認します。既定はドライランです。
 - **モデル名チェックの明確化：**`--validate` と `configure set` は不正確なモデル名を失敗とし、完全なセレクターを示します。スコア表にないモデルは警告のみです。`omnilane list --defaults` が動作し、`routing.local.yaml` 由来のレーンに印を付けます。
 - アップグレード：`npm i -g omnilane@0.66.0`。
 

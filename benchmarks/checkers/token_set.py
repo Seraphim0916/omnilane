@@ -21,20 +21,27 @@ FILLER = {
 }
 
 
-def tokens(text):
-    found = set()
+def _words(text):
+    found = []
     for raw in re.split(r"[\s,;]+", text.replace("`", " ")):
         word = raw.strip(".:()[]{}\"'*-")
         if word and re.fullmatch(r"[A-Za-z0-9_.-]+", word) and word.lower() not in FILLER:
-            found.add(word.lower())
+            found.append(word.lower())
     return found
+
+
+def tokens(text):
+    return set(_words(text))
 
 
 def check(text, arg):
     expected = {item.strip().lower() for item in arg.split(",") if item.strip()}
     if not expected:
         return False, "no expected tokens configured"
-    got = tokens(text)
+    words = _words(text)
+    got = set(words)
+    if len(words) != len(got):
+        return False, "duplicate answer token"
     if got == expected:
         return True, "exact match: " + ", ".join(sorted(expected))
     missing = sorted(expected - got)

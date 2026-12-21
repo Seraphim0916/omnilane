@@ -39,6 +39,41 @@ def check(text, _arg):
         return False, "simplified characters: " + "".join(simplified)
     if len(compact) > MAX_CHARS:
         return False, f"{len(compact)} characters exceeds {MAX_CHARS}"
+    if not re.search(r"升級|更新", compact) or not re.search(r"重啟|重新啟動|重開", compact):
+        return False, "missing upgrade or restart"
+    # Keep the polarity of each action, including coordinated verbs inheriting
+    # a single negative. A positive override must not hide behind an earlier ban.
+    # Modifiers can separate a modal from its verb. Exclude compounds
+    # locally, retaining the affirmative 可觀看 even though 可觀 is a word.
+    polarity = (
+        r"無法|不能|不可|不得|未能|暫停|停止|不開放|禁止|不會|可以|能夠|允許|"
+        r"(?<!不)(?<!未)(?<!暫停)(?<!停止)開放(?=(?:使用者|網路|系統|平台|網站)?(?:登入|觀看|收看|瀏覽|觀賞|下載))|"
+        r"(?<!無法)(?<!不能)(?<!不可)(?<!不得)(?<!未能)正常|"
+        r"(?<![不無未勿許認儘盡即寧尚])可(?![以能靠見惜怕愛行取選用供疑惡恥笑悲憐貴口樂]|觀(?!看|賞))|"
+        r"(?<![不無未勿功可效性技職體智萬全本潛動熱電光聲核風水太陽失低高])能(?![力夠量源見度幹耐手否])")
+    blocked = False
+    actions = set()
+    for match in re.finditer(f"(?P<modal>{polarity})" + r"|登入|觀看|收看|瀏覽|觀賞|下載|[。！？]", compact):
+        word = match.group()
+        if word in "。！？":
+            blocked = False
+        elif match.lastgroup == "modal":
+            blocked = word.startswith(("無", "不", "未", "暫", "停", "禁"))
+        else:
+            if not blocked:
+                return False, "access, viewing and downloads must be unavailable"
+            actions.add(word)
+    if not {"登入", "下載"} <= actions or len(actions) < 3:
+        return False, "missing affected action"
+    stable = r"不(?:會|受|作|予|做|需|須|再)?(?:有任何|有所|被|進行|任何)?(?:變|改|更動|異動|調整|影響)|維持(?:原樣|不變|原狀)|保持不變|照舊"
+    defaults = [clause for clause in re.split(r"[。！？；，,、;]", compact) if "預設" in clause]
+    if not any(re.search(r"預設.{0,14}(?:" + stable + ")", clause) for clause in defaults):
+        return False, "defaults must remain unchanged"
+    reversal = re.compile(r"(?<!不)(?:會|將|將會|將被|會被)(?:改變|變更|更動|異動|調整|重設|重置|清除|還原)")
+    if any(reversal.search(clause) for clause in defaults):
+        return False, "defaults are reset or changed"
+    if re.search(r"(?:不要|不必|取消|無須|不會|不用)(?:使用|進行)?(?:預設|重啟|重新啟動|升級)", compact):
+        return False, "reversed announcement"
     return True, f"{len(compact)} characters, Taiwan terms present, facts kept"
 
 
