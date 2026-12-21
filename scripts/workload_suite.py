@@ -13,6 +13,7 @@ the partial results file before exiting non-zero.
 from __future__ import annotations
 
 import argparse
+import ast
 from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
@@ -34,13 +35,13 @@ ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_SUITE = ROOT / "benchmarks" / "real-workloads.tsv"
 ID_RE = re.compile(r"^[a-z][a-z0-9-]*$")
 CHECKER_RE = re.compile(r"^[a-z][a-z0-9_]*$")
-FIXTURE_RE = re.compile(r"\{\{fixture:([a-z0-9-]+)\}\}")
+FIXTURE_RE = re.compile(r"\{\{fixture:([a-z0-9-]+(?:\.log)?)\}\}")
 JOB_ID_RE = re.compile(r"^[0-9]{8}-[0-9]{6}-[0-9]+-[0-9]+$")
 MAX_JOBS = 2
 MAX_ITEMS_CEILING = 50
 MAX_REPEATS = 5
 MAX_REQUESTS_CEILING = 100
-TIERS = ("smoke", "hard")
+TIERS = ("smoke", "hard", "capability")
 INTERRUPTED_EXIT = 130
 INTERRUPT_STATUSES = (130, -signal.SIGINT)
 MAX_TOKENS_CEILING = 4000
@@ -55,12 +56,16 @@ class SuiteError(Exception):
     pass
 
 
+def fixture_name(name):
+    return name if name.endswith(".log") else name + ".txt"
+
+
 def decode_prompt(raw, fixtures_dir):
     """Undo the TSV escapes, then inline `{{fixture:NAME}}` files."""
     decoded = re.sub(r"\\([nt\\])", lambda m: {"n": "\n", "t": "\t", "\\": "\\"}[m.group(1)], raw)
 
     def inline(match):
-        path = fixtures_dir / (match.group(1) + ".txt")
+        path = fixtures_dir / fixture_name(match.group(1))
         try:
             return path.read_text(encoding="utf-8").rstrip("\n")
         except OSError as exc:
@@ -103,7 +108,8 @@ def load_suite(path):
         if len(fields) != 7:
             raise SuiteError(f"{where}: expected 7 tab-separated fields")
         item_id, tier, category, lane, cap_text, scoring, prompt = fields
-        if not ID_RE.fullmatch(item_id) or item_id in seen:
+        paired = tier == "capability" and re.fullmatch(r"W0[1-8][ab]", item_id)
+        if not (ID_RE.fullmatch(item_id) or paired) or item_id in seen:
             raise SuiteError(f"{where}: invalid or duplicate id")
         if tier not in TIERS:
             raise SuiteError(f"{where}: tier must be one of {', '.join(TIERS)}")
@@ -119,6 +125,10 @@ def load_suite(path):
             raise SuiteError(f"{where}: max_output_tokens must be 1..{MAX_TOKENS_CEILING}")
         if not prompt.strip():
             raise SuiteError(f"{where}: prompt must not be empty")
+        expanded = decode_prompt(prompt, fixtures_dir)
+        limit = 24000 if tier == "smoke" else 65536
+        if len(expanded.encode("utf-8")) > limit:
+            raise SuiteError(f"{where}: {tier} prompt exceeds {limit} bytes")
         seen.add(item_id)
         items.append(
             {
@@ -129,7 +139,8 @@ def load_suite(path):
                 "max_output_tokens": cap,
                 "scoring": parse_scoring(scoring, checkers_dir, where),
                 "checkers_dir": checkers_dir,
-                "prompt": decode_prompt(prompt, fixtures_dir),
+                "prompt": expanded,
+                "fixtures": [fixture_name(name) for name in FIXTURE_RE.findall(prompt)],
             }
         )
     if not items:
@@ -137,7 +148,69 @@ def load_suite(path):
     return items
 
 
-def score_answer(item, answer):
+def select_items(items, cap):
+    """Round-robin tiers in first-seen order, preserving order within a tier."""
+    if cap >= len(items):
+        return items
+    groups = {}
+    for item in items:
+        groups.setdefault(item["tier"], []).append(item)
+    selected = []
+    for pos in range(max(map(len, groups.values()), default=0)):
+        for group in groups.values():
+            if pos < len(group):
+                selected.append(group[pos])
+                if len(selected) == cap:
+                    return selected
+    return selected
+
+
+def suite_digests(path, items):
+    """Hash the entire unfiltered suite, including checker dependencies and expected files."""
+    root = path.parent
+    files = {path}
+    pending = []
+    for item in items:
+        files.update(root / "fixtures" / name for name in item["fixtures"])
+        scoring = item["scoring"]
+        if scoring["kind"] == "checker":
+            pending.append(root / "checkers" / (scoring["name"] + ".py"))
+            if scoring["name"] in {"exact_text", "json_equal"}:
+                arg = scoring["arg"]
+                if not arg or Path(arg).name != arg:
+                    raise SuiteError("invalid expected file name")
+                files.add(root / "checkers" / "expected" / arg)
+    try:
+        while pending:
+            source = pending.pop()
+            if source in files:
+                continue
+            files.add(source)
+            try:
+                tree = ast.parse(source.read_bytes())
+            except SyntaxError:
+                continue  # the checker will still report its own error
+            for node in ast.walk(tree):
+                if isinstance(node, ast.Import):
+                    names = [alias.name for alias in node.names]
+                elif isinstance(node, ast.ImportFrom) and node.module:
+                    names = [node.module]
+                else:
+                    continue
+                for name in names:
+                    dep = source.parent / (name + ".py")
+                    if dep.is_file():
+                        pending.append(dep)
+        manifest = {p.relative_to(root).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
+                    for p in sorted(files, key=lambda p: p.relative_to(root).as_posix())}
+    except OSError as exc:
+        raise SuiteError(f"cannot hash suite dependency: {exc}") from exc
+    encoded = json.dumps(manifest, sort_keys=True, separators=(",", ":")).encode()
+    return {"tsv_sha256": manifest[path.name], "suite_sha256": hashlib.sha256(encoded).hexdigest(),
+            "suite_files": manifest}
+
+
+def score_answer(item, answer, grading=None):
     """Return (passed, detail, problem); problem is "", "checker_error" or "unavailable" (never a failed answer)."""
     scoring = item["scoring"]
     checkers_dir = item["checkers_dir"]
@@ -172,6 +245,8 @@ def score_answer(item, answer):
     except (ValueError, IndexError):
         tail = result.stderr.decode("utf-8", "replace").strip().splitlines()[-1:] or ["no verdict"]
         return False, "checker error: " + tail[0][:160], "checker_error"
+    if grading is not None and scoring["name"] == "capability":
+        grading.update({k: verdict[k] for k in ("score", "sub_scores", "hard_vetoes")})
     return verdict["pass"], str(verdict.get("detail", ""))[:240], ""
 
 
@@ -335,7 +410,7 @@ def run_item(repo, item, vendor, model, effort, timeout, env, label, repeat=1):
         answer = (job_dir / "out.txt").read_text(encoding="utf-8", errors="replace")
     except OSError:
         return dict(record, status="error", detail="job produced no out.txt")
-    passed, detail, problem = score_answer(item, answer)
+    passed, detail, problem = score_answer(item, answer, record)
     record.update(
         status=problem or ("passed" if passed else "failed"),
         passed=bool(passed and not problem),
@@ -405,7 +480,7 @@ def list_vendors(repo, env):
 TSV_COLUMNS = (
     "vendor", "id", "tier", "repeat", "category", "lane", "model", "effort", "status", "passed", "latency_s", "submit_s", "wait_s", "api_ms",
     "input_tokens", "output_tokens", "cache_read_tokens", "cost_usd", "max_output_tokens", "over_cap",
-    "job_id", "label", "detail",
+    "job_id", "label", "detail", "score", "sub_scores", "hard_vetoes",
 )
 
 
@@ -417,6 +492,8 @@ def write_results(path, report):
                 cells = []
                 for column in TSV_COLUMNS:
                     value = record.get(column)
+                    if isinstance(value, (dict, list)):
+                        value = json.dumps(value, sort_keys=True)
                     cells.append("" if value is None else str(value).replace("\t", " ").replace("\n", " "))
                 lines.append("\t".join(cells))
         text = "\n".join(lines) + "\n"
@@ -538,6 +615,7 @@ def execute(args):
         raise SuiteError(f"dispatch is not executable: {dispatch}")
     suite_path = args.suite.resolve()
     items = load_suite(suite_path)
+    digests = suite_digests(suite_path, items)
     if args.item:
         wanted = unique(args.item)
         known = {item["id"] for item in items}
@@ -555,7 +633,7 @@ def execute(args):
         if not NAME_RE.fullmatch(vendor) or vendor in {"off", "exec", "vote"}:
             raise SuiteError(f"unsupported vendor: {vendor}")
     cap = args.max_items_per_vendor if args.max_items_per_vendor is not None else len(items)
-    selected = items[:cap]
+    selected = select_items(items, cap)
     requests_per_vendor = len(selected) * args.repeats
     if requests_per_vendor > MAX_REQUESTS_CEILING:
         raise SuiteError(f"{requests_per_vendor} requests per vendor exceeds the ceiling of {MAX_REQUESTS_CEILING}")
@@ -565,7 +643,7 @@ def execute(args):
         "mode": "run" if args.run else "dry-run",
         "label": args.label,
         "suite_file": str(suite_path),
-        "suite_sha256": hashlib.sha256(suite_path.read_bytes()).hexdigest(),
+        **digests,
         "items_in_suite": len(items),
         "tier": args.tier,
         "repeats": args.repeats,

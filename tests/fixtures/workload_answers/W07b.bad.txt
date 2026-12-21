@@ -1,0 +1,10 @@
+{
+  "final_states": {
+    "JOB-901": "COMPLETED",
+    "JOB-902": "COMPLETED",
+    "JOB-903": "CANCELLED"
+  },
+  "emitted_actions": [
+    "DISPATCH_RETRY:JOB-902:attempt=2"
+  ]
+}

@@ -5,7 +5,7 @@ Two separate tools live here.
 | Tool | File | What it measures |
 |---|---|---|
 | `omnilane benchmark` | `workloads.tsv` | Three trivial, fixed prompts; checks that a vendor answers at all and what a call costs. |
-| `omnilane workload-suite` | `real-workloads.tsv` | Twenty-nine real-work items in two tiers, each with a deterministic check. **smoke** (19): items a score-19 model (`claude-haiku-5-5` low) passed 3/3 in calibration, or that were written as easy items; they show a vendor answers real work at all. **hard** (10): items meant to separate model tiers (mental execution of a program, a regular expression checked against every date in 100 years, a puzzle with a unique solution, three subtle defects in docstring-versus-code review, counting matching lines in a 16 KB log, a three-hop lookup in a 14 KB handbook, a sequence of edits at scale with arithmetic, a twelve-step dependency order, Taiwan wording). A **routing smoke / regression suite**: it shows that a lane answers real work and catches a lane that broke. It is not ranking evidence (see Calibration result). |
+| `omnilane workload-suite` | `real-workloads.tsv` | 45 real-work items in three tiers including **capability** (16 paired cases), each with a deterministic check. **smoke** (19): items a score-19 model (`claude-haiku-5-5` low) passed 3/3 in calibration, or that were written as easy items; they show a vendor answers real work at all. **hard** (10): items meant to separate model tiers (mental execution of a program, a regular expression checked against every date in 100 years, a puzzle with a unique solution, three subtle defects in docstring-versus-code review, counting matching lines in a 16 KB log, a three-hop lookup in a 14 KB handbook, a sequence of edits at scale with arithmetic, a twelve-step dependency order, Taiwan wording). A **routing smoke / regression suite**: it shows that a lane answers real work and catches a lane that broke. It is not ranking evidence (see Calibration result). |
 
 ## Why the second one exists
 
@@ -29,7 +29,7 @@ omnilane workload-suite --run --vendor claude --max-items-per-vendor 10 \
   --out /tmp/lane-pass.json --label lane-pass
 
 # Control: the same items on one fixed cheap model, to see whether the lane's
-# choice was necessary. --tier picks smoke, hard or all; --repeats runs every item N times
+# choice was necessary. --tier picks smoke, hard, capability or all; --repeats runs every item N times
 # (1..5) and the report gives pass counts such as 2/3 per item.
 omnilane workload-suite --run --vendor claude --model claude-haiku-5-5 --effort low \
   --tier hard --repeats 3 --max-items-per-vendor 10 --out /tmp/control.json --label control
@@ -75,7 +75,33 @@ Tab separated; `#` lines are comments. Columns: `id`, `tier`, `category`, `lane`
   `benchmarks/checkers/NAME.py RESPONSE_FILE [ARG]`. A checker prints one JSON line
   `{"pass": bool, "detail": str}`.
 * `prompt` is self-contained. `\n`, `\t`, `\\` are escapes; `{{fixture:NAME}}` inlines
-  `benchmarks/fixtures/NAME.txt`.
+  `benchmarks/fixtures/NAME.txt`. Explicit `.log` names use that suffix instead.
+  Expanded prompts allow 24,000 bytes for smoke and 65,536 for hard and capability.
+
+### Paired capability cases
+
+Use `omnilane workload-suite --tier capability` to preview the 16 cases.
+Each pair W01–W08 changes one condition governing the correct answer. Cases cover
+mutation testing, release evidence, incident timelines, usage reconciliation,
+scheduling, triage, event replay and a Taiwan maintenance notice. Rebuild the
+paired TSV rows and two synthetic, seeded incident logs with
+`python3 -B benchmarks/build_capability.py`. The log sizes and hashes are in
+`fixtures/w03-manifest.json`. The checker parses data only, including candidate
+test rows. It never runs supplied code.
+
+The checker awards 40 points for correctness, 25 for evidence, 15 for constraints,
+15 for schema and 5 for presentation. Duplicate IDs cost two schema points.
+Passing requires at least 90 and no veto. HV-01 through HV-06 cover conflicting
+answers, invented totals for unknowns, missing rollback time, invented evidence,
+repeated actions or terminal reversals, and inverted or dropped notice facts.
+The notice rubric checks explicit wording and facts. It cannot assess fluency.
+
+With a cap below the filtered count, selection rotates through tiers in first-seen
+order and retains order within each tier. Uncapped and single-tier order is unchanged.
+JSON reports include `tsv_sha256` for the original file and `suite_sha256` for
+the unfiltered bundle. The latter hashes compact UTF-8 JSON of `suite_files`,
+a sorted map of relative paths to SHA-256 digests covering the TSV, prompt
+fixtures, checker scripts, local imports and referenced expected answers.
 
 Checkers are fixed before any model run; if one proves wrong, record both verdicts instead of editing it
 to fit an answer.

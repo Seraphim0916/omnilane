@@ -91,7 +91,7 @@ omnilane jobs list && omnilane jobs wait JOB_ID --timeout 60 && omnilane jobs re
 - **升级后请在每台主机执行 `omnilane resign`：**已批准的评分快照换成 `aa-v5.1-2026-12-19-v1`（AA Intelligence Index v5.1），需要更新传输证明。可执行文件未变的行沿用旧证据，只探测没有证据的新行。
 - **AA v5.1、Gemini Helium 与 GPT-6.3 Astra：**Gemini Helium XHigh／High／Medium／Low（55／50／40／25）加入 11 条车道作备援，每台主机都需要先有传输证明。GPT-6.3 Astra 评分为 61／59／58／54／39（`max`／`xhigh`／`high`／`medium`／`low`）。与 `v0.65.0` 相比有 5 条车道更换首选：`hardest-coding` 改为 Gemini 4 Carbon（High）、`triage` 改为 GPT-6.1 Terra（low）、`consult` 改为 GPT-6.3 Astra（xhigh）、`long-context` 改为 GPT-6.2 Sol（high）、`fast-agentic` 改为 GPT-6.2 Sol（medium）。
 - **按订阅规划路由：**`omnilane subscription detect|show|set|plan` 检测各供应商的订阅方案、记录你声明的档位，并按实际持有的订阅规划本机路由。不加 `--apply` 不写入任何文件。
-- **`omnilane workload-suite`：**29 道真实工作题，分 `smoke` 与 `hard` 两层，每题都有确定性检查，用来确认车道选择在实际工作中成立。默认只预演。
+- **`omnilane workload-suite`：**45 = 19 `smoke` + 10 `hard` + 16 `capability`，每题都有确定性检查，用来确认车道选择在实际工作中成立。默认只预演。
 - **模型名称检查更清晰：**`--validate` 与 `configure set` 遇到不精确的模型名称会失败并提示完整写法，评分表未列出的模型只给警告。`omnilane list --defaults` 可用，并标出来自 `routing.local.yaml` 的车道。
 - 升级：`npm i -g omnilane@0.66.0`。
 

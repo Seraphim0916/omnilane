@@ -1,0 +1,13 @@
+{
+  "seed": 20261112,
+  "files": {
+    "w03a.log": {
+      "bytes": 40836,
+      "sha256": "f0a02e61ab801cdce3f36dd3d68712a8ebeb69ee36cd8098b1360c648e13d836"
+    },
+    "w03b.log": {
+      "bytes": 40836,
+      "sha256": "2cf503de1f426361e17b72810c2fe44e340095a4e4a221a0507b820f1340c5df"
+    }
+  }
+}

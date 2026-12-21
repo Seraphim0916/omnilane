@@ -85,7 +85,7 @@ class SuiteFileTests(unittest.TestCase):
                 self.assertNotIn("{{fixture", prompt)
                 for marker in ("/Users/", "/home/", "/private/", "~/", "C:\\"):
                     self.assertNotIn(marker, prompt)
-                self.assertLessEqual(len(prompt.encode("utf-8")), 24000)
+                self.assertLessEqual(len(prompt.encode("utf-8")), 24000 if item["tier"] == "smoke" else 65536)
 
     def test_every_item_has_a_good_and_a_bad_answer_that_the_scorer_tells_apart(self):
         for item in self.items:
@@ -429,6 +429,11 @@ class RunnerTests(unittest.TestCase):
                 self.assertEqual(2, self.run_suite(*args).returncode)
 
     def test_real_run_respects_the_cap_scores_answers_and_records_usage(self):
+        # Put the broken decoy second. A biased prefix now fails this test:
+        # the capped run must select alpha (smoke) and beta (hard).
+        alpha, beta, gamma = self.suite.read_text().splitlines()
+        self.suite.write_text("\n".join((alpha, gamma.replace("\thard\t", "\tsmoke\t"),
+                                         beta.replace("\tsmoke\t", "\thard\t"))) + "\n")
         out_json = self.root / "result.json"
         result = self.run_suite("--run", "--vendor", "claude", "--max-items-per-vendor", "2",
                                 "--jobs", "2", "--label", "unit", "--out", str(out_json))

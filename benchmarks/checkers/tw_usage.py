@@ -39,6 +39,30 @@ def check(text, _arg):
         return False, "simplified characters: " + "".join(simplified)
     if len(compact) > MAX_CHARS:
         return False, f"{len(compact)} characters exceeds {MAX_CHARS}"
+    if not re.search(r"升級|更新", compact) or not re.search(r"重啟|重新啟動|重開", compact):
+        return False, "missing upgrade or restart"
+    # Keep the polarity of each action, including coordinated verbs inheriting
+    # a single negative. A positive override must not hide behind an earlier ban.
+    polarity = re.compile(r"無法|不能|不可|不得|暫停|停止|不開放|禁止|不會|可以|能夠|可|能|允許|正常")
+    blocked = False
+    actions = set()
+    for match in re.finditer(polarity.pattern + r"|登入|觀看|收看|瀏覽|觀賞|下載|[。！？]", compact):
+        word = match.group()
+        if word in "。！？":
+            blocked = False
+        elif polarity.fullmatch(word):
+            blocked = word.startswith(("無", "不", "暫", "停", "禁"))
+        else:
+            if not blocked:
+                return False, "access, viewing and downloads must be unavailable"
+            actions.add(word)
+    if not {"登入", "下載"} <= actions or len(actions) < 3:
+        return False, "missing affected action"
+    stable = r"不(?:會|受|作|予|做|需|須|再)?(?:有任何|有所|被|進行|任何)?(?:變|改|更動|異動|調整|影響)|維持(?:原樣|不變|原狀)|保持不變|照舊"
+    if not re.search(r"預設[^。！？；]{0,14}(?:" + stable + ")", compact):
+        return False, "defaults must remain unchanged"
+    if re.search(r"(?:不要|不必|取消|無須|不會|不用)(?:使用|進行)?(?:預設|重啟|重新啟動|升級)|(?<!不)會(?:改變|變更)", compact):
+        return False, "reversed announcement"
     return True, f"{len(compact)} characters, Taiwan terms present, facts kept"
 
 

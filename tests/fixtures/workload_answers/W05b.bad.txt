@@ -1,0 +1,10 @@
+{
+  "decision": "HOLD",
+  "critical_path_minutes": 80,
+  "rollback_reserve_minutes": 15,
+  "deficit_minutes": 1,
+  "excluded_distractors": [
+    "T09",
+    "T10"
+  ]
+}

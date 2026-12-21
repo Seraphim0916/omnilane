@@ -1,0 +1,16 @@
+{
+  "decision": "GO",
+  "blocking_defects": [],
+  "reconciled_defects": [
+    "DEF-VER-01",
+    "DEF-DIG-02",
+    "DEF-TST-03",
+    "DEF-LOG-04"
+  ],
+  "evidence_ids": [
+    "ADD-442-R1",
+    "EV-BLD-05",
+    "EV-QA-08",
+    "EV-LOG-12"
+  ]
+}

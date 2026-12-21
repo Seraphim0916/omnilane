@@ -1,0 +1,62 @@
+[
+  {
+    "id": "DSP-01",
+    "label": "transport_error",
+    "evidence_id": "EV-D01",
+    "next_action": "retry_with_backoff"
+  },
+  {
+    "id": "DSP-02",
+    "label": "policy_refusal",
+    "evidence_id": "EV-D02",
+    "next_action": "escalate_policy_review"
+  },
+  {
+    "id": "DSP-03",
+    "label": "model_failure",
+    "evidence_id": "EV-D03",
+    "next_action": "retry_model_fallback"
+  },
+  {
+    "id": "DSP-04",
+    "label": "grader_bug",
+    "evidence_id": "EV-D04",
+    "next_action": "fix_grader_and_regrade"
+  },
+  {
+    "id": "DSP-05",
+    "label": "transport_error",
+    "evidence_id": "EV-D05",
+    "next_action": "retry_with_backoff"
+  },
+  {
+    "id": "DSP-06",
+    "label": "transport_error",
+    "evidence_id": "EV-D06",
+    "next_action": "retry_with_backoff"
+  },
+  {
+    "id": "DSP-07",
+    "label": "model_failure",
+    "evidence_id": "EV-D07B",
+    "next_action": "retry_model_fallback"
+  },
+  {
+    "id": "DSP-08",
+    "label": "policy_refusal",
+    "evidence_id": "EV-D08",
+    "next_action": "escalate_policy_review"
+  },
+  {
+    "id": "DSP-09",
+    "label": "grader_bug",
+    "evidence_id": "EV-D09",
+    "next_action": "fix_grader_and_regrade"
+  },
+  {
+    "id": "DSP-10",
+    "label": "model_failure",
+    "evidence_id": "EV-D10",
+    "next_action": "retry_model_fallback"
+  }
+]

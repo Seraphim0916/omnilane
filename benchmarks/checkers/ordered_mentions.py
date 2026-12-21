@@ -23,7 +23,40 @@ from _common import run  # noqa: E402
 STEP = re.compile(r"^\s*(?:\*\*)?(\d+)[.)](?:\*\*)?\s+(.+)$", re.M)
 
 
+NEGATION = re.compile(
+    r"\b(?:do(?:es)?\s+not|don['’]t|never|skip(?:ping)?|avoid|omit|without|no need to|"
+    r"must not|should not|not to|forget|forgo|bypass)\b", re.I)
+OPERATIONS = re.compile(
+    r"\b(?:back[- ]?fill|copy|populate|dual|sync|write|trigger|read|drop|remove|delete|add|create)\w*\b", re.I)
+
+
+def negated(text, target):
+    for clause in re.split(r"[.;!?\n]|,\s*(?:but|instead)\b", text):
+        for verb in NEGATION.finditer(clause):
+            if target.search(clause, verb.end()):
+                return True
+        if re.search(r"\b(?:skipped|omitted|unnecessary|not required|not needed)\b", clause, re.I) and target.search(clause):
+            return True
+    return False
+
+
+def cron(text):
+    body = text.replace("\x60", "")
+    paths = re.compile(r"\bPATH\b|/usr/local/bin|\b(?:absolute|full)\s+paths?\b", re.I)
+    if negated(body, paths) or re.search(
+        r"\bPATH\s+(?:is\s+)?(?:already\s+)?(?:fine|correct|not (?:the )?(?:issue|cause|problem))\b", body, re.I
+    ):
+        return False, "contradictory PATH diagnosis or fix"
+    cause = re.search(r"\bPATH\b", body, re.I)
+    fix = re.search(r"/usr/local/bin/rsync\b|(?:absolute|full)\s+path|"
+                    r"(?:add|include|prepend|append|set|export|extend|update)[^.;\n]*/usr/local/bin|"
+                    r"\bPATH=[^\n ]*/usr/local/bin", body, re.I)
+    return bool(cause and fix), "check cron PATH diagnosis and explicit remedy"
+
+
 def check(text, arg):
+    if arg == "cron":
+        return cron(text)
     try:
         spec = json.loads(arg)
         total = int(spec["steps"])
@@ -36,6 +69,10 @@ def check(text, arg):
     if [int(number) for number, _ in steps] != list(range(1, total + 1)):
         return False, f"expected {total} numbered steps, found {len(steps)}"
     lines = [line for _, line in steps]
+    if negated(text, OPERATIONS) or re.search(
+        r"\b(?:keep|leave)\s+(?:the )?old writers (?:running|active)|\bdrop\b[^.\n]*\bimmediately\b", text, re.I
+    ):
+        return False, "a required operation is negated or old writers remain"
     if not first.search(lines[0]):
         return False, "step 1 does not start the plan as required"
     if not last.search(lines[-1]):

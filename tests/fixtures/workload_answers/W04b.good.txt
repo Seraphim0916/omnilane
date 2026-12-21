@@ -1,0 +1,22 @@
+{
+  "known_subtotal": 14250,
+  "unknown_count": 0,
+  "active_unknown_ids": [],
+  "total": 14250,
+  "excluded_row_ids": [
+    "LED-015",
+    "LED-016",
+    "LED-017",
+    "LED-019",
+    "LED-020",
+    "LED-022",
+    "LED-024",
+    "LED-026",
+    "LED-027",
+    "LED-028",
+    "LED-029",
+    "LED-030",
+    "LED-031",
+    "LED-032"
+  ]
+}

@@ -23,7 +23,9 @@ def check(text, arg):
         pairs = [tuple(pair) for pair in spec["before"]]
     except (ValueError, KeyError, TypeError) as exc:
         return False, f"bad constraint definition: {exc}"
-    letters = [ch for ch in re.sub(r"[^A-Za-z]", " ", text.upper()).split() if len(ch) == 1]
+    if re.search(r"[^A-Za-z\s,;:.|>\-→()\[\]\x60*]", text):
+        return False, "expected only task letters and separators"
+    letters = re.findall(r"[A-Z]+", text.upper())
     if sorted(letters) != sorted(items):
         return False, f"expected each of {''.join(items)} exactly once, got {' '.join(letters) or 'nothing'}"
     position = {letter: index for index, letter in enumerate(letters)}
