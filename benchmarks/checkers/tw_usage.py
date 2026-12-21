@@ -43,12 +43,14 @@ def check(text, _arg):
         return False, "missing upgrade or restart"
     # Keep the polarity of each action, including coordinated verbs inheriting
     # a single negative. A positive override must not hide behind an earlier ban.
-    # Single-character modals only count before an affected action. A noun
-    # such as 功能 or 許可 must not reset an earlier coordinated negative.
+    # Modifiers can separate a modal from its verb. Exclude compounds
+    # locally, retaining the affirmative 可觀看 even though 可觀 is a word.
     polarity = (
-        r"無法|不能|不可|不得|暫停|停止|不開放|禁止|不會|可以|能夠|允許|正常|開放|"
-        r"(?:(?<![許認儘盡即寧])可|(?<![功效性技智可職體])能)"
-        r"(?=(?:正常|直接|繼續|自由|照常)?(?:登入|觀看|收看|瀏覽|觀賞|下載))")
+        r"無法|不能|不可|不得|未能|暫停|停止|不開放|禁止|不會|可以|能夠|允許|"
+        r"(?<!不)(?<!未)(?<!暫停)(?<!停止)開放(?=(?:使用者|網路|系統|平台|網站)?(?:登入|觀看|收看|瀏覽|觀賞|下載))|"
+        r"(?<!無法)(?<!不能)(?<!不可)(?<!不得)(?<!未能)正常|"
+        r"(?<![不無未勿許認儘盡即寧尚])可(?![以能靠見惜怕愛行取選用供疑惡恥笑悲憐貴口樂]|觀(?!看|賞))|"
+        r"(?<![不無未勿功可效性技職體智萬全本潛動熱電光聲核風水太陽失低高])能(?![力夠量源見度幹耐手否])")
     blocked = False
     actions = set()
     for match in re.finditer(f"(?P<modal>{polarity})" + r"|登入|觀看|收看|瀏覽|觀賞|下載|[。！？]", compact):
@@ -56,7 +58,7 @@ def check(text, _arg):
         if word in "。！？":
             blocked = False
         elif match.lastgroup == "modal":
-            blocked = word.startswith(("無", "不", "暫", "停", "禁"))
+            blocked = word.startswith(("無", "不", "未", "暫", "停", "禁"))
         else:
             if not blocked:
                 return False, "access, viewing and downloads must be unavailable"
