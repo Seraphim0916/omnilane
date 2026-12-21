@@ -20,6 +20,20 @@ The [Google announcement](https://blog.google/innovation-and-ai/models-and-resea
 - MacStudio agy 1.6.0 returned OK with exit 0 for XHigh, High, Medium and Low through the standard Headroom endpoint at 02:38–02:39 CST. The earlier 403 preceded the upstream endpoint correction. It did not establish model unavailability. All four tiers require exact host proof before routing. Minimal is comparison-only. In consult and live-search XHigh falls back to Helium High and then Hydrogen High. The other tiers retain their matching Hydrogen fallback.
 - 64 AA-measured configurations (including six Claude tiers also exposed by agy), five matching-effort Mythos equivalents, one target-only proxy, seven comparisons, 74 aliases. The exact model and effort determine eligibility.
 
+## Helium measurements on 2026-12-21
+
+The [AA page](https://artificialanalysis.ai/models/gemini-helium) captured at 13:26 CST (SHA-256 `1164eae616a8d285bdf723cf32e267de8cc490e4bccbdcab4b3b9117d09b310b`) embedded 218 records. The [measurement companion](aa-v5.1-extract-2026-12-21.json) replaces the five Helium tiers with the normalized projection from this capture. It retains the other 60 records and all index scores from the approved base. The registry and its compatibility archive are unchanged.
+
+| Effort | First answer (s) | Output tok/s | AutomationBench-AA v1.5 | Terminal-Bench 4.1 | FrontierCode-AA 2.0 | Omniscience hallucination |
+|---|---:|---:|---:|---:|---:|---:|
+| XHigh | 26.19 | 244 | 85.2% | 61.6% | 40.2% | 18.1% |
+| High | 14.11 | 250 | 80.5% | 58.1% | 37.1% | 15.8% |
+| Medium | 6.36 | 244 | 69.8% | 39.4% | 23.8% | 19.9% |
+
+The 10 s fast-agentic cap excludes XHigh and High. Running `value` against the companion changes the empty fast-agentic list to Helium Medium (ceilings 40–62, 0.6983, 6.357 s, $660.52 index run) then Low (38–39, 0.6069, 2.999 s, $168.61). The other six computed chains match exactly. Many other tiers still lack comparable timings. Keep the configured Sol Medium lead and transport checks pending broader measurements and controller review. Live-search has no value rule. The newly visible rates do not change its configured order. Terminal-Bench 4.1, HLE Diamond, CritPt Agentic Hard and GDP PDF All Pass never supply older benchmark columns.
+
+The decisions and computed picks below describe the original 2026-12-19 snapshot.
+
 ## Lane decisions
 
 Six value lanes take the complete distinct picks in order, then keep still-scored fallbacks. A static chain cannot reproduce every non-monotone optimum. See the exact ceiling exceptions below. Triage moves to Terra Low (25, $63, 108 s/task) over Luna High (19, $68, 313 s/task). Consult keeps specialist blocks with Astra XHigh first. Fast-agentic retains Sol Medium because AA supplied no per-effort time-to-first-token, with Astra Low (73 s/task) ahead of Sol Low (138 s/task). Grok retains real-time search and quota relief. Neon High leads Gemini search by knowledge score, Carbon High leads overflow by Terminal-Bench 4.0. At equal rounded index 55, Carbon High (55.12) precedes Helium XHigh (54.76) in consult on raw quality. For search the knowledge scores are Neon High 53.77, Carbon High 53.50, Helium XHigh 47.97 and Helium High 46.53. Helium XHigh was not a value pick on any of the six computed lanes. No published Terminal-Bench 4.0, long-context mlcrOverall or AutomationBench score was imputed. Arbitrate stays off.

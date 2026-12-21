@@ -47,6 +47,8 @@ KEEP = (
     # what routing.yaml orders its lanes on
     "terminalBench40", "automationBenchPartialScore", "tauBanking", "mlcrOverall", "mmmuPro",
     "omniscienceBreakdown", "briefcaseBreakdown", "intelligenceIndexCost", "intelligenceIndexTimePerTask",
+    "outputSpeed", "cacheHitPrice", "capabilities", "hleDiamond", "critptAgenticHard",
+    "gdpPdfAllPass", "terminalBench41", "terminalBenchScience", "frontiercode20",
 )
 
 # Rows this snapshot adds. identity mirrors the sibling rows of the same model.
@@ -233,6 +235,50 @@ def dump(value: dict) -> bytes:
     return (json.dumps(value, indent=2, ensure_ascii=False) + "\n").encode()
 
 
+def _read_path(record, path):
+    for key in path:
+        if not isinstance(record, dict):
+            return None
+        record = record.get(key)
+    return record
+
+
+# Only alternate representations of the same quantity belong here.
+# A revised benchmark has its own KEEP field and reader, never an alias.
+FIELD_ALIASES = {
+    ("automationBenchPartialScore",): ("automationbenchPartialScore",),
+    ("timeToFirstAnswerToken", "total"): ("headline", "timeToFirstAnswerToken"),
+    ("outputSpeed",): ("headline", "outputSpeed"),
+    ("omniscienceBreakdown", "hallucinationRate"): ("omniscienceHallucinationRate",),
+    ("omniscienceBreakdown", "accuracy"): ("omniscienceAccuracy",),
+}
+
+
+def _measurement(record, path):
+    value = _read_path(record, path)
+    if value is None and path in FIELD_ALIASES:
+        alternate = _read_path(record, FIELD_ALIASES[path])
+        if type(alternate) in (float, int):
+            return alternate
+    return value
+
+
+def _normalize(record):
+    for path in FIELD_ALIASES:
+        if _read_path(record, path) is not None:
+            continue
+        value = _measurement(record, path)
+        if value is None:
+            continue
+        target = record
+        if len(path) == 2:
+            if record.get(path[0]) is None:
+                record[path[0]] = {}
+            target = record[path[0]]
+        if isinstance(target, dict):
+            target[path[-1]] = value
+
+
 def parse_records(body: str) -> dict[str, dict]:
     """The page embeds every model as escaped JSON; take each object that carries a score."""
     text = body.replace('\\"', '"').replace("\\\\", "\\")
@@ -271,6 +317,14 @@ def parse_records(body: str) -> dict[str, dict]:
         for key, value in obj.items():
             if merged.get(key) is None:
                 merged[key] = value
+            elif key in ("headline", "timeToFirstAnswerToken", "omniscienceBreakdown"):
+                if isinstance(value, dict) and isinstance(merged[key], dict):
+                    for part, observation in value.items():
+                        if merged[key].get(part) is None:
+                            merged[key][part] = observation
+    # Wait for all copies so a canonical zero always beats a fallback.
+    for record in records.values():
+        _normalize(record)
     return records
 
 
@@ -939,15 +993,22 @@ def cmd_matrix(args) -> int:
 
 def _nested(*path):
     def read(record):
-        for key in path:
-            record = (record or {}).get(key)
-        return record
+        return _measurement(record, path)
     return read
 
 
 MEASURES = {  # column title -> (reader, decimals, scale)
     "index": (_nested("intelligenceIndex"), 1, 1),
     "Terminal-Bench 4.0": (_nested("terminalBench40"), 3, 1),
+    "Terminal-Bench 4.1": (_nested("terminalBench41"), 3, 1),
+    "Terminal-Bench Science": (_nested("terminalBenchScience"), 3, 1),
+    "FrontierCode-AA 2.0": (_nested("frontiercode20"), 3, 1),
+    "HLE Diamond": (_nested("hleDiamond"), 3, 1),
+    "CritPt Agentic Hard": (_nested("critptAgenticHard"), 3, 1),
+    "GDP PDF All Pass": (_nested("gdpPdfAllPass"), 3, 1),
+    "Omniscience accuracy": (_nested("omniscienceBreakdown", "accuracy"), 3, 1),
+    "output speed (tok/s)": (_nested("outputSpeed"), 0, 1),
+    "cache hit price ($/1M)": (_nested("cacheHitPrice"), 3, 1),
     "Terminal-Bench 2.1": (_nested("terminalBench21"), 3, 1),
     "SciCode": (_nested("scicode"), 3, 1),
     "hallucination rate": (_nested("omniscienceBreakdown", "hallucinationRate"), 3, 1),
