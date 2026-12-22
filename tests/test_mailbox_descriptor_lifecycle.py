@@ -49,6 +49,7 @@ if len(sys.argv) > 1 and sys.argv[1] == "child":
     sys.exit(0)
 
 snapshot("runner")
+signal.alarm(120)  # Backstop if the test never releases or kills the runner.
 control = os.open(root / "inheritance-control", os.O_CREAT | os.O_RDWR, 0o600)
 os.set_inheritable(control, True)
 child = subprocess.Popen([sys.executable, __file__, "child"],

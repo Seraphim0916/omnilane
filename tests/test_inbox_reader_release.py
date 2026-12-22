@@ -32,7 +32,10 @@ clock = Path(os.environ["FAKE_CLOCK_DIR"])
 
 
 def await_file(path):
+    deadline = time.monotonic() + 120
     while not path.exists():
+        if not path.parent.is_dir() or time.monotonic() >= deadline:
+            raise SystemExit(98)
         time.sleep(0.005)
 
 
@@ -65,7 +68,10 @@ use strict;
 my $dir = $ENV{FAKE_CLOCK_DIR};
 my $kind = @ARGV == 3 ? "helper" : (@ARGV == 1 && $ARGV[0] =~ /\A[0-9.]+\z/ ? "timer" : "release");
 my $number = 1;
-$number++ until mkdir("$dir/$kind-$number");
+until (mkdir("$dir/$kind-$number")) {
+    die "fake clock directory: $!" unless $!{EEXIST} && $number < 1000;
+    $number++;
+}
 my $ticks = 0;
 sub touch { open(my $file, ">", "$dir/$_[0]") or die $!; close $file }
 sub await {

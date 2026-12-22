@@ -25,8 +25,9 @@ from pathlib import Path
 root = Path(os.environ['FIXTURE_ROOT']) / os.environ['FIXTURE_TAG']
 root.mkdir(parents=True, exist_ok=True)
 sys.stdin.read()
+# Outlive the cancellation checks, but not a lost test owner indefinitely.
 loop = ("import sys, time\\n"
-        "while True:\\n"
+        "for _ in range(1200):\\n"
         "    open(sys.argv[1], 'a').write('x\\\\n')\\n"
         "    time.sleep(0.1)\\n")
 writer = subprocess.Popen([sys.executable, '-c', loop, str(root / 'writer.log')])
@@ -51,7 +52,7 @@ if os.environ.get('FIXTURE_NESTED'):
     (root / 'child-job').write_text(child.stdout.strip() + chr(10) + 'rc=' + str(child.returncode) + chr(10) + child.stderr[-800:])
 (root / 'ids.tmp').write_text(json.dumps(ids))
 (root / 'ids.tmp').replace(root / 'ids.json')
-signal.pause()
+time.sleep(120)
 """
 
 
@@ -59,7 +60,7 @@ RESPAWN_HELPER = """import json, os, signal, subprocess, sys, time
 from pathlib import Path
 log, root = sys.argv[1], Path(sys.argv[2])
 loop = ("import sys, time\\n"
-        "while True:\\n"
+        "for _ in range(1200):\\n"
         "    open(sys.argv[1], 'a').write('x\\\\n')\\n"
         "    time.sleep(0.1)\\n")
 def on_term(*_):
@@ -75,7 +76,7 @@ def on_term(*_):
     (root / 'respawns.tmp').replace(root / 'respawns.json')
     os._exit(0)
 signal.signal(signal.SIGTERM, on_term)
-while True:
+for _ in range(1200):
     open(log, 'a').write('x\\n')
     time.sleep(0.1)
 """
@@ -213,7 +214,7 @@ class JobEnvMarkerReapTests(unittest.TestCase):
             "def on_term(*_):\n"
             "    (root / 'term-received').write_text('received')\n"
             "signal.signal(signal.SIGTERM, on_term)\n"
-            "while True:\n    time.sleep(0.05)\n", encoding="utf-8")
+            "time.sleep(120)\n", encoding="utf-8")
         job_id, _ = self.dispatch("interrupted-cleanup", env_extra={"FIXTURE_HELPER_SCRIPT": str(helper)}, repo=repo)
         job_dir = self.home / "jobs" / job_id
         wrapper = int((job_dir / "pid").read_text())
@@ -263,7 +264,7 @@ class JobEnvMarkerReapTests(unittest.TestCase):
 
     def decoy(self, name, argv_text, env_extra):
         log = self.root / f"{name}.log"
-        loop = "import sys, time\nwhile True:\n    open(sys.argv[1], 'a').write('x\\n')\n    time.sleep(0.1)\n"
+        loop = "import sys, time\nfor _ in range(1200):\n    open(sys.argv[1], 'a').write('x\\n')\n    time.sleep(0.1)\n"
         env = dict(self.env, **env_extra)
         proc = subprocess.Popen(["python3", "-c", loop, str(log), *argv_text.split()], env=env,
                                 start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

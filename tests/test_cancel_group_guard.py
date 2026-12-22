@@ -392,8 +392,10 @@ if middle == 0:
     os._exit(0)
 os.waitpid(middle, 0)
 (root / 'ready').write_text('1')
-while True:
-    time.sleep(60)
+owner = os.getppid()
+deadline = time.monotonic() + 120
+while root.is_dir() and os.getppid() == owner and time.monotonic() < deadline:
+    time.sleep(1)
 """
 
     def setUp(self):

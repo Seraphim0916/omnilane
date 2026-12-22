@@ -177,7 +177,9 @@ for scenario in ("production-hooks", "ledger-tamper", "cleanup-window-swap", "cr
         hook.write_text("mv \"$1\" \"$1.saved\"\nprintf \"foreign-swap:%s\" \"${1##*/}\" > \"$1\"\nprintf \"%s\\n\" \"$1\" >> \"$HOOK_MARKER\"\n")
         env["OMNILANE_TEST_CLEANUP_SWAP_HOOK"] = str(hook)
     if scenario == "create-window-signal":
-        hook.write_text("printf ready > \"$HOOK_MARKER\"\nwhile :; do sleep 1; done\n")
+        hook.write_text("printf ready > \"$HOOK_MARKER\"\n"
+                        "while [[ -f $HOOK_MARKER && $SECONDS -lt 120 ]]; do /bin/sleep 1 || exit 1; done\n"
+                        "exit 1\n")
         env["OMNILANE_TEST_PROMPT_CREATE_HOOK"] = str(hook)
     stderr = (job / "stderr").open("wb")
     process = subprocess.Popen(cmd, env=env, stdout=subprocess.DEVNULL, stderr=stderr, start_new_session=True)

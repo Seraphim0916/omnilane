@@ -23,6 +23,9 @@ class LiveForceStopTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout)
         return result.stdout
 
+    def test_fixture_exits_when_its_job_directory_disappears(self):
+        self.run_scenario("removed-directory", timeout=20)
+
     def test_slow_process_tables_still_reach_every_job(self):
         out = self.run_scenario("batch")
         self.assertEqual(len(re.findall(r"^live jobs: TERM process group ", out, re.M)), 8, out)

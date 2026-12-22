@@ -24,7 +24,9 @@ class CompletedGoalHistoryTests(unittest.TestCase):
         release = case.root / "release"
         case.env["FAKE_RELEASE"] = str(release)
         gate = case.root / "gate.sh"
-        gate.write_text('#!/bin/sh\nwhile [ ! -f "$FAKE_RELEASE" ]; do sleep .02; done\n'
+        gate.write_text('#!/bin/bash\nwhile [[ ! -f "$FAKE_RELEASE" ]]; do\n'
+                        '  [[ -d ${FAKE_RELEASE%/*} && $SECONDS -lt 120 ]] && /bin/sleep .02 || exit 98\n'
+                        'done\n'
                         f'printf "completed fixture\\n" > "$5"\nexit {exit_code}\n')
         gate.chmod(0o755)
         (case.home / "routing.local.yaml").write_text(f'probe: exec "{gate}" -\n')

@@ -25,6 +25,11 @@ report() {
   printf 'fixture result\n' > "$6"
   printf '{"type":"result","is_error":false,"result":"fixture result"}\n' > "$6.events.jsonl"
 }
+wait_for_helper() {
+  until pgrep -g "$group" -f O_NONBLOCK > /dev/null; do
+    [[ -d $PROBE_ROOT && $SECONDS -lt 120 ]] && /bin/sleep 0.01 || exit 1
+  done
+}
 consume() {
   exec 9< "$OMNILANE_INBOX"
   IFS= read -r line <&9 || line="<EOF>"
@@ -32,15 +37,15 @@ consume() {
 }
 : > "$PROBE_ROOT/started"
 case "$PROBE_SCENARIO" in
-  never) while :; do sleep 0.05; done ;;
-  never-ignoring-term)
-    trap '' TERM
-    while :; do sleep 0.05; done ;;
+  never|never-ignoring-term)
+    if [[ $PROBE_SCENARIO == never-ignoring-term ]]; then trap '' TERM; fi
+    while [[ -d $PROBE_ROOT && $SECONDS -lt 120 ]]; do /bin/sleep 0.05 || exit 1; done
+    exit 1 ;;
   helper-freezes-after-ready)
     # The helper has said ready and holds both ends, then stops answering.
     worker=$PPID
     group=$(ps -o pgid= -p "$worker" | tr -d ' ')
-    until pgrep -g "$group" -f O_NONBLOCK > /dev/null; do sleep 0.01; done
+    wait_for_helper
     kill -STOP "$worker"
     exec 9< "$OMNILANE_INBOX"
     sleep 0.1
@@ -56,7 +61,7 @@ case "$PROBE_SCENARIO" in
     # only thing that can let this open return.
     worker=$PPID
     group=$(ps -o pgid= -p "$worker" | tr -d ' ')
-    until pgrep -g "$group" -f O_NONBLOCK > /dev/null; do sleep 0.01; done
+    wait_for_helper
     kill -STOP "$worker"
     exec 9< "$OMNILANE_INBOX"
     sleep 0.1
@@ -67,7 +72,9 @@ case "$PROBE_SCENARIO" in
     exit 0 ;;
   immediate) consume; report "$@"; exit 0 ;;
   late)
-    until [[ -e "$PROBE_ROOT/release" ]]; do sleep 0.02; done
+    until [[ -e "$PROBE_ROOT/release" ]]; do
+      [[ -d $PROBE_ROOT && $SECONDS -lt 120 ]] && /bin/sleep 0.02 || exit 1
+    done
     consume; report "$@"; exit 0 ;;
   until-eof)
     consume
@@ -539,7 +546,9 @@ class RealCloseOfAnUnopenedInboxTests(unittest.TestCase):
         # What dispatch.sh does for a background job: pid file, supervisor, exit receipt.
         script = r"""
 printf '%s\n' "$$" > "$JOB_DIR/pid"
-while [[ -n "$1" && ! -e "$1" ]]; do sleep 0.01; done
+while [[ -n "$1" && ! -e "$1" ]]; do
+  [[ -d $JOB_DIR && $SECONDS -lt 120 ]] && /bin/sleep 0.01 || exit 1
+done
 perl "$WORKER_ROOT/scripts/lib/job-timeout.pl" --no-deadline "$2" \
   "$WORKER_ROOT/scripts/lib/job-worker.sh" claude work "$WORKER_DIR" claude-opus-5-5 high \
   "$WORKER_PROMPT" "$JOB_DIR/out.txt" > "$JOB_DIR/stdout" 2> "$JOB_DIR/stderr"
@@ -642,7 +651,9 @@ if [[ "${FAKE_IGNORE_TERM:-0}" == 1 ]]; then trap '' TERM; fi
 sleep 300 &
 echo $! > "$PROBE_ROOT/grandchild"
 : > "$PROBE_ROOT/started"
-while :; do wait; sleep 0.05; done
+wait
+while [[ -d $PROBE_ROOT && $SECONDS -lt 360 ]]; do /bin/sleep 0.05 || exit 1; done
+exit 1
 '''
 
 
