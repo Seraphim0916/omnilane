@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """What a new user meets first: missing tools, a second CLI, an incomplete package."""
 import offline_env  # Activate suite isolation for direct file execution.
+import contextlib
 import fnmatch
+import io
 import json
 import os
 import shutil
@@ -188,6 +190,17 @@ class PackageTests(FreshHost):
                 result = self.omnilane(*command, repo=packed)
                 self.assertNotIn("Traceback", result.stderr)
                 self.assertNotIn("No such file", result.stderr)
+
+
+class WhoamiTests(FreshHost):
+    def test_a_person_is_not_told_to_repeat_whoami_with_a_flag(self):
+        import caller_identity
+        errors = io.StringIO()
+        with contextlib.redirect_stderr(errors), patch.object(
+                caller_identity, "read_caller",
+                side_effect=ValueError("no vendor CLI among this process's ancestors; fixture")):
+            self.assertEqual(caller_identity.main([]), 3)
+        self.assertIn("whoami is for AI assistants", errors.getvalue())
 
 
 if __name__ == "__main__":

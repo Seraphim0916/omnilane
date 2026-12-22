@@ -1126,7 +1126,12 @@ def main(argv: list[str] | None = None, environment: Mapping[str, str] = os.envi
     except ValueError as error:
         from refusal_evidence import caller_guidance, print_human
         diagnostic = public_caller_error(error)
-        print_human(dict(failed_gate="caller-identity", **caller_guidance(diagnostic)))
+        guidance = caller_guidance(diagnostic)
+        if "no vendor CLI among this process's ancestors" in diagnostic:
+            # whoami itself has no human flag; do not send a person back into it.
+            guidance["next_command"] = ("nothing to do if you are a person: whoami is for AI assistants. In a "
+                                        "terminal, add --operator-asserted-human to omnilane route instead")
+        print_human(dict(failed_gate="caller-identity", **guidance))
         print(f"omnilane: cannot read the caller identity: {diagnostic}", file=sys.stderr)
         return 3
     row, reason = resolve(registry, vendor, model, effort)

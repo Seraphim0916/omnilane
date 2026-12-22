@@ -761,12 +761,12 @@ def _transport_refusal(base: dict[str, Any], registry: dict[str, Any], vendor: s
                   "configured, so every model target is refused")
         base.update(
             reason=reason,
-            message=(f"{reason}. A human runs `omnilane resign --init --vendor VENDOR` in a desktop "
-                     "terminal signed in to that CLI, once for each installed CLI "
-                     "(claude, codex, gemini for agy, grok)."),
+            message=(f"{reason}. A human runs `omnilane resign --init --vendor VENDOR` once, in a "
+                     "terminal signed in to that CLI; repeat --vendor in the same command for each "
+                     "installed CLI (claude, codex, gemini for agy, grok)."),
             message_zh_tw=("這台還沒完成首次設定：尚未設定傳輸覆蓋檔，所有模型目標都會被拒絕。"
-                           "請由真人在已登入該 CLI 的桌面終端機執行 "
-                           "`omnilane resign --init --vendor 廠商`，每個已安裝的 CLI 各一次"
+                           "請由真人在已登入該 CLI 的終端機執行一次 "
+                           "`omnilane resign --init --vendor 廠商`；裝了多個 CLI 就在同一道指令重複 --vendor"
                            "（claude、codex、gemini 即 agy、grok）。"),
             next_command="omnilane resign --init",
             requires_gui_session=True)

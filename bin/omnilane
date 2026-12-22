@@ -142,8 +142,8 @@ case "$cmd" in
     cat <<'EOF'
 omnilane — one routing table, every harness
 
-  First time: omnilane resign --init --vendor <provider>   (a human, in a desktop terminal signed in
-              to that CLI; once per installed CLI: claude, codex, gemini for agy, grok)
+  First time: omnilane resign --init --vendor <provider>   (a human, once, in a terminal signed in to
+              that CLI; repeat --vendor for each installed CLI: claude, codex, gemini for agy, grok)
 
   omnilane version                     installed release version
   omnilane list                         effective routing table
