@@ -37,6 +37,24 @@ class FreshHost(unittest.TestCase):
             (self.tools / name).unlink()
 
 
+class PinnedOverlayTests(FreshHost):
+    """`resign --init` writes a plain export to local.sh; a later smoke must survive it."""
+    def overlay(self, **extra):
+        self.home.mkdir(exist_ok=True)
+        (self.home / "local.sh").write_text("export OMNILANE_AA_TRANSPORT_OVERLAY=/live.json\n")
+        return subprocess.run(["/bin/bash", "-euc", 'source "$1"; printf %s "$OMNILANE_AA_TRANSPORT_OVERLAY"',
+                               "fixture", str(ROOT / "scripts/lib/common.sh")],
+                              env=dict(self.env, **extra), capture_output=True, text=True, check=True).stdout
+
+    def test_a_pinned_digest_keeps_the_overlay_it_belongs_to(self):
+        self.assertEqual(self.overlay(OMNILANE_AA_TRANSPORT_OVERLAY="/staged.json",
+                                      OMNILANE_AA_OVERLAY_SHA256="0" * 64), "/staged.json")
+
+    def test_local_sh_still_decides_without_a_digest(self):
+        self.assertEqual(self.overlay(OMNILANE_AA_TRANSPORT_OVERLAY="/other.json"), "/live.json")
+        self.assertEqual(self.overlay(), "/live.json")
+
+
 class PackageTests(FreshHost):
     """Run the files npm ships, not the checkout."""
     def test_packed_files_are_enough_for_the_offline_commands(self):

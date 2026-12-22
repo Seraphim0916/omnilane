@@ -7,7 +7,13 @@ export OMNILANE_REPO
 
 # Optional local overlay: proxies, auth wrappers, per-machine binaries.
 # Publishable default is plain CLIs on PATH; power users add ~/.omnilane/local.sh.
+# A pinned overlay digest means the parent dispatch already chose its overlay (a
+# re-sign smoke uses a staged one). local.sh must not swap the path under that
+# digest, or the worker refuses itself with "overlay changed after initial decision".
+_omnilane_pinned_overlay="${OMNILANE_AA_OVERLAY_SHA256:+${OMNILANE_AA_TRANSPORT_OVERLAY:-}}"
 [[ -f "$OMNILANE_HOME/local.sh" ]] && source "$OMNILANE_HOME/local.sh"
+[[ -z "$_omnilane_pinned_overlay" ]] || export OMNILANE_AA_TRANSPORT_OVERLAY="$_omnilane_pinned_overlay"
+unset _omnilane_pinned_overlay
 
 # Homebrew Bash 5.3 can crash restoring an unset locale after $(LC_ALL=C ...).
 # LC_CTYPE alone is not a restore target. Supply LANG without overriding LC_CTYPE.
