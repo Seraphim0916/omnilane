@@ -36,18 +36,18 @@ omnilane resign --init --vendor claude
 # 3. 先进入一个项目文件夹，再执行首次只读派发
 cd path/to/your-project
 env OMNILANE_AA_OPERATOR_ASSERTED_HUMAN=1 \
-  omnilane route --mode advise --workdir "$PWD" triage "概述这个项目的用途，不要修改文件"
+  omnilane route --mode advise --workdir "$PWD" triage "概述这个项目，不要修改文件"
 ```
 
-- **应该看到什么：**第 2 步最后会显示 `omnilane: ready to dispatch: claude (35 rows)`。第 3 步直接打印答案；若被拒绝，信息以 `omnilane: refused` 开头，并写出下一条命令。
-- **名词说明：**“通道”是一类工作，例如 `triage`；`advise` 是只读；“覆盖文件”是第 2 步在本地生成的证明文件，证明每个 CLI 真的使用指定的模型。
+- **应该看到什么：**第 2 步最后会显示类似 `omnilane: ready to dispatch: claude (35 rows)` 的一行，数字是通过的模型设置数。第 3 步直接打印答案。若被拒绝，信息以 `omnilane: refused` 开头并说明原因；有下一条命令时也会写出来。若显示 `no eligible available target`，请查看 `omnilane list`。
+- **名词说明：**“通道”是一类工作，例如 `triage`；`advise` 是只读；“传输覆盖文件”是第 2 步在本地生成的证明文件，证明每个 CLI 真的使用指定的模型。
 - **费用：**omnilane 免费（MIT 许可），没有自己的服务器。每次派发都使用你自己的订阅或 API 密钥。
 - **第 2 步会用你的订阅发送真实请求**，并先打印总数：Claude 约 36 个、Codex 22 个、`agy` 21 个、Grok 4 个。它逐一确认每种模型设置确实可用，AI 助手之后才能派发。想先试用可以跳过；只要有 `claude` 或 `codex`，第 3 步就能执行。
-- **为什么要写 `--vendor`？**`omnilane doctor` 打印的 `omnilane resign --init` 没有带它。那样也能用，但会尝试全部四家，并把你没装的列在 `attention`。
+- **为什么要写 `--vendor`？**`omnilane doctor` 打印的 `omnilane resign --init` 没有带它。那样也能用，但会尝试全部四家。你没装的 CLI 会报告 `cli-not-installed`，列在最后一行的 `not installed (optional)`，并让命令以退出码 20 结束；其他家仍会设置好。
 - **只装了 Grok？** `triage` 没有 Grok 模型，第 3 步请改用 `bulk-mechanical`。`omnilane list` 会列出每条通道在这台电脑上会用什么。
-- **以后再加装 CLI：**执行 `omnilane resign --vendor codex`，不要再用 `--init`。它会显示新 CLI 的签名者，并打印你同意后要执行的 `--approve` 命令。
+- **以后再加装 CLI：**执行 `omnilane resign --vendor codex`，不要再用 `--init`。它会显示新 CLI 的签名者，并打印你同意后要执行的完整命令。执行完再运行一次第一条命令。
 - 日常由 AI 助手以自身的调用方身份（`omnilane whoami`）调用 `omnilane route`；仅当**你本人在终端输入命令**时，才需加上 `--operator-asserted-human`（或 `OMNILANE_AA_OPERATOR_ASSERTED_HUMAN=1`）。
-- 若 `--init` 返回退出码 20，请看末尾的 `attention` 提示行，其他 CLI 可能已经可用。不能用的候选会自动跳过，实际路由按调用方分数上限与本地验证结果决定。
+- 若 `--init` 返回退出码 20，请看接近末尾、每家各一行的说明：先写原因，`Next:` 后面是该执行的命令。列在 `ready to dispatch:` 后面的 CLI 已经可用。不能用的候选会自动跳过，实际路由按调用方分数上限与本地验证结果决定。
 
 若要从源码安装，用下面两行代替第 1 步（需要 `git`）：
 
@@ -148,9 +148,9 @@ omnilane jobs list && omnilane jobs wait JOB_ID --timeout 60 && omnilane jobs re
 
 仅更新评分表快照时，调用参数和可执行文件身份未变的行会自动沿用探测证据；分数或日期变化立即使用新上限，无需运行 `omnilane resign`、图形登录或联网，也不改写覆盖文件。只有新增或参数合约、可执行文件身份变化的行需要 `omnilane resign --vendor VENDOR`；拒绝消息指出行及是否需要图形终端。软件包包含可信来源快照时，旧格式 1 可直接使用；未知的更早来源先用 `omnilane resign --check` 检查。首次配置使用 `omnilane resign --init`，签名者审批规则不变。每日任务使用 `omnilane resign --daily`（或 `bash scripts/resign-daily.sh`）：失败保留非零退出码，本机私有记录由 `omnilane doctor` 显示，不依赖 Telegram，也不会自动安装定时任务。
 
-环境原因（API 错误、超时、登录、配额或连接问题）造成的失败，可用 `omnilane resign --vendor VENDOR` 重试。此前已验证的行若因此失败，会保留为待重验：前两次可直接重试，从连续第三次起，非交互运行（含 `--daily`）才等待 20 小时。其他环境失败的行，非交互运行一律等待 20 小时。供应商若提供重置时间，非交互运行会等到那时。交互运行可立即重试；`omnilane resign --retry-failed --vendor VENDOR` 也能略过一般失败行的等待，但待重验的行仍受上述限制。重试标志不会批准签名者变更。失败证据及时间戳是否存在都受完整性保护；记录被修改或删除时会报告问题，不会重试。
+环境原因（API 错误、超时、登录、配额或连接问题）造成的失败，可用 `omnilane resign --vendor VENDOR` 重试。此前已验证的行若因此失败，通过的行仍会更新可执行文件的钉住版本与快照；失败的行逐一保留在 `unproven[].pending_recheck`，旧映射只供审计，派发时会以各行自己的失败原因拒绝。待重验的行前两次可直接重试，从连续第三次起，非交互运行（含 `--daily`）才等待 20 小时。其他环境失败的行，非交互运行一律等待 20 小时。供应商若提供重置时间，非交互运行会等到那时。交互运行可立即重试；`omnilane resign --retry-failed --vendor VENDOR` 也能略过一般失败行的等待，但待重验的行仍受上述限制。重试标志不会批准签名者变更。失败证据及时间戳是否存在都受完整性保护；记录被修改或删除时会报告问题，不会重试。
 
-供应商既有已验证的行、也有待重验的行时，`resign` 返回 **60**；全部重签完成或本来就是最新时返回 **0**；没有任何行能重签，或需要操作者处理时返回 **20**。需要操作者处理的项目，以及每日运行仍未探测的缺口，优先于部分成功。`resign --check` 对“钉住版本为最新但只验证一部分”返回 **60**，对其他变动返回 **10**，并列出待重验的行；`doctor` 与 `resign --daily` 报告相同的数量与名称。待重验的行若确定失败，就改列为一般未验证并停止自动重试，其他已恢复的行照常安装。`--allow-shrink` 会舍弃失败行保留的映射，但不会批准较低等级的证据、来源变更或未签名的可执行文件。冒烟派发只从已验证的映射中选择。
+供应商既有已验证的行、也有待重验的行时，`resign` 返回 **60**；全部重签完成或本来就是最新时返回 **0**；没有任何行能重签，或需要操作者处理时返回 **20**。需要操作者处理的项目，以及每日运行仍未探测的缺口，优先于部分成功。`resign --check` 对“钉住版本为最新但只验证一部分”返回 **60**，对其他变动返回 **10**，并列出待重验的行；`doctor` 与 `resign --daily` 报告相同的数量与名称。交互重试也会更新已有的每日状态记录，已恢复或确定失败的行不会留下过时的配额或登录状态。已验证的行若发现模型或合约不符，或证据等级下降，该供应商仍保持旧的钉住版本。待重验的行若确定失败，就改列为一般未验证并停止自动重试，其他已恢复的行照常安装。完整扫描的第一行若未登录，会立即停止、保留该供应商并提示如何登录；该次运行有一行登录成功后，才逐行处理登录问题。`--allow-shrink` 会舍弃失败行保留的映射，但不会批准较低等级的证据、来源变更或未签名的可执行文件。冒烟派发只从已验证的映射中选择。
 
 过期证据通过同一套缺失行补测流程刷新，不会重新探测正常的行。模型或强度不符属于已确认的问题，即使加上 `--retry-failed` 也不会自动重试。请运行 `omnilane doctor`，检查记录的请求以及 CLI 和供应商路由，修正原因后再安排新的验证。下方版本说明描述各次发布时的行为；当前安装以本节为准。
 
@@ -160,7 +160,7 @@ omnilane jobs list && omnilane jobs wait JOB_ID --timeout 60 && omnilane jobs re
 
 ### 第 1 步：把技能交给助手
 
-在 git 克隆的文件夹中，`./install.sh` 会为它找到的每个 CLI 建好链接。npm 包不含 `install.sh`，请改用[安装](#-安装)部分的两行链接命令。手动做法：
+在 git 克隆的文件夹中，`./install.sh` 找到 Claude Code 和 Codex 时会为它们建好链接；Grok 和 Antigravity 则打印插件命令，由你自己执行。npm 包不含 `install.sh`，请改用[安装](#-安装)部分的两行链接命令。手动做法：
 
 | 助手 | 做法 |
 |---|---|
@@ -650,7 +650,7 @@ macOS 上的 Grok work：操作者可以只在 `routing.local.yaml` 中加入 `o
 实时邮箱是受支持模式的常驻后台派发，不是一次性派发。派发方以 `--background` 打开后，运行中仍可追加指令，并负责用 `jobs.sh close ID` 收尾。即使无人处理，它也不会永久存在：空闲上限或已配置的整个作业超时（`--job-timeout`）到期后都会终止它。
 
 ```bash
-scripts/dispatch.sh --background --vendor claude hard-judgment "检查超时测试失败的原因"
+scripts/dispatch.sh --background --vendor claude hard-judgment "检查超时失败的原因"
 # 将 dispatch 显示的作业 ID 保存为 $ID
 scripts/jobs.sh send "$ID" "再检查重试路径。"
 scripts/jobs.sh watch "$ID"
@@ -683,7 +683,7 @@ omnilane jobs result "$JOB_ID"
 记录成功或关闭目标前，请先检查 wait 的退出码、读取 `omnilane jobs result "$JOB_ID"` 并验证改动。
 
 ```bash
-omnilane goal note "$GOAL_ID" "结账集成测试已通过"
+omnilane goal note "$GOAL_ID" "已用结账集成测试验证修复"
 omnilane goal close "$GOAL_ID" --summary "结账集成已稳定"
 ```
 
