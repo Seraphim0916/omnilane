@@ -78,7 +78,7 @@ report() {
   local level="$1" check="$2" message="$3" details="${4:-}" extra=""
   # Diagnostic inputs include user-controlled paths and routing errors. Strip
   # terminal control bytes so a failed check cannot forge the report display.
-  message="$(printf '%s' "$message" | LC_ALL=C tr -d '\000-\010\013\014\016-\037\177')"
+  message="$(printf '%s' "$message" | env LC_ALL=C tr -d '\000-\010\013\014\016-\037\177')"
   if [[ "$JSON_MODE" -eq 1 ]]; then
     [[ "$JSON_FIRST" -eq 1 ]] || JSON_REPORTS="$JSON_REPORTS,"
     JSON_FIRST=0

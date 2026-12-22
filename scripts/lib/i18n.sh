@@ -5,6 +5,8 @@
 
 detect_lang() {
   local l="${LC_ALL:-${LANG:-}}"
+  # The C fallback in common.sh is not a user language preference.
+  if [[ "${OMNILANE_IMPLICIT_LOCALE:-}" == 1 ]]; then l=""; fi
   if [[ -z "$l" ]] && command -v defaults >/dev/null 2>&1; then
     l="$(defaults read -g AppleLocale 2>/dev/null || true)"
   fi
