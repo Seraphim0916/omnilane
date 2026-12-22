@@ -140,6 +140,7 @@ scripts/lib/probe.py
 scripts/lib/probe_failure.py
 scripts/lib/probe_sweep.py
 scripts/lib/prompt_transport.py
+scripts/lib/python-check.sh
 scripts/lib/quota-preflight.sh
 scripts/lib/quota_preflight.py
 scripts/lib/refusal_evidence.py
