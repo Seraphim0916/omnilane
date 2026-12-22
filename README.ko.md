@@ -43,11 +43,11 @@ env OMNILANE_AA_OPERATOR_ASSERTED_HUMAN=1 \
 - **용어:** "레인"은 `triage` 같은 작업 종류이고, `advise`는 읽기 전용입니다. "트랜스포트 오버레이"는 2단계에서 만드는 로컬 증명 파일로, 각 CLI가 지정한 모델을 실제로 사용함을 보여 줍니다.
 - **비용:** omnilane은 무료(MIT)이며 자체 서버가 없습니다. 디스패치마다 자신의 구독이나 API 키를 사용합니다.
 - **2단계는 구독으로 실제 요청을 보내며** 먼저 총 개수를 출력합니다. Claude 약 36개, Codex 22개, `agy` 21개, Grok 4개입니다. 각 모델 설정이 실제로 동작하는지 확인해 AI 어시스턴트도 디스패치할 수 있게 합니다. 먼저 시험해 보려면 건너뛰어도 됩니다. `claude`나 `codex`가 있으면 3단계가 바로 동작합니다.
-- **왜 `--vendor`를 쓰나요?** `omnilane doctor`가 출력하는 `omnilane resign --init`에는 이 옵션이 없습니다. 그대로 실행해도 되지만 네 벤더를 모두 시도합니다. 설치하지 않은 CLI는 `cli-not-installed`로 보고되고 마지막 줄의 `not installed (optional)`에 표시되며, 명령은 종료 코드 20으로 끝납니다. 나머지 CLI는 그대로 설정됩니다.
+- **왜 `--vendor`를 쓰나요?** `omnilane doctor`가 출력하는 `omnilane resign --init`에는 이 옵션이 없습니다. 그대로 실행해도 되지만 네 벤더를 모두 시도합니다. 설치하지 않은 CLI는 `cli-not-installed`로 보고되고 명령은 종료 코드 20으로 끝납니다. 나머지 CLI는 그대로 설정되며 마지막 줄에 표시됩니다.
 - **Grok만 설치했다면** `triage`에 Grok 모델이 없으므로 3단계에서 `bulk-mechanical`을 사용하세요. `omnilane list`는 이 컴퓨터에서 각 레인이 무엇을 사용할지 보여 줍니다.
-- **나중에 CLI를 추가할 때:** `--init`이 아니라 `omnilane resign --vendor codex`를 실행하세요. 새 CLI의 서명자를 보여 주고, 동의한 뒤 실행할 명령을 그대로 출력합니다. 그 명령을 실행한 다음 첫 명령을 다시 실행하세요.
+- **나중에 CLI를 추가할 때:** `--init`이 아니라 `omnilane resign --vendor codex`를 실행하세요. 새 CLI의 출처와 다음에 할 일을 보여 줍니다. 동의하면 그대로 한 다음 첫 명령을 다시 실행하세요.
 - 평소에는 AI 어시스턴트가 자체 호출자 정보(`omnilane whoami`)로 `omnilane route`를 실행합니다. **사람이 터미널에 직접 명령을 입력할 때만** `--operator-asserted-human`(또는 `OMNILANE_AA_OPERATOR_ASSERTED_HUMAN=1`)을 붙이세요.
-- `--init`가 종료 코드 20을 반환하면 끝부분에서 벤더별 줄을 확인하세요. 이유가 나오고 `Next:` 뒤에 실행할 명령이 나옵니다. `ready to dispatch:` 뒤에 나오는 CLI는 이미 사용할 수 있습니다. 사용할 수 없는 후보는 건너뛰고 호출자의 점수 상한과 로컬 검증 결과에 따라 선택됩니다.
+- `--init`가 종료 코드 20을 반환하면 `Next:`가 있는 줄을 확인하세요. 각 줄에 벤더, 이유, 실행할 내용이 나옵니다. `ready to dispatch:` 뒤에 나오는 CLI는 이미 사용할 수 있습니다. 사용할 수 없는 후보는 건너뛰고 호출자의 점수 상한과 로컬 검증 결과에 따라 선택됩니다.
 
 소스에서 설치하려면 1단계 대신 다음을 실행하세요(`git` 필요):
 
@@ -822,7 +822,7 @@ work 는 지정한 디렉터리 안의 변경만 허용하며 모델 연결은 �
 
 `missing-caller-context` — 게이트에 신원이 전달되지 않았습니다. 사람은
 `OMNILANE_AA_OPERATOR_ASSERTED_HUMAN=1` 또는 `--operator-asserted-human`을
-사용합니다. 모델은 보통 아무것도 할 필요가 없으며, 디스패치가 실행한 CLI 에서 신원을
+사용합니다. 모델은 보통 아무것도 할 필요가 없으며, 디스패치를 실행한 CLI에서 호출자 신원을
 읽습니다. 읽지 못하면 `omnilane whoami` 를 실행하세요. 전달할 `--caller-context FILE`
 을 출력하거나, 읽지 못한 정확한 이유(`--effort` 누락, 모델 별칭, 점수 행 없음)를 알려줍니다.
 모델은 사람용 면제를 스스로 주장해서는 안 됩니다.

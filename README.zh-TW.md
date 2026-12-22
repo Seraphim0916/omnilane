@@ -43,11 +43,11 @@ env OMNILANE_AA_OPERATOR_ASSERTED_HUMAN=1 \
 - **名詞說明：**「車道」是一類工作，例如 `triage`；`advise` 是唯讀；「傳輸覆蓋檔」是第 2 步在本機產生的證明檔，證明每個 CLI 真的使用指定的模型。
 - **費用：**omnilane 免費（MIT 授權），沒有自己的伺服器。每次派工都使用你自己的訂閱或 API 金鑰。
 - **第 2 步會用你的訂閱送出真實請求**，並先印出總數：Claude 約 36 個、Codex 22 個、`agy` 21 個、Grok 4 個。它逐一確認每種模型設定真的能用，AI 助理之後才能派工。想先試用可以跳過；只要有 `claude` 或 `codex`，第 3 步就能執行。
-- **為什麼要寫 `--vendor`？**`omnilane doctor` 印出的 `omnilane resign --init` 沒有帶它。那樣也能用，但會嘗試全部四家。你沒裝的 CLI 會回報 `cli-not-installed`，列在最後一行的 `not installed (optional)`，並讓指令以結束碼 20 結束；其他家仍會設定好。
+- **為什麼要寫 `--vendor`？**`omnilane doctor` 印出的 `omnilane resign --init` 沒有帶它。那樣也能用，但會嘗試全部四家。你沒裝的 CLI 會回報 `cli-not-installed`，並讓指令以結束碼 20 結束；其他家仍會設定好，並顯示在最後一行。
 - **只裝了 Grok？** `triage` 沒有 Grok 模型，第 3 步請改用 `bulk-mechanical`。`omnilane list` 會列出每條車道在這台電腦上會用什麼。
-- **之後再加裝 CLI：**執行 `omnilane resign --vendor codex`，不要再用 `--init`。它會顯示新 CLI 的簽署者，並印出你同意後要執行的完整指令。執行完再跑一次第一個指令。
+- **之後再加裝 CLI：**執行 `omnilane resign --vendor codex`，不要再用 `--init`。它會顯示新 CLI 的來源和下一步。同意就照做，再跑一次第一個指令。
 - 日常由 AI 助理以自己的呼叫端身分（`omnilane whoami`）呼叫 `omnilane route`；只有**你本人在終端機輸入指令**時，才需加上 `--operator-asserted-human`（或 `OMNILANE_AA_OPERATOR_ASSERTED_HUMAN=1`）。
-- 若 `--init` 回傳結束碼 20，請看接近末尾、每家各一行的說明：先寫原因，`Next:` 後面是該執行的指令。列在 `ready to dispatch:` 後面的 CLI 已經可用。不能用的候選會自動略過，實際落點依呼叫端分數上限與本機驗證結果決定。
+- 若 `--init` 回傳結束碼 20，請看含有 `Next:` 的各行：每行寫出是哪一家、原因，以及該執行什麼。列在 `ready to dispatch:` 後面的 CLI 已經可用。不能用的候選會自動略過，實際落點依呼叫端分數上限與本機驗證結果決定。
 
 若要從原始碼安裝，用下面兩行取代第 1 步（需要 `git`）：
 
