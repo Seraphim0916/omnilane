@@ -17,15 +17,16 @@ class GeminiXHighReleaseSnapshotTests(unittest.TestCase):
     def setUpClass(cls):
         cls.policy = json.loads((ROOT / "config/aa-model-policy.json").read_text(encoding="utf-8"))
 
-    def test_proposed_snapshot_does_not_inherit_operator_approval(self):
+    def test_snapshot_has_its_own_operator_approval(self):
         snapshot = self.policy["snapshot"]
         self.assertEqual(snapshot["id"], SNAPSHOT_ID)
-        self.assertEqual(snapshot["approval"]["status"], "proposed")
-        self.assertNotIn("basis", snapshot["approval"])
+        self.assertEqual(snapshot["approval"]["status"], "approved")
+        self.assertEqual(snapshot["approval"]["estimated_scores"], "approved_provisional")
+        self.assertIn("2026-12-22", snapshot["approval"]["basis"])
         self.assertEqual(snapshot["approval"]["source"], "docs/reports/aa-rebaseline-2026-12-22.md")
         score_report = (ROOT / snapshot["approval"]["source"]).read_text(encoding="utf-8")
         self.assertIn(SNAPSHOT_ID, score_report)
-        self.assertIn("proposed", score_report)
+        self.assertIn(snapshot["approval"]["basis"], score_report)
         report = (ROOT / "docs/reports/aa-gemini-evidence-2026-12-01.md").read_text(encoding="utf-8")
         self.assertIn(GEMINI_APPROVAL_BASIS, report)
 

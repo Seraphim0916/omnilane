@@ -263,7 +263,7 @@ Generated with `python3 scripts/aa_rebaseline.py lanes --extract docs/reports/aa
 | 4 | gemini gemini-helium-high | 50 | not published | not published | 1699 |
 | 5 | gemini gemini-4-hydrogen-high | 47 | 0.540 | not published | 1749 |
 
-## AA v5.1 score snapshot (2026-12-22, proposed)
+## AA v5.1 score snapshot (2026-12-22, approved)
 
 Snapshot `aa-v5.1-2026-12-22-v1` covers 80 scored configurations and 76 aliases. [Claude Opus 5.6 and Sonnet 5.6](reports/aa-rebaseline-2026-12-22.md) add five measured efforts each, without runtime proof. [Previous score and lane decisions](reports/aa-rebaseline-2026-12-19.md). Argon is unscored. Helium XHigh, High, Medium and Low passed CLI checks on MacStudio and still require proof per host. Minimal lacks an agy selector. Earlier snapshots below are historical.
 

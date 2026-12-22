@@ -285,7 +285,7 @@ AA `aa-v4.3.2-2026-10-27-v1`：**approved（2026-10-27、新モデルを取り�
 
 AA `aa-v4.3.2-2026-10-08-v1`：**approved（2026-10-08 に操作者が承認済み）**。Haiku 5.5 の `claude-haiku-5-5` ID と五段階の effort は 2026-10-08 に公式確認済み。ホストのトランスポート検証は引き続き必要です。[証拠](docs/reports/aa-haiku-5-5-evidence-2026-10-08.md)。
 
-AA スナップショット `aa-v5.1-2026-12-22-v1` は承認待ち（`proposed`）です。Claude Opus 5.6 と Sonnet 5.6 はそれぞれ 5 段階（max、xhigh、high、medium、low）で採点されています。両モデルと Neon を使うにはホストごとに通信の検証が必要です。Hydrogen XHigh と Neon XHigh は比較専用で、派遣対象外です。過去のスコアは保持します。`gemini-pro-orchestrator-neon` はメニューに表示されますが、モデルからの委任に使える AA スコアはありません。 [Claude 5.6 のスコア](docs/reports/aa-rebaseline-2026-12-22.md) · [Mythos 5.2 のスコア出典](docs/reports/claude-mythos-5-2-scores.md) Helium XHigh / High / Medium / Low (host proof required). [AA v5.1](docs/reports/aa-rebaseline-2026-12-19.md).
+AA スナップショット `aa-v5.1-2026-12-22-v1` は 2026-12-22 に承認されました（`approved`）。Claude Opus 5.6 と Sonnet 5.6 はそれぞれ 5 段階（max、xhigh、high、medium、low）で採点されています。両モデルと Neon を使うにはホストごとに通信の検証が必要です。Hydrogen XHigh と Neon XHigh は比較専用で、派遣対象外です。過去のスコアは保持します。`gemini-pro-orchestrator-neon` はメニューに表示されますが、モデルからの委任に使える AA スコアはありません。 [Claude 5.6 のスコア](docs/reports/aa-rebaseline-2026-12-22.md) · [Mythos 5.2 のスコア出典](docs/reports/claude-mythos-5-2-scores.md) Helium XHigh / High / Medium / Low (host proof required). [AA v5.1](docs/reports/aa-rebaseline-2026-12-19.md).
 表は上の過去のスナップショットではなく、AA v5.1 の [routing.yaml](routing.yaml) に同梱されたチェーンを示します。
 
 | レーン | 第一候補 | バックアップ | 用途 |

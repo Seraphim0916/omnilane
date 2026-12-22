@@ -284,7 +284,7 @@ AA `aa-v4.3.2-2026-10-27-v1`: **approved (2026-10-27, 새 모델을 넣으라는
 
 AA `aa-v4.3.2-2026-10-08-v1`: **approved (2026-10-08 운영자 승인)**. Haiku 5.5의 `claude-haiku-5-5` ID와 다섯 effort 단계는 2026-10-08에 공식 확인되었습니다. 호스트 전송 검증은 여전히 필요합니다. [근거](docs/reports/aa-haiku-5-5-evidence-2026-10-08.md).
 
-AA 스냅샷 `aa-v5.1-2026-12-22-v1`은 승인 대기 중(`proposed`)입니다. Claude Opus 5.6과 Sonnet 5.6은 각각 5단계(max, xhigh, high, medium, low)의 점수가 있습니다. 두 모델과 Neon은 호스트마다 전송 검증이 필요합니다. Hydrogen XHigh와 Neon XHigh는 비교 전용이며 디스패치할 수 없습니다. 과거 점수는 유지됩니다. `gemini-pro-orchestrator-neon`은 메뉴에 표시되지만 모델이 작업을 위임할 때 사용할 AA 점수는 없습니다. [Claude 5.6 점수](docs/reports/aa-rebaseline-2026-12-22.md) · [Mythos 5.2 점수 출처](docs/reports/claude-mythos-5-2-scores.md) Helium XHigh / High / Medium / Low (host proof required). [AA v5.1](docs/reports/aa-rebaseline-2026-12-19.md).
+AA 스냅샷 `aa-v5.1-2026-12-22-v1`은 2026-12-22에 승인되었습니다(`approved`). Claude Opus 5.6과 Sonnet 5.6은 각각 5단계(max, xhigh, high, medium, low)의 점수가 있습니다. 두 모델과 Neon은 호스트마다 전송 검증이 필요합니다. Hydrogen XHigh와 Neon XHigh는 비교 전용이며 디스패치할 수 없습니다. 과거 점수는 유지됩니다. `gemini-pro-orchestrator-neon`은 메뉴에 표시되지만 모델이 작업을 위임할 때 사용할 AA 점수는 없습니다. [Claude 5.6 점수](docs/reports/aa-rebaseline-2026-12-22.md) · [Mythos 5.2 점수 출처](docs/reports/claude-mythos-5-2-scores.md) Helium XHigh / High / Medium / Low (host proof required). [AA v5.1](docs/reports/aa-rebaseline-2026-12-19.md).
 표에는 위의 과거 스냅샷이 아니라 AA v5.1에 포함된 [routing.yaml](routing.yaml)의 후보 순서가 나옵니다.
 
 | 레인 | 1순위 모델 | 백업 | 용도 |

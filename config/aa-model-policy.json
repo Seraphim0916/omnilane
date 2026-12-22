@@ -8,10 +8,11 @@
     "timezone": "Asia/Taipei",
     "frozen": true,
     "approval": {
-      "status": "proposed",
+      "status": "approved",
       "scope": "aa-v5.1-rebaseline",
       "source": "docs/reports/aa-rebaseline-2026-12-22.md",
-      "estimated_scores": "provisional_pending_review"
+      "estimated_scores": "approved_provisional",
+      "basis": "Operator approval of the AA v5.1 score registry on 2026-12-22. Host transport proof remains separate."
     },
     "automatic_refresh_grants_authority": false,
     "source": {

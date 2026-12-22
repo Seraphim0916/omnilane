@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "snapshot_id": "aa-v5.1-2026-12-22-v1",
-  "registry_sha256": "933f63a7773bab55bd9b4fe0b3e1497131df399844f2db133440abb86c12c377",
+  "registry_sha256": "81cf6ea54d124301a5a16bc0dd05b96b1c97254566812565cff9a07f7b4653bc",
   "measurements": [
     {
       "lane": "hardest-coding",

@@ -340,7 +340,7 @@ These never widen what you may execute yourself. With no matching row, use the
 lane table; do not assume an older model is equivalent.
 
 Ceilings below use AA v5.1 scores in `aa-v5.1-2026-12-22-v1`
-(proposed). The approved lane order does not change scores. With all targets
+(approved 2026-12-22). The approved lane order does not change scores. With all targets
 proven and available, a ceiling of 62 reaches Opus 5.6 xhigh for `hard-judgment`
 and `consult`. At 59 those lanes start at Fable 5.2 xhigh and GPT-6.3 Astra
 xhigh respectively; `hardest-coding` starts at Opus 5.6 medium. At 48,
@@ -354,6 +354,6 @@ See [model and ceiling notes](references/model-notes.md).
 
 ## Reference
 
-Proposed snapshot `aa-v5.1-2026-12-22-v1` has 74 measurements, 6 derived scores, 76 aliases and 7 comparisons. Neon and Hydrogen XHigh are comparison-only. All four Helium selectors passed CLI checks on MacStudio. Every Helium target requires exact host transport proof. Argon is unscored. See [evidence](../../docs/reports/aa-rebaseline-2026-12-22.md).
+Approved snapshot `aa-v5.1-2026-12-22-v1` has 74 measurements, 6 derived scores, 76 aliases and 7 comparisons. Neon and Hydrogen XHigh are comparison-only. All four Helium selectors passed CLI checks on one host. Every Helium target requires exact host transport proof. Argon is unscored. See [evidence](../../docs/reports/aa-rebaseline-2026-12-22.md).
 
 Read the [routing reference](references/routing-reference.md) for exact aliases, caller identity, context, job records and operator-only settings.

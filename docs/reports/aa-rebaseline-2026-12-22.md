@@ -1,6 +1,6 @@
 # Claude Opus 5.6 and Sonnet 5.6 — AA Intelligence Index v5.1
 
-The operator approved the **lane order** on 2026-12-22. The separate score registry `aa-v5.1-2026-12-22-v1` still says `proposed`. This change neither edits the registry nor proves a host's transport.
+On 2026-12-22 the operator approved both the **lane order** and the score registry `aa-v5.1-2026-12-22-v1`. Approval does not change scores or prove a host's transport.
 
 The [merged extract](aa-v5.1-extract-2026-12-22.json) keeps all 65 [December 21 records](aa-v5.1-extract-2026-12-21.json) unchanged. It adds five records each from the [Opus](aa-v5.1-opus-5-6-extract-2026-12-22.json) and [Sonnet](aa-v5.1-sonnet-5-6-extract-2026-12-22.json) pages, selected by the respective family slug. No other comparison records or missing fields were imported.
 
@@ -42,9 +42,10 @@ For a subscription-specific comparison, pass `--extract "$LANES"` to `omnilane s
 Rebuild from the policy at `2d02a79` saved as `$BASE`:
 
 ```sh
-python3 scripts/aa_rebaseline.py build --base "$BASE" --extract docs/reports/aa-v5.1-extract-2026-12-22.json --as-of 2026-12-22
+python3 scripts/aa_rebaseline.py build --base "$BASE" --extract docs/reports/aa-v5.1-extract-2026-12-22.json --as-of 2026-12-22 \
+  --approval approved --approval-basis 'Operator approval of the AA v5.1 score registry on 2026-12-22. Host transport proof remains separate.'
 python3 scripts/aa_rebaseline.py report --old "$BASE"
 python3 scripts/aa_rebaseline.py compat-entry
 ```
 
-Registry SHA-256: `ffd468152d3335db9dd706823d6e5e88137d0289bbe8b1d3b5cb6e2df9dbb768`.
+Registry SHA-256: `a32f69b073c4c48696ce0b83025c77ea8c1ce74eafb1085544d514b840da7c0d`.

@@ -2,7 +2,7 @@
 
 ### Model aliases
 
-Proposed snapshot `aa-v5.1-2026-12-22-v1` has 74 measurements, 6 derived scores, 76 aliases and 7 comparisons. Neon and Hydrogen XHigh are comparison-only. All four Helium selectors passed CLI checks on MacStudio. Every Helium target requires exact host transport proof. Argon is unscored. See [evidence](../../../docs/reports/aa-rebaseline-2026-12-22.md).
+Approved snapshot `aa-v5.1-2026-12-22-v1` has 74 measurements, 6 derived scores, 76 aliases and 7 comparisons. Neon and Hydrogen XHigh are comparison-only. All four Helium selectors passed CLI checks on one host. Every Helium target requires exact host transport proof. Argon is unscored. See [evidence](../../../docs/reports/aa-rebaseline-2026-12-22.md).
 
 Earlier snapshot history:
 
