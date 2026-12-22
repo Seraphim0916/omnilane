@@ -122,6 +122,29 @@ class PinnedOverlayTests(FreshHost):
         self.assertEqual(self.overlay(), "/live.json")
 
 
+class InstallerTests(FreshHost):
+    def install(self):
+        return subprocess.run(["/bin/bash", str(ROOT / "install.sh")], cwd=self.root, stdin=subprocess.DEVNULL,
+                              env=dict(self.env, OMNILANE_HOOKS="none", OMNILANE_LANG="en"),
+                              capture_output=True, text=True, timeout=60)
+
+    def test_without_a_cli_it_says_what_to_do_next(self):
+        result = self.install()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("Install one of them, sign in, then run ./install.sh again", result.stdout + result.stderr)
+
+    def test_it_prints_the_path_line_and_the_missing_tools(self):
+        self.add_cli("codex")
+        self.without("ps")
+        result = self.install()
+        output = result.stdout + result.stderr
+        self.assertEqual(result.returncode, 0, output)
+        self.assertIn('export PATH="$HOME/.local/bin:$PATH"', output)
+        self.assertIn("Missing required tools; install them before dispatching: ps", output)
+        self.env["PATH"] = f"{self.env['HOME']}/.local/bin:{self.env['PATH']}"
+        self.assertNotIn("export PATH=", self.install().stdout)
+
+
 class InitTests(init_fixtures.InitTests):
     # Reuse the fixture, not its tests.
     def test_missing_tools_stop_before_any_request(self):

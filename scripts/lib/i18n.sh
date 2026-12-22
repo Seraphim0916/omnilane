@@ -50,6 +50,13 @@ msg() { # key -> localized string ({} = placeholder, see msgf)
       case "$L" in zh-TW) echo "(請確認 ~/.local/bin 在 PATH 上)";; zh-CN) echo "(请确认 ~/.local/bin 在 PATH 上)";; ja) echo "(~/.local/bin が PATH にあるか確認してください)";; ko) echo "(~/.local/bin 이 PATH 에 있는지 확인하세요)";; *) echo "(make sure ~/.local/bin is on your PATH)";; esac ;;
     no_cli)
       case "$L" in zh-TW) echo "PATH 上找不到支援的 CLI(claude/codex/grok/agy)";; zh-CN) echo "PATH 上找不到支持的 CLI(claude/codex/grok/agy)";; ja) echo "対応 CLI(claude/codex/grok/agy)が PATH に見つかりません";; ko) echo "PATH 에서 지원 CLI(claude/codex/grok/agy)를 찾을 수 없습니다";; *) echo "no supported CLI (claude/codex/grok/agy) on PATH";; esac ;;
+    no_cli_next)
+      case "$L" in zh-TW) echo "請先安裝其中一個並登入,再執行一次 ./install.sh。";; zh-CN) echo "请先安装其中一个并登录,再执行一次 ./install.sh。";; ja) echo "いずれかをインストールしてログインし、もう一度 ./install.sh を実行してください。";; ko) echo "하나를 설치하고 로그인한 다음 ./install.sh 를 다시 실행하세요.";; *) echo "Install one of them, sign in, then run ./install.sh again.";; esac ;;
+    path_fix)
+      # shellcheck disable=SC2088  # Shown to the reader, never opened.
+      case "$L" in zh-TW) echo "~/.local/bin 目前不在 PATH 上。請把下面這行加到殼層設定檔(~/.zshrc 或 ~/.bashrc),再開新的終端機:";; zh-CN) echo "~/.local/bin 目前不在 PATH 上。请把下面这行加到 shell 配置文件(~/.zshrc 或 ~/.bashrc),再打开新的终端:";; ja) echo "~/.local/bin が PATH にありません。次の行をシェルの設定ファイル(~/.zshrc または ~/.bashrc)に追加し、新しい端末を開いてください:";; ko) echo "~/.local/bin 이 PATH 에 없습니다. 다음 줄을 셸 설정 파일(~/.zshrc 또는 ~/.bashrc)에 추가하고 새 터미널을 여세요:";; *) echo "~/.local/bin is not on your PATH. Add this line to ~/.zshrc or ~/.bashrc, then open a new terminal:";; esac ;;
+    need_tools)
+      case "$L" in zh-TW) echo "缺少必要工具,派工前請先安裝:{}";; zh-CN) echo "缺少必要工具,派工前请先安装:{}";; ja) echo "必要なツールがありません。ディスパッチの前にインストールしてください: {}";; ko) echo "필수 도구가 없습니다. 디스패치 전에 설치하세요: {}";; *) echo "Missing required tools; install them before dispatching: {}";; esac ;;
     overrides_header)
       case "$L" in zh-TW) echo "本機覆寫檔都在 ~/.omnilane/(永不進版控):";; zh-CN) echo "本机覆盖文件都在 ~/.omnilane/(永不进版本控制):";; ja) echo "マシン固有の設定は ~/.omnilane/ に置かれます(コミットされません):";; ko) echo "머신별 설정은 ~/.omnilane/ 에 있습니다(커밋되지 않음):";; *) echo "Per-machine overrides live in ~/.omnilane/ (never committed):";; esac ;;
     overrides_routing)
@@ -105,7 +112,7 @@ msg() { # key -> localized string ({} = placeholder, see msgf)
     cfg_wrote)
       case "$L" in zh-TW) echo "已寫入 {} ——目前生效路由:";; zh-CN) echo "已写入 {} ——当前生效路由:";; ja) echo "{} に書き込みました — 現在の実効ルーティング:";; ko) echo "{} 에 기록됨 — 현재 실효 라우팅:";; *) echo "wrote {} — effective routing now:";; esac ;;
     first_time_next)
-      case "$L" in zh-TW) echo "下一步(首次):在已登入該 CLI 的桌面終端機,每個已安裝的 CLI 各執行一次 omnilane resign --init --vendor <廠商>(claude、codex、gemini 即 agy、grok);設定完成前派工都會被拒絕。";; zh-CN) echo "下一步(首次):在已登录该 CLI 的桌面终端,为每个已安装的 CLI 各执行一次 omnilane resign --init --vendor <厂商>(claude、codex、gemini 即 agy、grok);完成设置前派工都会被拒绝。";; ja) echo "次の手順(初回):その CLI にログイン済みのデスクトップ端末で、インストール済みの CLI ごとに omnilane resign --init --vendor <provider> を一度ずつ実行(claude、codex、gemini=agy、grok)。設定完了までディスパッチは拒否されます。";; ko) echo "다음 단계(처음): 해당 CLI 에 로그인된 데스크톱 터미널에서 설치된 CLI 마다 omnilane resign --init --vendor <provider> 를 한 번씩 실행(claude, codex, gemini=agy, grok). 설정 전에는 디스패치가 거부됩니다.";; *) echo "Next (first time): in a desktop terminal signed in to that CLI, run omnilane resign --init --vendor <provider> once per installed CLI (claude, codex, gemini for agy, grok); dispatch is refused until then.";; esac ;;
+      case "$L" in zh-TW) echo "下一步(首次):在已登入 CLI 的終端機執行一次 omnilane resign --init --vendor <廠商>;裝了幾家就在同一行列幾家,例如 --vendor claude --vendor codex(可用 claude、codex、gemini 即 agy、grok)。AI 助理要等這一步完成才能派工。";; zh-CN) echo "下一步(首次):在已登录 CLI 的终端执行一次 omnilane resign --init --vendor <厂商>;装了几家就在同一行列几家,例如 --vendor claude --vendor codex(可用 claude、codex、gemini 即 agy、grok)。AI 助手要等这一步完成才能派工。";; ja) echo "次の手順(初回):CLI にログイン済みの端末で omnilane resign --init --vendor <provider> を一度だけ実行します。複数の CLI がある場合は同じ行に並べます。例: --vendor claude --vendor codex(claude、codex、gemini=agy、grok)。AI アシスタントからのディスパッチはこの手順の完了後に使えます。";; ko) echo "다음 단계(처음): CLI 에 로그인된 터미널에서 omnilane resign --init --vendor <provider> 를 한 번 실행하세요. CLI 가 여러 개면 같은 줄에 나열합니다. 예: --vendor claude --vendor codex (claude, codex, gemini=agy, grok). AI 어시스턴트는 이 단계가 끝나야 디스패치할 수 있습니다.";; *) echo "Next (first time): in a terminal signed in to your CLI, run omnilane resign --init --vendor <provider> once; list every installed CLI on the same line, e.g. --vendor claude --vendor codex (claude, codex, gemini for agy, grok). AI assistants can dispatch only after this step.";; esac ;;
     *) echo "$1" ;;
   esac
 }

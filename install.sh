@@ -437,12 +437,27 @@ else
   fi
 fi
 
+if [[ "$UNINSTALL" != "--uninstall" ]]; then
+  if [[ ":$PATH:" != *":$HOME/.local/bin:"* ]]; then
+    echo "$(msg path_fix)"
+    # shellcheck disable=SC2016  # The reader's shell expands these, not this one.
+    echo '  export PATH="$HOME/.local/bin:$PATH"'
+  fi
+  missing_tools=""
+  python3 -c 'import sys; raise SystemExit(sys.version_info < (3, 9))' >/dev/null 2>&1 || missing_tools="Python 3.9+ (python3)"
+  command -v ps >/dev/null 2>&1 || missing_tools="${missing_tools:+$missing_tools, }ps (procps)"
+  perl -MPOSIX=setsid -MTime::HiRes=clock_gettime,CLOCK_MONOTONIC -MEncode -e 1 >/dev/null 2>&1 ||
+    missing_tools="${missing_tools:+$missing_tools, }perl"
+  [[ -z "$missing_tools" ]] || { msgf need_tools "$missing_tools"; echo; }
+fi
+
 if [[ ${#found[@]} -eq 0 ]]; then
   # Uninstall is cleanup, not capability detection. A user may remove their
   # provider CLIs before removing omnilane; completed cleanup must still be a
   # successful operation.
   [[ "$UNINSTALL" == "--uninstall" ]] && exit 0
   echo "$(msg no_cli)"
+  echo "$(msg no_cli_next)"
   exit 1
 fi
 
