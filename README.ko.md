@@ -18,23 +18,38 @@ omnilane은 Claude Code, Codex, Grok Build, Antigravity의 각 하위 작업을 
 
 ## 3단계 빠른 시작
 
-지원 벤더 CLI(`codex`, `claude`, `grok`, `agy`)를 하나 이상 설치하고 로그인한 뒤 Python 3.9+와 npm을 준비하세요. 로그인 정보에 접근 가능한 데스크톱 터미널에서 아래 3단계를 실행합니다(초기화 시 설치된 벤더를 1회 프로브하고 읽기 전용 스모크 테스트를 실행합니다):
+필요한 것:
+
+- 설치하고 로그인한 CLI 하나 이상: `claude`, `codex`, `grok`, `agy`. 여기서 `agy`의 벤더 이름은 `gemini`이며, Google의 `gemini` 프로그램은 사용하지 않습니다.
+- Python 3.9+와 npm이 포함된 Node.js. Linux에서는 `ps`와 전체 Perl도 필요합니다. 최소 구성 Debian·Ubuntu에서는 `apt-get install python3 procps perl`로 설치합니다.
+
+해당 CLI에 로그인된 터미널에서 실행하세요:
 
 ```bash
-# 1. 설치
+# 1. 설치하고 부족한 것을 확인
 npm i -g omnilane
-
-# 2. 로컬 CLI 바이너리 서명과 모델 매핑을 1회 검증 (설치한 CLI마다 --vendor 지정)
-omnilane resign --init --vendor claude
 omnilane doctor
+
+# 2. 설정은 한 번만. 설치한 CLI를 같은 줄에 모두 지정 (예: --vendor claude --vendor codex)
+omnilane resign --init --vendor claude
 
 # 3. 첫 읽기 전용 디스패치 실행
 env OMNILANE_AA_OPERATOR_ASSERTED_HUMAN=1 \
   omnilane route --mode advise --workdir "$PWD" triage "파일을 변경하지 말고 이 프로젝트의 용도를 요약하세요"
 ```
 
-- 평소에는 AI 어시스턴트가 자체 호출자 정보(`omnilane whoami`)로 `omnilane route`를 자동 실행합니다. **사람이 터미널에서 직접 실행할 때만** `--operator-asserted-human`(또는 `OMNILANE_AA_OPERATOR_ASSERTED_HUMAN=1`)을 붙이세요.
-- 모든 벤더를 설치할 필요는 없습니다. 설치한 CLI마다 `--vendor`를 지정해 초기화할 수 있으며(`--init`가 종료 코드 20을 반환하면 실패로 단정하기 전에 마지막 `attention` 줄을 먼저 확인하세요), 사용할 수 없는 후보는 건너뛰고 호출자의 점수 상한과 로컬 검증 결과에 따라 선택됩니다.
+- **2단계는 구독으로 실제 요청을 보내며** 먼저 총 개수를 출력합니다. Claude 약 36개, Codex 22개, `agy` 21개, Grok 4개입니다. 각 모델 설정이 실제로 동작하는지 확인해 AI 어시스턴트도 디스패치할 수 있게 합니다. 먼저 시험해 보려면 건너뛰어도 됩니다. `claude`나 `codex`가 있으면 3단계가 바로 동작합니다.
+- **Grok만 설치했다면** `triage`에 Grok 모델이 없으므로 3단계에서 `bulk-mechanical`을 사용하세요. `omnilane list`는 이 컴퓨터에서 각 레인이 무엇을 사용할지 보여 줍니다.
+- **나중에 CLI를 추가할 때:** `--init`이 아니라 `omnilane resign --vendor codex`를 실행하세요. 새 CLI의 서명자를 보여 주고, 동의한 뒤 실행할 `--approve` 명령을 출력합니다.
+- 평소에는 AI 어시스턴트가 자체 호출자 정보(`omnilane whoami`)로 `omnilane route`를 실행합니다. **사람이 터미널에 직접 명령을 입력할 때만** `--operator-asserted-human`(또는 `OMNILANE_AA_OPERATOR_ASSERTED_HUMAN=1`)을 붙이세요.
+- `--init`가 종료 코드 20을 반환하면 마지막 `attention` 줄을 확인하세요. 다른 CLI는 이미 사용할 수 있을 수 있습니다. 사용할 수 없는 후보는 건너뛰고 호출자의 점수 상한과 로컬 검증 결과에 따라 선택됩니다.
+
+소스에서 설치하려면 1단계 대신 다음을 실행하세요(`git` 필요):
+
+```bash
+git clone https://github.com/Seraphim0916/omnilane.git
+cd omnilane && ./install.sh
+```
 
 ## 평소 CLI 업그레이드 동작 방식
 
@@ -423,8 +438,15 @@ Live Board, 호출자 식별, 전송 재서명에는 Python 3.9 이상이 필요
 포어맨(Foreman) 완료 알림을 받으려면 Claude Code 플러그인 설치가 필요합니다. 스킬 심볼릭 링크만으로는 완료 알림이 전달되지 않습니다. 이 체크아웃에서 플러그인을 설치하려면 다음을 실행하세요:
 
 ```bash
-claude plugin marketplace add <path to this repo>
+claude plugin marketplace add <이 저장소 경로>
 claude plugin install omnilane@omnilane
+```
+
+npm 패키지에는 `install.sh`가 없습니다. npm으로 설치한 뒤 Claude Code가 스킬을 읽게 하려면 직접 링크를 만드세요(Codex는 `~/.codex/skills`):
+
+```bash
+mkdir -p ~/.claude/skills
+ln -s "$(npm root -g)/omnilane/skills/omnilane" ~/.claude/skills/omnilane
 ```
 
 다시 설치하면 기존 마커 구간을 같은 위치에서 교체하며 앞뒤 바이트를 보존합니다.

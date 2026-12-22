@@ -18,23 +18,38 @@ omnilane 让 Claude Code、Codex、Grok Build 或 Antigravity 按工作类型，
 
 ## 三步快速上手
 
-先安装并登录至少一个支持的供应商 CLI（`codex`、`claude`、`grok` 或 `agy`），并准备好 Python 3.9+ 和 npm。请由你本人在可读取登录状态的桌面终端中执行以下三步（初始化会探测一次已安装的供应商，并发送一条只读冒烟测试）：
+需要准备：
+
+- 至少一个已安装并登录的 CLI：`claude`、`codex`、`grok`、`agy`。`agy` 在这里的供应商名称是 `gemini`；用不到 Google 的 `gemini` 程序。
+- Python 3.9+，以及附带 npm 的 Node.js。Linux 还需要 `ps` 和完整的 Perl；精简版 Debian、Ubuntu 可用 `apt-get install python3 procps perl` 补齐。
+
+请在该 CLI 已登录的终端中执行：
 
 ```bash
-# 1. 安装
+# 1. 安装，并查看还缺什么
 npm i -g omnilane
-
-# 2. 初次验证本地 CLI 二进制签名与模型映射（按已安装的 CLI 各自传入 --vendor）
-omnilane resign --init --vendor claude
 omnilane doctor
+
+# 2. 只需设置一次。装了几家就在同一行列几家，例如 --vendor claude --vendor codex
+omnilane resign --init --vendor claude
 
 # 3. 执行首次只读派发
 env OMNILANE_AA_OPERATOR_ASSERTED_HUMAN=1 \
   omnilane route --mode advise --workdir "$PWD" triage "概述这个项目的用途，不要修改文件"
 ```
 
-- 日常由 AI 助手自动通过自身的调用方身份（`omnilane whoami`）调用 `omnilane route`；仅当**你本人在终端手动运行**时，才需加上 `--operator-asserted-human`（或 `OMNILANE_AA_OPERATOR_ASSERTED_HUMAN=1`）。
-- 不必安装所有供应商：只需为已安装的 CLI 分别指定 `--vendor` 初始化（若 `--init` 返回退出码 20，请先查看末尾的 `attention` 提示行，不代表未安装成功）；系统会跳过不可用的候选，并按调用方分数上限与本地验证结果决定路由。
+- **第 2 步会用你的订阅发送真实请求**，并先打印总数：Claude 约 36 个、Codex 22 个、`agy` 21 个、Grok 4 个。它逐一确认每种模型设置确实可用，AI 助手之后才能派发。想先试用可以跳过；只要有 `claude` 或 `codex`，第 3 步就能执行。
+- **只装了 Grok？** `triage` 没有 Grok 模型，第 3 步请改用 `bulk-mechanical`。`omnilane list` 会列出每条通道在这台电脑上会用什么。
+- **以后再加装 CLI：**执行 `omnilane resign --vendor codex`，不要再用 `--init`。它会显示新 CLI 的签名者，并打印你同意后要执行的 `--approve` 命令。
+- 日常由 AI 助手以自身的调用方身份（`omnilane whoami`）调用 `omnilane route`；仅当**你本人在终端输入命令**时，才需加上 `--operator-asserted-human`（或 `OMNILANE_AA_OPERATOR_ASSERTED_HUMAN=1`）。
+- 若 `--init` 返回退出码 20，请看末尾的 `attention` 提示行，其他 CLI 可能已经可用。不能用的候选会自动跳过，实际路由按调用方分数上限与本地验证结果决定。
+
+若要从源码安装，用下面两行代替第 1 步（需要 `git`）：
+
+```bash
+git clone https://github.com/Seraphim0916/omnilane.git
+cd omnilane && ./install.sh
+```
 
 ## 平时命令行升级如何运作
 
@@ -412,8 +427,15 @@ Live Board、调用方身份识别及传输重签都需要 Python 3.9 或更高�
 领班完工通知需要通过 Claude Code 插件安装；仅用技能符号链接的方式不会投递完工通知。从此代码检出目录安装插件：
 
 ```bash
-claude plugin marketplace add <path to this repo>
+claude plugin marketplace add <本项目文件夹路径>
 claude plugin install omnilane@omnilane
+```
+
+npm 包不含 `install.sh`。用 npm 安装后，若要让 Claude Code 读到技能，请自行创建链接（Codex 请改用 `~/.codex/skills`）：
+
+```bash
+mkdir -p ~/.claude/skills
+ln -s "$(npm root -g)/omnilane/skills/omnilane" ~/.claude/skills/omnilane
 ```
 
 重新安装会原位替换已有标记区块，保留前后字节；没有区块时才追加到文件末尾。

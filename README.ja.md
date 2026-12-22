@@ -18,23 +18,38 @@ omnilane は、Claude Code、Codex、Grok Build、Antigravity からの各サブ
 
 ## 3 ステップで始める
 
-対応ベンダー CLI（`codex`、`claude`、`grok`、`agy`）を少なくとも 1 つインストールしてログインし、Python 3.9+ と npm を用意してください。ログイン情報にアクセスできるデスクトップターミナルで以下を実行します（初期化時に一度プローブと読み取り専用のスモークテストを実行します）：
+必要なもの：
+
+- インストールとログインが済んだ CLI を 1 つ以上：`claude`、`codex`、`grok`、`agy`。`agy` のベンダー名はここでは `gemini` です。Google の `gemini` プログラムは使いません。
+- Python 3.9+ と、npm を含む Node.js。Linux では `ps` と完全な Perl も必要です。最小構成の Debian・Ubuntu では `apt-get install python3 procps perl` で揃います。
+
+その CLI にログイン済みのターミナルで実行します：
 
 ```bash
-# 1. インストール
+# 1. インストールし、足りないものを確認
 npm i -g omnilane
-
-# 2. ローカル CLI バイナリの署名とモデル対応を初回検証（導入済み CLI ごとに --vendor を指定）
-omnilane resign --init --vendor claude
 omnilane doctor
+
+# 2. 設定は一度だけ。導入済みの CLI を同じ行にすべて指定（例：--vendor claude --vendor codex）
+omnilane resign --init --vendor claude
 
 # 3. 最初の読み取り専用ディスパッチ
 env OMNILANE_AA_OPERATOR_ASSERTED_HUMAN=1 \
   omnilane route --mode advise --workdir "$PWD" triage "ファイルを変更せず、このプロジェクトの概要を説明してください"
 ```
 
-- 通常は AI アシスタントが自身の呼び出し元情報（`omnilane whoami`）で `omnilane route` を自動実行します。**人間がターミナルで手動実行する場合のみ** `--operator-asserted-human`（または `OMNILANE_AA_OPERATOR_ASSERTED_HUMAN=1`）を付けてください。
-- すべてのベンダーを入れる必要はありません。導入済みの CLI ごとに `--vendor` を指定して初期化でき（`--init` が終了コード 20 を返した場合は、設定失敗とみなす前に末尾の `attention` 行を確認してください）、利用できない候補はスキップされ、呼び出し元のスコア上限とローカル検証に従って選ばれます。
+- **手順 2 はサブスクリプションで実際のリクエストを送信し**、最初に総数を表示します。Claude は約 36 件、Codex は 22 件、`agy` は 21 件、Grok は 4 件です。各モデル設定が使えることを確かめ、AI アシスタントもディスパッチできるようにします。先に試すだけなら省略できます。`claude` か `codex` があれば手順 3 は動きます。
+- **Grok だけの場合：**`triage` に Grok のモデルはないため、手順 3 では `bulk-mechanical` を使ってください。`omnilane list` で、このマシンで各レーンが使うモデルを確認できます。
+- **後から CLI を追加する場合：**`--init` ではなく `omnilane resign --vendor codex` を実行します。新しい CLI の署名者と、同意後に実行する `--approve` コマンドが表示されます。
+- 通常は AI アシスタントが自身の呼び出し元情報（`omnilane whoami`）で `omnilane route` を実行します。**人間がターミナルでコマンドを入力する場合のみ** `--operator-asserted-human`（または `OMNILANE_AA_OPERATOR_ASSERTED_HUMAN=1`）を付けてください。
+- `--init` が終了コード 20 を返したら、末尾の `attention` 行を確認してください。ほかの CLI は使える場合があります。利用できない候補はスキップされ、呼び出し元のスコア上限とローカル検証に従って選ばれます。
+
+ソースからインストールする場合は、手順 1 の代わりに次を実行します（`git` が必要）：
+
+```bash
+git clone https://github.com/Seraphim0916/omnilane.git
+cd omnilane && ./install.sh
+```
 
 ## 普段の CLI アップグレード時の動き
 
@@ -428,8 +443,15 @@ CLI バージョンにより異なる場合あり)へマーカー付きの可逆
 職長（Foreman）の完了通知には Claude Code プラグインのインストールが必要です。スキルのみのシンボリックリンク経路では完了通知が配信されません。このチェックアウトからプラグインをインストールするには次を実行します:
 
 ```bash
-claude plugin marketplace add <path to this repo>
+claude plugin marketplace add <このリポジトリのパス>
 claude plugin install omnilane@omnilane
+```
+
+npm パッケージに `install.sh` は含まれません。npm でインストールした後、Claude Code にスキルを読ませるには自分でリンクを作成します（Codex は `~/.codex/skills`）：
+
+```bash
+mkdir -p ~/.claude/skills
+ln -s "$(npm root -g)/omnilane/skills/omnilane" ~/.claude/skills/omnilane
 ```
 
 再インストールでは既存のマーカー区間を同じ位置で置換し、前後のバイトを保ちます。

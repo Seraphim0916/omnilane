@@ -18,23 +18,38 @@ omnilane routes each subtask from Claude Code, Codex, Grok Build, or Antigravity
 
 ## Quick start (3 steps)
 
-Install and sign in to at least one supported vendor CLI (`codex`, `claude`, `grok`, or `agy`), with Python 3.9+ and npm available. Run this in a desktop terminal with access to your login (initialization probes your installed providers once and sends one read-only smoke test):
+You need:
+
+- at least one of these CLIs, installed and signed in: `claude`, `codex`, `grok`, `agy`. The `agy` CLI is called vendor `gemini` here; Google's `gemini` program is not used.
+- Python 3.9+, and Node.js with npm. On Linux also `ps` and the full Perl; a minimal Debian or Ubuntu gets them with `apt-get install python3 procps perl`.
+
+Run the steps in a terminal where that CLI is signed in:
 
 ```bash
-# 1. Install
+# 1. Install, then see what is still missing
 npm i -g omnilane
-
-# 2. Verify local CLI binary signatures and model bindings once (pass --vendor for each installed CLI)
-omnilane resign --init --vendor claude
 omnilane doctor
+
+# 2. Set up once. Name every CLI you have, for example: --vendor claude --vendor codex
+omnilane resign --init --vendor claude
 
 # 3. Run your first read-only dispatch
 env OMNILANE_AA_OPERATOR_ASSERTED_HUMAN=1 \
   omnilane route --mode advise --workdir "$PWD" triage "Summarize this project without changing files"
 ```
 
-- AI assistants call `omnilane route` automatically using their own caller identity (`omnilane whoami`); only pass `--operator-asserted-human` (or `OMNILANE_AA_OPERATOR_ASSERTED_HUMAN=1`) when **you, a human**, run commands manually in a terminal.
-- You do not need every vendor installed: pass `--vendor` once per installed CLI (if `--init` exits 20, check the trailing `attention` lines rather than assuming setup failed); unavailable candidates are skipped, subject to caller score ceilings and local verification.
+- **Step 2 sends real requests** on your subscription and prints the total first: about 36 for Claude, 22 for Codex, 21 for `agy` and 4 for Grok. It proves each model setting, so that AI assistants may dispatch too. To look around first, skip it: step 3 already works with `claude` or `codex`.
+- **Only Grok installed?** `triage` has no Grok model; use `bulk-mechanical` in step 3. `omnilane list` shows what each lane would use on your machine.
+- **Adding a CLI later:** run `omnilane resign --vendor codex`, not `--init`. It shows who signed the new CLI and prints the `--approve` command to run once you agree.
+- AI assistants call `omnilane route` with their own caller identity (`omnilane whoami`); only pass `--operator-asserted-human` (or `OMNILANE_AA_OPERATOR_ASSERTED_HUMAN=1`) when **you, a human**, type the command in a terminal.
+- If `--init` exits 20, read the `attention` lines at the end; the other CLIs may be ready. Candidates you cannot use are skipped, subject to caller score ceilings and local verification.
+
+To install from source instead of step 1 (needs `git`):
+
+```bash
+git clone https://github.com/Seraphim0916/omnilane.git
+cd omnilane && ./install.sh
+```
 
 ## How everyday CLI upgrades work
 
@@ -491,6 +506,13 @@ from this checkout with:
 ```bash
 claude plugin marketplace add <path to this repo>
 claude plugin install omnilane@omnilane
+```
+
+The npm package has no `install.sh`. To give Claude Code the skill after an npm install, link it yourself (for Codex use `~/.codex/skills`):
+
+```bash
+mkdir -p ~/.claude/skills
+ln -s "$(npm root -g)/omnilane/skills/omnilane" ~/.claude/skills/omnilane
 ```
 
 Reinstalling replaces an existing marked block in place, preserving surrounding bytes;

@@ -13,6 +13,10 @@ semantic version tags.
 
 ### Changed
 
+- 完成首次設定後，現在可以再加裝第二家 CLI：`local.sh` 寫死覆蓋檔路徑時，`omnilane resign` 的冒煙測試不再改讀舊檔而失敗。
+- `resign --init` 送出任何請求前先檢查 `ps` 與完整的 Perl；`omnilane doctor` 新增 `prerequisites` 檢查，缺少 Python 3.9+、`ps` 或完整 Perl 時列為失敗並回傳 1。
+- 沒裝任何可用 CLI 時，拒絕訊息直接說明；`doctor` 把從未設定的供應商合併成一行；`--vendor agy` 提示改用 `gemini`；重複執行 `--init` 會指出加裝 CLI 的指令。
+- npm 套件補上 `subscription detect` 與 `native-context --install` 所需的設定檔；安裝器會提示 PATH 與缺少的工具；五份 README 重寫快速上手。
 - 2026-12-22 依 AA v5.1 重排五條車道。`hardest-coding` 首選 Claude Opus 5.6 high，`hard-judgment` 與 `consult` 首選 Opus 5.6 xhigh，`bulk-mechanical` 首選 GPT-6.2 Sol high。`fast-agentic` 在 Opus 5.6 low、Sonnet 5.6 low 之後，依序採用 Helium Medium、Low，再接 Sol medium。其餘七條順序與評分政策不變。[指標與離線重算方式](docs/reports/aa-rebaseline-2026-12-22.md)
 
 ### Fixed

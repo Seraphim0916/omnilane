@@ -18,27 +18,42 @@ omnilane 讓 Claude Code、Codex、Grok Build 或 Antigravity 依工作類型，
 
 ## 三步驟快速上手
 
-先安裝並登入至少一個支援的供應商 CLI（`codex`、`claude`、`grok` 或 `agy`），並備妥 Python 3.9+ 與 npm。請由你本人在可讀取登入狀態的桌面終端機執行以下三步（初始化會探測一次已安裝的供應商，並送出一則唯讀冒煙測試）：
+需要準備：
+
+- 至少一個已安裝並登入的 CLI：`claude`、`codex`、`grok`、`agy`。`agy` 在這裡的供應商名稱是 `gemini`；Google 的 `gemini` 程式用不到。
+- Python 3.9+，以及附 npm 的 Node.js。Linux 還需要 `ps` 與完整的 Perl；精簡版 Debian、Ubuntu 可用 `apt-get install python3 procps perl` 補齊。
+
+請在該 CLI 已登入的終端機執行：
 
 ```bash
-# 1. 安裝
+# 1. 安裝，並查看還缺什麼
 npm i -g omnilane
-
-# 2. 初次驗證本機 CLI 執行檔簽章與模型對應（每個已安裝的 CLI 各帶一次 --vendor）
-omnilane resign --init --vendor claude
 omnilane doctor
+
+# 2. 只需設定一次。裝了幾家就在同一行列幾家，例如 --vendor claude --vendor codex
+omnilane resign --init --vendor claude
 
 # 3. 執行第一次唯讀派工
 env OMNILANE_AA_OPERATOR_ASSERTED_HUMAN=1 \
   omnilane route --mode advise --workdir "$PWD" triage "整理這個專案的用途，不要修改檔案"
 ```
 
-- 日常由 AI 助理自動透過自己的呼叫端身分（`omnilane whoami`）呼叫 `omnilane route`；只有**你本人在終端機手動試跑**時，才需加上 `--operator-asserted-human`（或 `OMNILANE_AA_OPERATOR_ASSERTED_HUMAN=1`）。
-- 不必安裝所有供應商：只裝了哪幾家就各帶一次 `--vendor` 初始化（若 `--init` 回傳結束碼 20，請先看末尾的 `attention` 提示行，不代表設定失敗）；系統會略過不可用的候選，並依呼叫端分數上限與本機驗證結果決定實際落點。
+- **第 2 步會用你的訂閱送出真實請求**，並先印出總數：Claude 約 36 個、Codex 22 個、`agy` 21 個、Grok 4 個。它逐一確認每種模型設定真的能用，AI 助理之後才能派工。想先試用可以跳過；只要有 `claude` 或 `codex`，第 3 步就能執行。
+- **只裝了 Grok？** `triage` 沒有 Grok 模型，第 3 步請改用 `bulk-mechanical`。`omnilane list` 會列出每條車道在這台電腦上會用什麼。
+- **之後再加裝 CLI：**執行 `omnilane resign --vendor codex`，不要再用 `--init`。它會顯示新 CLI 的簽署者，並印出你同意後要執行的 `--approve` 指令。
+- 日常由 AI 助理以自己的呼叫端身分（`omnilane whoami`）呼叫 `omnilane route`；只有**你本人在終端機輸入指令**時，才需加上 `--operator-asserted-human`（或 `OMNILANE_AA_OPERATOR_ASSERTED_HUMAN=1`）。
+- 若 `--init` 回傳結束碼 20，請看末尾的 `attention` 提示行，其他 CLI 可能已經可用。不能用的候選會自動略過，實際落點依呼叫端分數上限與本機驗證結果決定。
+
+若要從原始碼安裝，用下面兩行取代第 1 步（需要 `git`）：
+
+```bash
+git clone https://github.com/Seraphim0916/omnilane.git
+cd omnilane && ./install.sh
+```
 
 ## 平時命令列升級怎麼運作
 
-- **同簽章者與安裝來源（無感重釘、不耗額度）：**當供應商 CLI 更新，或 omnilane 的執行器／探測引擎改版時，`omnilane resign`（或 `omnilane resign --daily`）會在既核准的來源下自動重釘新版工具，**不送出任何模型請求**。已驗證條目會繼續派工，並由實際派工回報的模型結果完成確認；只有從未探測、已過期或已變更的條目才花費探測（若要整家重驗可跑 `omnilane resign --vendor VENDOR --full`）。
+- **同簽章者與安裝來源（自動更新執行檔紀錄，不花模型額度）：**當供應商 CLI 更新，或 omnilane 的執行器／探測引擎改版時，`omnilane resign`（或 `omnilane resign --daily`）會在既核准的來源下自動重釘新版工具，**不送出任何模型請求**。已驗證條目會繼續派工，並由實際派工回報的模型結果完成確認；只有從未探測、已過期或已變更的條目才花費探測（若要整家重驗可跑 `omnilane resign --vendor VENDOR --full`）。
 - **派工時自動重釘（`0.65.0+`）：**`omnilane route`／`omnilane dispatch` 遇到過期的供應商（`cli-changed`／`runner-changed`），只要簽章者與安裝來源仍在已核准範圍，會自己做同樣的就地重釘，**不送任何模型請求**，在 `stderr` 印一行後繼續派工；任一閘門不過仍照樣拒絕，覆蓋檔不動。可用 `--no-auto-repin` 或 `OMNILANE_AUTO_REPIN=0` 關閉。
 - **簽章者或安裝來源變更（須人工核准）：**omnilane 會暫停並要求真人在互動式終端機透過 `omnilane doctor` 檢查與核准。完整說明見 [`docs/UPGRADING.md`](docs/UPGRADING.md) 與 [`docs/transport-overlay.md`](docs/transport-overlay.md)。
 
@@ -234,7 +249,7 @@ Codex 的排程喚醒既有對話串時不會記錄強度。omnilane 這時會�
 ## 🧭 運作方式
 
 omnilane 讓**任何**一個 agentic CLI 的主迴圈把子任務分類到車道(lane),
-再以無頭方式把每條車道派工給該項工作最強的廠商——直接沿用你既有的訂閱登入
+再於背景直接呼叫（不開互動畫面），把每條車道派工給該項工作最強的廠商——直接沿用你既有的訂閱登入
 (`openrouter` vendor 例外:免裝任何 CLI,一把 API 金鑰直連):
 
 ```mermaid
@@ -251,12 +266,12 @@ flowchart LR
 - **`routing.yaml`** — 車道 → 廠商+模型+推理強度。一個檔案,四個執行框架共用。
 - **候選鏈** — 一條車道可以列多個候選(`codex … | claude … | off`),
   派工時自動採用本機**實際裝了**的第一個廠商 CLI。只訂一、兩家也能用同一張表。
-- **`scripts/dispatch.sh [--vendor V] <車道> "<任務>"`** — 查表後以無頭方式
+- **`scripts/dispatch.sh [--vendor V] <車道> "<任務>"`** — 查表後在背景直接呼叫（不開互動畫面），
   呼叫對應廠商的 CLI。`--vendor` 會鎖定點名廠商，不做降級。
 - **`skills/omnilane/SKILL.md`** — 一份技能四個框架都能載入:
   先解析車道的目標模型，再透過相符的原生子代理或 CLI 派工。
 - **`omnilane mcp`** — 同一套路由改以 MCP stdio server 提供,
-  給走 MCP 而非 skill 整合的宿主。
+  給走 MCP 而非 skill 整合的程式。
 
 <div align="center">
 
@@ -283,10 +298,10 @@ AA `aa-v4.3.2-2026-10-27-v1`：**approved（2026-10-27 由主控依操作者當�
 
 AA `aa-v4.3.2-2026-10-08-v1`：**approved（操作者已於 2026-10-08 核准）**；2026-10-08 已由官方確認 Haiku 5.5 的 `claude-haiku-5-5` 代號與五種強度，仍待主機傳輸探測。[證據](docs/reports/aa-haiku-5-5-evidence-2026-10-08.md)。
 
-AA 快照 `aa-v5.1-2026-12-22-v1` 已於 2026-12-22 核准（`approved`）。Claude Opus 5.6 與 Sonnet 5.6 各有五檔評分（max、xhigh、high、medium、low）。兩款模型和 Neon 都需要各主機的傳輸證明。Hydrogen XHigh 與 Neon XHigh 僅供比較、不可派工；歷史分數保留。`gemini-pro-orchestrator-neon` 已列入選單，目前沒有可供模型派工的 AA 分數。 [Claude 5.6 評分](docs/reports/aa-rebaseline-2026-12-22.md) · [Mythos 5.2 分數來源](docs/reports/claude-mythos-5-2-scores.md) Helium XHigh / High / Medium / Low (host proof required). [AA v5.1](docs/reports/aa-rebaseline-2026-12-19.md).
+AA 快照 `aa-v5.1-2026-12-22-v1` 已於 2026-12-22 核准（`approved`）。Claude Opus 5.6 與 Sonnet 5.6 各有五檔評分（max、xhigh、high、medium、low）。兩款模型和 Neon 都需要各主機的傳輸證明。Hydrogen XHigh 與 Neon XHigh 僅供比較、不可派工；歷史分數保留。`gemini-pro-orchestrator-neon` 已列入選單，目前沒有可供模型派工的 AA 分數。 [Claude 5.6 評分](docs/reports/aa-rebaseline-2026-12-22.md) · [Mythos 5.2 分數來源](docs/reports/claude-mythos-5-2-scores.md) Helium XHigh / High / Medium / Low (每台主機都要先驗證). [AA v5.1](docs/reports/aa-rebaseline-2026-12-19.md).
 下表採用 AA v5.1 隨附的 [routing.yaml](routing.yaml) 候選順序，不是上方的歷史快照。
 
-| 通道 | 首選模型 | 備選模型 | 用途 |
+| 車道 | 首選模型 | 備選模型 | 用途 |
 |---|---|---|---|
 | 🔥 hardest-coding | Claude Opus 5.6 (high) | Claude Opus 5.6 (medium) → Gemini 4 Carbon (High) → GPT-6.3 Astra (medium) → Gemini 4 Carbon (Medium) → Gemini 4 Carbon (Low) → Gemini 4 Hydrogen (High) → Claude Sonnet 5.5 (xhigh) → Claude Opus 5.5 (medium) → GPT-6.3 Astra (low) → Claude Opus 5.5 (high) → GPT-6.1 Terra (xhigh) → Claude Sonnet 5.5 (high) → Claude Fable 5.2 (xhigh) → GPT-6.3 Astra (xhigh) → GPT-6.3 Astra (high) → GPT-6.2 Sol (high) → GPT-6.2 Sol (xhigh) → GPT-6.2 Sol (medium) → Claude Opus 5.5 (xhigh) → GPT-6.1 Terra (high) → GPT-6.1 Terra (medium) → GPT-6.2 Sol (low) → Claude Opus 5.5 (low) → Claude Sonnet 5.5 (medium) → Claude Haiku 5.5 (high) → Claude Sonnet 5.5 (low) → GPT-6.1 Terra (low) → Claude Haiku 5.5 (medium) → Claude Haiku 5.5 (low) → GPT-6 Luna (xhigh) → GPT-6 Luna (high) → GPT-6 Luna (medium) → GPT-6 Luna (low) → Gemini Helium (High) → Gemini 4 Neon (High) → Grok 4.7 (high) → Grok 4.7 (low) | 最難的實作、深度除錯、正確性攸關的修改 |
 | 🏗️ bulk-mechanical | GPT-6.2 Sol (high) | GPT-6.2 Sol (medium) → GPT-6.3 Astra (low) → GPT-6.1 Terra (high) → GPT-6.2 Sol (low) → GPT-6.1 Terra (xhigh) → GPT-6.1 Terra (medium) → GPT-6.2 Sol (xhigh) → Claude Opus 5.5 (medium) → Claude Sonnet 5.5 (high) → Claude Sonnet 5.5 (medium) → Claude Haiku 5.5 (low) → GPT-6.1 Terra (low) → GPT-6 Luna (low) → Gemini Helium (High) → Gemini 4 Hydrogen (High) → Gemini 4 Neon (High) → Grok 4.7 (low) | 重構、搬遷、測試、大面積掃描等耐力工作 |
@@ -298,7 +313,7 @@ AA 快照 `aa-v5.1-2026-12-22-v1` 已於 2026-12-22 核准（`approved`）。Cla
 | 📚 long-context | GPT-6.2 Sol (high) | GPT-6.2 Sol (low) → GPT-6 Luna (xhigh) → GPT-6 Luna (high) → GPT-6 Luna (low) → GPT-6.3 Astra (xhigh) → GPT-6.3 Astra (high) → GPT-6.2 Sol (xhigh) → GPT-6.3 Astra (medium) → GPT-6.2 Sol (medium) → GPT-6.3 Astra (low) → Claude Opus 5.5 (xhigh) → Claude Opus 5.5 (medium) → Claude Sonnet 5.5 (low) → Claude Haiku 5.5 (medium) → Claude Haiku 5.5 (low) → Gemini Helium (High) → Gemini 4 Hydrogen (High) → Gemini 4 Neon (High) → Grok 4.7 (low) | 長文件整合；上下文容量本身不證明任務品質 |
 | ⚡ fast-agentic | Claude Opus 5.6 (low) | Claude Sonnet 5.6 (low) → Gemini Helium (Medium) → Gemini Helium (Low) → GPT-6.2 Sol (medium) → GPT-6.3 Astra (low) → GPT-6.2 Sol (low) → GPT-6.1 Terra (low) → Gemini 4 Hydrogen (Medium) → GPT-6.1 Terra (medium) → GPT-6.3 Astra (medium) → Gemini Helium (High) → Gemini 4 Hydrogen (High) → Gemini 4 Neon (High) → Claude Sonnet 5.5 (medium) → Claude Opus 5.5 (low) | 高速多步驟工具迴圈、多模態檢查 |
 | 📡 live-search | Grok 4.7 (high) | Gemini 4 Neon (High) → Gemini 4 Carbon (High) → Gemini Helium (Xhigh) → Gemini Helium (High) → Gemini 4 Hydrogen (High) → Claude Opus 5.5 (low) → off | 即時 X／網頁搜尋；備援只有一般網搜，不等同 X 脈絡 |
-| 🚰 coding-overflow | Grok 4.7 (high) | Gemini 4 Carbon (High) → Gemini 4 Neon (High) → Gemini Helium (High) → Gemini 4 Hydrogen (High) → off | 顯式 Codex 額度卸載；供應商失敗後不自動跨家重試 |
+| 🚰 coding-overflow | Grok 4.7 (high) | Gemini 4 Carbon (High) → Gemini 4 Neon (High) → Gemini Helium (High) → Gemini 4 Hydrogen (High) → off | 明確指定時，把工作從 Codex 分出去以節省額度；供應商失敗後不自動跨家重試 |
 | 🗳️ arbitrate | `off`（選配模型評審團） | — | 重大決定的內建意見評審團；預設停用，在 `routing.local.yaml` 啟用，每位評審每輪一次呼叫 |
 
 [2026-12-22 排序](docs/reports/aa-rebaseline-2026-12-22.md)：Opus 5.6 xhigh 在 HLE Diamond 比 Fable 5.2 xhigh 低一個百分點，但成本較低，因此排在 `hard-judgment` 首位。AA 尚未公布兩款 5.6 模型在 max 以下各檔的 MMMU-Pro 與 mlcrOverall 數據，因此 `ui-draft` 與 `long-context` 維持原順序。Gemini 需要本機傳輸驗證。`consult --vendor gemini` 不會跨供應商，但可能跳過未驗證或超出上限的候選。
@@ -417,8 +432,15 @@ Live Board、呼叫端身分辨識與傳輸重簽都需要 Python 3.9 以上。�
 Foreman 完工通知需要安裝 Claude Code 外掛；只用技能符號連結的方式不會投遞完工通知。從這份版本庫檢出目錄安裝外掛：
 
 ```bash
-claude plugin marketplace add <path to this repo>
+claude plugin marketplace add <本專案資料夾路徑>
 claude plugin install omnilane@omnilane
+```
+
+npm 套件不含 `install.sh`。用 npm 安裝後，若要讓 Claude Code 讀到技能，請自行建立連結（Codex 請改用 `~/.codex/skills`）：
+
+```bash
+mkdir -p ~/.claude/skills
+ln -s "$(npm root -g)/omnilane/skills/omnilane" ~/.claude/skills/omnilane
 ```
 
 重裝時會在原位置替換既有標記區塊，保留前後位元組；沒有區塊才附加到檔尾。
@@ -426,9 +448,9 @@ claude plugin install omnilane@omnilane
 
 `./install.sh --check` 可唯讀檢查漂移；安裝或 `--uninstall` 加上
 `--dry-run`，可先預覽每個由這份 checkout 擁有的檔案動作。
-手動接線:
-
 要還原安裝器擁有的連結與標記提示，執行 `./install.sh --uninstall`。
+
+手動設定：
 
 - **Claude Code**:以外掛安裝(附 `/route`、`/route-jobs` 指令,並內建
   `SessionStart` hook,開場自動注入路由提醒,不必修改 CLAUDE.md),
@@ -440,7 +462,7 @@ claude plugin install omnilane@omnilane
 ### MCP server
 
 `omnilane mcp` 會啟動零依賴、跑在本機的 MCP stdio server,讓任何支援 MCP
-的宿主不必安裝 skill、也不用加路由提醒,就能發現並呼叫 omnilane。在宿主
+的程式不必安裝 skill、也不用加路由提醒,就能發現並呼叫 omnilane。在該程式的
 設定裡指向已安裝的 CLI 即可:
 
 ```json
@@ -519,9 +541,9 @@ omnilane configure list
 omnilane configure diff
 ```
 
-`configure diff` 在兩份檢視中保留 `local.sh` 的相同本機可用性設定，因此比較的是路由覆寫，而不是本機程式設定遺失造成的差異。 任一檢查失敗時，會回傳該退出狀態並說明失敗階段，而不會輸出比較結果。
+`configure diff` 在兩份檢視中保留 `local.sh` 的相同本機可用性設定，因此比較的是路由覆寫，而不是本機程式設定遺失造成的差異。 任一檢查失敗時，會回傳該結束碼並說明失敗階段，而不會輸出比較結果。
 
-`configure get` 會傳遞檢查失敗的退出狀態，不會回傳不完整資料或誤報車道不存在。`configure list` 會回報存在性檢查錯誤；覆寫設定確實缺失或為空時仍正常成功。
+`configure get` 會傳遞檢查失敗的結束碼，不會回傳不完整資料或誤報車道不存在。`configure list` 會回報存在性檢查錯誤；覆寫設定確實缺失或為空時仍正常成功。
 
 `configure set` 先驗證暫存候選設定，再發布，並保留既有檔案的權限模式。讀取既有路由內容失敗、驗證程式意外失敗或目標車道出現結構錯誤時，原設定保持不變；可用性警告與其他車道錯誤仍按既有規則處理。
 
@@ -531,14 +553,14 @@ Bash、Zsh 與 Fish 補全包含文件中的頂層命令、目標命令與工作
 
 未指定 `--vendor` 時，`benchmark` 從有效路由清單取得供應商，並略過顯示用的 `unavailable` 標記。若沒有可供 benchmark 使用的供應商，會以結束代碼 2 回報未找到設定的供應商；預設仍只預演，不呼叫供應商。
 
-工作的 `list` 與 `status` 使用一致的觀測狀態。`dead` 表示沒有記錄退出碼，且工作程序的 PID 無效或已不存在；它不會出現在 `--status running` 中，可用 `--status dead` 篩選。`result` 會說明未記錄退出碼，不再誤稱程序仍在執行。尚無 PID 的啟動階段仍沿用 `running` 狀態，不會推測退出碼。
+工作的 `list` 與 `status` 使用一致的觀測狀態。`dead` 表示沒有記錄結束碼，且工作程序的 PID 無效或已不存在；它不會出現在 `--status running` 中，可用 `--status dead` 篩選。`result` 會說明未記錄結束碼，不再誤稱程序仍在執行。尚無 PID 的啟動階段仍沿用 `running` 狀態，不會推測結束碼。
 
 `--thread NAME` 會在多次單次派工間延續命名的 Claude、Codex、Grok 或 Gemini
 對話。0.33.0 會固定供應商、模型、effort 與實體工作目錄；可用
 `jobs.sh threads`、`threads show NAME`、`threads rm NAME` 管理本機狀態，
 移除狀態不會刪除供應商端工作階段。
 
-`jobs recommend` 只讀取通過驗證的公開中繼資料與退出碼。候選達到最低樣本數後，
+`jobs recommend` 只讀取通過驗證的公開中繼資料與結束碼。候選達到最低樣本數後，
 依成功率、樣本數、廠商名稱排序；預設至少三筆已完成工作。它不讀任務／結果本文，
 也不修改路由。
 
@@ -557,11 +579,11 @@ codex/claude/grok/gemini 自選 1-4 個評審。開了之後,同一個問題丟�
 `MODE WORKDIR EFFORT PROMPT_FILE OUTPUT_FILE`、把裁決寫進 `OUTPUT_FILE`
 (見 `scripts/runners/run-exec.sh`)。
 
-退出碼:`2` 用法錯誤(包含廠商值不合法,或指定廠商不在該車道)、`3` 車道已關閉、
+結束碼:`2` 用法錯誤(包含廠商值不合法,或指定廠商不在該車道)、`3` 車道已關閉、
 `4` 候選鏈沒有可用 CLI,或指定廠商已設定但其 CLI 不可用、
 `5` 第一輪成功評審太少、`6` 第二輪沒有任何反駁成功、`86` 拒絕巢狀派工、
 `87` 等鎖逾時、`124` 整體任務逾時;
-其餘直接透傳工作端自己的退出碼。
+其餘直接透傳工作端自己的結束碼。
 
 背景工作需要 Perl 監督程序，才能取消整個程序群組；單有監督程序不會新增總時限，未設定時 `job_timeout` 仍為 `null`。單次呼叫另由 `scripts/lib/call-timeout.pl` 計時，逾時回傳 142；整份工作逾時回傳 124。`jobs close` 最多等待 11 秒，包含程序群組清理。
 
@@ -596,7 +618,7 @@ macOS 上的 Grok work：操作者可以只在 `routing.local.yaml` 加上 `opti
 
 ## 🔒 內建安全機制
 
-- **禁止巢狀派工** — 工作端不得再往外派(`OMNILANE_DEPTH` 守衛,退出碼 86),
+- **禁止巢狀派工** — 工作端不得再往外派(`OMNILANE_DEPTH` 守衛,結束碼 86),
   杜絕 AI 叫 AI 的額度連環燒。
 - **Codex 排隊鎖** — 同一目標目錄的 codex 派工自動序列化(鎖以正規化後的
   workdir 為鍵);崩潰殘留的鎖以擁有者 PID 偵測後安全接管。
@@ -649,7 +671,7 @@ Grok 即時工作需要明確指定 `--mode sysops`。工作目錄預設是目�
 
 ## 🎯 目標編排
 
-`omnilane goal` 是由呼叫端（Foreman）管理的工作台帳。迴圈由呼叫端負責，也就是開啟目標的代理工作階段或終端機前的人：派出一份工作，從完成信箱或 `omnilane jobs wait` 收回結果，判斷下一份工作，再重複執行。工作數與秒數預算預設都不設上限；只有傳入 `--budget-jobs N` 或 `--budget-seconds S` 時，才會啟用對應的硬上限。omnilane 只負責記帳；每次 goal dispatch 前會檢查呼叫端設定的上限與預設啟用的重複失敗熔斷器，Foreman 關閉目標時才彙整報告。
+`omnilane goal` 是由呼叫端（Foreman）管理的工作紀錄。迴圈由呼叫端負責，也就是開啟目標的代理工作階段或終端機前的人：派出一份工作，從完成信箱或 `omnilane jobs wait` 收回結果，判斷下一份工作，再重複執行。工作數與秒數預算預設都不設上限；只有傳入 `--budget-jobs N` 或 `--budget-seconds S` 時，才會啟用對應的硬上限。omnilane 只負責記帳；每次 goal dispatch 前會檢查呼叫端設定的上限與預設啟用的重複失敗熔斷器，Foreman 關閉目標時才彙整報告。
 
 ```bash
 GOAL_ID="$(omnilane goal open "修好不穩定的結帳整合" \
@@ -767,7 +789,7 @@ scripts/dispatch.sh --dry-run hardest-coding "…"   # 完整解析後的計畫,
 關閉代理工具網路，但保留模型連線。`--mode sysops` 是 Codex、Claude、Grok、Agy
 各自獨立的完整權限政策，不是 work 的別名；只有任務明示允許超出 work 邊界的
 操作，例如服務管理，才逐次選用，永遠不是車道預設值。
-工作端也不能再往外派——深度守衛會用退出碼 86 拒絕巢狀派工,一道
+工作端也不能再往外派——深度守衛會用結束碼 86 拒絕巢狀派工,一道
 指令不可能失控變成一整串 AI 燒你的額度。
 
 </details>

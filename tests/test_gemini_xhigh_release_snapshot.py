@@ -113,7 +113,7 @@ class GeminiXHighReleaseSnapshotTests(unittest.TestCase):
         }
         table_headers = {
             "README.md": "| Lane | First choice | Backup | When |",
-            "README.zh-TW.md": "| 通道 | 首選模型 | 備選模型 | 用途 |",
+            "README.zh-TW.md": "| 車道 | 首選模型 | 備選模型 | 用途 |",
             "README.zh-CN.md": "| 通道 | 首选模型 | 备选模型 | 用途 |",
             "README.ja.md": "| レーン | 第一候補 | バックアップ | 用途 |",
             "README.ko.md": "| 레인 | 1순위 모델 | 백업 | 용도 |",

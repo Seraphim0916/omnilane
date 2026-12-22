@@ -13,7 +13,7 @@ SKILL = REPO / "skills" / "omnilane" / "SKILL.md"
 ROUTING = REPO / "routing.yaml"
 READMES = {
     "README.md": (("Lane", "First choice", "Backup"), "opt-in"),
-    "README.zh-TW.md": (("通道", "首選模型", "備選模型"), "選配"),
+    "README.zh-TW.md": (("車道", "首選模型", "備選模型"), "選配"),
     "README.zh-CN.md": (("通道", "首选模型", "备选模型"), "opt-in"),
     "README.ja.md": (("レーン", "第一候補", "バックアップ"), "opt-in"),
     "README.ko.md": (("레인", "1순위 모델", "백업"), "opt-in"),
@@ -204,7 +204,7 @@ class SkillLaneTableTests(unittest.TestCase):
 
     def test_readme_mutations_check_table_boundaries_lane_set_and_opt_in(self):
         routing = routing_chains("panel: off - - | off")
-        header = "| 通道 | 首選模型 | 備選模型 | 用途 |\n|---|---|---|---|\n"
+        header = "| 車道 | 首選模型 | 備選模型 | 用途 |\n|---|---|---|---|\n"
         row = "| 🗳 panel | `off`（選配模型評審團） | — | Note |\n"
         historical = "| old-lane | A | B → C | This is outside the table |\n"
         self.assert_table_matches("README.zh-TW.md", historical + "\n" + header + row, routing)
