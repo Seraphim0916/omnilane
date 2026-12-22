@@ -106,14 +106,14 @@ cfg_set() (
       exit "$validate_status"
       ;;
   esac
-  if printf '%s\n' "$validate_out" | grep -q "^FAIL $lane "; then
+  if grep -q "^FAIL $lane " <<< "$validate_out"; then
     echo "omnilane: rejected — $(printf '%s\n' "$validate_out" | grep "^FAIL $lane " | head -1)" >&2
     printf '%s\n' "$validate_out" | grep "^HINT $lane " | head -1 >&2 || true
     exit 2
   fi
   # An unregistered model is written: a human operator can dispatch it, model
   # callers are refused it. Say so on stderr.
-  if printf '%s\n' "$validate_out" | grep -q "^WARN $lane candidate=[0-9]* unregistered-model="; then
+  if grep -q "^WARN $lane candidate=[0-9]* unregistered-model=" <<< "$validate_out"; then
     printf '%s\n' "$validate_out" | grep "^WARN $lane candidate=[0-9]* unregistered-model=" | sed 's/^/omnilane: /' >&2
     printf '%s\n' "$validate_out" | grep "^HINT $lane " | head -1 | sed 's/^/omnilane: /' >&2 || true
   fi

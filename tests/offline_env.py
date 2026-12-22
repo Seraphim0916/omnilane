@@ -38,6 +38,18 @@ LOCAL_UTILITY_PATH = os.pathsep.join(("/opt/homebrew/bin", "/usr/local/bin"))
 
 
 def resolve_utility(name: str, search_path: str) -> str | None:
+    # shellcheck: an executable found on the caller PATH wins, so CI and local
+    # overrides can select a specific binary. Fall back to the Homebrew/local
+    # locations only when PATH does not provide shellcheck.
+    if name == "shellcheck":
+        source = shutil.which(name, path=search_path)
+        if source:
+            return source
+        for directory in ("/opt/homebrew/bin", "/usr/local/bin"):
+            candidate = os.path.join(directory, name)
+            if os.path.isfile(candidate) and os.access(candidate, os.X_OK):
+                return candidate
+        return None
     for path in (SYSTEM_UTILITY_PATH, LOCAL_UTILITY_PATH, search_path):
         source = shutil.which(name, path=path)
         if source:

@@ -262,22 +262,113 @@ def read_json(path):
     return data if isinstance(data, dict) else {}
 
 
-def usage_from_job(job_dir):
-    """Claude jobs keep the CLI's JSON beside out.txt; other vendors report no usage."""
-    raw = read_json(job_dir / "out.txt.result.json")
+def _usage_number(value):
+    return value if isinstance(value, (int, float)) and not isinstance(value, bool) else None
+
+
+def _first_usage_number(mapping, *keys):
+    if not isinstance(mapping, dict):
+        return None
+    for key in keys:
+        number = _usage_number(mapping.get(key))
+        if number is not None:
+            return number
+    return None
+
+
+def _prefer_usage_number(primary, fallback):
+    return primary if primary is not None else fallback
+
+
+def _usage_fields_from_mapping(raw):
+    """Read Claude-style sidecar JSON and flat/camelCase token fields."""
+    if not isinstance(raw, dict):
+        raw = {}
     usage = raw.get("usage") if isinstance(raw.get("usage"), dict) else {}
-
-    def number(value):
-        return value if isinstance(value, (int, float)) and not isinstance(value, bool) else None
-
+    if not usage and isinstance(raw.get("event"), dict):
+        event = raw["event"]
+        if isinstance(event.get("usage"), dict):
+            usage = event["usage"]
+        raw = event if not raw.get("usage") else raw
     return {
-        "api_ms": number(raw.get("duration_api_ms")),
-        "input_tokens": number(usage.get("input_tokens")),
-        "output_tokens": number(usage.get("output_tokens")),
-        "cache_read_tokens": number(usage.get("cache_read_input_tokens")),
-        "cache_creation_tokens": number(usage.get("cache_creation_input_tokens")),
-        "cost_usd": number(raw.get("total_cost_usd")),
+        "api_ms": _first_usage_number(raw, "duration_api_ms", "durationApiMs"),
+        "input_tokens": _prefer_usage_number(
+            _first_usage_number(usage, "input_tokens", "inputTokens"),
+            _first_usage_number(raw, "input_tokens", "inputTokens"),
+        ),
+        "output_tokens": _prefer_usage_number(
+            _first_usage_number(usage, "output_tokens", "outputTokens"),
+            _first_usage_number(raw, "output_tokens", "outputTokens"),
+        ),
+        "cache_read_tokens": _prefer_usage_number(
+            _first_usage_number(
+                usage,
+                "cache_read_input_tokens",
+                "cached_input_tokens",
+                "cacheReadInputTokens",
+                "cachedInputTokens",
+            ),
+            _first_usage_number(raw, "cache_read_input_tokens", "cached_input_tokens"),
+        ),
+        "cache_creation_tokens": _prefer_usage_number(
+            _first_usage_number(
+                usage,
+                "cache_creation_input_tokens",
+                "cache_write_input_tokens",
+                "cacheCreationInputTokens",
+            ),
+            _first_usage_number(raw, "cache_creation_input_tokens", "cache_write_input_tokens"),
+        ),
+        "cost_usd": _first_usage_number(raw, "total_cost_usd", "totalCostUsd"),
     }
+
+
+def _turn_completed_payload(obj):
+    if not isinstance(obj, dict):
+        return None
+    if obj.get("type") == "turn.completed":
+        return obj
+    event = obj.get("event")
+    if isinstance(event, dict) and event.get("type") == "turn.completed":
+        return event
+    return None
+
+
+def usage_from_progress_log(job_dir):
+    """Codex CLI JSONL keeps token counts on the last turn.completed usage object."""
+    path = Path(job_dir) / "out.txt.progress.log"
+    try:
+        text = path.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return None
+    last = None
+    for line in text.splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            obj = json.loads(line)
+        except ValueError:
+            continue
+        payload = _turn_completed_payload(obj)
+        if payload is not None:
+            last = payload
+    if last is None:
+        return None
+    return _usage_fields_from_mapping(last)
+
+
+def usage_from_job(job_dir):
+    """Read Claude sidecar usage, then Codex turn.completed JSONL when sidecar tokens are absent."""
+    raw = read_json(job_dir / "out.txt.result.json")
+    fields = _usage_fields_from_mapping(raw)
+    if fields["output_tokens"] is None or fields["input_tokens"] is None:
+        progress = usage_from_progress_log(job_dir)
+        if progress:
+            for key, value in progress.items():
+                if fields.get(key) is None and value is not None:
+                    fields[key] = value
+    return fields
 
 
 def dispatch_args(item, vendor, model, effort, timeout, workdir, background):
