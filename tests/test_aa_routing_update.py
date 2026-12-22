@@ -28,7 +28,7 @@ EXPECTED_DEFAULTS = {
     "consult": "codex gpt-6.3-astra xhigh",
     "ui-draft": "gemini gemini-4-carbon-medium -",
     "long-context": "codex gpt-6.2-sol high",
-    "fast-agentic": "codex gpt-6.2-sol medium",
+    "fast-agentic": "claude claude-opus-5-6 low",
     "live-search": "grok grok-4.7 high",
     "coding-overflow": "grok grok-4.7 high",
     "arbitrate": "off - -",

@@ -569,7 +569,7 @@
         },
         {
           "lane": "fast-agentic",
-          "position": "default",
+          "position": "fallback",
           "effort": "medium"
         },
         {
@@ -1126,8 +1126,14 @@
       "access": "cli",
       "catalogModel": "claude-opus-5-6",
       "lifecycle": "active",
-      "disposition": "explicit-consult",
-      "routeRefs": [],
+      "disposition": "default",
+      "routeRefs": [
+        {
+          "lane": "fast-agentic",
+          "position": "default",
+          "effort": "low"
+        }
+      ],
       "mappingStatus": "no-aa-row",
       "aaSlugs": [],
       "mappingReason": "Not in the historical v4.2 inventory. aa-v5.1-2026-12-22-v1 scores claude-opus-5-6 at max, xhigh, high, medium and low; exact host proof required."
@@ -1241,8 +1247,14 @@
       "access": "cli",
       "catalogModel": "claude-sonnet-5-6",
       "lifecycle": "active",
-      "disposition": "explicit-consult",
-      "routeRefs": [],
+      "disposition": "fallback",
+      "routeRefs": [
+        {
+          "lane": "fast-agentic",
+          "position": "fallback",
+          "effort": "low"
+        }
+      ],
       "mappingStatus": "no-aa-row",
       "aaSlugs": [],
       "mappingReason": "Not in the historical v4.2 inventory. aa-v5.1-2026-12-22-v1 scores claude-sonnet-5-6 at max, xhigh, high, medium and low; exact host proof required."

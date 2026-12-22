@@ -93,6 +93,13 @@ class Snapshot51(unittest.TestCase):
                     self.assertFalse(result["allowed"])
                     self.assertNotEqual(result["code"], "operator-asserted-human-exemption")
 
+    def test_fast_agentic_adds_only_the_two_new_value_picks_before_sol(self):
+        picks, _ = aa.value_picks("fast-agentic", aa.value_pool(self.rows), self.records,
+                                  max(r["score"] for r in self.rows))
+        chain = self.lanes["fast-agentic"]
+        self.assertEqual([aa.target_row(self.rows, *candidate) for candidate in chain[:2]], picks[:2])
+        self.assertEqual(chain[2], ("codex", "gpt-6.2-sol", "medium"))
+
     def test_each_active_chain_is_scored_and_all_six_value_prefixes_match(self):
         self.assertEqual(len(self.lanes), 11)
         self.assertRegex((ROOT / "routing.yaml").read_text(), r"(?m)^arbitrate:\s+off\b")
