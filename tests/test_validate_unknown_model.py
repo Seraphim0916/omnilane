@@ -95,7 +95,7 @@ class ValidateUnknownModelTests(unittest.TestCase):
         self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
         lines = result.stderr.splitlines()
         self.assertEqual(lines[0], "omnilane: rejected — FAIL triage candidate=1 inexact-model=claude/sonnet")
-        self.assertTrue(lines[1].startswith("HINT triage use the full claude model selector (closest: claude-sonnet-5-5"),
+        self.assertTrue(lines[1].startswith("HINT triage use the full claude model selector (closest: claude-sonnet-5-6"),
                         result.stderr)
         self.assertIn("; refused for model callers; a human operator can dispatch it with --operator-asserted-human",
                       lines[1])
@@ -126,7 +126,7 @@ class ValidateUnknownModelTests(unittest.TestCase):
         # claude (2) -> "sonnet" (5) -> high (3), then a blank lane ends the menu.
         result = self.run_menu("2\n5\n3\n\n")
         self.assertIn("'claude sonnet' is an alias or a bare model", result.stdout)
-        self.assertIn("closest: claude-sonnet-5-5", result.stdout)
+        self.assertIn("closest: claude-sonnet-5-6", result.stdout)
         self.assertFalse(self.routing.exists() and "sonnet" in self.routing.read_text())
 
     def test_interactive_menu_confirms_an_unregistered_model_once(self):
