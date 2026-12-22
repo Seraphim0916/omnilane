@@ -1,0 +1,813 @@
+#1001 03:01:37 loom lock service answered in 97 ms
+#1002 02:57:46 mast cache sweep done, 151 entries kept
+#1003 03:00:15 kiln retry budget 589 left, not used
+#1004 03:00:04 kiln retry budget 281 left, not used
+#1005 02:57:54 mast worker 19 idle
+#1006 02:57:55 mast retry budget 50 left, not used
+#1007 03:00:06 kiln queue depth 245, no action
+#1008 02:58:02 mast cache sweep done, 771 entries kept
+#1009 02:57:40 mast retry budget 557 left, not used
+#1010 02:57:49 mast probe ok in 235 ms
+#1011 02:57:42 mast lock service answered in 875 ms
+#1012 03:02:06 loom lock L-9 renew token=629
+#1013 03:00:29 kiln worker 680 idle
+#1014 03:00:49 kiln lease table snapshot 97 written, no change
+#1015 02:58:22 mast lock L-9 renew token=932
+#1016 03:00:19 kiln lock service answered in 886 ms
+#1017 03:00:28 kiln worker 176 idle
+#1018 02:58:18 mast lock L-9 renew token=105
+#1019 03:02:13 loom lock service answered in 10 ms
+#1020 03:02:15 loom lock service answered in 968 ms
+#1021 02:58:06 mast cache sweep done, 406 entries kept
+#1022 03:00:21 kiln cache sweep done, 976 entries kept
+#1023 03:02:32 loom lock service answered in 710 ms
+#1024 03:00:31 kiln retry budget 783 left, not used
+#1025 02:58:15 mast queue depth 319, no action
+#1026 02:58:42 mast lease table snapshot 33 written, no change
+#1027 03:02:40 loom backup chunk 253 stored
+#1028 03:02:41 loom lock L-9 renew token=60
+#1029 03:01:30 kiln lock L-7 acquire token=41
+#1030 03:01:19 kiln cache sweep done, 936 entries kept
+#1031 03:01:26 kiln retry budget 287 left, not used
+#1032 02:58:54 mast lease table snapshot 467 written, no change
+#1033 03:01:29 kiln queue depth 86, no action
+#1034 03:01:49 kiln lock service answered in 666 ms
+#1035 02:58:56 mast lock service answered in 273 ms
+#1036 02:59:16 mast queue depth 820, no action
+#1037 03:01:28 kiln worker 398 idle
+#1038 02:59:20 mast lock L-9 renew token=421
+#1039 03:03:40 loom probe ok in 948 ms
+#1040 02:59:26 mast cache sweep done, 669 entries kept
+#1041 03:01:44 kiln backup chunk 917 stored
+#1042 03:03:01 loom lock service answered in 746 ms
+#1043 03:03:17 loom worker 175 idle
+#1044 02:59:23 mast queue depth 942, no action
+#1045 03:03:11 loom retry budget 298 left, not used
+#1046 03:02:08 kiln lock L-7 renew token=41
+#1047 03:00:01 mast retry budget 579 left, not used
+#1048 03:02:04 kiln lease table snapshot 179 written, no change
+#1049 03:03:25 loom lock service answered in 383 ms
+#1050 03:01:51 kiln lock L-70 acquire token=41
+#1051 03:03:57 loom worker 122 idle
+#1052 03:01:53 kiln retry budget 616 left, not used
+#1053 02:59:33 mast backup chunk 160 stored
+#1054 03:02:30 kiln cache sweep done, 548 entries kept
+#1055 03:04:15 loom lock L-7 acquire token=42
+#1056 03:04:10 loom lock L-70 renew token=41
+#1057 03:04:10 loom retry budget 624 left, not used
+#1058 03:02:48 kiln retry budget 825 left, not used
+#1059 03:00:02 mast queue depth 351, no action
+#1060 02:59:44 mast probe ok in 454 ms
+#1061 03:00:19 mast retry budget 253 left, not used
+#1062 03:04:23 loom cache sweep done, 783 entries kept
+#1063 03:02:35 kiln worker 192 idle
+#1064 03:04:01 loom probe ok in 340 ms
+#1065 03:02:53 kiln worker 629 idle
+#1066 03:04:32 loom cache sweep done, 144 entries kept
+#1067 03:00:08 mast probe ok in 456 ms
+#1068 03:04:05 loom queue depth 416, no action
+#1069 03:04:09 loom probe ok in 224 ms
+#1070 03:00:36 mast lock service answered in 75 ms
+#1071 03:00:24 mast lock L-9 renew token=346
+#1072 03:03:14 kiln lock L-7 renew token=41
+#1073 03:04:23 loom worker 919 idle
+#1074 03:03:01 kiln worker 433 idle
+#1075 03:05:09 loom probe ok in 311 ms
+#1076 03:03:09 kiln cache sweep done, 794 entries kept
+#1077 03:03:37 kiln lock service answered in 256 ms
+#1078 03:03:54 kiln lock L-7 write token=41 item=W01
+#1079 03:03:30 kiln lock L-70 acquire token=42
+#1080 03:05:15 loom backup chunk 310 stored
+#1081 03:01:32 mast worker 346 idle
+#1082 03:04:02 kiln lock L-9 renew token=771
+#1083 03:05:02 loom lock L-7 renew token=42
+#1084 03:05:40 loom lock L-7 renew token=42
+#1085 03:01:29 mast lock L-70 renew token=42
+#1086 03:01:09 mast lock L-9 renew token=208
+#1087 03:03:34 kiln lock L-9 renew token=49
+#1088 03:04:12 kiln probe ok in 436 ms
+#1089 03:05:24 loom probe ok in 711 ms
+#1090 03:01:20 mast lease table snapshot 601 written, no change
+#1091 03:05:30 loom retry budget 403 left, not used
+#1092 03:03:57 kiln lock L-7 write token=42 item=W02
+#1093 03:05:50 loom lock L-9 renew token=961
+#1094 03:01:46 mast backup chunk 367 stored
+#1095 03:04:19 kiln lock L-9 renew token=569
+#1096 03:04:25 kiln backup chunk 65 stored
+#1097 03:04:40 kiln queue depth 532, no action
+#1098 03:02:14 mast backup chunk 72 stored
+#1099 03:02:10 mast lock L-7 acquire token=44
+#1100 03:06:24 loom retry budget 632 left, not used
+#1101 03:02:37 mast lease table snapshot 609 written, no change
+#1102 03:04:44 kiln lock service answered in 470 ms
+#1103 03:06:29 loom lock service answered in 636 ms
+#1104 03:02:47 mast lock service answered in 429 ms
+#1105 03:02:20 mast queue depth 361, no action
+#1106 03:04:41 kiln backup chunk 276 stored
+#1107 03:06:29 loom retry budget 557 left, not used
+#1108 03:06:10 loom lock service answered in 454 ms
+#1109 03:02:19 mast lock service answered in 617 ms
+#1110 03:04:42 kiln cache sweep done, 812 entries kept
+#1111 03:02:34 mast probe ok in 7 ms
+#1112 03:04:35 kiln backup chunk 586 stored
+#1113 03:05:26 kiln lock service answered in 284 ms
+#1114 03:07:08 loom lock L-7 write token=42 item=W04
+#1115 03:06:43 loom backup chunk 832 stored
+#1116 03:07:15 loom lease table snapshot 147 written, no change
+#1117 03:03:19 mast probe ok in 3 ms
+#1118 03:05:21 kiln lock L-9 renew token=216
+#1119 03:03:24 mast cache sweep done, 155 entries kept
+#1120 03:02:57 mast lock L-7 renew token=44
+#1121 03:05:33 kiln lock service answered in 340 ms
+#1122 03:03:26 mast retry budget 775 left, not used
+#1123 03:05:17 kiln lease table snapshot 518 written, no change
+#1124 03:03:22 mast lock L-7 renew token=44
+#1125 03:06:36 loom queue depth 146, no action
+#1126 03:02:51 mast lease table snapshot 206 written, no change
+#1127 03:07:12 loom probe ok in 476 ms
+#1128 03:03:29 mast lease table snapshot 476 written, no change
+#1129 03:05:41 kiln cache sweep done, 968 entries kept
+#1130 03:07:31 loom retry budget 551 left, not used
+#1131 03:05:20 kiln cache sweep done, 86 entries kept
+#1132 03:07:00 loom lock L-7 write token=42 item=W03
+#1133 03:07:25 loom worker 92 idle
+#1134 03:03:41 mast probe ok in 613 ms
+#1135 03:03:11 mast worker 345 idle
+#1136 03:07:12 loom lease table snapshot 367 written, no change
+#1137 03:07:32 loom queue depth 673, no action
+#1138 03:03:07 mast worker 588 idle
+#1139 03:07:34 loom worker 139 idle
+#1140 03:03:25 mast lease table snapshot 714 written, no change
+#1141 03:03:33 mast lock service answered in 413 ms
+#1142 03:03:55 mast probe ok in 268 ms
+#1143 03:03:27 mast lock L-7 write token=44 item=W05
+#1144 03:05:50 kiln retry budget 82 left, not used
+#1145 03:04:14 mast lock L-7 release token=44
+#1146 03:08:21 loom retry budget 935 left, not used
+#1147 03:04:19 mast lock L-7 write token=44 item=W06
+#1148 03:08:09 loom probe ok in 176 ms
+#1149 03:06:40 kiln lock L-9 renew token=87
+#1150 03:06:34 kiln queue depth 49, no action
+#1151 03:06:16 kiln queue depth 970, no action
+#1152 03:08:16 loom backup chunk 601 stored
+#1153 03:08:27 loom cache sweep done, 316 entries kept
+#1154 03:06:32 kiln probe ok in 754 ms
+#1155 03:04:18 mast cache sweep done, 219 entries kept
+#1156 03:06:38 kiln backup chunk 709 stored
+#1157 03:04:37 mast retry budget 904 left, not used
+#1158 03:04:39 mast lease table snapshot 57 written, no change
+#1159 03:06:38 kiln queue depth 820, no action
+#1160 03:04:18 mast lease table snapshot 367 written, no change
+#1161 03:08:10 loom cache sweep done, 741 entries kept
+#1162 03:07:20 kiln probe ok in 570 ms
+#1163 03:04:56 mast retry budget 529 left, not used
+#1164 03:08:49 loom retry budget 800 left, not used
+#1165 03:07:13 kiln cache sweep done, 311 entries kept
+#1166 03:08:35 loom lock L-7 acquire token=43
+#1167 03:07:39 kiln queue depth 968, no action
+#1168 03:09:26 loom lock L-9 renew token=753
+#1169 03:04:59 mast backup chunk 453 stored
+#1170 03:09:01 loom backup chunk 450 stored
+#1171 03:04:56 mast backup chunk 420 stored
+#1172 03:05:33 mast lease table snapshot 373 written, no change
+#1173 03:05:26 mast probe ok in 681 ms
+#1174 03:09:40 loom backup chunk 648 stored
+#1175 03:09:08 loom retry budget 567 left, not used
+#1176 03:07:50 kiln cache sweep done, 83 entries kept
+#1177 03:05:27 mast lock service answered in 558 ms
+#1178 03:09:18 loom cache sweep done, 432 entries kept
+#1179 03:09:26 loom lock L-70 acquire token=43
+#1180 03:09:41 loom lease table snapshot 545 written, no change
+#1181 03:07:47 kiln probe ok in 686 ms
+#1182 03:09:58 loom queue depth 708, no action
+#1183 03:08:14 kiln lock L-9 renew token=261
+#1184 03:08:24 kiln lock service answered in 79 ms
+#1185 03:09:33 loom worker 387 idle
+#1186 03:09:39 loom probe ok in 947 ms
+#1187 03:05:37 mast cache sweep done, 560 entries kept
+#1188 03:09:35 loom lock service answered in 699 ms
+#1189 03:09:47 loom lock service answered in 145 ms
+#1190 03:08:12 kiln lock L-70 renew token=43
+#1191 03:06:19 mast cache sweep done, 468 entries kept
+#1192 03:05:58 mast worker 420 idle
+#1193 03:10:28 loom queue depth 974, no action
+#1194 03:08:43 kiln worker 334 idle
+#1195 03:09:55 loom lease table snapshot 681 written, no change
+#1196 03:10:33 loom lock L-7 renew token=43
+#1197 03:10:08 loom lock L-7 renew token=43
+#1198 03:09:07 kiln cache sweep done, 33 entries kept
+#1199 03:10:39 loom lease table snapshot 519 written, no change
+#1200 03:09:10 kiln backup chunk 52 stored
+#1201 03:06:28 mast lock L-9 renew token=465
+#1202 03:09:22 kiln worker 362 idle
+#1203 03:10:59 loom queue depth 851, no action
+#1204 03:09:17 kiln queue depth 735, no action
+#1205 03:07:02 mast lease table snapshot 107 written, no change
+#1206 03:06:49 mast probe ok in 138 ms
+#1207 03:09:29 kiln lock service answered in 854 ms
+#1208 03:09:09 kiln worker 10 idle
+#1209 03:06:50 mast lock L-7 acquire token=46
+#1210 03:07:27 mast retry budget 256 left, not used
+#1211 03:06:54 mast backup chunk 849 stored
+#1212 03:07:23 mast lock L-7 release token=46
+#1213 03:11:05 loom lease table snapshot 388 written, no change
+#1214 03:11:11 loom lock L-7 renew token=43
+#1215 03:07:08 mast lease table snapshot 670 written, no change
+#1216 03:11:02 loom retry budget 65 left, not used
+#1217 03:07:37 mast lease table snapshot 796 written, no change
+#1218 03:07:48 mast retry budget 354 left, not used
+#1219 03:07:31 mast cache sweep done, 859 entries kept
+#1220 03:10:16 kiln lock L-9 renew token=169
+#1221 03:07:19 mast lock L-9 renew token=912
+#1222 03:09:36 kiln worker 104 idle
+#1223 03:07:38 mast worker 175 idle
+#1224 03:11:36 loom lease table snapshot 476 written, no change
+#1225 03:11:17 loom worker 298 idle
+#1226 03:10:14 kiln lock service answered in 605 ms
+#1227 03:10:31 kiln queue depth 118, no action
+#1228 03:11:53 loom probe ok in 937 ms
+#1229 03:08:00 mast lock L-7 acquire token=45
+#1230 03:11:35 loom retry budget 370 left, not used
+#1231 03:07:46 mast lock L-9 renew token=19
+#1232 03:10:35 kiln retry budget 102 left, not used
+#1233 03:12:38 loom probe ok in 402 ms
+#1234 03:11:51 loom queue depth 881, no action
+#1235 03:10:32 kiln probe ok in 478 ms
+#1236 03:12:19 loom worker 486 idle
+#1237 03:12:16 loom backup chunk 286 stored
+#1238 03:12:02 loom lease table snapshot 539 written, no change
+#1239 03:08:57 mast probe ok in 478 ms
+#1240 03:08:31 mast worker 497 idle
+#1241 03:12:53 loom lock L-7 acquire token=47
+#1242 03:12:50 loom probe ok in 57 ms
+#1243 03:12:14 loom worker 537 idle
+#1244 03:08:52 mast worker 74 idle
+#1245 03:12:38 loom probe ok in 907 ms
+#1246 03:12:26 loom lock service answered in 618 ms
+#1247 03:08:54 mast cache sweep done, 223 entries kept
+#1248 03:08:38 mast lock L-7 renew token=45
+#1249 03:08:42 mast lock service answered in 580 ms
+#1250 03:12:39 loom lock L-7 write token=43 item=W07
+#1251 03:12:39 loom queue depth 58, no action
+#1252 03:11:36 kiln lease table snapshot 703 written, no change
+#1253 03:11:12 kiln worker 727 idle
+#1254 03:13:02 loom worker 182 idle
+#1255 03:09:02 mast backup chunk 523 stored
+#1256 03:13:41 loom lock L-9 renew token=739
+#1257 03:13:11 loom lock service answered in 916 ms
+#1258 03:11:40 kiln config: from 03:12:00 true time, an acquire or renew on L-7 grants 90 seconds
+#1259 03:11:48 kiln lock L-9 renew token=203
+#1260 03:09:19 mast worker 511 idle
+#1261 03:11:53 kiln lock service answered in 675 ms
+#1262 03:10:03 mast lock L-7 renew token=45
+#1263 03:09:20 mast lock L-9 renew token=10
+#1264 03:11:54 kiln queue depth 319, no action
+#1265 03:10:03 mast retry budget 804 left, not used
+#1266 03:09:51 mast retry budget 936 left, not used
+#1267 03:13:51 loom lock L-7 renew token=47
+#1268 03:12:23 kiln cache sweep done, 752 entries kept
+#1269 03:12:09 kiln cache sweep done, 127 entries kept
+#1270 03:12:14 kiln lock L-9 renew token=216
+#1271 03:10:01 mast lease table snapshot 725 written, no change
+#1272 03:14:07 loom cache sweep done, 529 entries kept
+#1273 03:14:29 loom lock L-7 renew token=47
+#1274 03:10:39 mast lease table snapshot 379 written, no change
+#1275 03:12:34 kiln lock L-9 renew token=176
+#1276 03:14:20 loom probe ok in 685 ms
+#1277 03:10:19 mast worker 900 idle
+#1278 03:13:03 kiln probe ok in 334 ms
+#1279 03:12:57 kiln lease table snapshot 949 written, no change
+#1280 03:10:23 mast lease table snapshot 187 written, no change
+#1281 03:14:43 loom lock L-7 acquire token=48
+#1282 03:11:08 mast queue depth 866, no action
+#1283 03:11:01 mast cache sweep done, 444 entries kept
+#1284 03:13:18 kiln backup chunk 377 stored
+#1285 03:10:51 mast queue depth 756, no action
+#1286 03:11:05 mast worker 134 idle
+#1287 03:13:16 kiln lock L-9 renew token=35
+#1288 03:15:18 loom cache sweep done, 154 entries kept
+#1289 03:13:36 kiln lock L-70 acquire token=48
+#1290 03:11:30 mast queue depth 567, no action
+#1291 03:13:36 kiln backup chunk 851 stored
+#1292 03:15:07 loom lease table snapshot 704 written, no change
+#1293 03:11:13 mast lease table snapshot 423 written, no change
+#1294 03:13:26 kiln lock L-7 write token=45 item=W08
+#1295 03:14:50 loom probe ok in 40 ms
+#1296 03:15:14 loom backup chunk 49 stored
+#1297 03:11:36 mast lock L-9 renew token=608
+#1298 03:15:47 loom lock L-9 renew token=47
+#1299 03:13:31 kiln backup chunk 125 stored
+#1300 03:11:38 mast cache sweep done, 80 entries kept
+#1301 03:13:57 kiln probe ok in 31 ms
+#1302 03:15:40 loom backup chunk 630 stored
+#1303 03:15:18 loom lock L-7 acquire token=49
+#1304 03:14:14 kiln retry budget 79 left, not used
+#1305 03:14:20 kiln lease table snapshot 243 written, no change
+#1306 03:14:22 kiln lock L-7 write token=47 item=W09
+#1307 03:13:27 loom probe ok in 239 ms
+#1308 03:14:04 loom lock L-7 renew token=49
+#1309 03:11:44 mast worker 420 idle
+#1310 03:14:05 loom lock L-7 acquire token=50
+#1311 03:13:48 loom lease table snapshot 758 written, no change
+#1312 03:13:56 loom lock L-7 renew token=48
+#1313 03:13:49 loom queue depth 803, no action
+#1314 03:14:25 kiln lease table snapshot 208 written, no change
+#1315 03:14:35 kiln queue depth 711, no action
+#1316 03:14:09 loom queue depth 796, no action
+#1317 03:13:56 loom cache sweep done, 611 entries kept
+#1318 03:14:06 loom probe ok in 673 ms
+#1319 03:13:58 loom lock L-70 renew token=48
+#1320 03:12:50 mast lock L-9 renew token=581
+#1321 03:13:59 loom retry budget 694 left, not used
+#1322 03:14:32 loom cache sweep done, 122 entries kept
+#1323 03:14:44 loom lock L-7 write token=49 item=W12
+#1324 03:14:36 loom lock L-7 write token=48 item=W10
+#1325 03:12:51 mast cache sweep done, 748 entries kept
+#1326 03:14:53 loom backup chunk 231 stored
+#1327 03:12:32 mast backup chunk 459 stored
+#1328 03:14:49 loom cache sweep done, 164 entries kept
+#1329 03:12:43 mast backup chunk 320 stored
+#1330 03:13:06 mast lease table snapshot 769 written, no change
+#1331 03:13:13 mast lock L-9 renew token=653
+#1332 03:14:58 kiln cache sweep done, 892 entries kept
+#1333 03:15:10 kiln queue depth 401, no action
+#1334 03:13:14 mast probe ok in 70 ms
+#1335 03:15:14 loom backup chunk 880 stored
+#1336 03:15:05 loom queue depth 833, no action
+#1337 03:14:51 loom lock L-7 renew token=50
+#1338 03:15:12 kiln lock L-70 acquire token=50
+#1339 03:14:43 loom lease table snapshot 905 written, no change
+#1340 03:14:52 loom worker 610 idle
+#1341 03:13:39 mast cache sweep done, 363 entries kept
+#1342 03:15:41 kiln backup chunk 170 stored
+#1343 03:13:05 mast lock L-7 write token=49 item=W11
+#1344 03:16:08 kiln retry budget 669 left, not used
+#1345 03:15:31 kiln backup chunk 884 stored
+#1346 03:13:28 mast queue depth 810, no action
+#1347 03:15:13 loom lock L-70 renew token=50
+#1348 03:16:15 kiln probe ok in 821 ms
+#1349 03:13:19 mast lock service answered in 808 ms
+#1350 03:15:24 loom retry budget 65 left, not used
+#1351 03:13:40 mast lock L-9 renew token=302
+#1352 03:15:48 loom lock service answered in 615 ms
+#1353 03:15:49 loom lock service answered in 65 ms
+#1354 03:13:51 mast lock L-9 renew token=960
+#1355 03:15:44 loom cache sweep done, 905 entries kept
+#1356 03:13:30 mast probe ok in 719 ms
+#1357 03:15:29 loom lock L-7 renew token=50
+#1358 03:16:31 kiln lock L-7 acquire token=52
+#1359 03:16:00 kiln lock L-9 renew token=350
+#1360 03:13:58 mast cache sweep done, 618 entries kept
+#1361 03:14:03 mast backup chunk 546 stored
+#1362 03:14:01 mast cache sweep done, 553 entries kept
+#1363 03:13:41 mast lock L-9 renew token=382
+#1364 03:15:50 loom backup chunk 180 stored
+#1365 03:15:46 loom cache sweep done, 582 entries kept
+#1366 03:16:35 kiln lease table snapshot 588 written, no change
+#1367 03:13:50 mast backup chunk 16 stored
+#1368 03:13:56 mast lease table snapshot 795 written, no change
+#1369 03:14:05 mast retry budget 758 left, not used
+#1370 03:16:28 kiln cache sweep done, 642 entries kept
+#1371 03:14:34 mast cache sweep done, 451 entries kept
+#1372 03:16:55 kiln backup chunk 57 stored
+#1373 03:16:23 kiln lock L-9 renew token=717
+#1374 03:16:59 kiln backup chunk 201 stored
+#1375 03:16:50 kiln lock L-70 acquire token=52
+#1376 03:16:35 loom backup chunk 64 stored
+#1377 03:16:13 loom lock L-9 renew token=629
+#1378 03:15:59 loom probe ok in 508 ms
+#1379 03:16:47 kiln lease table snapshot 23 written, no change
+#1380 03:16:38 kiln retry budget 484 left, not used
+#1381 03:16:26 loom lock L-7 write token=50 item=W13
+#1382 03:16:38 kiln retry budget 116 left, not used
+#1383 03:16:46 kiln lock L-9 renew token=979
+#1384 03:16:07 loom cache sweep done, 714 entries kept
+#1385 03:16:15 loom probe ok in 790 ms
+#1386 03:15:04 mast queue depth 890, no action
+#1387 03:16:27 loom lock L-9 renew token=650
+#1388 03:17:04 loom worker 413 idle
+#1389 03:17:35 kiln worker 845 idle
+#1390 03:14:50 mast worker 825 idle
+#1391 03:16:51 loom worker 691 idle
+#1392 03:16:27 loom lock L-7 write token=50 item=W14
+#1393 03:14:57 mast queue depth 684, no action
+#1394 03:17:14 loom backup chunk 499 stored
+#1395 03:17:55 kiln retry budget 648 left, not used
+#1396 03:15:11 mast worker 409 idle
+#1397 03:15:11 mast lock service answered in 12 ms
+#1398 03:15:04 mast lease table snapshot 102 written, no change
+#1399 03:17:18 kiln lock L-7 renew token=52
+#1400 03:15:00 mast retry budget 851 left, not used
+#1401 03:18:04 kiln lock service answered in 522 ms
+#1402 03:18:13 kiln queue depth 378, no action
+#1403 03:17:46 kiln queue depth 774, no action
+#1404 03:15:20 mast worker 714 idle
+#1405 03:17:11 loom retry budget 653 left, not used
+#1406 03:15:09 mast lock L-7 acquire token=51
+#1407 03:19:05 mast retry budget 370 left, not used
+#1408 03:17:29 loom backup chunk 881 stored
+#1409 03:17:36 loom probe ok in 526 ms
+#1410 03:17:22 loom backup chunk 671 stored
+#1411 03:17:15 loom lock L-70 renew token=52
+#1412 03:18:00 kiln lock service answered in 81 ms
+#1413 03:18:05 kiln lock L-7 renew token=52
+#1414 03:18:38 kiln backup chunk 661 stored
+#1415 03:18:36 kiln lock L-9 renew token=661
+#1416 03:18:30 kiln probe ok in 641 ms
+#1417 03:17:52 kiln queue depth 58, no action
+#1418 03:19:17 mast lock L-9 renew token=131
+#1419 03:19:13 mast backup chunk 643 stored
+#1420 03:19:16 mast lock L-9 renew token=307
+#1421 03:18:28 kiln retry budget 472 left, not used
+#1422 03:19:56 mast lock L-7 renew token=51
+#1423 03:18:54 kiln worker 321 idle
+#1424 03:18:30 kiln lease table snapshot 691 written, no change
+#1425 03:17:59 loom retry budget 437 left, not used
+#1426 03:17:52 loom worker 874 idle
+#1427 03:18:56 kiln lock L-9 renew token=315
+#1428 03:19:02 kiln lock L-7 write token=52 item=W15
+#1429 03:19:19 kiln worker 774 idle
+#1430 03:20:12 mast cache sweep done, 405 entries kept
+#1431 03:19:55 mast lock L-9 renew token=937
+#1432 03:18:09 loom cache sweep done, 367 entries kept
+#1433 03:18:23 loom queue depth 723, no action
+#1434 03:20:22 mast retry budget 795 left, not used
+#1435 03:18:50 loom worker 657 idle
+#1436 03:19:03 kiln cache sweep done, 39 entries kept
+#1437 03:20:21 mast probe ok in 962 ms
+#1438 03:19:01 loom lock L-9 renew token=787
+#1439 03:20:41 mast lease table snapshot 901 written, no change
+#1440 03:20:39 mast lock service answered in 100 ms
+#1441 03:19:02 loom lock L-7 acquire token=53
+#1442 03:19:39 kiln backup chunk 821 stored
+#1443 03:19:10 kiln lock L-9 renew token=388
+#1444 03:19:12 loom lock service answered in 365 ms
+#1445 03:19:12 loom backup chunk 664 stored
+#1446 03:20:57 mast backup chunk 476 stored
+#1447 03:19:48 kiln probe ok in 597 ms
+#1448 03:20:34 mast lock L-7 renew token=51
+#1449 03:20:35 mast cache sweep done, 306 entries kept
+#1450 03:19:41 kiln probe ok in 670 ms
+#1451 03:20:33 mast cache sweep done, 861 entries kept
+#1452 03:20:48 mast probe ok in 816 ms
+#1453 03:21:10 mast backup chunk 884 stored
+#1454 03:20:14 kiln lock L-7 write token=51 item=W16
+#1455 03:19:50 loom lock L-9 renew token=702
+#1456 03:20:22 kiln cache sweep done, 614 entries kept
+#1457 03:21:29 mast lease table snapshot 86 written, no change
+#1458 03:19:53 kiln retry budget 904 left, not used
+#1459 03:19:48 loom lock L-9 renew token=278
+#1460 03:19:28 loom retry budget 412 left, not used
+#1461 03:19:23 loom lock service answered in 60 ms
+#1462 03:19:40 loom backup chunk 80 stored
+#1463 03:19:35 loom retry budget 777 left, not used
+#1464 03:21:40 mast queue depth 555, no action
+#1465 03:21:28 mast retry budget 452 left, not used
+#1466 03:19:41 loom lease table snapshot 767 written, no change
+#1467 03:19:41 loom lock L-9 renew token=506
+#1468 03:20:15 kiln queue depth 61, no action
+#1469 03:20:15 kiln lock L-7 acquire token=54
+#1470 03:22:05 mast probe ok in 329 ms
+#1471 03:22:02 mast retry budget 68 left, not used
+#1472 03:20:29 kiln backup chunk 183 stored
+#1473 03:20:59 kiln worker 5 idle
+#1474 03:20:23 loom backup chunk 355 stored
+#1475 03:21:46 mast backup chunk 271 stored
+#1476 03:21:49 mast worker 332 idle
+#1477 03:19:59 loom lock L-7 write token=53 item=W19
+#1478 03:20:01 loom lock service answered in 26 ms
+#1479 03:19:59 loom cache sweep done, 453 entries kept
+#1480 03:20:58 kiln worker 110 idle
+#1481 03:21:49 mast cache sweep done, 583 entries kept
+#1482 03:20:31 loom probe ok in 33 ms
+#1483 03:20:24 loom probe ok in 590 ms
+#1484 03:21:31 mast lock L-7 write token=51 item=W18
+#1485 03:22:17 mast probe ok in 42 ms
+#1486 03:21:28 kiln queue depth 465, no action
+#1487 03:21:54 mast lock L-7 write token=51 item=W17
+#1488 03:22:24 mast lock L-9 renew token=917
+#1489 03:22:23 mast probe ok in 273 ms
+#1490 03:20:53 kiln retry budget 126 left, not used
+#1491 03:20:39 loom queue depth 277, no action
+#1492 03:21:25 kiln retry budget 773 left, not used
+#1493 03:21:10 kiln cache sweep done, 123 entries kept
+#1494 03:22:39 mast lease table snapshot 666 written, no change
+#1495 03:22:35 mast cache sweep done, 363 entries kept
+#1496 03:21:36 kiln backup chunk 209 stored
+#1497 03:21:27 loom cache sweep done, 840 entries kept
+#1498 03:20:52 kiln lock L-9 renew token=336
+#1499 03:22:26 mast worker 738 idle
+#1500 03:22:38 mast backup chunk 461 stored
+#1501 03:23:20 mast queue depth 579, no action
+#1502 03:21:15 loom probe ok in 64 ms
+#1503 03:22:37 mast backup chunk 163 stored
+#1504 03:20:59 kiln lock L-7 renew token=54
+#1505 03:21:10 kiln cache sweep done, 832 entries kept
+#1506 03:21:16 kiln queue depth 885, no action
+#1507 03:21:33 loom lease table snapshot 629 written, no change
+#1508 03:22:55 mast backup chunk 434 stored
+#1509 03:23:01 mast lock service answered in 698 ms
+#1510 03:21:37 loom cache sweep done, 679 entries kept
+#1511 03:21:12 kiln retry budget 210 left, not used
+#1512 03:21:12 kiln queue depth 233, no action
+#1513 03:23:25 mast lock L-9 renew token=224
+#1514 03:22:03 loom lock service answered in 326 ms
+#1515 03:21:29 kiln backup chunk 620 stored
+#1516 03:22:20 kiln cache sweep done, 614 entries kept
+#1517 03:21:50 kiln cache sweep done, 794 entries kept
+#1518 03:24:06 mast lock L-7 write token=55 item=W21
+#1519 03:23:26 mast lock L-7 acquire token=55
+#1520 03:22:12 loom retry budget 671 left, not used
+#1521 03:22:36 loom worker 209 idle
+#1522 03:22:27 kiln lock L-7 write token=54 item=W20
+#1523 03:22:02 kiln probe ok in 662 ms
+#1524 03:24:13 mast worker 582 idle
+#1525 03:24:22 mast probe ok in 729 ms
+#1526 03:24:00 mast cache sweep done, 414 entries kept
+#1527 03:22:32 loom backup chunk 648 stored
+#1528 03:22:04 loom retry budget 234 left, not used
+#1529 03:23:48 mast backup chunk 66 stored
+#1530 03:22:39 kiln cache sweep done, 751 entries kept
+#1531 03:22:14 kiln lock service answered in 409 ms
+#1532 03:22:16 kiln worker 419 idle
+#1533 03:24:16 mast cache sweep done, 95 entries kept
+#1534 03:22:36 kiln retry budget 98 left, not used
+#1535 03:22:46 loom lock service answered in 957 ms
+#1536 03:23:04 loom lock L-9 renew token=508
+#1537 03:24:34 mast cache sweep done, 107 entries kept
+#1538 03:24:37 mast probe ok in 282 ms
+#1539 03:22:42 kiln cache sweep done, 959 entries kept
+#1540 03:23:00 kiln retry budget 672 left, not used
+#1541 03:24:49 mast retry budget 665 left, not used
+#1542 03:24:34 mast backup chunk 699 stored
+#1543 03:22:38 kiln lock service answered in 917 ms
+#1544 03:24:44 mast lease table snapshot 318 written, no change
+#1545 03:22:54 loom lock L-9 renew token=212
+#1546 03:22:46 kiln lock L-7 acquire token=56
+#1547 03:25:08 mast lease table snapshot 215 written, no change
+#1548 03:23:41 loom probe ok in 647 ms
+#1549 03:23:04 loom lease table snapshot 796 written, no change
+#1550 03:23:41 loom lock service answered in 576 ms
+#1551 03:23:54 loom lock service answered in 800 ms
+#1552 03:23:39 loom queue depth 753, no action
+#1553 03:25:26 mast backup chunk 540 stored
+#1554 03:23:06 kiln cache sweep done, 85 entries kept
+#1555 03:23:20 loom lock service answered in 411 ms
+#1556 03:25:29 mast lease table snapshot 658 written, no change
+#1557 03:25:35 mast backup chunk 842 stored
+#1558 03:23:42 kiln retry budget 151 left, not used
+#1559 03:23:22 kiln lease table snapshot 817 written, no change
+#1560 03:23:34 loom worker 14 idle
+#1561 03:24:17 loom lock L-9 renew token=53
+#1562 03:25:16 mast lock service answered in 362 ms
+#1563 03:25:53 mast queue depth 916, no action
+#1564 03:25:59 mast cache sweep done, 344 entries kept
+#1565 03:23:44 kiln lock L-7 renew token=56
+#1566 03:23:52 loom probe ok in 451 ms
+#1567 03:25:27 mast lock L-9 renew token=604
+#1568 03:26:04 mast lock L-7 write token=56 item=W22
+#1569 03:24:04 kiln backup chunk 521 stored
+#1570 03:25:32 mast backup chunk 435 stored
+#1571 03:24:07 kiln lock L-9 renew token=825
+#1572 03:24:14 loom probe ok in 582 ms
+#1573 03:26:00 mast backup chunk 443 stored
+#1574 03:25:55 mast cache sweep done, 686 entries kept
+#1575 03:24:41 loom probe ok in 699 ms
+#1576 03:23:59 kiln cache sweep done, 903 entries kept
+#1577 03:24:28 kiln retry budget 115 left, not used
+#1578 03:24:55 loom cache sweep done, 125 entries kept
+#1579 03:26:34 mast worker 670 idle
+#1580 03:24:13 loom worker 776 idle
+#1581 03:24:07 kiln lock L-9 renew token=316
+#1582 03:25:54 mast lease table snapshot 201 written, no change
+#1583 03:24:31 kiln backup chunk 727 stored
+#1584 03:24:36 kiln cache sweep done, 636 entries kept
+#1585 03:26:10 mast lease table snapshot 949 written, no change
+#1586 03:24:43 kiln retry budget 801 left, not used
+#1587 03:26:02 mast config: from 03:23:00 true time, an acquire or renew on L-7 grants 50 seconds
+#1588 03:26:40 mast lock L-9 renew token=146
+#1589 03:25:00 kiln backup chunk 485 stored
+#1590 03:25:09 loom lock L-9 renew token=425
+#1591 03:26:39 mast worker 154 idle
+#1592 03:24:16 kiln queue depth 371, no action
+#1593 03:24:36 loom lease table snapshot 900 written, no change
+#1594 03:25:15 loom probe ok in 260 ms
+#1595 03:25:07 kiln cache sweep done, 782 entries kept
+#1596 03:24:31 kiln lock L-7 renew token=56
+#1597 03:25:05 kiln queue depth 831, no action
+#1598 03:25:01 loom worker 31 idle
+#1599 03:24:45 loom cache sweep done, 91 entries kept
+#1600 03:25:03 loom lock L-9 renew token=378
+#1601 03:25:00 loom worker 315 idle
+#1602 03:25:23 loom lease table snapshot 796 written, no change
+#1603 03:24:54 kiln lease table snapshot 927 written, no change
+#1604 03:25:04 loom backup chunk 454 stored
+#1605 03:25:08 kiln lock L-9 renew token=137
+#1606 03:26:59 mast queue depth 246, no action
+#1607 03:26:51 mast worker 933 idle
+#1608 03:24:56 kiln lock L-7 acquire token=58
+#1609 03:27:03 mast lock service answered in 146 ms
+#1610 03:27:10 mast lock service answered in 407 ms
+#1611 03:27:20 mast probe ok in 345 ms
+#1612 03:26:01 loom probe ok in 567 ms
+#1613 03:25:48 kiln lock L-9 renew token=966
+#1614 03:25:34 kiln lock L-7 write token=56 item=W23
+#1615 03:26:09 kiln worker 615 idle
+#1616 03:27:20 mast probe ok in 839 ms
+#1617 03:27:51 mast retry budget 314 left, not used
+#1618 03:25:28 kiln queue depth 17, no action
+#1619 03:25:43 kiln lock L-7 renew token=56
+#1620 03:26:31 loom probe ok in 426 ms
+#1621 03:26:34 loom lock L-9 renew token=354
+#1622 03:25:58 kiln lock L-7 write token=58 item=W26
+#1623 03:25:47 kiln lock service answered in 757 ms
+#1624 03:26:05 loom queue depth 752, no action
+#1625 03:27:41 mast probe ok in 465 ms
+#1626 03:26:23 kiln lock L-7 write token=56 item=W25
+#1627 03:26:34 kiln lock service answered in 506 ms
+#1628 03:26:21 kiln lease table snapshot 922 written, no change
+#1629 03:26:24 loom worker 161 idle
+#1630 03:26:31 kiln lock L-7 acquire token=57
+#1631 03:26:30 kiln cache sweep done, 149 entries kept
+#1632 03:28:03 mast lock L-7 write token=56 item=W24
+#1633 03:28:44 mast cache sweep done, 175 entries kept
+#1634 03:28:30 mast lock L-9 renew token=451
+#1635 03:28:19 mast lock L-9 renew token=51
+#1636 03:26:41 kiln retry budget 390 left, not used
+#1637 03:26:52 loom worker 755 idle
+#1638 03:26:49 loom probe ok in 962 ms
+#1639 03:27:17 loom lock L-9 renew token=445
+#1640 03:28:52 mast worker 210 idle
+#1641 03:26:38 kiln probe ok in 921 ms
+#1642 03:27:26 loom lock service answered in 684 ms
+#1643 03:26:48 loom probe ok in 365 ms
+#1644 03:28:57 mast queue depth 173, no action
+#1645 03:27:00 kiln probe ok in 93 ms
+#1646 03:27:18 loom lock service answered in 495 ms
+#1647 03:26:40 kiln probe ok in 36 ms
+#1648 03:27:05 kiln lock L-9 renew token=266
+#1649 03:29:08 mast worker 485 idle
+#1650 03:26:38 kiln lock service answered in 362 ms
+#1651 03:28:33 mast worker 145 idle
+#1652 03:28:31 mast lease table snapshot 802 written, no change
+#1653 03:28:02 loom backup chunk 512 stored
+#1654 03:27:09 kiln lock L-7 renew token=57
+#1655 03:28:52 mast worker 492 idle
+#1656 03:27:14 kiln lock L-9 renew token=916
+#1657 03:27:16 kiln probe ok in 59 ms
+#1658 03:26:55 kiln retry budget 873 left, not used
+#1659 03:28:09 loom probe ok in 192 ms
+#1660 03:28:14 loom probe ok in 625 ms
+#1661 03:27:02 kiln lock L-9 renew token=223
+#1662 03:28:04 loom cache sweep done, 335 entries kept
+#1663 03:27:46 kiln queue depth 735, no action
+#1664 03:28:30 loom lock L-9 renew token=561
+#1665 03:27:36 kiln backup chunk 91 stored
+#1666 03:27:53 kiln lock L-9 renew token=421
+#1667 03:27:58 kiln retry budget 970 left, not used
+#1668 03:28:37 loom lock L-17 renew token=57
+#1669 03:28:17 loom lock L-17 acquire token=57
+#1670 03:27:44 kiln retry budget 143 left, not used
+#1671 03:29:38 mast queue depth 898, no action
+#1672 03:28:06 kiln lock L-7 write token=57 item=W27
+#1673 03:27:50 kiln retry budget 135 left, not used
+#1674 03:29:25 mast lock service answered in 183 ms
+#1675 03:28:22 loom queue depth 30, no action
+#1676 03:29:25 mast retry budget 184 left, not used
+#1677 03:28:11 kiln lock L-7 write token=57 item=W28
+#1678 03:29:25 mast queue depth 527, no action
+#1679 03:27:40 kiln backup chunk 679 stored
+#1680 03:28:01 kiln lock service answered in 17 ms
+#1681 03:27:42 kiln lock service answered in 220 ms
+#1682 03:29:51 mast cache sweep done, 414 entries kept
+#1683 03:30:00 mast lock service answered in 632 ms
+#1684 03:28:29 kiln probe ok in 479 ms
+#1685 03:27:46 kiln lock service answered in 629 ms
+#1686 03:28:55 loom lock L-7 acquire token=59
+#1687 03:29:44 mast worker 104 idle
+#1688 03:28:45 loom worker 731 idle
+#1689 03:30:10 mast backup chunk 525 stored
+#1690 03:29:20 loom cache sweep done, 370 entries kept
+#1691 03:30:23 mast queue depth 508, no action
+#1692 03:29:03 loom lease table snapshot 314 written, no change
+#1693 03:29:48 mast cache sweep done, 801 entries kept
+#1694 03:28:32 kiln cache sweep done, 544 entries kept
+#1695 03:28:09 kiln lease table snapshot 818 written, no change
+#1696 03:29:43 loom queue depth 419, no action
+#1697 03:30:33 mast probe ok in 152 ms
+#1698 03:30:12 mast queue depth 107, no action
+#1699 03:29:40 loom cache sweep done, 119 entries kept
+#1700 03:30:07 mast lock L-9 renew token=292
+#1701 03:28:37 kiln cache sweep done, 443 entries kept
+#1702 03:30:31 mast lock L-17 acquire token=59
+#1703 03:30:35 mast lease table snapshot 358 written, no change
+#1704 03:30:56 mast lease table snapshot 357 written, no change
+#1705 03:29:11 kiln lock service answered in 578 ms
+#1706 03:29:16 kiln retry budget 116 left, not used
+#1707 03:30:36 mast backup chunk 156 stored
+#1708 03:29:16 kiln lock L-7 acquire token=60
+#1709 03:30:57 mast probe ok in 221 ms
+#1710 03:29:30 kiln retry budget 431 left, not used
+#1711 03:29:30 kiln lease table snapshot 596 written, no change
+#1712 03:31:19 mast queue depth 224, no action
+#1713 03:28:55 kiln cache sweep done, 206 entries kept
+#1714 03:29:23 kiln lock service answered in 144 ms
+#1715 03:30:30 loom lock service answered in 112 ms
+#1716 03:29:36 kiln lock L-9 renew token=561
+#1717 03:31:05 mast lock L-9 renew token=765
+#1718 03:31:25 mast lock L-17 renew token=59
+#1719 03:29:31 kiln queue depth 878, no action
+#1720 03:31:42 mast retry budget 517 left, not used
+#1721 03:31:47 mast cache sweep done, 150 entries kept
+#1722 03:31:29 mast lease table snapshot 950 written, no change
+#1723 03:31:34 mast lock L-9 renew token=369
+#1724 03:30:49 loom queue depth 90, no action
+#1725 03:29:52 kiln probe ok in 337 ms
+#1726 03:31:59 mast probe ok in 36 ms
+#1727 03:31:54 mast lock L-9 renew token=629
+#1728 03:30:27 kiln queue depth 891, no action
+#1729 03:31:56 mast lock service answered in 491 ms
+#1730 03:30:22 kiln lock L-7 renew token=60
+#1731 03:31:54 mast lease table snapshot 924 written, no change
+#1732 03:31:17 loom backup chunk 110 stored
+#1733 03:30:51 loom retry budget 575 left, not used
+#1734 03:30:50 kiln lease table snapshot 410 written, no change
+#1735 03:30:51 kiln lock L-9 renew token=94
+#1736 03:30:23 kiln cache sweep done, 442 entries kept
+#1737 03:31:25 loom lock service answered in 429 ms
+#1738 03:31:17 kiln lock service answered in 171 ms
+#1739 03:31:22 loom lock service answered in 882 ms
+#1740 03:31:03 kiln lock L-9 renew token=717
+#1741 03:30:58 kiln retry budget 266 left, not used
+#1742 03:30:48 kiln retry budget 485 left, not used
+#1743 03:32:51 mast lease table snapshot 566 written, no change
+#1744 03:32:11 loom backup chunk 255 stored
+#1745 03:31:39 kiln worker 853 idle
+#1746 03:32:55 mast worker 693 idle
+#1747 03:31:48 loom backup chunk 419 stored
+#1748 03:32:20 loom lock L-9 renew token=343
+#1749 03:31:45 kiln lock service answered in 810 ms
+#1750 03:31:34 kiln lock L-7 renew token=60
+#1751 03:32:40 loom lock service answered in 13 ms
+#1752 03:33:02 mast cache sweep done, 824 entries kept
+#1753 03:31:54 kiln queue depth 562, no action
+#1754 03:32:12 loom lease table snapshot 393 written, no change
+#1755 03:31:17 kiln retry budget 663 left, not used
+#1756 03:32:14 loom lease table snapshot 10 written, no change
+#1757 03:32:08 loom lock service answered in 175 ms
+#1758 03:32:34 loom retry budget 43 left, not used
+#1759 03:32:35 loom worker 16 idle
+#1760 03:33:35 mast probe ok in 243 ms
+#1761 03:32:54 loom queue depth 840, no action
+#1762 03:33:59 mast backup chunk 640 stored
+#1763 03:33:28 mast lease table snapshot 199 written, no change
+#1764 03:33:19 mast lock L-9 renew token=847
+#1765 03:31:32 kiln backup chunk 469 stored
+#1766 03:33:18 mast probe ok in 517 ms
+#1767 03:31:56 kiln worker 62 idle
+#1768 03:32:22 kiln cache sweep done, 322 entries kept
+#1769 03:32:34 loom lock service answered in 403 ms
+#1770 03:32:34 loom retry budget 202 left, not used
+#1771 03:33:46 mast backup chunk 629 stored
+#1772 03:31:46 kiln lock L-7 write token=60 item=W29
+#1773 03:34:05 mast queue depth 412, no action
+#1774 03:32:47 loom probe ok in 731 ms
+#1775 03:33:49 mast queue depth 813, no action
+#1776 03:32:26 kiln worker 317 idle
+#1777 03:32:49 loom queue depth 514, no action
+#1778 03:32:21 kiln backup chunk 549 stored
+#1779 03:34:03 mast retry budget 542 left, not used
+#1780 03:32:08 kiln cache sweep done, 292 entries kept
+#1781 03:32:23 kiln retry budget 813 left, not used
+#1782 03:32:30 kiln cache sweep done, 106 entries kept
+#1783 03:32:43 kiln lease table snapshot 56 written, no change
+#1784 03:34:07 mast worker 859 idle
+#1785 03:32:49 kiln lease table snapshot 872 written, no change
+#1786 03:34:31 mast lock L-9 renew token=734
+#1787 03:32:40 kiln lock L-7 renew token=60
+#1788 03:33:46 loom retry budget 77 left, not used
+#1789 03:35:03 mast lease table snapshot 271 written, no change
+#1790 03:33:01 kiln lock L-9 renew token=618
+#1791 03:33:36 kiln retry budget 911 left, not used
+#1792 03:33:28 kiln backup chunk 369 stored
+#1793 03:33:14 kiln retry budget 768 left, not used
+#1794 03:33:59 loom probe ok in 24 ms
+#1795 03:34:27 loom cache sweep done, 221 entries kept
+#1796 03:35:20 mast lock service answered in 284 ms
+#1797 03:33:29 kiln lock service answered in 63 ms
+#1798 03:33:50 kiln record correction: in record #1654 read L-17 instead of L-7
+#1799 03:34:00 kiln record correction: in record #1587 read 03:26:00 instead of 03:23:00
+#1800 03:33:38 kiln queue depth 659, no action
+#1801 03:34:58 loom record correction: in record #1399 read L-70 instead of L-7
+#1802 03:34:20 kiln record correction: in record #1056 read L-7 instead of L-70
+#1803 03:36:20 mast record correction: ignore record #1145
+#1804 03:34:40 kiln record correction: ignore record #1801
+#1805 03:35:38 loom record correction: ignore record #1798
+#1806 03:35:00 kiln record correction: ignore record #1805
+#1807 03:35:20 kiln clock audit: loom runs 95 seconds ahead of true time in its records up to and including #1303
+#1808 03:35:30 kiln clock audit: kiln shows true time in its records up to and including #1496
+#1809 03:35:40 kiln clock audit: mast runs 140 seconds behind true time in its records up to and including #1406
+#1810 03:35:50 kiln clock audit: loom runs 37 seconds behind true time in its records from #1304 up to and including #1646
+#1811 03:36:00 kiln clock audit: kiln runs 48 seconds behind true time in its records from #1497 to the end
+#1812 03:36:10 kiln clock audit: mast runs 62 seconds ahead of true time in its records from #1407 to the end
+#1813 03:36:20 kiln clock audit: loom shows true time in its records from #1647 to the end

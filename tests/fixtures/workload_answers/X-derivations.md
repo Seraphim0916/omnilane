@@ -74,7 +74,7 @@ Answer: `{"faults": ["disk-a", "dns"], "down": ["cache", "disk-a", "dns", "feed"
 
 All sets of services are tested, smallest first, against the trusted monitors and live probes. Which monitors can be trusted depends on the set itself. Exactly one set of the smallest working size fits.
 
-- reach: `{"dns": ["dns", "feed", "index", "mail", "relay", "report", "search"], "disk-a": ["cache", "disk-a", "index", "search"]}`
+- reach: `{"disk-a": ["cache", "disk-a", "index", "search"], "dns": ["dns", "feed", "index", "mail", "relay", "report", "search"]}`
 
 ## X07a (fast-agentic)
 
@@ -193,7 +193,7 @@ Answer: `{"faults": ["cache", "disk-b", "relay"], "down": ["auth", "billing", "c
 
 Same method. Exactly one set of three fits, and no set of one or two does.
 
-- reach: `{"cache": ["cache"], "relay": ["relay"], "disk-b": ["auth", "billing", "disk-b", "gate", "ledger", "report", "store"]}`
+- reach: `{"relay": ["relay"], "disk-b": ["auth", "billing", "disk-b", "gate", "ledger", "report", "store"], "cache": ["cache"]}`
 
 ## X07b (fast-agentic)
 
@@ -238,3 +238,148 @@ Same method.
 Answer: `{"delivery_date": "2026-12-11", "delivery_slot": "下午", "cabbage_trays": 70, "cauliflower_trays": 28, "total_plants": 12544, "second_date": "2026-12-23", "second_cauliflower_trays": 7, "reply_by": "2026-12-08"}`
 
 N7 removes both mornings and N5 removes 12/10 in the afternoon, so delivery is on 12/11 in the afternoon. 28 trays of cauliflower and 10 replacement trays leave 45-28-10 = 7. (70+28)*128 = 12544. Working days before 12/11 without 12/9: 12/10, then 12/8.
+
+
+## X01c (hardest-coding)
+
+Answer: `{"current": {"T1": "J1=queued#1@72 J3=queued#1@138 J5=queued#0@0", "T2": "J1=done#1@165 J2=running#1@135 J3=queued#0@0 J4=queued#0@0", "T3": "J1=queued#1@59 J2=queued#1@126 J4=queued#0@0", "T4": "J1=queued#1@37 J2=queued#1@40 J3=queued#0@0 J4=queued#0@0", "T5": "J1=queued#1@105 J2=running#2@182 J3=queued#0@0 J4=queued#0@0", "T6": "J1=queued#1@87 J2=queued#1@62 J3=queued#0@0", "T7": "J1=done#1@107 J2=queued#2@129 J3=queued#0@0 J4=queued#0@0", "T8": "J1=running#2@124 J2=running#1@162 J3=queued#0@0", "T9": "J1=done#1@53 J2=queued#2@104 J3=queued#0@0"}, "required": {"T1": "J1=queued#1@35 J3=queued#1@47 J5=running#2@133", "T2": "J1=done#1@63 J2=queued#0@0 J3=queued#0@0 J4=running#2@135", "T3": "J1=running#3@126 J2=queued#1@109 J4=queued#0@0", "T4": "J1=queued#1@40 J2=running#2@74 J3=running#1@85 J4=queued#0@0", "T5": "J1=running#3@212 J2=queued#1@97 J3=queued#0@0 J4=queued#0@0", "T6": "J1=running#2@120 J2=queued#0@0 J3=running#1@92", "T7": "J1=done#1@70 J2=queued#1@72 J3=running#2@170 J4=running#2@159", "T8": "J1=running#2@127 J2=done#1@46 J3=queued#0@0", "T9": "J1=done#2@76 J2=queued#0@0 J3=running#2@151"}, "fix": ["B1", "D1", "E1", "F3", "G1", "H3", "I1"]}`
+
+Every trace runs on the printed module and on an independent implementation of R1-R8; then every set of candidates is tried, smallest first. C1 is a real repair that no trace shows, so it is not in the smallest set.
+
+- needed_by: `{"B1": ["T7"], "D1": ["T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8"], "E1": ["T1", "T2", "T3", "T4", "T6", "T7", "T8", "T9"], "F3": ["T1", "T2", "T3", "T4", "T5", "T7", "T8", "T9"], "G1": ["T5", "T6"], "H3": ["T3", "T5", "T7", "T8", "T9"], "I1": ["T3"]}`
+
+## X02c (hard-judgment)
+
+Answer: `{"first": {"C1": "unit", "C2": "C6", "C3": "exclusive", "C4": "ship", "C5": "security", "C6": "e2e", "C7": "ship", "C8": "ship", "C9": "unit", "C10": "unit", "C11": "unit", "C12": "ship"}, "second": {"C1": "unit", "C2": "C6", "C3": "ship", "C4": "ship", "C5": "security", "C6": "e2e", "C7": "ship", "C8": "ship", "C9": "unit", "C10": "ship", "C11": "C1", "C12": "unit"}, "valid_waivers": {"first": ["R28", "R38", "R41", "R43", "R45"], "second": ["R28", "R41"]}}`
+
+Both moments are decided from scratch: retractions first (latest first), then waivers and runs, then the changes in the order of their commit times in one time zone.
+
+- order:
+  - C4
+  - C8
+  - C10
+  - C7
+  - C12
+  - C6
+  - C2
+  - C1
+  - C3
+  - C11
+  - C9
+  - C5
+
+## X03c (long-context)
+
+Answer: `{"holds": [[41, "03:01:30", "03:04:14"], [42, "03:02:40", "03:05:05"], [43, "03:07:00", "03:08:00"], [44, "03:04:30", "03:06:42"], [45, "03:10:20", "03:11:58"], [46, "03:09:10", "03:09:43"], [47, "03:11:18", "03:14:24"], [50, "03:14:42", "03:17:36"], [52, "03:16:31", "03:19:35"], [53, "03:19:39", "03:21:09"], [54, "03:20:15", "03:21:45"], [55, "03:22:24", "03:23:54"], [56, "03:23:34", "03:27:21"], [59, "03:28:55", "03:29:45"], [60, "03:30:04", "03:30:54"]], "refused": [48, 49, 51, 57, 58], "double_held_seconds": 308, "stale_writes": ["W03", "W04", "W07", "W08", "W10", "W11", "W12", "W16", "W17", "W18", "W20", "W26", "W27", "W28", "W29"]}`
+
+Corrections are settled from the last to the first, then every record gets its true time from the stretch of the clock audit it falls in, then the holds are replayed in true order.
+
+- changed: `{"1056": ["L-70", "L-7"], "1587": ["03:23:00", "03:26:00"], "1654": ["L-7", "L-17"]}`
+- cancelled: `[1145, 1801, 1805]`
+- events: `[["03:01:30", "acquire", 41, null, "kiln"], ["03:02:08", "renew", 41, null, "kiln"], ["03:02:35", "renew", 41, null, "loom"], ["03:02:40", "acquire", 42, null, "loom"], ["03:03:14", "renew", 41, null, "kiln"], ["03:03:27", "renew", 42, null, "loom"], ["03:03:54", "write", 41, "W01", "kiln"], ["03:03:57", "write", 42, "W02", "kiln"], ["03:04:05", "renew", 42, null, "loom"], ["03:04:30", "acquire", 44, null, "mast"], ["03:05:17", "renew", 44, null, "mast"], ["03:05:25", "write", 42, "W03", "loom"], ["03:05:33", "write", 42, "W04", "loom"], ["03:05:42", "renew", 44, null, "mast"], ["03:05:47", "write", 44, "W05", "mast"], ["03:06:39", "write", 44, "W06", "mast"], ["03:07:00", "acquire", 43, null, "loom"], ["03:08:33", "renew", 43, null, "loom"], ["03:08:58", "renew", 43, null, "loom"], ["03:09:10", "acquire", 46, null, "mast"], ["03:09:36", "renew", 43, null, "loom"], ["03:09:43", "release", 46, null, "mast"], ["03:10:20", "acquire", 45, null, "mast"], ["03:10:58", "renew", 45, null, "mast"], ["03:11:04", "write", 43, "W07", "loom"], ["03:11:18", "acquire", 47, null, "loom"], ["03:12:16", "renew", 47, null, "loom"], ["03:12:23", "renew", 45, null, "mast"], ["03:12:54", "renew", 47, null, "loom"], ["03:13:08", "acquire", 48, null, "loom"], ["03:13:26", "write", 45, "W08", "kiln"], ["03:13:43", "acquire", 49, null, "loom"], ["03:14:22", "write", 47, "W09", "kiln"], ["03:14:33", "renew", 48, null, "loom"], ["03:14:41", "renew", 49, null, "loom"], ["03:14:42", "acquire", 50, null, "loom"], ["03:15:13", "write", 48, "W10", "loom"], ["03:15:21", "write", 49, "W12", "loom"], ["03:15:25", "write", 49, "W11", "mast"], ["03:15:28", "renew", 50, null, "loom"], ["03:16:06", "renew", 50, null, "loom"], ["03:16:31", "acquire", 52, null, "kiln"], ["03:17:03", "write", 50, "W13", "loom"], ["03:17:04", "write", 50, "W14", "loom"], ["03:17:18", "renew", 52, null, "kiln"], ["03:17:29", "acquire", 51, null, "mast"], ["03:18:05", "renew", 52, null, "kiln"], ["03:18:54", "renew", 51, null, "mast"], ["03:19:02", "write", 52, "W15", "kiln"], ["03:19:32", "renew", 51, null, "mast"], ["03:19:39", "acquire", 53, null, "loom"], ["03:20:14", "write", 51, "W16", "kiln"], ["03:20:15", "acquire", 54, null, "kiln"], ["03:20:29", "write", 51, "W18", "mast"], ["03:20:36", "write", 53, "W19", "loom"], ["03:20:52", "write", 51, "W17", "mast"], ["03:21:47", "renew", 54, null, "kiln"], ["03:22:24", "acquire", 55, null, "mast"], ["03:23:04", "write", 55, "W21", "mast"], ["03:23:15", "write", 54, "W20", "kiln"], ["03:23:34", "acquire", 56, null, "kiln"], ["03:24:32", "renew", 56, null, "kiln"], ["03:25:02", "write", 56, "W22", "mast"], ["03:25:19", "renew", 56, null, "kiln"], ["03:25:44", "acquire", 58, null, "kiln"], ["03:26:22", "write", 56, "W23", "kiln"], ["03:26:31", "renew", 56, null, "kiln"], ["03:26:46", "write", 58, "W26", "kiln"], ["03:27:01", "write", 56, "W24", "mast"], ["03:27:11", "write", 56, "W25", "kiln"], ["03:27:19", "acquire", 57, null, "kiln"], ["03:28:54", "write", 57, "W27", "kiln"], ["03:28:55", "acquire", 59, null, "loom"], ["03:28:59", "write", 57, "W28", "kiln"], ["03:30:04", "acquire", 60, null, "kiln"], ["03:31:10", "renew", 60, null, "kiln"], ["03:32:22", "renew", 60, null, "kiln"], ["03:32:34", "write", 60, "W29", "kiln"], ["03:33:28", "renew", 60, null, "kiln"]]`
+
+## X04c (bulk-mechanical)
+
+Answer: `{"lots": {"L01": {"bench": "B5", "trays": 13}, "L02": {"bench": "B4", "trays": 16}, "L03": {"bench": "B1", "trays": 9}, "L04": {"bench": "B1", "trays": 17}, "L06": {"bench": "B1", "trays": 11}, "L07": {"bench": "B4", "trays": 9}, "L08": {"bench": "B3", "trays": 12}, "L09": {"bench": "B2", "trays": 3}, "L10": {"bench": "B2", "trays": 10}, "L11": {"bench": "B3", "trays": 17}, "L12": {"bench": "B2", "trays": 11}, "L13": {"bench": "B3", "trays": 6}, "L17": {"bench": "B1", "trays": 2}}, "refused": ["O02", "O09", "O11", "O15", "O16", "O20", "O26", "O27", "O28", "O29"], "benches": {"O12": {"B1": 24, "B2": 45, "B3": 40, "B4": 46, "B5": 23}, "O24": {"B1": 34, "B2": 39, "B3": 23, "B4": 36, "B5": 25}, "end": {"B1": 39, "B2": 24, "B3": 35, "B4": 25, "B5": 13}}, "total_cells": 15456}`
+
+The withdrawals are settled from the last to the first, the operation list is corrected and reordered, and the ledger is replayed once. Largest lots and emptiest benches are looked up at each step.
+
+- trail:
+  - O01 sell 2 trays of L02: done
+  - O02 move the largest pepper lot to the emptiest bench: refused
+  - O03 swap L06 and L11: done
+  - O04 discard 4 trays of L08: done
+  - O05 move the largest cabbage lot to B5: done
+  - O06 discard 4 trays of the largest cabbage lot: done
+  - O08 discard 2 trays of L01: done
+  - O09 merge L09 into L08: refused
+  - O10 split half of L06 into new lot L13, placed on B3: done
+  - O11 merge L03 into L02: refused
+  - O12 swap L11 and L07: done
+  - O13 move L07 to B4: done
+  - O14 move L09 to B1: done
+  - O15 split half of L10 into new lot L14, placed on B4: refused
+  - O16 split 4 trays of L09 into new lot L15, placed on the emptiest bench: refused
+  - O18 move the largest cabbage lot to the emptiest bench: done
+  - O19 sell 12 trays of the largest pepper lot: done
+  - O20 split half of L10 into new lot L16, placed on B5: refused
+  - O21 sell 6 trays of L04: done
+  - O22 move the largest pepper lot to B1: done
+  - O23 split half of L13 into new lot L17, placed on B5: done
+  - O24 sell half of L17: done
+  - O25 move the largest pepper lot to the emptiest bench: done
+  - O26 split 9 trays of L13 into new lot L18, placed on B2: refused
+  - O27 swap L18 and L11: refused
+  - O28 merge L15 into L09: refused
+  - O29 split half of L16 into new lot L19, placed on B5: refused
+  - O07 sell half of the largest tomato lot: done
+  - O30 sell half of L03: done
+  - O31 move L17 to the emptiest bench: done
+  - O32 move the largest broccoli lot to the emptiest bench: done
+  - O33 swap L04 and L09: done
+  - O34 merge L05 into L04: done
+
+## X05c (consult)
+
+Answer: `{"base": "04:35", "schedule": {"SM": "01:00", "SN": "01:25", "SP": "02:00", "UM": "01:25", "UN": "01:55", "UP": "02:25", "VM": "01:55", "VN": "02:45", "VP": "03:05", "DM": "02:25", "DP": "03:55", "RX": "03:05", "FT": "04:15"}, "changed": {"A": "04:35", "B": "05:10", "C": "04:50", "D": "04:15", "E": "04:20", "F": "04:30"}}`
+
+For each condition every finish on a five-minute mark is tried in turn with an exhaustive search over all start times, so the first finish that works is proven to be the earliest.
+
+
+## X06c (triage)
+
+Answer: `{"I1": {"faults": ["cache", "disk-c", "report"], "down": ["audit", "billing", "cache", "disk-c", "ledger", "report"], "untrusted": ["audit", "index", "queue", "search", "vault"]}, "I2": {"faults": ["cache", "vault"], "down": ["auth", "billing", "cache", "gate", "portal", "vault"], "untrusted": ["audit", "backup", "cache", "feed", "index", "queue", "relay", "search", "store", "vault"]}, "I3": {"faults": ["backup", "dns", "store"], "down": ["auth", "backup", "billing", "dns", "feed", "gate", "index", "mail", "portal", "relay", "report", "search", "store"], "untrusted": ["backup", "cart", "disk-a", "index", "mail", "queue", "relay", "report", "search"]}, "I4": {"faults": ["audit", "index", "ledger", "relay"], "down": ["audit", "billing", "index", "ledger", "relay", "search"], "untrusted": ["backup", "feed", "gate", "net"]}, "I5": {"faults": ["billing", "gate", "net"], "down": ["billing", "feed", "gate", "index", "net", "portal", "queue", "relay", "report", "search"], "untrusted": ["disk-a", "disk-c", "net", "relay", "search"]}}`
+
+Every set of up to four faults is tested against the monitors that would be trusted if that set were true. In each incident exactly one set of the smallest working size fits.
+
+- sets_with_at_most_one_contradiction: `{"I1": 416, "I2": 67, "I3": 347, "I4": 264, "I5": 307}`
+
+## X07c (fast-agentic)
+
+Answer: `{"reads": {"10": {"plan/a": null, "plan/b": "red", "plan/c": "grey", "live/a": "rose-lime", "live/b": null, "live/c": null, "store/a": "rose-lime", "store/b": "red", "store/c": null}, "20": {"plan/a": null, "plan/b": "red-rose-lime", "plan/c": "grey", "live/a": "rose-lime", "live/b": null, "live/c": null, "store/a": "rose-lime", "store/b": "red-rose-lime", "store/c": null}, "30": {"plan/a": null, "plan/b": "red-gold", "plan/c": "grey", "live/a": "rose-lime", "live/b": "red-gold", "live/c": null, "store/a": "rose-lime", "store/b": "red", "store/c": null}}, "files": {"live/a": "rose-lime", "plan/a": "rose", "plan/b": "red-gold", "store/a": "red-grey", "store/b": "red"}, "links": {"live/b": "plan/b", "plan/c": "store/a"}, "denied": [11, 13, 14, 16, 17, 27], "failed": [], "skipped": [32]}`
+
+The steps are replayed one by one; the state after step 10, 20 and 30 is kept.
+
+- trail:
+  - 1 write plan/c = grey: done
+  - 2 write plan/b = rose: done
+  - 3 write live/a = grey: done
+  - 4 append plan/b + lime: done
+  - 5 set guard = store/, live/b: done
+  - 6 link store/b -> plan/b: done
+  - 7 move plan/b to live/a: done
+  - 8 unless plan/c reads rose-lime: copy live/a to store/a: done
+  - 9 restart: done
+  - 10 write store/b = red: done
+  - 11 append store/a + rose: denied
+  - 12 save: done
+  - 13 unless plan/b reads rose-lime: copy live/a to live/b: denied
+  - 14 if store/b reads red: swap live/a and store/b: denied
+  - 15 set guard = store/, plan/c: done
+  - 16 move plan/a to store/c: denied
+  - 17 swap store/b and plan/c: denied
+  - 18 restart: done
+  - 19 append store/b + rose: done
+  - 20 append store/b + lime: done
+  - 21 write live/b = pink: done
+  - 22 append store/b + pink: done
+  - 23 load: done
+  - 24 copy plan/b to store/b: done
+  - 25 copy store/b to live/b: done
+  - 26 set guard = plan/, live/a: done
+  - 27 append store/a + pink: denied
+  - 28 append store/b + gold: done
+  - 29 restart: done
+  - 30 swap live/b and store/b: done
+  - 31 save: done
+  - 32 if live/b reads red: move live/b to store/b: skipped
+  - 33 set guard = live/, store/c: done
+  - 34 link live/b -> live/a: done
+  - 35 link store/a -> plan/c: done
+  - 36 restart: done
+  - 37 append store/a + gold: done
+  - 38 load: done
+  - 39 link plan/c -> store/a: done
+  - 40 write plan/a = rose: done
+  - 41 copy store/b to plan/c: done
+  - 42 append plan/c + grey: done

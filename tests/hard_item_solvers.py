@@ -12,6 +12,8 @@ from pathlib import Path
 import re
 import sys
 
+from hard_item_solvers_c import SLIPS_C, solve_c
+
 ROOT = Path(__file__).resolve().parents[1]
 
 SLIPS = {
@@ -661,7 +663,7 @@ def solve_x08(text, slip=None, detail=None):
         first, slot, swap = day(12, 11), "上午", 0
         closed = day(12, 10)
     else:
-        assert "最多只收 10 盤代替的" in text and "12/10 上午和 12/11 上午都沒有車" in text
+        assert "最多只收 10 盤代替的；第一次就要收滿這個上限" in text and "12/10 上午和 12/11 上午都沒有車" in text
         assert "12/10 可以收，但只有上午；12/11（五）則是上午、下午都可以" in text
         first, slot, swap = day(12, 11), "下午", 10
         closed = day(12, 9)
@@ -707,7 +709,13 @@ def notice(facts):
 SOLVERS = (solve_x01, solve_x02, solve_x03, solve_x04, solve_x05, solve_x06, solve_x07, solve_x08)
 
 
+def slips(item):
+    return (SLIPS_C if item.endswith("c") else SLIPS)[int(item[2])]
+
+
 def solve(item, text, slip=None, detail=None):
+    if item.endswith("c"):
+        return solve_c(int(item[2]), text, slip, detail)
     return SOLVERS[int(item[2]) - 1](text, slip, detail)
 
 
@@ -728,7 +736,7 @@ def main():
         path = ROOT / "tests" / "fixtures" / "workload_answers" / f"{item['id']}.good.txt"
         path.write_text(render(item["id"], answer) + "\n", encoding="utf-8")
         notes += [f"## {item['id']} ({item['lane']})", "", "Answer: `" + json.dumps(answer, ensure_ascii=False) + "`", ""]
-        notes += [HOW[int(item["id"][2])][item["id"].endswith("b")], ""]
+        notes += [HOW_C[int(item["id"][2])] if item["id"].endswith("c") else HOW[int(item["id"][2])][item["id"].endswith("b")], ""]
         for name, value in detail.items():
             if isinstance(value, list) and value and isinstance(value[0], str) and len(value) > 8:
                 notes += [f"- {name}:"] + [f"  - {v}" for v in value]
@@ -779,6 +787,22 @@ HOW = {
         "N7 removes both mornings and N5 removes 12/10 in the afternoon, so delivery is on 12/11 in the afternoon. "
         "28 trays of cauliflower and 10 replacement trays leave 45-28-10 = 7. (70+28)*128 = 12544. Working days before "
         "12/11 without 12/9: 12/10, then 12/8."),
+}
+
+HOW_C = {
+    1: "Every trace runs on the printed module and on an independent implementation of R1-R8; then every set of candidates is "
+       "tried, smallest first. C1 is a real repair that no trace shows, so it is not in the smallest set.",
+    2: "Both moments are decided from scratch: retractions first (latest first), then waivers and runs, then the changes in the "
+       "order of their commit times in one time zone.",
+    3: "Corrections are settled from the last to the first, then every record gets its true time from the stretch of the clock "
+       "audit it falls in, then the holds are replayed in true order.",
+    4: "The withdrawals are settled from the last to the first, the operation list is corrected and reordered, and the ledger is "
+       "replayed once. Largest lots and emptiest benches are looked up at each step.",
+    5: "For each condition every finish on a five-minute mark is tried in turn with an exhaustive search over all start times, so "
+       "the first finish that works is proven to be the earliest.",
+    6: "Every set of up to four faults is tested against the monitors that would be trusted if that set were true. In each "
+       "incident exactly one set of the smallest working size fits.",
+    7: "The steps are replayed one by one; the state after step 10, 20 and 30 is kept.",
 }
 
 if __name__ == "__main__":
