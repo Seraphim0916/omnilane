@@ -572,7 +572,7 @@ def solve_x06(text, slip=None, detail=None):
     rest = fallen(faults - {reach[0]}) if reach else set()
     wrong = [s for s, _, alert, _ in monitors if alert != (s in down)]
     if detail is not None:
-        detail.update(reach={f: sorted(fallen({f})) for f in faults})
+        detail.update(reach={f: sorted(fallen({f})) for f in sorted(faults)})
     return {"faults": sorted(faults), "down": sorted(down), "after_first_repair": sorted(rest), "misleading": sorted(wrong)}
 
 

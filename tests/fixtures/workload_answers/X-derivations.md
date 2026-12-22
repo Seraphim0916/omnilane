@@ -193,7 +193,7 @@ Answer: `{"faults": ["cache", "disk-b", "relay"], "down": ["auth", "billing", "c
 
 Same method. Exactly one set of three fits, and no set of one or two does.
 
-- reach: `{"relay": ["relay"], "disk-b": ["auth", "billing", "disk-b", "gate", "ledger", "report", "store"], "cache": ["cache"]}`
+- reach: `{"cache": ["cache"], "disk-b": ["auth", "billing", "disk-b", "gate", "ledger", "report", "store"], "relay": ["relay"]}`
 
 ## X07b (fast-agentic)
 
