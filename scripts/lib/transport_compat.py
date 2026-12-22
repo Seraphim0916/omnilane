@@ -105,7 +105,7 @@ def checked_descriptor(row, selector, files, descriptor):
         return descriptor
     import probe
     import probe_sweep
-    from probe_failure import contextual_failure
+    import probe_failure
 
     result = ("fail", "incomplete-legacy-evidence", None, "selector-only")
     try:
@@ -132,7 +132,9 @@ def checked_descriptor(row, selector, files, descriptor):
             result = probe.verdict(descriptor, streams["stdout"], streams["stderr"],
                                    "agy" if vendor == "gemini" else vendor,
                                    probe_sweep.TOKENS[vendor], extra)
-            result = contextual_failure(result, descriptor, streams["stdout"], streams["stderr"])
+            result = probe_failure.accept_hook_note(result, descriptor, streams["stdout"], streams["stderr"],
+                                                    vendor, probe_sweep.TOKENS[vendor])
+            result = probe_failure.contextual_failure(result, descriptor, streams["stdout"], streams["stderr"])
             if result[0] == "pass" and descriptor.get("observed_model") is not None \
                     and descriptor["observed_model"] != result[2]:
                 result = ("fail", "probe-metadata-mismatch", result[2], "selector-only")

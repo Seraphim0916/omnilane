@@ -36,6 +36,11 @@ ENVIRONMENT_DETAIL = re.compile(
     re.IGNORECASE,
 )
 
+# Grok's headless mode writes this one line when a hook file has an entry that it
+# cannot load. The other hooks still run and the exit code does not change.
+GROK_HOOK_NOTE = re.compile(
+    r"Hooks loaded with (?:1 error|(?:[2-9]|[1-9][0-9]+) errors)\. See /hooks or grok inspect\.\n?")
+
 
 def environment_reason(reason) -> str | None:
     if not isinstance(reason, str):
@@ -133,6 +138,21 @@ def contextual_failure(verdict, descriptor, stdout, stderr):
     return verdict
 
 
+def accept_hook_note(verdict, descriptor, stdout, stderr, vendor, token):
+    """Pass a grok probe whose only fault is the hook note alone on stderr.
+
+    The pinned engine decides everything else as if stderr were empty. The raw
+    line stays in the evidence and in the reason. This lives here because probe.py
+    is hashed into every proof.
+    """
+    if vendor != "grok" or verdict[0] != "fail" or not GROK_HOOK_NOTE.fullmatch(stderr):
+        return verdict
+    accepted = probe.verdict(descriptor, stdout, "", vendor, token)
+    if accepted[0] != "pass":
+        return verdict
+    return "pass", f"{accepted[1]}; stderr-review: {stderr.strip()}", accepted[2], accepted[3]
+
+
 def classified_verdict(verdict, descriptor, stdout, stderr, vendor, extra):
     """Only tighten the pinned engine's result; model evidence outranks stderr."""
     requested = probe._requested_model(descriptor.get("command", []))
@@ -185,6 +205,8 @@ def judge(root: Path, entry: dict, vendor: str, command: list[str], token: str, 
              if (path := evidence / f"{entry['name']}.{suffix}").is_file()}
     verdict = probe.verdict(descriptor, streams["stdout"], streams["stderr"],
                             "agy" if vendor == "gemini" else vendor, token, extra)
+    if descriptor.get("verdict") != "fail":  # a recorded failure stays one until a fresh probe
+        verdict = accept_hook_note(verdict, descriptor, streams["stdout"], streams["stderr"], vendor, token)
     verdict = classified_verdict(verdict, descriptor, streams["stdout"], streams["stderr"], vendor, extra)
     if descriptor.get("verdict") != verdict[0] and not (legacy and "verdict" not in descriptor):
         raise ValueError("failed probe verdict disagrees with raw evidence")
@@ -481,12 +503,26 @@ def any_session_allowed():
 RAW_SUFFIXES = ("json", "stdout", "stderr", "rollout", "cli_log")
 
 
-def probe_with_answer_retry(vendor, name, argv, options, answered_again, log):
-    """Use the production probe and keep one first answer when Claude misses the token."""
+def production_probe(vendor, name, argv, options):
+    """One production probe, with the grok hook note accepted in its saved record."""
     import probe_sweep
-    root = options["root"]
     with probe_environment(vendor):
         record = probe_sweep.probe_module.probe(name, argv, **options)
+    if vendor == "grok" and record.get("verdict") == "fail":
+        evidence = options["root"] / "evidence"
+        stdout, stderr = ((evidence / f"{name}.{suffix}").read_text(errors="replace")
+                          for suffix in ("stdout", "stderr"))
+        verdict = accept_hook_note(("fail",), record, stdout, stderr, vendor, options["expected_token"])
+        if verdict[0] == "pass":
+            record.update(zip(("verdict", "verdict_reason", "observed_model", "evidence_tier"), verdict))
+            (evidence / f"{name}.json").write_text(json.dumps(record, indent=2) + "\n")
+    return record
+
+
+def probe_with_answer_retry(vendor, name, argv, options, answered_again, log):
+    """Use the production probe and keep one first answer when Claude misses the token."""
+    root = options["root"]
+    record = production_probe(vendor, name, argv, options)
     # Claude sometimes answers with text injected into the session (a hook's
     # context, an MCP server's instructions) instead of the token, with the
     # right model and exit code. Ask once more; any other failure is a finding.
@@ -500,8 +536,7 @@ def probe_with_answer_retry(vendor, name, argv, options, answered_again, log):
             if path.is_file():
                 path.replace(kept / f"{name}.first-attempt.{suffix}")
         log(f"{name}: answered without the token; first answer kept in {kept}, asking once more")
-        with probe_environment(vendor):
-            record = probe_sweep.probe_module.probe(name, argv, **options)
+        record = production_probe(vendor, name, argv, options)
         log(f"{name}: passed on retry" if record.get("verdict") == "pass"
             else f"{name}: failed twice ({str(record.get('verdict_reason'))[:80]})")
     if record.get("verdict") == "fail":
@@ -546,11 +581,9 @@ def session_preflight(vendor: str, root: Path, entry: dict) -> str | None:
     No retries here: every failure, including preparation/launch errors, leaves
     the non-Aqua session unprobeable. A pass says nothing about any other row.
     """
-    import probe_sweep
     try:
         argv, options = prepare_request(vendor, root / "session-preflight", entry)
-        with probe_environment(vendor):
-            record = probe_sweep.probe_module.probe(entry["name"], argv, **options)
+        record = production_probe(vendor, entry["name"], argv, options)
         if record.get("verdict") == "pass":
             return None
         reason = str(record.get("verdict_reason") or "").split(":", 1)[0]

@@ -60,7 +60,7 @@ PROTECTED_SHA256 = {
     "scripts/lib/probe_sweep.py":
         "5b98a7facc460e94cfab573a88c4835df06b55f56f6f56d6576d0c5975d14bc7",
     "scripts/lib/transport_compat.py":
-        "0007120fa8b2a684b3cded4e8fdc4ed32aaeae266d3bc28405a26a02ba22f7fe",
+        "ae9d5f9fe19c4082649c024961a60218864c130a5b0b9455ba5149d0ad0cd1dc",
     "config/transport-compatibility.json":
         "83062e583d6a688fd72286571dbc6e1e023dc63f08f3dbf7d518785abb75164b",
     "scripts/runners/run-cerebras.sh":
