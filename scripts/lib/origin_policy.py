@@ -29,10 +29,28 @@ def policy_path():
     return Path(os.environ.get("OMNILANE_HOME") or Path.home() / ".omnilane") / "transport-origins.local.json"
 
 
-def install_family(path):
+def _resolved_install(path):
     if not isinstance(path, (str, Path)) or not str(path) or not Path(path).is_absolute():
         raise OriginError("missing or invalid executable path")
-    return provenance.family(Path(path).resolve())
+    return str(Path(path).resolve())
+
+
+def install_family(path):
+    return provenance.family(_resolved_install(path))
+
+
+def channels_at_location(path, channels):
+    # Before bundle support, approvals stored the exact resolved executable.
+    # Compare those literally; never normalize a stored grant into a wider one.
+    legacy = {c["install_family"] for c in channels if provenance.CLAUDE_BUNDLE.search(c["install_family"])}
+    if legacy:
+        resolved = _resolved_install(path)
+        locations = {provenance.family(resolved)}
+        if resolved in legacy:
+            locations.add(resolved)
+    else:
+        locations = {install_family(path)}
+    return [c for c in channels if c["install_family"] in locations]
 
 
 def _text(value, empty=False):
@@ -199,12 +217,11 @@ def gate(vendor, recorded, recorded_path, current, current_path, path=None):
         return False, "unverifiable"
     try:
         channels = channels_for(vendor, recorded, recorded_path, path)
-        location = install_family(current_path)
+        matching_kind = [c for c in channels if (c["kind"] == "developer-id" and kind == "developer-id")
+                         or (c["kind"] == "location" and c["accepts"] == kind)]
+        at_location = channels_at_location(current_path, matching_kind)
     except (OriginError, OSError, RuntimeError):
         return False, "policy-invalid"
-    matching_kind = [c for c in channels if (c["kind"] == "developer-id" and kind == "developer-id")
-                     or (c["kind"] == "location" and c["accepts"] == kind)]
-    at_location = [c for c in matching_kind if c["install_family"] == location]
     if not at_location:
         return False, "location-changed" if matching_kind else "origin-unapproved"
     if kind == "developer-id":

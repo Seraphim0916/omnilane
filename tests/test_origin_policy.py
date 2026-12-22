@@ -73,6 +73,30 @@ class PolicyTests(unittest.TestCase):
     def gate(self, current=None, cli=None, vendor="claude", recorded=None):
         return op.gate(vendor, recorded, str(self.cli), current or self.current, cli or self.cli, self.path)
 
+    def test_claude_bundle_location_and_legacy_approval(self):
+        root = self.cli.parent / "bundles"
+        binary = "claude.app/Contents/MacOS/claude"
+        old = root / "2.1.352@ab4ef419b2ae.7b3f64ac" / binary
+        new = root / "2.1.353@aa46899d581d.6ffdf3a6" / binary
+        expected = str(root / "<version>" / binary)
+        self.assertEqual(cp.family(old), expected)
+        self.assertEqual(cp.family(new), expected)
+        self.write([self.channel(install_family=str(old))])
+        self.assertEqual(self.gate(cli=old), (True, "origin-approved"))
+        self.assertEqual(self.gate(cli=new), (False, "location-changed"))
+        op.record("claude", op._channel("developer-id", old, self.current), path=self.path)
+        self.assertEqual(self.gate(cli=new), (True, "origin-approved"))
+        self.assertEqual(self.gate(sample(signer="TEST000002"), new), (False, "team-changed"))
+        self.assertEqual(self.gate(sample(identifier="other"), new), (False, "identifier-changed"))
+        for neighbour in (str(new.with_name("helper")), str(new).replace("claude.app", "other.app"),
+                          str(new).replace("6ffdf3a6", "6ffdf3a6.extra"),
+                          str(new).replace("6ffdf3a6", "6ffdf3a60"),
+                          str(new).replace("aa46899d581d", "xx46899d581d"),
+                          str(new).replace("/share/claude/", "/share/other/")):
+            with self.subTest(path=neighbour):
+                self.assertEqual(cp.family(neighbour), neighbour)
+                self.assertEqual(self.gate(cli=neighbour), (False, "location-changed"))
+
     def test_case03_unapproved_team_stops(self):
         self.write()
         self.assertEqual(self.gate(sample(signer="TEST000002")), (False, "team-changed"))
