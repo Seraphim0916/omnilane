@@ -187,7 +187,7 @@ class CarryTests(unittest.TestCase):
         self.assertEqual(archived["registry_sha256"], digest(ROOT / "config/aa-model-policy.json"))
         self.assertEqual(archived["rows"], [compat.row_contract(row) for row in current["scored_configs"]])
         self.assertEqual(archived["engine"], compat.engine_contract())
-        self.assertIn("config/transport-compatibility.json", json.loads((ROOT / "package.json").read_text())["files"])
+        self.assertIn("config/", json.loads((ROOT / "package.json").read_text())["files"])
 
     def test_unknown_request_field_prevents_reuse(self):
         self.rows[TARGETS["codex"]]["new_selector_semantics"] = "changed"
