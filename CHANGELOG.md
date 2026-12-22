@@ -20,6 +20,7 @@ semantic version tags.
 - Claude Code 在 macOS 套件目錄（`versions/bundles/<版本>/claude.app`）內更新後，不再每一版都要重新核准位置。先前核准的是某一版的完整路徑時，請執行一次 `omnilane resign --trust-origin claude`，之後同一位置的更新沿用這次核准；簽署者與識別碼照常檢查。先前核准的是舊的 `versions/<版本>` 位置時，也要執行一次；這個指令須在互動式終端機執行，並親手輸入確認字串。
 - 未設定 `LANG` 和 `LC_ALL` 時，即使已設定 `LC_CTYPE`，Homebrew Bash 5.3 仍可能當掉，導致派工被誤拒（「ps cannot read process start times here」）；已修正。
 - `workload-suite` 可讀取 Codex 的 token 用量，W03 也接受物件與陣列寫法的時間區間。
+- 派工遭拒時，若候選清單太長，首行會省略部分原因，保留 `Next:` 後的完整指令。
 
 ## [0.66.0] - 2026-12-20
 

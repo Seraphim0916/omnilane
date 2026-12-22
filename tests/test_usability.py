@@ -143,6 +143,18 @@ class GuidanceTests(unittest.TestCase):
         self.assertIn("by design", unscored["reason"])
         self.assertNotIn("whoami", str(unscored))
 
+    def test_human_line_reserves_space_for_the_whole_next_command(self):
+        command = 'omnilane route --inherit --native-context <file> consult "task"'
+        decision = dict(failed_gate="fixture", reason="No target.", next_command=command)
+        self.assertEqual(refusal_evidence.human_line(decision),
+                         f"omnilane: refused (fixture): No target. Next: {command}")
+        decision["reason"] = "No target: " + "candidate | " * 200 + "caller is unscored."
+        line = refusal_evidence.human_line(decision)
+        self.assertLessEqual(len(line), 600)
+        self.assertTrue(line.startswith("omnilane: refused (fixture): No target:"))
+        self.assertIn("…", line)
+        self.assertTrue(line.endswith(f"caller is unscored. Next: {command}"))
+
     def test_human_line_and_summary_are_single_line(self):
         decision = dict(allowed=False, code="missing-caller-context", failed_gate="caller-identity",
                         reason="missing\nidentity", next_command="run\ncommand")

@@ -19,6 +19,7 @@ import sys
 from pathlib import Path
 
 QUOTE_LIMIT = 160
+HUMAN_LINE_LIMIT = 600
 
 
 def refusal_from(text: str) -> dict | None:
@@ -41,7 +42,7 @@ def one_line(value, limit=None) -> str:
     return text if limit is None or len(text) <= limit else text[:limit - 1] + "…"
 
 
-def sanitise_human_line(value, limit=600) -> str:
+def sanitise_human_line(value, limit=HUMAN_LINE_LIMIT) -> str:
     """Redact display text only; machine-readable evidence keeps its exact bytes.
 
     Use the pending-recheck public_reason redaction families, with a larger
@@ -148,7 +149,19 @@ def human_line(refusal: dict) -> str:
     gate = one_line(refusal.get("failed_gate") or refusal.get("code") or "unknown")
     reason = one_line(refusal.get("reason") or refusal.get("message") or "the request was refused").rstrip(".")
     command = one_line(refusal.get("next_command") or "omnilane doctor")
-    return sanitise_human_line(f"omnilane: refused ({gate}): {reason}. Next: {command}")
+    prefix = sanitise_human_line(f"omnilane: refused ({gate}):")
+    detail = sanitise_human_line(f"{reason}.", limit=None)
+    step = sanitise_human_line(f"Next: {command}", limit=None)
+    budget = HUMAN_LINE_LIMIT - len(prefix) - len(step) - 2  # separating spaces
+    if len(detail) > budget:
+        # Keep both the start of the refusal and the explanation after a long lane chain.
+        if budget > 2:
+            left = budget // 2
+            right = budget - left - 1
+            detail = detail[:left].rstrip() + "…" + detail[-right:].lstrip()
+        else:
+            detail = "…"
+    return one_line(f"{prefix} {detail} {step}", HUMAN_LINE_LIMIT)
 
 
 def print_human(refusal: dict) -> None:
