@@ -9,6 +9,14 @@ export OMNILANE_REPO
 # Publishable default is plain CLIs on PATH; power users add ~/.omnilane/local.sh.
 [[ -f "$OMNILANE_HOME/local.sh" ]] && source "$OMNILANE_HOME/local.sh"
 
+# Homebrew Bash 5.3 can crash restoring an unset locale after $(LC_ALL=C ...).
+# Give each shell (including a separately launched worker) a restore target.
+if [[ -z "${LC_ALL:-}${LC_CTYPE:-}${LANG:-}" ]]; then
+  # shellcheck disable=SC2034  # Read by i18n.sh in configure's shell only.
+  OMNILANE_IMPLICIT_LOCALE=1
+  export LANG=C
+fi
+
 strip_caller_claude_env() {
   # Claude plugin variables cancel Grok prompts; caller tokens must not reach other vendors.
   local name

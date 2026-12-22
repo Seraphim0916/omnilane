@@ -154,12 +154,12 @@ extract_long_flags() {
         text = substr(text, RSTART + RLENGTH)
       }
     }
-  ' | LC_ALL=C sort -u
+  ' | env LC_ALL=C sort -u
 }
 
 extract_help_subcommands() {
   awk '$1 == "omnilane" && $2 ~ /^[a-z][a-z-]*$/ { print $2 }' |
-    LC_ALL=C sort -u
+    env LC_ALL=C sort -u
 }
 
 join_token_lines() {
@@ -227,7 +227,7 @@ else
     )"
     expected_usage_tokens="$(
       printf '%s\n%s\n' "$expected_usage_flags" "$expected_usage_subcommands" |
-        awk 'NF' | LC_ALL=C sort -u
+        awk 'NF' | env LC_ALL=C sort -u
     )"
 
     documented_usage_flags="$(extract_long_flags < "$usage_doc")"
@@ -235,20 +235,20 @@ else
       {
         while IFS= read -r token; do
           [[ -n "$token" ]] || continue
-          if LC_ALL=C grep -E -q \
+          if env LC_ALL=C grep -E -q \
             "(^|[^a-z-])${token}([^a-z-]|$)" "$usage_doc"; then
             printf '%s\n' "$token"
           fi
         done <<< "$expected_usage_subcommands"
         {
-          LC_ALL=C grep -Eo 'omnilane[[:space:]]+[a-z][a-z-]*' "$usage_doc" 2>/dev/null ||
+          env LC_ALL=C grep -Eo 'omnilane[[:space:]]+[a-z][a-z-]*' "$usage_doc" 2>/dev/null ||
             true
         } | awk '{ print $2 }'
-      } | awk 'NF' | LC_ALL=C sort -u
+      } | awk 'NF' | env LC_ALL=C sort -u
     )"
     documented_usage_tokens="$(
       printf '%s\n%s\n' "$documented_usage_flags" "$documented_usage_subcommands" |
-        awk 'NF' | LC_ALL=C sort -u
+        awk 'NF' | env LC_ALL=C sort -u
     )"
 
     missing_usage_tokens="$(
