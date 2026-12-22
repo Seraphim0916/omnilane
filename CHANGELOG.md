@@ -13,6 +13,9 @@ semantic version tags.
 
 ### Changed
 
+- Python 無法啟動、過舊或未安裝時，`route`、`whoami`、`resign`、`subscription` 等指令只印一行，原因與下一步和 `omnilane doctor` 相同。
+- 沒裝任何供應商 CLI 且沒有可用車道時，`omnilane doctor` 改為失敗並回傳 1，同時寫出下一步。
+- 五份 README 補上快速上手的預期結果、名詞、費用與 npm 移除方式；四份譯文補齊 `resign` 結束碼與模型名稱檢查，並更正 20 小時重試規則。
 - 完成首次設定後，現在可以再加裝第二家 CLI：`local.sh` 寫死覆蓋檔路徑時，`omnilane resign` 的冒煙測試不再改讀舊檔而失敗。
 - `resign --init` 送出任何請求前先檢查 `ps` 與完整的 Perl；`omnilane doctor` 新增 `prerequisites` 檢查，缺少 Python 3.9+、`ps` 或完整 Perl 時列為失敗並回傳 1。
 - 沒裝任何可用 CLI 時，拒絕訊息直接說明；`doctor` 把從未設定的供應商合併成一行；`--vendor agy` 提示改用 `gemini`；重複執行 `--init` 會指出加裝 CLI 的指令。

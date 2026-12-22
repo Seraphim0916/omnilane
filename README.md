@@ -21,24 +21,29 @@ omnilane routes each subtask from Claude Code, Codex, Grok Build, or Antigravity
 You need:
 
 - at least one of these CLIs, installed and signed in: `claude`, `codex`, `grok`, `agy`. The `agy` CLI is called vendor `gemini` here; Google's `gemini` program is not used.
-- Python 3.9+, and Node.js with npm. On Linux also `ps` and the full Perl; a minimal Debian or Ubuntu gets them with `apt-get install python3 procps perl`.
+- Python 3.9+, and Node.js with npm. On a Mac without a working Python, run `xcode-select --install`. On Linux also `ps` and the full Perl; a minimal Debian or Ubuntu gets them with `apt-get install python3 procps perl`.
 
 Run the steps in a terminal where that CLI is signed in:
 
 ```bash
-# 1. Install, then see what is still missing
+# 1. Install, then check. Go on when doctor says "0 failed"; warnings are fine for now
 npm i -g omnilane
 omnilane doctor
 
 # 2. Set up once. Name every CLI you have, for example: --vendor claude --vendor codex
 omnilane resign --init --vendor claude
 
-# 3. Run your first read-only dispatch
+# 3. Go into a project folder, then run your first read-only dispatch
+cd path/to/your-project
 env OMNILANE_AA_OPERATOR_ASSERTED_HUMAN=1 \
   omnilane route --mode advise --workdir "$PWD" triage "Summarize this project without changing files"
 ```
 
+- **What you should see:** step 2 ends with `omnilane: ready to dispatch: claude (35 rows)`. Step 3 prints the answer; a refusal starts with `omnilane: refused` and names the next command.
+- **Words used here:** a *lane* is a kind of work, such as `triage`. *advise* means read-only. The *transport overlay* is the local proof file from step 2, which shows that each CLI really runs the model it is asked for.
+- **Cost:** omnilane is free (MIT) and runs no server. Each dispatch uses your own subscription or API key.
 - **Step 2 sends real requests** on your subscription and prints the total first: about 36 for Claude, 22 for Codex, 21 for `agy` and 4 for Grok. It proves each model setting, so that AI assistants may dispatch too. To look around first, skip it: step 3 already works with `claude` or `codex`.
+- **Why `--vendor`?** `omnilane doctor` prints `omnilane resign --init` without it. That works too, but tries all four vendors and lists the ones you do not have under `attention`.
 - **Only Grok installed?** `triage` has no Grok model; use `bulk-mechanical` in step 3. `omnilane list` shows what each lane would use on your machine.
 - **Adding a CLI later:** run `omnilane resign --vendor codex`, not `--init`. It shows who signed the new CLI and prints the `--approve` command to run once you agree.
 - AI assistants call `omnilane route` with their own caller identity (`omnilane whoami`); only pass `--operator-asserted-human` (or `OMNILANE_AA_OPERATOR_ASSERTED_HUMAN=1`) when **you, a human**, type the command in a terminal.
@@ -50,6 +55,8 @@ To install from source instead of step 1 (needs `git`):
 git clone https://github.com/Seraphim0916/omnilane.git
 cd omnilane && ./install.sh
 ```
+
+Then open a new terminal, run `omnilane doctor`, and continue with step 2.
 
 ## How everyday CLI upgrades work
 
@@ -154,7 +161,7 @@ that tells it how to pick a lane and dispatch. Four steps, once per machine.
 
 ### Step 1 — Give the assistant the skill
 
-`./install.sh` links it for every CLI it finds. By hand:
+In a git clone, `./install.sh` links it for every CLI it finds. The npm package has no `install.sh`; use the two link lines under [Install](#-install). By hand:
 
 | Assistant | How |
 |---|---|
@@ -347,6 +354,8 @@ The table uses the shipped AA v5.1 chains in [routing.yaml](routing.yaml), not t
 | 🚰 coding-overflow | Grok 4.7 (high) | Gemini 4 Carbon (High) → Gemini 4 Neon (High) → Gemini Helium (High) → Gemini 4 Hydrogen (High) → off | Explicit Codex-quota relief; provider failure does not auto-retry another vendor |
 | 🗳️ arbitrate | off (opt-in vote panel) | — | Built-in opinion panel for big calls — disabled by default; enable it in `routing.local.yaml`, one call per voter per round |
 
+This table shows the `main` branch. npm 0.66.0 still uses the first choices listed under What's new in v0.66.0; `omnilane list` shows what your installation uses.
+
 The [2026-12-22 order](docs/reports/aa-rebaseline-2026-12-22.md) puts Opus 5.6 xhigh first in `hard-judgment` by cost, one percentage point behind Fable 5.2 xhigh on HLE Diamond. `ui-draft` and `long-context` keep their order because AA has published no MMMU-Pro or mlcrOverall data for the 5.6 models below max. Gemini selection requires local transport proof. `consult --vendor gemini` stays within Gemini, but can skip an unproven or above-ceiling row.
 
 The backup column lists the remaining configured candidates, not the host's resolved choices. `omnilane list` shows one availability-based result per lane; `omnilane route --explain LANE` shows the ordered candidates. Neither authorizes a dispatch. Use `omnilane route --dry-run [flags] LANE "TASK"` to check the caller, mode and transport gates without a provider call.
@@ -524,6 +533,8 @@ install or `--uninstall` to preview every checkout-owned file action.
 Rollback the installer-owned links and marked reminders with
 `./install.sh --uninstall`.
 
+After an npm install, `npm uninstall -g omnilane` removes the program. Your settings and jobs stay in `~/.omnilane` (or `$OMNILANE_HOME`); move that folder to the Trash if you no longer want them. Also remove skill links, assistant plugins and the LaunchAgent, if you added them.
+
 Manual wiring:
 
 - **Claude Code**: install as a plugin (ships the skill + `/route`,
@@ -557,7 +568,8 @@ The server exposes `route` plus read-only introspection: `list_lanes`,
 `provider_probe`. `route` defaults to read-only `advise` mode. Calls that select `work` must also
 provide an explicit `workdir`.
 
-Node.js is the only runtime requirement (no npm packages). If you prefer
+The MCP server itself needs only Node.js (no npm packages). Setup and dispatch
+also need Python 3.9+ and Bash. If you prefer
 npm, `npm install -g omnilane` installs the CLI with the MCP server
 included.
 

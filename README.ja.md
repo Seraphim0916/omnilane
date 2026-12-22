@@ -21,24 +21,29 @@ omnilane は、Claude Code、Codex、Grok Build、Antigravity からの各サブ
 必要なもの：
 
 - インストールとログインが済んだ CLI を 1 つ以上：`claude`、`codex`、`grok`、`agy`。`agy` のベンダー名はここでは `gemini` です。Google の `gemini` プログラムは使いません。
-- Python 3.9+ と、npm を含む Node.js。Linux では `ps` と完全な Perl も必要です。最小構成の Debian・Ubuntu では `apt-get install python3 procps perl` で揃います。
+- Python 3.9+ と、npm を含む Node.js。Mac で Python が動かない場合は `xcode-select --install` を実行します。Linux では `ps` と完全な Perl も必要です。最小構成の Debian・Ubuntu では `apt-get install python3 procps perl` で揃います。
 
 その CLI にログイン済みのターミナルで実行します：
 
 ```bash
-# 1. インストールし、足りないものを確認
+# 1. インストールして確認。doctor が「0 failed」と表示すれば次へ（警告は今は無視してよい）
 npm i -g omnilane
 omnilane doctor
 
 # 2. 設定は一度だけ。導入済みの CLI を同じ行にすべて指定（例：--vendor claude --vendor codex）
 omnilane resign --init --vendor claude
 
-# 3. 最初の読み取り専用ディスパッチ
+# 3. プロジェクトのフォルダーに移動し、最初の読み取り専用ディスパッチを実行
+cd path/to/your-project
 env OMNILANE_AA_OPERATOR_ASSERTED_HUMAN=1 \
   omnilane route --mode advise --workdir "$PWD" triage "ファイルを変更せず、このプロジェクトの概要を説明してください"
 ```
 
+- **表示されるもの：**手順 2 の最後に `omnilane: ready to dispatch: claude (35 rows)` と表示されます。手順 3 は回答をそのまま表示します。拒否された場合は `omnilane: refused` で始まり、次のコマンドが示されます。
+- **用語：**「レーン」は `triage` のような作業の種類、`advise` は読み取り専用です。「オーバーレイ」は手順 2 で作られるローカルの証明ファイルで、各 CLI が指定したモデルを実際に使うことを示します。
+- **費用：**omnilane は無料（MIT）で、独自のサーバーはありません。ディスパッチごとに自分のサブスクリプションまたは API キーを使います。
 - **手順 2 はサブスクリプションで実際のリクエストを送信し**、最初に総数を表示します。Claude は約 36 件、Codex は 22 件、`agy` は 21 件、Grok は 4 件です。各モデル設定が使えることを確かめ、AI アシスタントもディスパッチできるようにします。先に試すだけなら省略できます。`claude` か `codex` があれば手順 3 は動きます。
+- **なぜ `--vendor` を付けるのか：**`omnilane doctor` が表示する `omnilane resign --init` には付いていません。それでも動きますが、4 ベンダーすべてを試し、未導入のものを `attention` に表示します。
 - **Grok だけの場合：**`triage` に Grok のモデルはないため、手順 3 では `bulk-mechanical` を使ってください。`omnilane list` で、このマシンで各レーンが使うモデルを確認できます。
 - **後から CLI を追加する場合：**`--init` ではなく `omnilane resign --vendor codex` を実行します。新しい CLI の署名者と、同意後に実行する `--approve` コマンドが表示されます。
 - 通常は AI アシスタントが自身の呼び出し元情報（`omnilane whoami`）で `omnilane route` を実行します。**人間がターミナルでコマンドを入力する場合のみ** `--operator-asserted-human`（または `OMNILANE_AA_OPERATOR_ASSERTED_HUMAN=1`）を付けてください。
@@ -50,6 +55,8 @@ env OMNILANE_AA_OPERATOR_ASSERTED_HUMAN=1 \
 git clone https://github.com/Seraphim0916/omnilane.git
 cd omnilane && ./install.sh
 ```
+
+その後、新しいターミナルを開いて `omnilane doctor` を実行し、手順 2 に進みます。
 
 ## 普段の CLI アップグレード時の動き
 
@@ -141,7 +148,9 @@ omnilane jobs list && omnilane jobs wait JOB_ID --timeout 60 && omnilane jobs re
 
 評価表だけの更新では、呼び出し引数と実行ファイルの識別情報が同じ行の検証証拠を自動的に再利用します。点数・日付の変更は新しい上限に直ちに反映され、`omnilane resign`、GUI ログイン、通信、オーバーレイの書き換えは不要です。追加・変更された契約や実行ファイルだけ `omnilane resign --vendor VENDOR` で検証してください。拒否メッセージに対象行と GUI ターミナルの要否が表示されます。信頼済みスナップショットが同梱されていれば旧形式 1 もそのまま使えます。不明な古い出典は `omnilane resign --check` で確認してください。初期設定には `omnilane resign --init` を使用します。署名者承認の規則は変更しません。毎日の処理は `omnilane resign --daily`（または `bash scripts/resign-daily.sh`）を使います。失敗は非ゼロ終了となり、Telegram がなくても `omnilane doctor` がローカルの非公開記録を表示します。スケジューラーの自動インストールはありません。
 
-API エラー、タイムアウト、未ログイン、利用枠、接続障害の行は `omnilane resign --vendor VENDOR` で再検証できます。非対話実行では各行の失敗から 20 時間待機します。対話実行、または `omnilane resign --retry-failed --vendor VENDOR` は直ちに再試行します。この指定で署名者の承認は省略されません。失敗証拠と時刻フィールドの有無を摘要で保護し、変更・削除された記録は報告して再試行を拒否します。
+API エラー、タイムアウト、未ログイン、利用枠、接続障害の行は `omnilane resign --vendor VENDOR` で再検証できます。以前に検証済みの行がこの理由で失敗すると、再検証待ちとして残ります。最初の 2 回は待たずに再試行でき、連続 3 回目からは非対話実行（`--daily` を含む）が 20 時間待機します。それ以外の環境要因で失敗した行は、非対話実行では常に 20 時間待機します。リセット時刻が記録されていれば、非対話実行はその時刻まで待ちます。対話実行は直ちに再試行します。`omnilane resign --retry-failed --vendor VENDOR` も通常の失敗行の待機を省きますが、再検証待ちの行には上記の制限が残ります。この指定で署名者の承認は省略されません。失敗証拠と時刻フィールドの有無を摘要で保護し、変更・削除された記録は報告して再試行を拒否します。
+
+検証済みの行と再検証待ちの行が両方ある場合、`resign` は **60** を返します。すべて再署名済み、または既に最新なら **0**、再署名できた行がないか操作者の対応が必要なら **20** です。操作者の対応待ちと、日次実行で未プローブのまま残った行は、部分的な成功より優先されます。`resign --check` は、固定は最新でも検証が一部だけの場合に **60**、その他の差分に **10** を返し、再検証待ちの行を示します。`doctor` と `resign --daily` も同じ件数と名前を報告します。再検証待ちの行が確定的に失敗すると通常の未検証となり、自動再試行は止まりますが、回復したほかの行は導入されます。`--allow-shrink` は失敗した行の保持済み対応を破棄しますが、低い等級の証拠、出所の変更、未署名の実行ファイルは承認しません。スモークディスパッチは検証済みの対応だけから選びます。
 
 期限切れの証拠は未検証行と同じ経路で更新し、正常な行は再検証しません。実測モデル／強度の不一致は確定した結果なので、`--retry-failed` でも自動再試行しません。`omnilane doctor` で元の要求と CLI／供給側のモデル対応を調べ、原因を修正してから再検証を手配してください。以下の版別記録は当時の動作を説明しています。現行版では本節に従ってください。
 
@@ -151,7 +160,7 @@ API エラー、タイムアウト、未ログイン、利用枠、接続障害�
 
 ### ステップ 1：アシスタントにスキルを渡す
 
-`./install.sh` は見つけた CLI すべてにリンクを張ります。手動の場合:
+git クローンでは、`./install.sh` が見つけた CLI すべてにリンクを張ります。npm パッケージに `install.sh` はないため、[インストール](#-インストール)のリンク用 2 行を使ってください。手動の場合:
 
 | アシスタント | 方法 |
 |---|---|
@@ -318,6 +327,8 @@ AA スナップショット `aa-v5.1-2026-12-22-v1` は 2026-12-22 に承認さ�
 | 🚰 coding-overflow | Grok 4.7 (high) | Gemini 4 Carbon (High) → Gemini 4 Neon (High) → Gemini Helium (High) → Gemini 4 Hydrogen (High) → off | Codex クォータ不足時の中級コーディング逃がし弁 |
 | 🗳️ arbitrate | off (opt-in vote panel) | — | 重大判断用の内蔵意見パネル。デフォルト無効、`routing.local.yaml` で有効化し、投票者・ラウンドごとに 1 コール |
 
+この表は `main` ブランチの内容です。npm 0.66.0 は「v0.66.0 の新機能」に記載した第一候補を使います。導入済みの版が使うモデルは `omnilane list` で確認できます。
+
 [2026-12-22 の順位](docs/reports/aa-rebaseline-2026-12-22.md)では、Opus 5.6 xhigh は HLE Diamond で Fable 5.2 xhigh を 1 ポイント下回るものの、コストが低いため `hard-judgment` の第一候補です。AA は両 5.6 モデルの max 未満の設定について MMMU-Pro と mlcrOverall のデータを公開していないため、`ui-draft` と `long-context` の順位は据え置きです。Gemini はホストのトランスポート検証が必要です。`consult --vendor gemini` は他ベンダーに切り替わらず、未検証または上限を超える候補を飛ばすことがあります。
 
 表のフォールバック欄は設定された候補であり、ホストで選ばれた結果ではありません。`omnilane list` は各レーンについて利用可能性に基づく結果を 1 件表示し、`omnilane route --explain LANE` は候補を順に表示します。呼び出し元、モード、トランスポートの条件は、ベンダーを呼び出さない `omnilane route --dry-run [flags] LANE "TASK"` で確認します。
@@ -463,6 +474,8 @@ ln -s "$(npm root -g)/omnilane/skills/omnilane" ~/.claude/skills/omnilane
 インストーラー所有のリンクとマーカー付きリマインダーを戻すには、
 `./install.sh --uninstall` を実行します。
 
+npm で導入した場合は `npm uninstall -g omnilane` でプログラムを削除します。設定とジョブは `~/.omnilane`（または `$OMNILANE_HOME`）に残るので、不要ならそのフォルダーをゴミ箱に移します。スキルのリンク、アシスタントのプラグイン、LaunchAgent を追加した場合は、それらも削除してください。
+
 - **Claude Code**:プラグインとしてインストール(`/route`、`/route-jobs`
   コマンドに加え、セッション開始時にルーティングリマインダーを自動注入する
   `SessionStart` フック付き。CLAUDE.md の編集は不要)、または
@@ -493,7 +506,7 @@ MCP 対応ホストがスキルの導入やルーティングリマインダー�
 `route` のデフォルトは読み取り専用の `advise` モードで、`work` を選ぶ呼び
 出しには明示的な `workdir` が必須です。
 
-実行時に必要なのは Node.js のみ(npm パッケージは不要)。npm 派なら
+MCP サーバー自体に必要なのは Node.js のみ(npm パッケージは不要)。設定とディスパッチには Python 3.9+ と Bash も必要です。npm 派なら
 `npm install -g omnilane` で MCP サーバーごと CLI をインストールできます。
 
 ## ⚙️ カスタマイズ
@@ -559,6 +572,8 @@ omnilane configure diff
 `configure get` は確認に失敗した場合、その終了ステータスを返し、部分的なデータを返したりレーン不明と誤報したりしません。`configure list` は存在確認のエラーを報告します。上書きが本当に存在しない場合や空の場合は従来どおり成功します。
 
 `configure set` は一時候補を検証してから公開し、既存ファイルのパーミッションを維持します。既存ルーティング内容の読み取り失敗、予期しない検証処理の失敗、対象レーンの構造エラーでは既存設定を変更しません。利用可否の警告や他レーンのエラーの扱いは従来どおりです。
+
+`configure set`、対話メニュー、`dispatch.sh --validate` は、モデル名を AA レジストリと照合します。登録済みの完全な名前（`claude-sonnet-5-5`、`gemini-4-neon-high`）は受け付けます。カタログの別名（`sonnet`、`opus`、`grok-4.3-official`）や、強度を名前に含むモデルの基本名だけ（`gemini-4-neon`）は、`FAIL <lane> candidate=<n> inexact-model=<vendor>/<model>` で拒否し、完全な名前を示します。レジストリにない名前（スナップショット後に公開されたモデルなど）は、`WARN <lane> candidate=<n> unregistered-model=<vendor>/<model>` を出して受け付けます。レジストリが更新されるまで、モデルからのディスパッチは拒否されますが（`unknown-model-name`）、人間の操作者は `--operator-asserted-human` で実行できます。`configure set` は書き込んだうえで stderr に警告を繰り返し、メニューは一度確認します（既定は「いいえ」）。登録済みの名前に近い場合は、最も近い候補を示します。
 
 `configure unset` は読み取りと絞り込みを完了してから、従来どおり既存の保存先へ書き込みます。読み取り・絞り込みの失敗では元の内容を変更しません。書き込みの失敗は報告しますが、ロールバックは保証しません。
 

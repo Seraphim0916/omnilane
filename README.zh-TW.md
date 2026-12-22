@@ -21,24 +21,29 @@ omnilane 讓 Claude Code、Codex、Grok Build 或 Antigravity 依工作類型，
 需要準備：
 
 - 至少一個已安裝並登入的 CLI：`claude`、`codex`、`grok`、`agy`。`agy` 在這裡的供應商名稱是 `gemini`；Google 的 `gemini` 程式用不到。
-- Python 3.9+，以及附 npm 的 Node.js。Linux 還需要 `ps` 與完整的 Perl；精簡版 Debian、Ubuntu 可用 `apt-get install python3 procps perl` 補齊。
+- Python 3.9+，以及附 npm 的 Node.js。Mac 上的 Python 若無法使用，請執行 `xcode-select --install`。Linux 還需要 `ps` 與完整的 Perl；精簡版 Debian、Ubuntu 可用 `apt-get install python3 procps perl` 補齊。
 
 請在該 CLI 已登入的終端機執行：
 
 ```bash
-# 1. 安裝，並查看還缺什麼
+# 1. 安裝並檢查。doctor 顯示「0 failed」就能繼續，警告暫時不用處理
 npm i -g omnilane
 omnilane doctor
 
 # 2. 只需設定一次。裝了幾家就在同一行列幾家，例如 --vendor claude --vendor codex
 omnilane resign --init --vendor claude
 
-# 3. 執行第一次唯讀派工
+# 3. 先進入一個專案資料夾，再執行第一次唯讀派工
+cd path/to/your-project
 env OMNILANE_AA_OPERATOR_ASSERTED_HUMAN=1 \
   omnilane route --mode advise --workdir "$PWD" triage "整理這個專案的用途，不要修改檔案"
 ```
 
+- **應該看到什麼：**第 2 步最後會顯示 `omnilane: ready to dispatch: claude (35 rows)`。第 3 步直接印出答案；若被拒絕，訊息以 `omnilane: refused` 開頭，並寫出下一個指令。
+- **名詞說明：**「車道」是一類工作，例如 `triage`；`advise` 是唯讀；「覆蓋檔」是第 2 步在本機產生的證明檔，證明每個 CLI 真的使用指定的模型。
+- **費用：**omnilane 免費（MIT 授權），沒有自己的伺服器。每次派工都使用你自己的訂閱或 API 金鑰。
 - **第 2 步會用你的訂閱送出真實請求**，並先印出總數：Claude 約 36 個、Codex 22 個、`agy` 21 個、Grok 4 個。它逐一確認每種模型設定真的能用，AI 助理之後才能派工。想先試用可以跳過；只要有 `claude` 或 `codex`，第 3 步就能執行。
+- **為什麼要寫 `--vendor`？**`omnilane doctor` 印出的 `omnilane resign --init` 沒有帶它。那樣也能用，但會嘗試全部四家，並把你沒裝的列在 `attention`。
 - **只裝了 Grok？** `triage` 沒有 Grok 模型，第 3 步請改用 `bulk-mechanical`。`omnilane list` 會列出每條車道在這台電腦上會用什麼。
 - **之後再加裝 CLI：**執行 `omnilane resign --vendor codex`，不要再用 `--init`。它會顯示新 CLI 的簽署者，並印出你同意後要執行的 `--approve` 指令。
 - 日常由 AI 助理以自己的呼叫端身分（`omnilane whoami`）呼叫 `omnilane route`；只有**你本人在終端機輸入指令**時，才需加上 `--operator-asserted-human`（或 `OMNILANE_AA_OPERATOR_ASSERTED_HUMAN=1`）。
@@ -50,6 +55,8 @@ env OMNILANE_AA_OPERATOR_ASSERTED_HUMAN=1 \
 git clone https://github.com/Seraphim0916/omnilane.git
 cd omnilane && ./install.sh
 ```
+
+接著開新的終端機，執行 `omnilane doctor`，再從第 2 步繼續。
 
 ## 平時命令列升級怎麼運作
 
@@ -141,7 +148,9 @@ omnilane jobs list && omnilane jobs wait JOB_ID --timeout 60 && omnilane jobs re
 
 只換評分表快照時，呼叫參數與執行檔身分沒變的列會自動沿用既有探測證據；分數或日期更新直接套用新上限，不必執行 `omnilane resign`、登入圖形桌面或連網，也不改寫覆蓋檔。只有新增或參數合約、執行檔身分有變的列需要 `omnilane resign --vendor VENDOR`；拒絕訊息會指出列與是否需要圖形終端機。套件內有可信來源快照的舊格式 1 可直接使用；未知的更舊來源請先用 `omnilane resign --check` 查明。首次設定使用 `omnilane resign --init`，簽署者核准規則不變。每日排程改用 `omnilane resign --daily`（或 `bash scripts/resign-daily.sh`）：失敗保留非零結束碼，並留下私有本機紀錄供 `omnilane doctor` 顯示，不依賴 Telegram；不會自動安裝排程。
 
-上次探測因 API 錯誤、逾時、未登入、額度或連線問題失敗時，可執行 `omnilane resign --vendor VENDOR`。非互動執行會對每列等待 20 小時；互動執行或 `omnilane resign --retry-failed --vendor VENDOR` 可立即重試。這個旗標不會放寬簽署者檢查。失敗證據與時間欄位是否存在都受摘要保護；被修改或刪除時會回報，不會重試。
+上次探測因 API 錯誤、逾時、未登入、額度或連線問題失敗時，可執行 `omnilane resign --vendor VENDOR`。先前已驗證的列若因此失敗，會保留為待重驗：前兩次可直接重試，從連續第三次起，非互動執行（含 `--daily`）才等待 20 小時。其他環境失敗的列，非互動執行一律等待 20 小時。供應商若有提供重置時間，非互動執行會等到那時。互動執行可立即重試；`omnilane resign --retry-failed --vendor VENDOR` 也能略過一般失敗列的等待，但待重驗的列仍受上述限制。這個旗標不會放寬簽署者檢查。失敗證據與時間欄位是否存在都受摘要保護；被修改或刪除時會回報，不會重試。
+
+供應商有已驗證的列、也有待重驗的列時，`resign` 回傳 **60**；全部重簽完成或原本就是最新時回傳 **0**；沒有任何列能重簽，或需要操作者處理時回傳 **20**。需要操作者處理的項目，以及每日執行仍未探測的缺口，優先於部分成功。`resign --check` 對「釘選為最新但只驗證一部分」回傳 **60**，對其他變動回傳 **10**，並列出待重驗的列；`doctor` 與 `resign --daily` 回報相同的數量與名稱。待重驗的列若確定失敗，就改列為一般未驗證並停止自動重試，其他已恢復的列照常安裝。`--allow-shrink` 會捨棄失敗列保留的對應，但不會核准較低等級的證據、來源變更或未簽署的執行檔。冒煙派工只從已驗證的對應中選擇。
 
 過期的證據會走只補缺列的流程，不重測健康列。若實測打到的不是宣稱的模型／強度，便是結論類失敗，不會自動重試，加 `--retry-failed` 也一樣。請執行 `omnilane doctor`，核對原始請求與工具／供應端的模型對應，修正原因後再安排驗證。以下各版本紀錄描述的是當時行為；目前安裝版本請依本節操作。
 
@@ -151,7 +160,7 @@ omnilane jobs list && omnilane jobs wait JOB_ID --timeout 60 && omnilane jobs re
 
 ### 第 1 步：把技能交給助理
 
-`./install.sh` 會替它找到的每個 CLI 建好連結。要手動的話：
+在 git 下載的資料夾中，`./install.sh` 會替它找到的每個 CLI 建好連結。npm 套件不含 `install.sh`，請改用[安裝](#-安裝)段落的兩行連結指令。要手動的話：
 
 | 助理 | 做法 |
 |---|---|
@@ -316,6 +325,8 @@ AA 快照 `aa-v5.1-2026-12-22-v1` 已於 2026-12-22 核准（`approved`）。Cla
 | 🚰 coding-overflow | Grok 4.7 (high) | Gemini 4 Carbon (High) → Gemini 4 Neon (High) → Gemini Helium (High) → Gemini 4 Hydrogen (High) → off | 明確指定時，把工作從 Codex 分出去以節省額度；供應商失敗後不自動跨家重試 |
 | 🗳️ arbitrate | `off`（選配模型評審團） | — | 重大決定的內建意見評審團；預設停用，在 `routing.local.yaml` 啟用，每位評審每輪一次呼叫 |
 
+此表為 `main` 分支的內容。npm 0.66.0 仍採用「v0.66.0 新功能」所列的首選；`omnilane list` 會顯示你安裝的版本實際採用什麼。
+
 [2026-12-22 排序](docs/reports/aa-rebaseline-2026-12-22.md)：Opus 5.6 xhigh 在 HLE Diamond 比 Fable 5.2 xhigh 低一個百分點，但成本較低，因此排在 `hard-judgment` 首位。AA 尚未公布兩款 5.6 模型在 max 以下各檔的 MMMU-Pro 與 mlcrOverall 數據，因此 `ui-draft` 與 `long-context` 維持原順序。Gemini 需要本機傳輸驗證。`consult --vendor gemini` 不會跨供應商，但可能跳過未驗證或超出上限的候選。
 
 表中的備援是已設定的候選，不是主機實際選到的結果。`omnilane list` 依可用性顯示每條車道的一個結果；`omnilane route --explain LANE` 顯示候選順序。用 `omnilane route --dry-run [flags] LANE "TASK"` 確認呼叫端、模式與傳輸條件，不會呼叫供應商。
@@ -450,6 +461,8 @@ ln -s "$(npm root -g)/omnilane/skills/omnilane" ~/.claude/skills/omnilane
 `--dry-run`，可先預覽每個由這份 checkout 擁有的檔案動作。
 要還原安裝器擁有的連結與標記提示，執行 `./install.sh --uninstall`。
 
+若用 npm 安裝，`npm uninstall -g omnilane` 會移除程式。設定與工作紀錄仍留在 `~/.omnilane`（或 `$OMNILANE_HOME`）；不再需要時，把該資料夾移到垃圾桶即可。若曾加上技能連結、助理外掛或 LaunchAgent，也請一併移除。
+
 手動設定：
 
 - **Claude Code**:以外掛安裝(附 `/route`、`/route-jobs` 指令,並內建
@@ -480,7 +493,7 @@ Server 提供 `route`,以及一組唯讀查詢工具:`list_lanes`、`explain`、
 `route` 預設唯讀 `advise` 模式;選 `work` 的呼叫必須同時提供明確的
 `workdir`。
 
-唯一的執行需求是 Node.js(不裝任何 npm 套件);也可以直接
+MCP 伺服器本身只需要 Node.js(不裝任何 npm 套件);設定與派工還需要 Python 3.9+ 和 Bash。也可以直接
 `npm install -g omnilane`,CLI 連同 MCP server 一起裝好。
 
 ## ⚙️ 自訂設定
@@ -546,6 +559,8 @@ omnilane configure diff
 `configure get` 會傳遞檢查失敗的結束碼，不會回傳不完整資料或誤報車道不存在。`configure list` 會回報存在性檢查錯誤；覆寫設定確實缺失或為空時仍正常成功。
 
 `configure set` 先驗證暫存候選設定，再發布，並保留既有檔案的權限模式。讀取既有路由內容失敗、驗證程式意外失敗或目標車道出現結構錯誤時，原設定保持不變；可用性警告與其他車道錯誤仍按既有規則處理。
+
+`configure set`、互動選單與 `dispatch.sh --validate` 都會用 AA 登錄表檢查模型名稱。登錄表認得的完整名稱（`claude-sonnet-5-5`、`gemini-4-neon-high`）會接受。型錄別名（`sonnet`、`opus`、`grok-4.3-official`），或強度寫在名稱裡卻只給主名（`gemini-4-neon`）時，會以 `FAIL <lane> candidate=<n> inexact-model=<vendor>/<model>` 拒絕，並提示完整名稱。登錄表完全沒有的名稱（例如快照之後才推出的模型）會接受，並顯示 `WARN <lane> candidate=<n> unregistered-model=<vendor>/<model>`：登錄表更新前，模型呼叫端派工會被拒絕（`unknown-model-name`），真人操作者仍可用 `--operator-asserted-human` 派工。`configure set` 會寫入並在 stderr 重複警告；選單會確認一次（預設為否）。名稱與已登錄者相近時，提示會列出最接近的選項。
 
 `configure unset` 先完成讀取與篩選，再沿用原本的就地寫入方式更新目標檔案。讀取或篩選失敗時原內容不變；寫入失敗會回報錯誤，但不保證回復。
 
