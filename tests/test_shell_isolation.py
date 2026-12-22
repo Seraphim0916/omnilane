@@ -168,14 +168,16 @@ class ShellIsolationTests(unittest.TestCase):
 
     def test_default_doctor_cannot_start_host_vendors_or_source_host_overlay(self):
         result = self.run_isolated(["/bin/bash", str(ROOT / "scripts/doctor.sh"), "--json"])
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertTrue(json.loads(result.stdout)["ok"])
+        # The isolated host has no vendor CLI, which is the only failure.
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertEqual([row["check"] for row in json.loads(result.stdout)["checks"] if row["level"] == "FAIL"],
+                         ["vendors"])
         self.assertFalse(self.marker.exists())
         self.assertFalse(self.overlay_marker.exists())
 
     def test_doctor_reports_missing_python3_and_optional_ui(self):
         warning = "python3 is absent; the optional UI is unavailable"
-        failure = "python3 is not installed; route, resign and whoami need Python 3.9 or newer"
+        failure = "python3 is not installed; omnilane needs Python 3.9 or newer (macOS: xcode-select --install; Debian/Ubuntu: apt-get install python3)"
         settings = json.dumps({
             "enabledPlugins": {"omnilane@omnilane": True},
             "extraKnownMarketplaces": {

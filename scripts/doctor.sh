@@ -38,6 +38,9 @@ OVERLAY_HEALTH="${OMNILANE_DOCTOR_OVERLAY_HEALTH:-$REPO/scripts/lib/overlay_heal
 source "$SCRIPT_ROOT/scripts/lib/live-protocol.sh"
 # shellcheck disable=SC1091
 source "$SCRIPT_ROOT/scripts/lib/grok-work.sh"
+# shellcheck source=scripts/lib/python-check.sh
+source "$SCRIPT_ROOT/scripts/lib/python-check.sh"
+python_cause="$(python_problem)" || true
 PASS_COUNT=0
 WARN_COUNT=0
 FAIL_COUNT=0
@@ -372,7 +375,12 @@ vendor_absent="${vendor_line#*|}"
 if [[ -n "$vendor_present" ]]; then
   report PASS vendors "present: $vendor_present${vendor_absent:+; missing: $vendor_absent}"
 else
-  report WARN vendors "no vendor CLI reachable${vendor_absent:+ (missing: $vendor_absent)}; every lane degrades to off. Install and sign in to at least one: claude, codex, grok or agy"
+  # A custom exec lane can work without any vendor; otherwise nothing can run at all.
+  if [[ "${usable_count:-0}" -gt 0 ]]; then
+    report WARN vendors "no vendor CLI reachable${vendor_absent:+ (missing: $vendor_absent)}; only custom lanes can run"
+  else
+    report FAIL vendors "no vendor CLI reachable${vendor_absent:+ (missing: $vendor_absent)}; every lane degrades to off. Install and sign in to at least one: claude, codex, grok or agy, then run omnilane doctor again"
+  fi
 fi
 
 # A real inference call is explicit and single-vendor only. Default doctor
@@ -429,7 +437,7 @@ else
 fi
 
 # Report daily failures even if no overlay was configured or Telegram was absent.
-if command -v python3 >/dev/null 2>&1 && [[ -r "$REPO/scripts/lib/verification_status.py" ]]; then
+if [[ -z "$python_cause" && -r "$REPO/scripts/lib/verification_status.py" ]]; then
   verification_pending="$(OMNILANE_HOME="$OMNILANE_HOME" python3 "$REPO/scripts/lib/verification_status.py")" || true
   if [[ -n "$verification_pending" ]]; then
     report WARN verification-pending "$verification_pending"
@@ -452,8 +460,8 @@ if [[ -z "$overlay_path" ]]; then
   else
     report WARN transport-overlay "no overlay configured, so a model caller is refused on every lane (runtime-mapping-unverified). First install: omnilane resign --init (human operator in a desktop terminal); manual fallback: docs/transport-overlay.md"
   fi
-elif ! command -v python3 >/dev/null 2>&1; then
-  report WARN transport-overlay "python3 is absent; cannot load the AA transport overlay"
+elif [[ -n "$python_cause" ]]; then
+  report WARN transport-overlay "Python cannot be used; cannot load the AA transport overlay"
 elif [[ ! -r "$OVERLAY_HEALTH" ]]; then
   report WARN transport-overlay "$OVERLAY_HEALTH is missing"
 else
@@ -544,14 +552,7 @@ else
 fi
 
 # Dispatch, resign or whoami stops without these, whatever else passes.
-if ! command -v python3 >/dev/null 2>&1; then
-  report FAIL prerequisites "python3 is not installed; route, resign and whoami need Python 3.9 or newer"
-elif ! python3 -c '' >/dev/null 2>&1; then
-  # macOS ships a python3 placeholder that only works with the developer tools.
-  report FAIL prerequisites "python3 does not start; route, resign and whoami need Python 3.9 or newer (macOS: xcode-select --install)"
-elif ! python3 -c 'import sys; raise SystemExit(0 if sys.version_info >= (3, 9) else 1)' >/dev/null 2>&1; then
-  report FAIL prerequisites "python3 is older than 3.9; route, resign and whoami need Python 3.9 or newer"
-fi
+[[ -z "$python_cause" ]] || report FAIL prerequisites "$python_cause"
 if ! command -v ps >/dev/null 2>&1; then
   report FAIL prerequisites "the 'ps' command is not installed, so no job can start (Debian/Ubuntu: apt-get install procps; Fedora: dnf install procps-ng)"
 fi

@@ -19,7 +19,7 @@ class DoctorRoutingTests(unittest.TestCase):
         cases = (
             ("unusable", "disabled: off\nmissing: exec {home}/missing.sh\n",
              [("disabled", "off"), ("missing", "unavailable")],
-             "WARN", "2 lanes parsed, but none is currently usable", 0),
+             "WARN", "2 lanes parsed, but none is currently usable", 1),
             ("empty", "# No lanes\n", [], "FAIL", "effective routing is empty", 1),
         )
         for name, routing, listed_lanes, level, message, exit_code in cases:

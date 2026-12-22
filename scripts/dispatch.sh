@@ -42,6 +42,8 @@ export -n GOAL_INTENT_REF
 source "$(dirname "${BASH_SOURCE[0]}")/lib/common.sh"
 # shellcheck disable=SC1091
 source "$OMNILANE_REPO/scripts/lib/grok-work.sh"
+# shellcheck source=scripts/lib/python-check.sh
+source "$OMNILANE_REPO/scripts/lib/python-check.sh"
 # Dispatch owns this decision; an inherited flag is never an opt-in.
 export OMNILANE_GROK_MACOS_WORK_UNCONFINED=0
 if grok_macos_work_enabled; then
@@ -971,7 +973,7 @@ case "${1:-}" in
       emit_json_inspection list print_effective_routing "$LIST_DEFAULTS_ONLY"
     fi
     print_effective_routing "$LIST_DEFAULTS_ONLY"
-    if [[ -n "${OMNILANE_AA_TRANSPORT_OVERLAY:-}" ]] && command -v python3 >/dev/null 2>&1; then
+    if [[ -n "${OMNILANE_AA_TRANSPORT_OVERLAY:-}" ]] && python_problem >/dev/null; then
       python3 "$OMNILANE_REPO/scripts/lib/overlay_health.py" "$OMNILANE_REPO" --pending || true
     fi
     exit 0
@@ -1102,9 +1104,7 @@ if [[ -n "$OVERRIDE_VENDOR" ]] &&
 fi
 
 depth_guard
-command -v python3 >/dev/null 2>&1 || {
-  echo "omnilane: route and dispatch require Python 3.9 or newer; install python3, then run this again" >&2; exit 2
-}
+require_python 2
 [[ "$AA_OPERATOR_ASSERTED_HUMAN" == "0" || "$AA_OPERATOR_ASSERTED_HUMAN" == "1" ]] || {
   echo "omnilane: OMNILANE_AA_OPERATOR_ASSERTED_HUMAN must be 0 or 1" >&2; exit 2
 }

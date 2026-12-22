@@ -53,7 +53,7 @@ class MissingToolTests(FreshHost):
     def failures(self):
         result = self.omnilane("doctor", "--json")
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
-        return [c["message"] for c in json.loads(result.stdout)["checks"] if c["level"] == "FAIL"]
+        return [c["message"] for c in json.loads(result.stdout)["checks"] if c["level"] == "FAIL" and c["check"] == "prerequisites"]
 
     def test_doctor_fails_without_python(self):
         self.without("python", "python3")
@@ -103,6 +103,55 @@ class MissingToolTests(FreshHost):
         result = self.omnilane("resign", "--check", "--vendor", "agy")
         self.assertEqual(result.returncode, 2)
         self.assertIn("use --vendor gemini", result.stderr)
+
+
+class OneCauseTests(FreshHost):
+    """Whatever he types first, an unusable Python is named once, as doctor names it."""
+    COMMANDS = (("whoami",), ("resign", "--check"), ("subscription", "detect"),
+                ("route", "--dry-run", "--operator-asserted-human", "triage", "fixture"))
+
+    def check(self, cause):
+        self.add_cli("claude")
+        doctor = self.omnilane("doctor")
+        self.assertEqual(doctor.returncode, 1)
+        self.assertNotIn("xcrun", doctor.stdout + doctor.stderr)
+        line = next(l for l in doctor.stdout.splitlines() if l.startswith("FAIL  prerequisites"))
+        message = line.split("prerequisites", 1)[1].strip()
+        self.assertIn(cause, message)
+        self.assertIn("xcode-select --install", message)
+        for command in self.COMMANDS:
+            with self.subTest(command=command):
+                result = self.omnilane(*command)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(result.stderr.splitlines(), [f"omnilane: {message}. Then run this again."])
+                self.assertEqual(result.stdout, "")
+
+    def python(self, body):
+        self.without("python", "python3")
+        self.add_cli("python3", body)
+
+    def test_python_that_does_not_start(self):
+        self.python("echo 'xcrun: error: invalid active developer path' >&2; exit 1")
+        self.check("python3 does not start")
+
+    def test_python_that_is_too_old(self):
+        self.python('case "$2" in "") exit 0 ;; *) exit 1 ;; esac')
+        self.check("python3 is older than 3.9")
+
+    def test_no_python(self):
+        self.without("python", "python3")
+        self.check("python3 is not installed")
+
+
+class NoCliTests(FreshHost):
+    def test_doctor_fails_with_the_next_step(self):
+        result = self.omnilane("doctor")
+        self.assertEqual(result.returncode, 1, result.stdout)
+        failed = [l for l in result.stdout.splitlines() if l.startswith("FAIL")]
+        self.assertEqual(len(failed), 1, result.stdout)
+        self.assertIn("Install and sign in to at least one: claude, codex, grok or agy", failed[0])
+        self.add_cli("codex")
+        self.assertEqual(self.omnilane("doctor").returncode, 0)
 
 
 class PinnedOverlayTests(FreshHost):

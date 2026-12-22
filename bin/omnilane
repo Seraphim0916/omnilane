@@ -13,6 +13,8 @@ while [[ -L "$SELF" ]]; do
   esac
 done
 REPO="$(cd "$(dirname "$SELF")/.." && pwd)"
+# shellcheck source=scripts/lib/python-check.sh
+source "$REPO/scripts/lib/python-check.sh"
 
 cmd="${1:-help}"; shift || true
 case "$cmd" in
@@ -65,77 +67,48 @@ case "$cmd" in
     [[ -f "$resolved" && -x "$resolved" ]] || {
       echo "omnilane: not an executable file for '$1': $binary" >&2; exit 1
     }
-    command -v python3 >/dev/null 2>&1 || {
-      echo "omnilane: which-bin requires Python 3.9 or newer" >&2; exit 1
-    }
+    require_python 1
     exec python3 -B -c 'import os, sys; print(os.path.realpath(sys.argv[1]))' "$resolved"
     ;;
   whoami)
-    command -v python3 >/dev/null 2>&1 || {
-      echo "omnilane: whoami requires Python 3.9 or newer" >&2
-      exit 1
-    }
+    require_python 1
     exec python3 "$REPO/scripts/lib/whoami_desktop.py" "$@"
     ;;
   native-context)
-    command -v python3 >/dev/null 2>&1 || {
-      echo "omnilane: native-context requires Python 3.9 or newer" >&2
-      exit 1
-    }
+    require_python 1
     exec python3 "$REPO/scripts/lib/native_context.py" "$@"
     ;;
   resign)
-    command -v python3 >/dev/null 2>&1 || {
-      echo "omnilane: resign requires Python 3.9 or newer" >&2
-      exit 1
-    }
+    require_python 1
     # Python loads dispatch's host configuration and reports any error once.
     exec python3 "$REPO/scripts/lib/resign.py" "$@"
     ;;
   self-exec)
-    command -v python3 >/dev/null 2>&1 || {
-      echo "omnilane: self-exec requires Python 3.9 or newer" >&2
-      exit 1
-    }
+    require_python 1
     [[ "${1:-}" == "record" ]] || { echo "usage: omnilane self-exec record --refusal PATH --reason TEXT" >&2; exit 2; }
     exec python3 "$REPO/scripts/lib/self_exec.py" "$@"
     ;;
   stats)
-    command -v python3 >/dev/null 2>&1 || {
-      echo "omnilane: stats requires Python 3.9 or newer" >&2
-      exit 1
-    }
+    require_python 1
     [[ "${1:-}" == "self-exec" ]] || { echo "usage: omnilane stats self-exec [--since 7d] [--json]" >&2; exit 2; }
     shift
     exec python3 "$REPO/scripts/lib/self_exec.py" stats "$@"
     ;;
   benchmark)
-    command -v python3 >/dev/null 2>&1 || {
-      echo "omnilane: benchmark requires Python 3.9 or newer" >&2
-      exit 1
-    }
+    require_python 1
     exec python3 "$REPO/scripts/benchmark.py" "$@"
     ;;
   workload-suite)
-    command -v python3 >/dev/null 2>&1 || {
-      echo "omnilane: workload-suite requires Python 3.9 or newer" >&2
-      exit 1
-    }
+    require_python 1
     exec python3 "$REPO/scripts/workload_suite.py" "$@"
     ;;
   ui)
-    command -v python3 >/dev/null 2>&1 || {
-      echo "omnilane: ui requires Python 3.9 or newer" >&2
-      exit 1
-    }
+    require_python 1
     exec python3 "$REPO/scripts/ui.py" "$@"
     ;;
   configure) exec bash "$REPO/scripts/configure.sh" "$@" ;;
   subscription)
-    command -v python3 >/dev/null 2>&1 || {
-      echo "omnilane: subscription requires Python 3.9 or newer" >&2
-      exit 1
-    }
+    require_python 1
     exec python3 "$REPO/scripts/lib/subscription_detect.py" "$@"
     ;;
   help|--help|-h)

@@ -4804,7 +4804,9 @@ test_doctor_goal_orchestrator_check() {
     for format in text json; do
       home="$TEST_ROOT/doctor-goal-$store-$format"
       goals="$home/.omnilane/goals"
-      mkdir -p "$home/.omnilane"
+      # One installed CLI, so that a missing CLI is not what decides the exit code.
+      mkdir -p "$home/.omnilane" "$home/bin"
+      printf '#!/bin/sh\n' > "$home/bin/codex"; chmod +x "$home/bin/codex"
       before=absent
       if [[ "$store" != absent ]]; then
         if ! mkdir "$goals" || ! chmod "$store" "$goals" || ! mode="$(file_mode "$goals")"; then
@@ -4820,7 +4822,7 @@ test_doctor_goal_orchestrator_check() {
       if [[ "$format" == json ]]; then options=(--json); fi
       rc=0
       out="$(HOME="$home" OMNILANE_HOME="$home/.omnilane" OMNILANE_DOCTOR_REPO="$ROOT" \
-        PATH="$OMNILANE_TEST_UTIL_PATH" /bin/bash "$ROOT/bin/omnilane" doctor ${options[@]+"${options[@]}"} 2>&1)" || rc=$?
+        PATH="$home/bin:$OMNILANE_TEST_UTIL_PATH" /bin/bash "$ROOT/bin/omnilane" doctor ${options[@]+"${options[@]}"} 2>&1)" || rc=$?
 
       after=absent
       if [[ -d "$goals" && ! -L "$goals" ]]; then
