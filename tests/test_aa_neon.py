@@ -109,9 +109,9 @@ class NeonTests(unittest.TestCase):
         self.assertEqual(len(lanes), 11)
         for lane, chain in lanes.items():
             with self.subTest(lane=lane):
-                tier = "low" if lane == "triage" else "high"
+                tiers = {"triage": ["low"], "hard-judgment": ["high", "medium", "low"]}.get(lane, ["high"])
                 self.assertEqual([r for r in chain if "neon" in r[1]],
-                                 [("gemini", "gemini-4-neon-" + tier, None)])
+                                 [("gemini", "gemini-4-neon-" + tier, None) for tier in tiers])
                 self.assertGreater(next(i for i, r in enumerate(chain) if "neon" in r[1]), 0)
 
 

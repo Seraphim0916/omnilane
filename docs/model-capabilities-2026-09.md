@@ -1,6 +1,269 @@
 # Model capabilities — AA routing snapshots
 
-## AA v5.1 (2026-12-22, proposed)
+## AA v5.1 lane order — approved 2026-12-22
+
+The [lane review](reports/aa-rebaseline-2026-12-22.md) changes five chains, not the score registry. `hardest-coding` and `bulk-mechanical` use Terminal-Bench 4.1, paired with FrontierCode-AA 2.0 and minutes per task respectively. `fast-agentic` uses the full value order now that AA reports 252 seconds per task for Opus 5.6 low, 245 for Sol medium and 156 for Sonnet 5.6 low. `consult` adds Opus 5.6 xhigh before the previous chain.
+
+`hard-judgment` puts Opus 5.6 xhigh first by cost ($2,410 vs $12,391 per index run). It scores one percentage point less than Fable 5.2 xhigh on HLE Diamond (74.8% vs 75.8%) and stays within 150 Briefcase overall Elo points. `taste-final` keeps its order using only Briefcase overall Elo. `ui-draft` and `long-context` keep their order because AA has published no MMMU-Pro or mlcrOverall data for either 5.6 model below max.
+
+### Current lane measurements
+
+Generated with `python3 scripts/aa_rebaseline.py lanes --extract docs/reports/aa-v5.1-lane-measures-2026-12-22.json` from the [dated AA records](reports/aa-v5.1-lane-measures-2026-12-22.json) and the unchanged `aa-v5.1-2026-12-22-v1` scores. The tables show configured order, not host availability. `arbitrate` is off.
+
+**hardest-coding**
+
+| # | candidate | score | Terminal-Bench 4.1 | FrontierCode-AA 2.0 | index run cost ($) |
+|---|---|---|---|---|---|
+| 1 | claude claude-opus-5-6 high | 61 | 0.677 | 0.532 | 1561 |
+| 2 | claude claude-opus-5-6 medium | 59 | 0.662 | 0.529 | 1173 |
+| 3 | gemini gemini-4-carbon-high | 55 | 0.662 | 0.406 | 7869 |
+| 4 | codex gpt-6.3-astra medium | 54 | 0.606 | 0.448 | 833 |
+| 5 | gemini gemini-4-carbon-medium | 53 | 0.616 | 0.395 | 5583 |
+| 6 | gemini gemini-4-carbon-low | 50 | 0.621 | 0.296 | 5764 |
+| 7 | gemini gemini-4-hydrogen-high | 47 | 0.561 | 0.363 | 1749 |
+| 8 | claude claude-sonnet-5-5 xhigh | 46 | 0.566 | 0.356 | 3142 |
+| 9 | claude claude-opus-5-5 medium | 45 | 0.530 | 0.331 | 1909 |
+| 10 | codex gpt-6.3-astra low | 39 | 0.485 | 0.233 | 321 |
+| 11 | claude claude-opus-5-5 high | 48 | 0.561 | 0.359 | 2704 |
+| 12 | codex gpt-6.1-terra xhigh | 41 | 0.465 | 0.369 | 356 |
+| 13 | claude claude-sonnet-5-5 high | 38 | 0.439 | 0.255 | 1273 |
+| 14 | claude claude-fable-5-2 xhigh | 59 | 0.616 | 0.476 | 12391 |
+| 15 | codex gpt-6.3-astra xhigh | 59 | 0.667 | 0.446 | 2492 |
+| 16 | codex gpt-6.3-astra high | 58 | 0.641 | 0.450 | 1689 |
+| 17 | codex gpt-6.2-sol high | 51 | 0.581 | 0.402 | 467 |
+| 18 | codex gpt-6.2-sol xhigh | 52 | 0.551 | 0.428 | 598 |
+| 19 | codex gpt-6.2-sol medium | 48 | 0.535 | 0.414 | 324 |
+| 20 | claude claude-opus-5-5 xhigh | 54 | 0.596 | 0.442 | 5019 |
+| 21 | codex gpt-6.1-terra high | 38 | 0.429 | 0.375 | 229 |
+| 22 | codex gpt-6.1-terra medium | 34 | 0.318 | 0.345 | 149 |
+| 23 | codex gpt-6.2-sol low | 36 | 0.379 | 0.314 | 150 |
+| 24 | claude claude-opus-5-5 low | 32 | 0.313 | 0.158 | 786 |
+| 25 | claude claude-sonnet-5-5 medium | 28 | 0.303 | 0.110 | 607 |
+| 26 | claude claude-haiku-5-5 high | 26 | 0.227 | 0.232 | 501 |
+| 27 | claude claude-sonnet-5-5 low | 23 | 0.202 | 0.071 | 414 |
+| 28 | codex gpt-6.1-terra low | 25 | 0.152 | 0.245 | 63 |
+| 29 | claude claude-haiku-5-5 medium | 22 | 0.152 | 0.161 | 273 |
+| 30 | claude claude-haiku-5-5 low | 17 | 0.126 | 0.080 | 111 |
+| 31 | codex gpt-6-luna xhigh | 21 | 0.081 | 0.184 | 103 |
+| 32 | codex gpt-6-luna high | 19 | 0.051 | 0.186 | 68 |
+| 33 | codex gpt-6-luna medium | 16 | 0.025 | 0.128 | 35 |
+| 34 | codex gpt-6-luna low | 9 | 0.000 | 0.022 | 5 |
+| 35 | gemini gemini-helium-high | 50 | 0.581 | 0.371 | 1699 |
+| 36 | gemini gemini-4-neon-high | 57 | 0.636 | 0.433 | 3604 |
+| 37 | grok grok-4.7 high | 33 | 0.247 | 0.275 | 7253 |
+| 38 | grok grok-4.7 low | 28 | 0.162 | 0.218 | 2686 |
+
+**bulk-mechanical**
+
+| # | candidate | score | Terminal-Bench 4.1 | minutes / task | index run cost ($) |
+|---|---|---|---|---|---|
+| 1 | codex gpt-6.2-sol high | 51 | 0.581 | 5.8 | 467 |
+| 2 | codex gpt-6.2-sol medium | 48 | 0.535 | 4.1 | 324 |
+| 3 | codex gpt-6.3-astra low | 39 | 0.485 | 1.2 | 321 |
+| 4 | codex gpt-6.1-terra high | 38 | 0.429 | 5.7 | 229 |
+| 5 | codex gpt-6.2-sol low | 36 | 0.379 | 2.1 | 150 |
+| 6 | codex gpt-6.1-terra xhigh | 41 | 0.465 | 8.4 | 356 |
+| 7 | codex gpt-6.1-terra medium | 34 | 0.318 | 4.0 | 149 |
+| 8 | codex gpt-6.2-sol xhigh | 52 | 0.551 | 6.7 | 598 |
+| 9 | claude claude-opus-5-5 medium | 45 | 0.530 | 8.1 | 1909 |
+| 10 | claude claude-sonnet-5-5 high | 38 | 0.439 | 8.8 | 1273 |
+| 11 | claude claude-sonnet-5-5 medium | 28 | 0.303 | 4.7 | 607 |
+| 12 | claude claude-haiku-5-5 low | 17 | 0.126 | 2.9 | 111 |
+| 13 | codex gpt-6.1-terra low | 25 | 0.152 | 1.5 | 63 |
+| 14 | codex gpt-6-luna low | 9 | 0.000 | 0.5 | 5 |
+| 15 | gemini gemini-helium-high | 50 | 0.581 | 6.6 | 1699 |
+| 16 | gemini gemini-4-hydrogen-high | 47 | 0.561 | 8.1 | 1749 |
+| 17 | gemini gemini-4-neon-high | 57 | 0.636 | 13.5 | 3604 |
+| 18 | grok grok-4.7 low | 28 | 0.162 | 12.2 | 2686 |
+
+**triage**
+
+| # | candidate | score | index | index run cost ($) | minutes / task |
+|---|---|---|---|---|---|
+| 1 | codex gpt-6.1-terra low | 25 | 25.0 | 63 | 1.5 |
+| 2 | codex gpt-6-luna high | 19 | 18.8 | 68 | 5.2 |
+| 3 | codex gpt-6-luna medium | 16 | 16.3 | 35 | 3.0 |
+| 4 | claude claude-haiku-5-5 low | 17 | 17.2 | 111 | 2.9 |
+| 5 | claude claude-haiku-5-5 medium | 22 | 22.1 | 273 | 5.1 |
+| 6 | gemini gemini-helium-low | 25 | 25.1 | 169 | 1.1 |
+| 7 | gemini gemini-4-hydrogen-low | 22 | 22.0 | 307 | 1.4 |
+| 8 | gemini gemini-4-neon-low | 39 | 38.8 | 767 | 3.5 |
+
+**hard-judgment**
+
+| # | candidate | score | HLE Diamond | Briefcase overall Elo | index run cost ($) |
+|---|---|---|---|---|---|
+| 1 | claude claude-opus-5-6 xhigh | 62 | 0.748 | 1702 | 2410 |
+| 2 | claude claude-fable-5-2 xhigh | 59 | 0.758 | 1731 | 12391 |
+| 3 | claude claude-fable-5-2 high | 58 | 0.738 | 1672 | 7219 |
+| 4 | gemini gemini-4-neon-high | 57 | 0.684 | 1627 | 3604 |
+| 5 | gemini gemini-4-carbon-medium | 53 | 0.674 | 1602 | 5583 |
+| 6 | claude claude-fable-5-2 medium | 54 | 0.663 | 1617 | 3034 |
+| 7 | codex gpt-6.2-sol xhigh | 52 | 0.618 | 1571 | 598 |
+| 8 | gemini gemini-4-neon-medium | 51 | 0.636 | 1517 | 1711 |
+| 9 | gemini gemini-4-carbon-low | 50 | 0.619 | 1567 | 5764 |
+| 10 | claude claude-opus-5-5 high | 48 | 0.556 | 1675 | 2704 |
+| 11 | gemini gemini-4-hydrogen-high | 47 | 0.549 | 1496 | 1749 |
+| 12 | gemini gemini-4-neon-low | 39 | 0.542 | 1292 | 767 |
+| 13 | claude claude-fable-5-2 low | 51 | 0.608 | 1559 | 2468 |
+| 14 | claude claude-opus-5-5 medium | 45 | 0.514 | 1612 | 1909 |
+| 15 | claude claude-opus-5-5 low | 32 | 0.417 | 1276 | 786 |
+| 16 | gemini gemini-helium-high | 50 | 0.571 | 1652 | 1699 |
+| 17 | codex gpt-6.3-astra xhigh | 59 | 0.691 | 1689 | 2492 |
+| 18 | codex gpt-6.3-astra high | 58 | 0.660 | 1644 | 1689 |
+| 19 | codex gpt-6.3-astra medium | 54 | 0.562 | 1486 | 833 |
+| 20 | codex gpt-6.2-sol high | 51 | 0.583 | 1536 | 467 |
+| 21 | codex gpt-6.2-sol medium | 48 | 0.507 | 1492 | 324 |
+| 22 | codex gpt-6.3-astra low | 39 | 0.459 | 1168 | 321 |
+| 23 | codex gpt-6.2-sol low | 36 | 0.345 | 1230 | 150 |
+| 24 | claude claude-sonnet-5-5 medium | 28 | 0.238 | 1433 | 607 |
+| 25 | claude claude-haiku-5-5 high | 26 | 0.237 | 1434 | 501 |
+| 26 | claude claude-sonnet-5-5 low | 23 | 0.206 | 1268 | 414 |
+| 27 | codex gpt-6-luna high | 19 | 0.156 | 1183 | 68 |
+| 28 | codex gpt-6-luna medium | 16 | 0.151 | 1096 | 35 |
+| 29 | codex gpt-6-luna low | 9 | 0.102 | 744 | 5 |
+| 30 | claude claude-haiku-5-5 medium | 22 | 0.168 | 1361 | 273 |
+| 31 | claude claude-haiku-5-5 low | 17 | 0.141 | 1109 | 111 |
+| 32 | grok grok-4.7 high | 33 | 0.236 | 1625 | 7253 |
+| 33 | grok grok-4.7 low | 28 | 0.185 | 1489 | 2686 |
+
+**taste-final**
+
+| # | candidate | score | Briefcase overall Elo | index run cost ($) |
+|---|---|---|---|---|
+| 1 | claude claude-sonnet-5-5 xhigh | 46 | 1730 | 3142 |
+| 2 | claude claude-sonnet-5-5 high | 38 | 1628 | 1273 |
+| 3 | grok grok-4.7 high | 33 | 1625 | 7253 |
+| 4 | codex gpt-6.3-astra xhigh | 59 | 1689 | 2492 |
+| 5 | codex gpt-6.2-sol xhigh | 52 | 1571 | 598 |
+| 6 | codex gpt-6.3-astra high | 58 | 1644 | 1689 |
+| 7 | codex gpt-6.2-sol high | 51 | 1536 | 467 |
+| 8 | codex gpt-6.2-sol medium | 48 | 1492 | 324 |
+| 9 | codex gpt-6.3-astra medium | 54 | 1486 | 833 |
+| 10 | codex gpt-6.1-terra xhigh | 41 | 1332 | 356 |
+| 11 | codex gpt-6.3-astra low | 39 | 1168 | 321 |
+| 12 | codex gpt-6.2-sol low | 36 | 1230 | 150 |
+| 13 | claude claude-haiku-5-5 xhigh | 31 | 1516 | 814 |
+| 14 | grok grok-4.7 low | 28 | 1489 | 2686 |
+| 15 | claude claude-haiku-5-5 high | 26 | 1434 | 501 |
+| 16 | claude claude-haiku-5-5 medium | 22 | 1361 | 273 |
+| 17 | codex gpt-6-luna xhigh | 21 | 1233 | 103 |
+| 18 | codex gpt-6-luna high | 19 | 1183 | 68 |
+| 19 | codex gpt-6-luna medium | 16 | 1096 | 35 |
+| 20 | codex gpt-6-luna low | 9 | 744 | 5 |
+| 21 | claude claude-haiku-5-5 low | 17 | 1109 | 111 |
+| 22 | gemini gemini-helium-high | 50 | 1652 | 1699 |
+| 23 | gemini gemini-4-hydrogen-high | 47 | 1496 | 1749 |
+| 24 | gemini gemini-4-neon-high | 57 | 1627 | 3604 |
+
+**consult**
+
+| # | candidate | score | index | index run cost ($) |
+|---|---|---|---|---|
+| 1 | claude claude-opus-5-6 xhigh | 62 | 62.0 | 2410 |
+| 2 | codex gpt-6.3-astra xhigh | 59 | 58.9 | 2492 |
+| 3 | codex gpt-6.3-astra high | 58 | 57.6 | 1689 |
+| 4 | codex gpt-6.2-sol xhigh | 52 | 51.8 | 598 |
+| 5 | claude claude-fable-5-2 xhigh | 59 | 59.0 | 12391 |
+| 6 | claude claude-opus-5-5 xhigh | 54 | 53.6 | 5019 |
+| 7 | grok grok-4.7 high | 33 | 33.3 | 7253 |
+| 8 | gemini gemini-4-neon-high | 57 | 56.8 | 3604 |
+| 9 | gemini gemini-4-carbon-high | 55 | 55.1 | 7869 |
+| 10 | gemini gemini-helium-xhigh | 55 | 54.8 | 4272 |
+| 11 | gemini gemini-helium-high | 50 | 49.8 | 1699 |
+| 12 | gemini gemini-4-hydrogen-high | 47 | 46.8 | 1749 |
+
+**ui-draft**
+
+| # | candidate | score | MMMU-Pro | Terminal-Bench 4.0 | index run cost ($) |
+|---|---|---|---|---|---|
+| 1 | gemini gemini-4-carbon-medium | 53 | 0.892 | 0.606 | 5583 |
+| 2 | claude claude-opus-5-5 medium | 45 | 0.857 | 0.525 | 1909 |
+| 3 | codex gpt-6.3-astra low | 39 | 0.855 | not published | 321 |
+| 4 | claude claude-opus-5-5 high | 48 | 0.858 | 0.566 | 2704 |
+| 5 | codex gpt-6.1-terra high | 38 | 0.838 | 0.419 | 229 |
+| 6 | claude claude-opus-5-5 low | 32 | 0.847 | 0.313 | 786 |
+| 7 | codex gpt-6.3-astra xhigh | 59 | 0.877 | not published | 2492 |
+| 8 | codex gpt-6.3-astra high | 58 | 0.872 | not published | 1689 |
+| 9 | codex gpt-6.3-astra medium | 54 | 0.857 | not published | 833 |
+| 10 | codex gpt-6.1-terra medium | 34 | 0.828 | 0.323 | 149 |
+| 11 | gemini gemini-helium-high | 50 | not published | not published | 1699 |
+| 12 | gemini gemini-4-hydrogen-high | 47 | not published | 0.540 | 1749 |
+| 13 | gemini gemini-4-neon-high | 57 | not published | 0.616 | 3604 |
+| 14 | codex gpt-6.1-terra low | 25 | 0.825 | 0.152 | 63 |
+| 15 | codex gpt-6-luna xhigh | 21 | 0.797 | 0.081 | 103 |
+| 16 | codex gpt-6-luna low | 9 | 0.760 | 0.000 | 5 |
+| 17 | grok grok-4.7 low | 28 | 0.782 | 0.162 | 2686 |
+
+**long-context**
+
+| # | candidate | score | mlcrOverall | AA-LCR | index run cost ($) |
+|---|---|---|---|---|---|
+| 1 | codex gpt-6.2-sol high | 51 | 0.339 | not published | 467 |
+| 2 | codex gpt-6.2-sol low | 36 | 0.322 | not published | 150 |
+| 3 | codex gpt-6-luna xhigh | 21 | 0.206 | 0.800 | 103 |
+| 4 | codex gpt-6-luna high | 19 | 0.194 | 0.793 | 68 |
+| 5 | codex gpt-6-luna low | 9 | 0.189 | 0.740 | 5 |
+| 6 | codex gpt-6.3-astra xhigh | 59 | not published | not published | 2492 |
+| 7 | codex gpt-6.3-astra high | 58 | not published | not published | 1689 |
+| 8 | codex gpt-6.2-sol xhigh | 52 | 0.350 | not published | 598 |
+| 9 | codex gpt-6.3-astra medium | 54 | not published | not published | 833 |
+| 10 | codex gpt-6.2-sol medium | 48 | 0.317 | not published | 324 |
+| 11 | codex gpt-6.3-astra low | 39 | not published | not published | 321 |
+| 12 | claude claude-opus-5-5 xhigh | 54 | 0.250 | 0.847 | 5019 |
+| 13 | claude claude-opus-5-5 medium | 45 | 0.222 | 0.843 | 1909 |
+| 14 | claude claude-sonnet-5-5 low | 23 | 0.194 | 0.760 | 414 |
+| 15 | claude claude-haiku-5-5 medium | 22 | 0.161 | 0.773 | 273 |
+| 16 | claude claude-haiku-5-5 low | 17 | 0.122 | 0.720 | 111 |
+| 17 | gemini gemini-helium-high | 50 | not published | not published | 1699 |
+| 18 | gemini gemini-4-hydrogen-high | 47 | 0.272 | not published | 1749 |
+| 19 | gemini gemini-4-neon-high | 57 | 0.289 | not published | 3604 |
+| 20 | grok grok-4.7 low | 28 | 0.211 | 0.800 | 2686 |
+
+**fast-agentic**
+
+| # | candidate | score | AutomationBench | minutes / task | first answer token (s) | index run cost ($) |
+|---|---|---|---|---|---|---|
+| 1 | claude claude-opus-5-6 low | 59 | 0.794 | 4.2 | 7 | 1030 |
+| 2 | claude claude-sonnet-5-6 low | 46 | 0.736 | 2.6 | 7 | 391 |
+| 3 | gemini gemini-helium-medium | 40 | 0.698 | 3.1 | 7 | 661 |
+| 4 | gemini gemini-helium-low | 25 | 0.607 | 1.1 | 3 | 169 |
+| 5 | codex gpt-6.2-sol medium | 48 | 0.647 | 4.1 | 3 | 324 |
+| 6 | codex gpt-6.3-astra low | 39 | 0.610 | 1.2 | 2 | 321 |
+| 7 | codex gpt-6.2-sol low | 36 | 0.528 | 2.1 | 2 | 150 |
+| 8 | codex gpt-6.1-terra low | 25 | 0.529 | 1.5 | 3 | 63 |
+| 9 | gemini gemini-4-hydrogen-medium | 36 | 0.687 | 3.7 | 10 | 733 |
+| 10 | codex gpt-6.1-terra medium | 34 | 0.568 | 4.0 | 5 | 149 |
+| 11 | codex gpt-6.3-astra medium | 54 | 0.713 | 3.0 | 3 | 833 |
+| 12 | gemini gemini-helium-high | 50 | 0.805 | 6.6 | 14 | 1699 |
+| 13 | gemini gemini-4-hydrogen-high | 47 | 0.786 | 8.1 | 13 | 1749 |
+| 14 | gemini gemini-4-neon-high | 57 | 0.873 | 13.5 | 26 | 3604 |
+| 15 | claude claude-sonnet-5-5 medium | 28 | 0.450 | 4.7 | 5 | 607 |
+| 16 | claude claude-opus-5-5 low | 32 | 0.469 | 3.6 | 5 | 786 |
+
+**live-search**
+
+| # | candidate | score | knowledge (omniscience) | hallucination rate | index run cost ($) |
+|---|---|---|---|---|---|
+| 1 | grok grok-4.7 high | 33 | 30.0 | 0.202 | 7253 |
+| 2 | gemini gemini-4-neon-high | 57 | 53.8 | 0.139 | 3604 |
+| 3 | gemini gemini-4-carbon-high | 55 | 53.5 | 0.114 | 7869 |
+| 4 | gemini gemini-helium-xhigh | 55 | 48.0 | 0.181 | 4272 |
+| 5 | gemini gemini-helium-high | 50 | 46.5 | 0.158 | 1699 |
+| 6 | gemini gemini-4-hydrogen-high | 47 | 43.7 | 0.087 | 1749 |
+| 7 | claude claude-opus-5-5 low | 32 | 39.0 | 0.663 | 786 |
+
+**coding-overflow**
+
+| # | candidate | score | Terminal-Bench 4.0 | SciCode | index run cost ($) |
+|---|---|---|---|---|---|
+| 1 | grok grok-4.7 high | 33 | 0.247 | 0.578 | 7253 |
+| 2 | gemini gemini-4-carbon-high | 55 | 0.652 | not published | 7869 |
+| 3 | gemini gemini-4-neon-high | 57 | 0.616 | not published | 3604 |
+| 4 | gemini gemini-helium-high | 50 | not published | not published | 1699 |
+| 5 | gemini gemini-4-hydrogen-high | 47 | 0.540 | not published | 1749 |
+
+## AA v5.1 score snapshot (2026-12-22, proposed)
 
 Snapshot `aa-v5.1-2026-12-22-v1` covers 80 scored configurations and 76 aliases. [Claude Opus 5.6 and Sonnet 5.6](reports/aa-rebaseline-2026-12-22.md) add five measured efforts each, without runtime proof. [Previous score and lane decisions](reports/aa-rebaseline-2026-12-19.md). Argon is unscored. Helium XHigh, High, Medium and Low passed CLI checks on MacStudio and still require proof per host. Minimal lacks an agy selector. Earlier snapshots below are historical.
 
@@ -196,252 +459,6 @@ Generated from `docs/reports/aa-v5.0.1-extract-2026-11-13.json` with `aa_rebasel
 | gemini/gemini-4-hydrogen-high (high) | 51 | 50.8 | 0.540 | not published | not published | 1497 | 1475 | not published | not published | 0.744 | 43.7 | 8.3 | 1768 |
 | gemini/gemini-4-hydrogen-medium (medium) | 41 | 41.2 | 0.293 | not published | not published | 1296 | 1178 | not published | not published | 0.720 | 41.9 | 3.7 | 804 |
 | gemini/gemini-4-hydrogen-low (low) | 27 | 26.9 | 0.066 | not published | not published | 947 | 737 | not published | not published | 0.605 | 36.1 | 1.3 | 332 |
-
-### Current lane measurements
-
-Generated by `python3 scripts/aa_rebaseline.py lanes --extract docs/reports/aa-v5.1-extract-2026-12-22.json` for `aa-v5.1-2026-12-22-v1` (proposed). The [Helium companion](reports/aa-rebaseline-2026-12-19.md#helium-measurements-on-2026-12-21) updates five tiers. Helium AutomationBench uses AA v1.5. Terminal-Bench 4.1 stays separate from 4.0. The table follows the configured order.
-
-**hardest-coding**
-
-| # | candidate | score | Terminal-Bench 4.0 | SciCode | hallucination rate | index run cost ($) |
-|---|---|---|---|---|---|---|
-| 1 | gemini gemini-4-carbon-high | 55 | 0.652 | not published | not published | 7869 |
-| 2 | gemini gemini-4-carbon-low | 50 | 0.626 | not published | not published | 5764 |
-| 3 | claude claude-opus-5-5 high | 48 | 0.566 | 0.604 | not published | 2704 |
-| 4 | claude claude-sonnet-5-5 xhigh | 46 | 0.571 | 0.573 | not published | 3142 |
-| 5 | claude claude-opus-5-5 medium | 45 | 0.525 | 0.593 | not published | 1909 |
-| 6 | codex gpt-6.1-terra xhigh | 41 | 0.465 | 0.534 | not published | 356 |
-| 7 | claude claude-sonnet-5-5 high | 38 | 0.439 | 0.537 | not published | 1273 |
-| 8 | claude claude-fable-5-2 xhigh | 59 | 0.616 | 0.656 | not published | 12391 |
-| 9 | codex gpt-6.3-astra xhigh | 59 | not published | not published | not published | 2492 |
-| 10 | codex gpt-6.3-astra high | 58 | not published | not published | not published | 1689 |
-| 11 | codex gpt-6.3-astra medium | 54 | not published | not published | not published | 833 |
-| 12 | codex gpt-6.2-sol high | 51 | 0.586 | not published | not published | 467 |
-| 13 | codex gpt-6.2-sol xhigh | 52 | 0.561 | not published | not published | 598 |
-| 14 | codex gpt-6.2-sol medium | 48 | 0.561 | not published | not published | 324 |
-| 15 | claude claude-opus-5-5 xhigh | 54 | 0.596 | 0.650 | not published | 5019 |
-| 16 | codex gpt-6.1-terra high | 38 | 0.419 | 0.516 | not published | 229 |
-| 17 | codex gpt-6.3-astra low | 39 | not published | not published | not published | 321 |
-| 18 | codex gpt-6.1-terra medium | 34 | 0.323 | 0.516 | not published | 149 |
-| 19 | codex gpt-6.2-sol low | 36 | 0.379 | not published | not published | 150 |
-| 20 | claude claude-opus-5-5 low | 32 | 0.313 | 0.586 | not published | 786 |
-| 21 | claude claude-sonnet-5-5 medium | 28 | 0.298 | 0.529 | not published | 607 |
-| 22 | claude claude-haiku-5-5 high | 26 | 0.217 | 0.487 | not published | 501 |
-| 23 | claude claude-sonnet-5-5 low | 23 | 0.207 | 0.491 | not published | 414 |
-| 24 | codex gpt-6.1-terra low | 25 | 0.152 | 0.524 | not published | 63 |
-| 25 | claude claude-haiku-5-5 medium | 22 | 0.152 | 0.490 | not published | 273 |
-| 26 | claude claude-haiku-5-5 low | 17 | 0.126 | 0.492 | not published | 111 |
-| 27 | codex gpt-6-luna xhigh | 21 | 0.081 | 0.517 | not published | 103 |
-| 28 | codex gpt-6-luna high | 19 | 0.045 | 0.503 | not published | 68 |
-| 29 | codex gpt-6-luna medium | 16 | 0.025 | 0.509 | not published | 35 |
-| 30 | codex gpt-6-luna low | 9 | 0.000 | 0.469 | not published | 5 |
-| 31 | gemini gemini-helium-high | 50 | not published | not published | 0.158 | 1699 |
-| 32 | gemini gemini-4-hydrogen-high | 47 | 0.540 | not published | not published | 1749 |
-| 33 | gemini gemini-4-neon-high | 57 | 0.616 | not published | not published | 3604 |
-| 34 | grok grok-4.7 high | 33 | 0.247 | 0.578 | not published | 7253 |
-| 35 | grok grok-4.7 low | 28 | 0.162 | 0.549 | not published | 2686 |
-
-**bulk-mechanical**
-
-| # | candidate | score | Terminal-Bench 4.0 | minutes / task | index run cost ($) |
-|---|---|---|---|---|---|
-| 1 | codex gpt-6.2-sol medium | 48 | 0.561 | 4.5 | 324 |
-| 2 | codex gpt-6.1-terra xhigh | 41 | 0.465 | 10.0 | 356 |
-| 3 | codex gpt-6.1-terra high | 38 | 0.419 | 6.3 | 229 |
-| 4 | codex gpt-6.2-sol low | 36 | 0.379 | 2.3 | 150 |
-| 5 | codex gpt-6.1-terra medium | 34 | 0.323 | 4.5 | 149 |
-| 6 | codex gpt-6.2-sol xhigh | 52 | 0.561 | 7.6 | 598 |
-| 7 | codex gpt-6.2-sol high | 51 | 0.586 | 6.3 | 467 |
-| 8 | codex gpt-6.3-astra low | 39 | not published | 1.2 | 321 |
-| 9 | claude claude-opus-5-5 medium | 45 | 0.525 | 8.2 | 1909 |
-| 10 | claude claude-sonnet-5-5 high | 38 | 0.439 | 8.2 | 1273 |
-| 11 | claude claude-sonnet-5-5 medium | 28 | 0.298 | 4.5 | 607 |
-| 12 | claude claude-haiku-5-5 low | 17 | 0.126 | 2.9 | 111 |
-| 13 | codex gpt-6.1-terra low | 25 | 0.152 | 1.8 | 63 |
-| 14 | codex gpt-6-luna low | 9 | 0.000 | 0.5 | 5 |
-| 15 | gemini gemini-helium-high | 50 | not published | 6.5 | 1699 |
-| 16 | gemini gemini-4-hydrogen-high | 47 | 0.540 | 8.6 | 1749 |
-| 17 | gemini gemini-4-neon-high | 57 | 0.616 | 13.7 | 3604 |
-| 18 | grok grok-4.7 low | 28 | 0.162 | 8.4 | 2686 |
-
-**triage**
-
-| # | candidate | score | index | index run cost ($) | minutes / task |
-|---|---|---|---|---|---|
-| 1 | codex gpt-6.1-terra low | 25 | 25.0 | 63 | 1.8 |
-| 2 | codex gpt-6-luna high | 19 | 18.8 | 68 | 5.2 |
-| 3 | codex gpt-6-luna medium | 16 | 16.3 | 35 | 3.2 |
-| 4 | claude claude-haiku-5-5 low | 17 | 17.2 | 111 | 2.9 |
-| 5 | claude claude-haiku-5-5 medium | 22 | 22.1 | 273 | 5.1 |
-| 6 | gemini gemini-helium-low | 25 | 25.1 | 169 | 1.1 |
-| 7 | gemini gemini-4-hydrogen-low | 22 | 22.0 | 307 | 1.5 |
-| 8 | gemini gemini-4-neon-low | 39 | 38.8 | 767 | 3.4 |
-
-**hard-judgment**
-
-| # | candidate | score | HLE | Briefcase analytical Elo | CritPt | hallucination rate | index run cost ($) |
-|---|---|---|---|---|---|---|---|
-| 1 | claude claude-fable-5-2 xhigh | 59 | 0.689 | not published | 0.357 | not published | 12391 |
-| 2 | claude claude-fable-5-2 high | 58 | 0.662 | not published | 0.329 | not published | 7219 |
-| 3 | claude claude-fable-5-2 medium | 54 | 0.619 | not published | 0.309 | not published | 3034 |
-| 4 | claude claude-fable-5-2 low | 51 | 0.597 | not published | 0.294 | not published | 2468 |
-| 5 | claude claude-opus-5-5 medium | 45 | 0.547 | not published | 0.277 | not published | 1909 |
-| 6 | claude claude-opus-5-5 low | 32 | 0.483 | not published | 0.177 | not published | 786 |
-| 7 | gemini gemini-helium-high | 50 | not published | not published | not published | 0.158 | 1699 |
-| 8 | gemini gemini-4-hydrogen-high | 47 | not published | not published | not published | not published | 1749 |
-| 9 | gemini gemini-4-neon-high | 57 | not published | not published | not published | not published | 3604 |
-| 10 | codex gpt-6.3-astra xhigh | 59 | not published | not published | not published | not published | 2492 |
-| 11 | codex gpt-6.3-astra high | 58 | not published | not published | not published | not published | 1689 |
-| 12 | codex gpt-6.3-astra medium | 54 | not published | not published | not published | not published | 833 |
-| 13 | codex gpt-6.2-sol xhigh | 52 | not published | not published | not published | not published | 598 |
-| 14 | codex gpt-6.2-sol high | 51 | not published | not published | not published | not published | 467 |
-| 15 | codex gpt-6.2-sol medium | 48 | not published | not published | not published | not published | 324 |
-| 16 | codex gpt-6.3-astra low | 39 | not published | not published | not published | not published | 321 |
-| 17 | codex gpt-6.2-sol low | 36 | not published | not published | not published | not published | 150 |
-| 18 | claude claude-sonnet-5-5 medium | 28 | 0.398 | not published | 0.169 | not published | 607 |
-| 19 | claude claude-haiku-5-5 high | 26 | 0.373 | not published | 0.186 | not published | 501 |
-| 20 | claude claude-sonnet-5-5 low | 23 | 0.362 | not published | 0.114 | not published | 414 |
-| 21 | codex gpt-6-luna high | 19 | 0.329 | not published | 0.154 | not published | 68 |
-| 22 | codex gpt-6-luna medium | 16 | 0.283 | not published | 0.106 | not published | 35 |
-| 23 | codex gpt-6-luna low | 9 | 0.203 | not published | 0.026 | not published | 5 |
-| 24 | claude claude-haiku-5-5 medium | 22 | 0.338 | not published | 0.129 | not published | 273 |
-| 25 | claude claude-haiku-5-5 low | 17 | 0.270 | not published | 0.091 | not published | 111 |
-| 26 | grok grok-4.7 high | 33 | 0.423 | not published | 0.180 | not published | 7253 |
-| 27 | grok grok-4.7 low | 28 | 0.392 | not published | 0.134 | not published | 2686 |
-
-**taste-final**
-
-| # | candidate | score | Briefcase overall Elo | Briefcase presentation Elo | GDPval | index run cost ($) |
-|---|---|---|---|---|---|---|
-| 1 | claude claude-sonnet-5-5 xhigh | 46 | 1730 | not published | not published | 3142 |
-| 2 | claude claude-sonnet-5-5 high | 38 | 1628 | not published | not published | 1273 |
-| 3 | grok grok-4.7 high | 33 | 1625 | not published | not published | 7253 |
-| 4 | codex gpt-6.3-astra xhigh | 59 | 1689 | not published | not published | 2492 |
-| 5 | codex gpt-6.2-sol xhigh | 52 | 1571 | not published | not published | 598 |
-| 6 | codex gpt-6.3-astra high | 58 | 1644 | not published | not published | 1689 |
-| 7 | codex gpt-6.2-sol high | 51 | 1536 | not published | not published | 467 |
-| 8 | codex gpt-6.2-sol medium | 48 | 1492 | not published | not published | 324 |
-| 9 | codex gpt-6.3-astra medium | 54 | 1486 | not published | not published | 833 |
-| 10 | codex gpt-6.1-terra xhigh | 41 | 1332 | not published | not published | 356 |
-| 11 | codex gpt-6.3-astra low | 39 | 1168 | not published | not published | 321 |
-| 12 | codex gpt-6.2-sol low | 36 | 1230 | not published | not published | 150 |
-| 13 | claude claude-haiku-5-5 xhigh | 31 | 1516 | not published | not published | 814 |
-| 14 | grok grok-4.7 low | 28 | 1489 | not published | not published | 2686 |
-| 15 | claude claude-haiku-5-5 high | 26 | 1434 | not published | not published | 501 |
-| 16 | claude claude-haiku-5-5 medium | 22 | 1361 | not published | not published | 273 |
-| 17 | codex gpt-6-luna xhigh | 21 | 1233 | not published | not published | 103 |
-| 18 | codex gpt-6-luna high | 19 | 1183 | not published | not published | 68 |
-| 19 | codex gpt-6-luna medium | 16 | 1096 | not published | not published | 35 |
-| 20 | codex gpt-6-luna low | 9 | 744 | not published | not published | 5 |
-| 21 | claude claude-haiku-5-5 low | 17 | 1109 | not published | not published | 111 |
-| 22 | gemini gemini-helium-high | 50 | 1652 | not published | not published | 1699 |
-| 23 | gemini gemini-4-hydrogen-high | 47 | 1496 | not published | not published | 1749 |
-| 24 | gemini gemini-4-neon-high | 57 | 1627 | not published | not published | 3604 |
-
-**consult**
-
-| # | candidate | score | index | index run cost ($) |
-|---|---|---|---|---|
-| 1 | codex gpt-6.3-astra xhigh | 59 | 58.9 | 2492 |
-| 2 | codex gpt-6.3-astra high | 58 | 57.6 | 1689 |
-| 3 | codex gpt-6.2-sol xhigh | 52 | 51.8 | 598 |
-| 4 | claude claude-fable-5-2 xhigh | 59 | 59.0 | 12391 |
-| 5 | claude claude-opus-5-5 xhigh | 54 | 53.6 | 5019 |
-| 6 | grok grok-4.7 high | 33 | 33.3 | 7253 |
-| 7 | gemini gemini-4-neon-high | 57 | 56.8 | 3604 |
-| 8 | gemini gemini-4-carbon-high | 55 | 55.1 | 7869 |
-| 9 | gemini gemini-helium-xhigh | 55 | 54.8 | 4272 |
-| 10 | gemini gemini-helium-high | 50 | 49.8 | 1699 |
-| 11 | gemini gemini-4-hydrogen-high | 47 | 46.8 | 1749 |
-
-**ui-draft**
-
-| # | candidate | score | MMMU-Pro | Terminal-Bench 4.0 | index run cost ($) |
-|---|---|---|---|---|---|
-| 1 | gemini gemini-4-carbon-medium | 53 | 0.892 | 0.606 | 5583 |
-| 2 | claude claude-opus-5-5 medium | 45 | 0.857 | 0.525 | 1909 |
-| 3 | codex gpt-6.3-astra low | 39 | 0.855 | not published | 321 |
-| 4 | claude claude-opus-5-5 high | 48 | 0.858 | 0.566 | 2704 |
-| 5 | codex gpt-6.1-terra high | 38 | 0.838 | 0.419 | 229 |
-| 6 | claude claude-opus-5-5 low | 32 | 0.847 | 0.313 | 786 |
-| 7 | codex gpt-6.3-astra xhigh | 59 | 0.877 | not published | 2492 |
-| 8 | codex gpt-6.3-astra high | 58 | 0.872 | not published | 1689 |
-| 9 | codex gpt-6.3-astra medium | 54 | 0.857 | not published | 833 |
-| 10 | codex gpt-6.1-terra medium | 34 | 0.828 | 0.323 | 149 |
-| 11 | gemini gemini-helium-high | 50 | not published | not published | 1699 |
-| 12 | gemini gemini-4-hydrogen-high | 47 | not published | 0.540 | 1749 |
-| 13 | gemini gemini-4-neon-high | 57 | not published | 0.616 | 3604 |
-| 14 | codex gpt-6.1-terra low | 25 | 0.825 | 0.152 | 63 |
-| 15 | codex gpt-6-luna xhigh | 21 | 0.797 | 0.081 | 103 |
-| 16 | codex gpt-6-luna low | 9 | 0.760 | 0.000 | 5 |
-| 17 | grok grok-4.7 low | 28 | 0.782 | 0.162 | 2686 |
-
-**long-context**
-
-| # | candidate | score | mlcrOverall | AA-LCR | index run cost ($) |
-|---|---|---|---|---|---|
-| 1 | codex gpt-6.2-sol high | 51 | 0.339 | not published | 467 |
-| 2 | codex gpt-6.2-sol low | 36 | 0.322 | not published | 150 |
-| 3 | codex gpt-6-luna xhigh | 21 | 0.206 | 0.800 | 103 |
-| 4 | codex gpt-6-luna high | 19 | 0.194 | 0.793 | 68 |
-| 5 | codex gpt-6-luna low | 9 | 0.189 | 0.740 | 5 |
-| 6 | codex gpt-6.3-astra xhigh | 59 | not published | not published | 2492 |
-| 7 | codex gpt-6.3-astra high | 58 | not published | not published | 1689 |
-| 8 | codex gpt-6.2-sol xhigh | 52 | 0.350 | not published | 598 |
-| 9 | codex gpt-6.3-astra medium | 54 | not published | not published | 833 |
-| 10 | codex gpt-6.2-sol medium | 48 | 0.317 | not published | 324 |
-| 11 | codex gpt-6.3-astra low | 39 | not published | not published | 321 |
-| 12 | claude claude-opus-5-5 xhigh | 54 | 0.250 | 0.847 | 5019 |
-| 13 | claude claude-opus-5-5 medium | 45 | 0.222 | 0.843 | 1909 |
-| 14 | claude claude-sonnet-5-5 low | 23 | 0.194 | 0.760 | 414 |
-| 15 | claude claude-haiku-5-5 medium | 22 | 0.161 | 0.773 | 273 |
-| 16 | claude claude-haiku-5-5 low | 17 | 0.122 | 0.720 | 111 |
-| 17 | gemini gemini-helium-high | 50 | not published | not published | 1699 |
-| 18 | gemini gemini-4-hydrogen-high | 47 | 0.272 | not published | 1749 |
-| 19 | gemini gemini-4-neon-high | 57 | 0.289 | not published | 3604 |
-| 20 | grok grok-4.7 low | 28 | 0.211 | 0.800 | 2686 |
-
-**fast-agentic**
-
-| # | candidate | score | AutomationBench | minutes / task | first answer token (s) | index run cost ($) |
-|---|---|---|---|---|---|---|
-| 1 | claude claude-opus-5-6 low | 59 | 0.794 | 4.2 | 7 | 1030 |
-| 2 | claude claude-sonnet-5-6 low | 46 | 0.736 | 2.6 | 7 | 391 |
-| 3 | codex gpt-6.2-sol medium | 48 | not published | 4.5 | not published | 324 |
-| 4 | codex gpt-6.3-astra low | 39 | not published | 1.2 | not published | 321 |
-| 5 | codex gpt-6.2-sol low | 36 | not published | 2.3 | not published | 150 |
-| 6 | codex gpt-6.1-terra low | 25 | not published | 1.8 | not published | 63 |
-| 7 | gemini gemini-helium-medium | 40 | 0.698 | 3.0 | 6 | 661 |
-| 8 | gemini gemini-4-hydrogen-medium | 36 | not published | 4.1 | not published | 733 |
-| 9 | codex gpt-6.1-terra medium | 34 | not published | 4.5 | not published | 149 |
-| 10 | codex gpt-6.3-astra medium | 54 | not published | 2.9 | not published | 833 |
-| 11 | gemini gemini-helium-high | 50 | 0.805 | 6.5 | 14 | 1699 |
-| 12 | gemini gemini-4-hydrogen-high | 47 | not published | 8.6 | not published | 1749 |
-| 13 | gemini gemini-4-neon-high | 57 | not published | 13.7 | not published | 3604 |
-| 14 | claude claude-sonnet-5-5 medium | 28 | not published | 4.5 | not published | 607 |
-| 15 | claude claude-opus-5-5 low | 32 | not published | 3.7 | not published | 786 |
-
-**live-search**
-
-| # | candidate | score | knowledge (omniscience) | hallucination rate | index run cost ($) |
-|---|---|---|---|---|---|
-| 1 | grok grok-4.7 high | 33 | 30.0 | not published | 7253 |
-| 2 | gemini gemini-4-neon-high | 57 | 53.8 | not published | 3604 |
-| 3 | gemini gemini-4-carbon-high | 55 | 53.5 | not published | 7869 |
-| 4 | gemini gemini-helium-xhigh | 55 | 48.0 | 0.181 | 4272 |
-| 5 | gemini gemini-helium-high | 50 | 46.5 | 0.158 | 1699 |
-| 6 | gemini gemini-4-hydrogen-high | 47 | 43.7 | not published | 1749 |
-| 7 | claude claude-opus-5-5 low | 32 | 39.0 | not published | 786 |
-
-**coding-overflow**
-
-| # | candidate | score | Terminal-Bench 4.0 | SciCode | index run cost ($) |
-|---|---|---|---|---|---|
-| 1 | grok grok-4.7 high | 33 | 0.247 | 0.578 | 7253 |
-| 2 | gemini gemini-4-carbon-high | 55 | 0.652 | not published | 7869 |
-| 3 | gemini gemini-4-neon-high | 57 | 0.616 | not published | 3604 |
-| 4 | gemini gemini-helium-high | 50 | not published | not published | 1699 |
-| 5 | gemini gemini-4-hydrogen-high | 47 | 0.540 | not published | 1749 |
 
 ## Snapshot — 2026-11-12 (AA v5.0.1; Gemini 4 Carbon scored; approved 2026-11-12)
 

@@ -22,6 +22,7 @@ class Snapshot51(unittest.TestCase):
         cls.registry, cls.digest = aa_policy.load_registry(ROOT / "config/aa-model-policy.json")
         cls.rows = cls.registry["scored_configs"]
         cls.lanes = aa.lane_table(ROOT / "routing.yaml")
+        cls.evidence = json.loads((ROOT / "docs/reports/aa-v5.1-lane-measures-2026-12-22.json").read_bytes())
         cls.records = json.loads((ROOT / cls.registry["snapshot"]["source"]["extract"]).read_text())["records"]
 
     def test_claude_56_extract_only_appends_the_two_families(self):
@@ -93,24 +94,30 @@ class Snapshot51(unittest.TestCase):
                     self.assertFalse(result["allowed"])
                     self.assertNotEqual(result["code"], "operator-asserted-human-exemption")
 
-    def test_fast_agentic_adds_only_the_two_new_value_picks_before_sol(self):
-        picks, _ = aa.value_picks("fast-agentic", aa.value_pool(self.rows), self.records,
-                                  max(r["score"] for r in self.rows))
-        chain = self.lanes["fast-agentic"]
-        self.assertEqual([aa.target_row(self.rows, *candidate) for candidate in chain[:2]], picks[:2])
-        self.assertEqual(chain[2], ("codex", "gpt-6.2-sol", "medium"))
+    def test_lane_evidence_covers_the_pool_and_identifies_each_source(self):
+        pool = aa.value_pool(self.rows)
+        self.assertEqual(set(self.evidence["records"]), {r["aa_slug"] for r in pool})
+        sourced = []
+        for page in self.evidence["sources"]:
+            self.assertTrue(page["source_url"].startswith("https://artificialanalysis.ai/models/"))
+            self.assertTrue(page["fetched_at"].startswith("2026-12-22T"))
+            sourced.extend(page["selected_slugs"])
+        self.assertCountEqual(sourced, self.evidence["records"].keys())
 
-    def test_each_active_chain_is_scored_and_all_six_value_prefixes_match(self):
+    def test_each_active_chain_is_scored_and_all_seven_value_prefixes_match(self):
         self.assertEqual(len(self.lanes), 11)
         self.assertRegex((ROOT / "routing.yaml").read_text(), r"(?m)^arbitrate:\s+off\b")
-        value_lanes = set(aa.VALUE_LANES) - {"fast-agentic"}
-        self.assertEqual(len(value_lanes), 6)
+        self.assertEqual(len(aa.VALUE_LANES), 7)
+        self.assertTrue(aa.VALUE_LANES.keys() <= self.lanes.keys())
         for lane, chain in self.lanes.items():
             actual = [aa.target_row(self.rows, *candidate) for candidate in chain]
             self.assertNotIn(None, actual, lane)
             self.assertEqual(len(chain), len(set(chain)), lane)
-            if lane in value_lanes:
-                picks, _ = aa.value_picks(lane, aa.value_pool(self.rows), self.records,
+            if lane in aa.VALUE_LANES:
+                primary, _, secondary, _, _ = aa.VALUE_LANES[lane]
+                measures = (primary, secondary) if secondary else (primary,)
+                self.assertEqual(aa.LANE_MEASURES[lane][:len(measures)], measures, lane)
+                picks, _ = aa.value_picks(lane, aa.value_pool(self.rows), self.evidence["records"],
                                           max(r["score"] for r in self.rows))
                 self.assertTrue(picks, lane)
                 self.assertEqual([r["id"] for r in actual[:len(picks)]], [r["id"] for r in picks], lane)

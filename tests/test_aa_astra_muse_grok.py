@@ -127,15 +127,15 @@ class ScopedScores(unittest.TestCase):
 
         self.assertIn("gpt-6.3-astra", aa_rebaseline.VALUE_FAMILIES)
         lanes = aa_rebaseline.lane_table(ROOT / "routing.yaml")
-        self.assertEqual(lanes["consult"][:4], [
+        self.assertEqual(lanes["consult"][:5], [
+            ("claude", "claude-opus-5-6", "xhigh"),
             ("codex", "gpt-6.3-astra", "xhigh"),
             ("codex", "gpt-6.3-astra", "high"),
             ("codex", "gpt-6.2-sol", "xhigh"),
             ("claude", "claude-fable-5-2", "xhigh"),
         ])
-        # Value-lane heads stay on measured sub-benchmarks while GPT-6.3 Astra sub-benchmarks are unpublished.
-        self.assertEqual(lanes["hardest-coding"][0], ("gemini", "gemini-4-carbon-high", None))
-        self.assertEqual(lanes["bulk-mechanical"][0], ("codex", "gpt-6.2-sol", "medium"))
+        self.assertEqual(lanes["hardest-coding"][0], ("claude", "claude-opus-5-6", "high"))
+        self.assertEqual(lanes["bulk-mechanical"][0], ("codex", "gpt-6.2-sol", "high"))
         self.assertEqual(lanes["long-context"][0], ("codex", "gpt-6.2-sol", "high"))
         self.assertEqual(lanes["ui-draft"][0], ("gemini", "gemini-4-carbon-medium", None))
 

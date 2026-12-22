@@ -6,9 +6,13 @@ semantic version tags.
 
 ## [Unreleased]
 
+### Changed
+
+- 2026-12-22 依 AA v5.1 重排五條車道。`hardest-coding` 首選 Claude Opus 5.6 high，`hard-judgment` 與 `consult` 首選 Opus 5.6 xhigh，`bulk-mechanical` 首選 GPT-6.2 Sol high。`fast-agentic` 在 Opus 5.6 low、Sonnet 5.6 low 之後，依序採用 Helium Medium、Low，再接 Sol medium。其餘七條順序與評分政策不變。[指標與離線重算方式](docs/reports/aa-rebaseline-2026-12-22.md)
+
 ### Fixed
 
-- Claude Code updates inside the macOS bundle directory no longer require approval for every release. If you approved an exact bundle path, run `omnilane resign --trust-origin claude` once to approve updates in that location.
+- Claude Code 在 macOS 套件目錄（`versions/bundles/<版本>/claude.app`）內更新後，不再每一版都要重新核准位置。先前核准的是某一版的完整路徑時，請執行一次 `omnilane resign --trust-origin claude`，之後同一位置的更新沿用這次核准；簽署者與識別碼照常檢查。
 
 ## [0.66.0] - 2026-12-20
 

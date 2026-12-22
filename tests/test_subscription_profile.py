@@ -18,15 +18,15 @@ import subscription_detect as sd  # noqa: E402
 import subscription_plan as sp  # noqa: E402
 
 FIXTURE = REPO / "tests" / "fixtures" / "subscription-plan-expected.routing.local.yaml"
-EXTRACT = REPO / "docs" / "reports" / "aa-v5.1-extract-2026-12-22.json"
+EXTRACT = REPO / "docs" / "reports" / "aa-v5.1-lane-measures-2026-12-22.json"
 FIXTURE_TIERS = {"claude": "max_20x", "codex": "plus", "gemini": "pro", "grok": "premium"}
 
 # Lanes where the rule's head differs from the controller's hand-made 2026-12-06 profile.
 # Each is reported for a decision instead of bending the rule (see docs/subscription-profile.md).
 KNOWN_DIFFERENCES = {
-    "hardest-coding": ("gemini", "gemini-4-carbon-high", "-"),
+    "hardest-coding": ("claude", "claude-opus-5-6", "high"),
     "triage": ("claude", "claude-haiku-5-5", "low"),
-    "hard-judgment": ("claude", "claude-fable-5-2", "xhigh"),
+    "hard-judgment": ("claude", "claude-opus-5-6", "xhigh"),
     "consult": ("codex", "gpt-6.3-astra", "xhigh"),
     "ui-draft": ("gemini", "gemini-4-carbon-medium", "-"),
     "fast-agentic": ("claude", "claude-opus-5-6", "low"),
@@ -254,14 +254,14 @@ class Declarations(unittest.TestCase):
         self.assertEqual(data["declared_overrides_detected"], {"codex": {"declared": "pro_500", "detected": "plus"}})
 
     def test_keep_with_an_uncallable_head_says_so(self):
-        """F3, the reviewer's case: Claude only. consult's shipped head is Codex and no row may replace it."""
-        self.assertEqual(sd.main(["set", "claude=ultra", "codex=none", "gemini=none", "grok=none"]), 0)
+        """Codex only: consult's shipped Claude head is uncallable and no row may replace it."""
+        self.assertEqual(sd.main(["set", "claude=none", "codex=pro_500", "gemini=none", "grok=none"]), 0)
         done = self.run_plan()
         self.assertEqual(done.returncode, 0, done.stderr)
         summary = done.stdout.split("\n--- local lines")[0]
         consult = [l for l in summary.splitlines() if l.startswith("consult:")]
         self.assertEqual(len(consult), 1, done.stdout)
-        self.assertTrue(consult[0].startswith("consult: keep (head not callable; no row may replace it) head=codex "),
+        self.assertTrue(consult[0].startswith("consult: keep (head not callable; no row may replace it) head=claude "),
                         consult[0])
 
 
@@ -332,8 +332,13 @@ class Plan(unittest.TestCase):
         ok, why = profile.may_head("hard-judgment", fable)
         self.assertTrue(ok)
         self.assertIn("capped model", why)
-        plan = {i["lane"]: i for i in sp.plan_lanes(profile, REPO / "routing.yaml",
-                                                    REPO / "config" / "aa-model-policy.json", EXTRACT)}
+        # Exercise the capped-head explanation independently of the shipped Opus head.
+        with tempfile.TemporaryDirectory() as tmp:
+            routing = Path(tmp) / "routing.yaml"
+            routing.write_text("hard-judgment: claude claude-fable-5-2 xhigh\n"
+                               "hardest-coding: claude claude-opus-5-6 high\n")
+            plan = {i["lane"]: i for i in sp.plan_lanes(profile, routing,
+                                                        REPO / "config" / "aa-model-policy.json", EXTRACT)}
         self.assertEqual(plan["hard-judgment"]["head"], list(fable))
         self.assertIn("capped model (counted as a small pool)", plan["hard-judgment"]["reason"])
         self.assertNotIn("capped", plan["hardest-coding"]["reason"])
@@ -361,7 +366,7 @@ class UnknownPlansKeepTheShippedTable(unittest.TestCase):
         self.assertEqual(len(plan), 11)
         self.assertEqual([lane for lane, item in plan.items() if item["override"]], [])
 
-    def test_claude_known_and_codex_unknown_claim_keeps_every_head(self):
+    def test_claude_known_and_codex_unknown_claim_only_moves_consult_off_largest_pool(self):
         """The reviewer's case: Claude `ultra`; Codex id_token names a plan type the shipped data has no tier for."""
         home = Path(tempfile.mkdtemp(prefix="omnilane-subscription-m1-"))
         try:
@@ -378,6 +383,10 @@ class UnknownPlansKeepTheShippedTable(unittest.TestCase):
         self.assertEqual((detected["claude"]["plan"], detected["codex"]["plan"]), ("ultra", "unknown"))
         profile, plan = self.plan_for(detected)
         self.assertIn("codex", profile.assumed)
+        self.assertEqual(profile.largest, {"claude"})
+        consult = plan.pop("consult")
+        self.assertTrue(consult["override"])
+        self.assertEqual(consult["head"], ["codex", "gpt-6.3-astra", "xhigh"])
         for lane, item in plan.items():
             self.assertFalse(item["override"], lane)
             self.assertEqual(tuple(item["head"]), self.shipped[lane], lane)
