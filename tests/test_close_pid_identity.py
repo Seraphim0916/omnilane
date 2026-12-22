@@ -349,7 +349,12 @@ class TimeZoneTests(IdentityTestCase):
 
     def test_start_file_is_recorded_in_utc(self):
         process = self.write_pid_file_for("Asia/Taipei")
-        self.assertEqual(self.holder_start.read_text().strip(), start_time(process.pid))
+        text, _, ticks = self.holder_start.read_text().strip().partition(" linux:")
+        self.assertEqual(text, start_time(process.pid))
+        if sys.platform.startswith("linux"):
+            self.assertRegex(ticks, r"\A[0-9a-f-]{36}:[0-9]+\Z")
+        else:
+            self.assertEqual(ticks, "")
 
 
 class CancelTests(IdentityTestCase):

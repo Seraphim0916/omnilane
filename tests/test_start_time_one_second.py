@@ -129,10 +129,37 @@ class CancelTests(LinuxCase):
         (self.proc / "sys/kernel/random/boot_id").write_text(OTHER_BOOT + "\n")
         self.refused(victim)
 
-    def test_a_record_of_an_older_version_may_be_one_second_off(self):
+    def test_an_exact_record_of_an_older_version_is_cancelled(self):
         victim = self.recorded_job(start=start_time)
-        self.assertEqual(self.jobs("cancel", env=self.ps_moved_by(1, victim.pid)).returncode, 0)
+        self.assertEqual(self.jobs("cancel").returncode, 0)
         self.assert_killed_by(victim, signal.SIGTERM)
+
+    def test_a_record_of_an_older_version_one_second_off_is_not_proof(self):
+        # The clock may have been stepped, or another process may have the PID.
+        victim = self.recorded_job(start=start_time)
+        for seconds in (1, -1):
+            env = self.ps_moved_by(seconds, victim.pid)
+            for command, code in (("cancel", 1), ("rm", 1), ("wait", 1), ("status", 0)):
+                with self.subTest(seconds=seconds, command=command):
+                    result = self.jobs(command, env=env)
+                    self.assertEqual(result.returncode, code, result.stderr)
+                    self.assertIn("one second away from the recorded one", result.stderr)
+                    self.assertIn(f"kill -TERM {victim.pid}", result.stderr)
+                    self.assertNotIn("ps is blocked", result.stderr)
+                    if command == "status":
+                        self.assertEqual(result.stdout, "unknown (start time one second off)\n")
+                    self.assert_alive(victim)
+                    self.assertTrue((self.job / "pid.start").exists())
+                    self.assertFalse((self.job / "exit").exists())
+
+    def test_the_json_answer_names_the_unclear_start_time(self):
+        victim = self.recorded_job(start=start_time)
+        result = subprocess.run(["/bin/bash", str(self.repo / "scripts/jobs.sh"), "--json", "cancel", JOB_ID],
+                                env=self.ps_moved_by(1, victim.pid), capture_output=True, text=True, timeout=30,
+                                stdin=subprocess.DEVNULL)
+        answer = json.loads(result.stdout)
+        self.assertEqual((result.returncode, answer["code"], answer["signal_sent"]), (1, "start-time-unclear", False))
+        self.assert_alive(victim)
 
     def test_a_record_of_an_older_version_two_seconds_off_is_not_signalled(self):
         victim = self.recorded_job(start=start_time)
@@ -150,6 +177,7 @@ class CancelTests(LinuxCase):
         result = self.jobs("cancel")
         self.assertEqual(result.returncode, 1, result.stdout)
         self.assertIn("no signal was sent", result.stderr)
+        self.assertIn("start ticks in /proc cannot be read", result.stderr)
         self.assert_alive(victim)
 
     def test_the_record_keeps_the_text_of_ps_first(self):
@@ -222,14 +250,34 @@ class CloseTests(LinuxCase):
     def late_and_one_second_off(self, start):
         victim = self.victim()
         self.set_ticks(victim.pid, 4242)
-        self.close_late(victim, start(victim.pid), self.ps_moved_by(1, victim.pid))
-        self.assert_killed_by(victim, signal.SIGUSR1)
+        return victim, self.close_late(victim, start(victim.pid), self.ps_moved_by(1, victim.pid))
 
     def test_a_late_holder_is_signalled_when_ps_shows_another_second(self):
-        self.late_and_one_second_off(self.record)
+        victim, _ = self.late_and_one_second_off(self.record)
+        self.assert_killed_by(victim, signal.SIGUSR1)
 
-    def test_a_late_holder_of_an_older_version_may_be_one_second_off(self):
-        self.late_and_one_second_off(start_time)
+    def not_proof(self, victim, result):
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("one second away from the recorded one", result.stderr)
+        self.assertIn(f"kill -USR1 {victim.pid}", result.stderr)
+        self.assert_alive(victim)
+
+    def test_a_holder_of_an_older_version_one_second_off_is_not_signalled(self):
+        victim = self.recorded_job("inbox.holder.pid", start=start_time)
+        self.not_proof(victim, self.fake_close([], env=self.ps_moved_by(1, victim.pid)))
+
+    def test_a_late_holder_of_an_older_version_one_second_off_is_not_signalled(self):
+        self.not_proof(*self.late_and_one_second_off(start_time))
+
+    def test_a_late_holder_with_unreadable_ticks_is_not_signalled(self):
+        victim = self.victim()
+        self.set_ticks(victim.pid, 4242)
+        start = self.record(victim.pid)
+        (self.proc / str(victim.pid) / "stat").unlink()
+        result = self.close_late(victim, start)
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("start ticks in /proc cannot be read", result.stderr)
+        self.assert_alive(victim)
 
     def test_a_late_reused_pid_is_not_signalled(self):
         victim = self.victim()
@@ -266,6 +314,16 @@ class SessionTests(LinuxCase):
         self.common("prune_stale_session_entries", env=moved_env)
         self.assertFalse(path.exists())
 
+    def test_an_entry_of_an_older_version_one_second_off_is_kept(self):
+        victim = self.victim()
+        self.set_ticks(victim.pid, 4242)
+        path = self.entry(victim.pid)
+        path.write_text(json.dumps({"pid": victim.pid, "session_id": "s", "start_time": start_time(victim.pid)}))
+        for seconds, kept in ((0, True), (1, True), (2, False)):
+            with self.subTest(seconds=seconds):
+                self.common("prune_stale_session_entries", env=dict(self.ps_moved_by(seconds, victim.pid), TZ="UTC"))
+                self.assertEqual(path.exists(), kept)
+
 
 class CodexLiveTests(unittest.TestCase):
     A, B = "Tue Dec 22 11:56:09 2026", "Tue Dec 22 11:56:10 2026"
@@ -274,6 +332,7 @@ class CodexLiveTests(unittest.TestCase):
         same = live.CodexLiveClient.same_identity
         self.assertTrue(same(f"{self.A} ticks:7", f"{self.B} ticks:7"))
         self.assertFalse(same(f"{self.A} ticks:7", f"{self.A} ticks:8"))
+        self.assertFalse(same(f"{self.A} ticks:7", self.A))  # The ticks can no longer be read.
         self.assertTrue(same(self.A, f"{self.A} ticks:7"))
         self.assertFalse(same(self.A, f"{self.B} ticks:7"))
         self.assertFalse(same(self.A, self.B))

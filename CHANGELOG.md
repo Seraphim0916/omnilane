@@ -24,8 +24,8 @@ semantic version tags.
 
 ### Fixed
 
-- Linux 的系統時鐘被校正後，`ps` 顯示的啟動時間可能差一秒，`jobs cancel`、`jobs close` 與 `jobs status` 會把仍在執行的工作當成別的程序而不處理。現在 `pid.start` 在原本的時間後面另記開機識別碼與 `/proc/<PID>/stat` 的啟動刻度，並以刻度比對；PID 被別的程序重用時仍不會送出訊號。舊版留下、沒有刻度的紀錄容許差一秒。macOS 行為不變。
-- Grok 讀到無法載入的掛鉤設定時，會在 stderr 多寫一行「Hooks loaded with N errors. See /hooks or grok inspect.」；`omnilane resign` 不再因此把 Grok 判為失敗。只有在 stderr 只有這一行、結束碼為 0、回答與計費模型都正確時才接受，該行會保留在證據裡；其他 stderr 內容照舊判為失敗。既有證明不受影響；先前因此失敗的列需要重新探測。
+- Linux 的系統時鐘被校正後，`ps` 顯示的啟動時間可能差一秒，`jobs cancel`、`jobs close` 與 `jobs status` 會把仍在執行的工作當成別的程序而不處理。現在 `pid.start` 在原本的時間後面另記開機識別碼與 `/proc/<PID>/stat` 的啟動刻度，並以刻度比對；PID 被別的程序重用時仍不會送出訊號。舊版留下、沒有刻度的紀錄，時間完全相同時照舊處理；差一秒時無法確定是不是同一個程序，指令會說明原因，不送訊號，也不刪除任何東西。在 Linux 上退回舊版之前，請先讓執行中的工作跑完或取消，因為舊版讀不懂新的紀錄。macOS 行為不變。
+- Grok 讀到無法載入的掛鉤設定時，會在 stderr 多寫一行「Hooks loaded with N errors. See /hooks or grok inspect.」；`omnilane resign` 不再因此把 Grok 判為失敗。只有在 stderr 只有這一行、結束碼為 0、輸出中有正確的計費模型，而且 Grok 的回答本身含有預期的代號時才接受，該行會保留在證據裡；其他 stderr 內容照舊判為失敗。既有證明不受影響；先前因此失敗的列需要重新探測。
 - Claude Code 在 macOS 套件目錄（`versions/bundles/<版本>/claude.app`）內更新後，不再每一版都要重新核准位置。先前核准的是某一版的完整路徑時，請執行一次 `omnilane resign --trust-origin claude`，之後同一位置的更新沿用這次核准；簽署者與識別碼照常檢查。先前核准的是舊的 `versions/<版本>` 位置時，也要執行一次；這個指令須在互動式終端機執行，並親手輸入確認字串。
 - 未設定 `LANG` 和 `LC_ALL` 時，即使已設定 `LC_CTYPE`，Homebrew Bash 5.3 仍可能當掉，導致派工被誤拒（「ps cannot read process start times here」）；已修正。
 - `workload-suite` 可讀取 Codex 的 token 用量，W03 也接受物件與陣列寫法的時間區間。

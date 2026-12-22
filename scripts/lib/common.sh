@@ -351,8 +351,9 @@ print_start_record() { # pid, ps text
 }
 
 # Shared with the wait in jobs.sh, which is one Perl process. start_verdict: 1 same
-# process, 0 another one, undef when the ticks of the live process cannot be read.
-# A record without ticks comes from an older omnilane; on Linux it may be one second off.
+# process, 0 another one, undef when it cannot tell: the ticks of the live process cannot
+# be read, or a record without ticks (from an older omnilane) is one second off on Linux.
+# A stepped clock does that to the same process, but a reused PID can look the same.
 # shellcheck disable=SC2016
 START_TIME_PERL='
   use Time::Local ();
@@ -370,11 +371,11 @@ START_TIME_PERL='
     return 1 if $live eq $recorded;
     return 0 unless defined $has;
     my ($one, $two) = (start_second($recorded), start_second($live));
-    return defined $one && defined $two && abs($one - $two) <= 1 ? 1 : 0;
+    return defined $one && defined $two && abs($one - $two) <= 1 ? undef : 0;
   }
 '
 same_start_record() { # recorded, live -> 0 same process, 1 another one, 2 cannot tell
-  local recorded="$1" live="$2"
+  local recorded="$1" live="$2" rc=0
   if [[ "$recorded" == *" linux:"* ]]; then
     [[ "$live" == *" linux:"* ]] || return 2
     [[ "${recorded##* }" == "${live##* }" ]] || return 1
@@ -382,7 +383,10 @@ same_start_record() { # recorded, live -> 0 same process, 1 another one, 2 canno
   fi
   [[ "$recorded" != "${live% linux:*}" ]] || return 0
   [[ "$live" == *" linux:"* ]] || return 1
-  perl -e "$START_TIME_PERL"' exit(start_verdict(@ARGV) ? 0 : 1)' "$recorded" "$live" 2>/dev/null || return 1
+  # The texts differ here, so this is 1 or 2. Without a perl that runs it is 2.
+  perl -e "$START_TIME_PERL"' exit(defined start_verdict(@ARGV) ? 1 : 2)' "$recorded" "$live" 2>/dev/null || rc=$?
+  [[ "$rc" -eq 1 ]] || return 2
+  return 1
 }
 
 process_start_time() { # pid -> ps(1) start timestamp, with the start ticks on Linux
@@ -431,9 +435,13 @@ pid_is_gone() { # pid
   [[ "$answer" == *"No such process"* || "$answer" == *"arguments must be process or job IDs"* ]]
 }
 
-recorded_pid_identity() { # pid file, pid -> 0 same process, 1 gone or reused, 2 ps unusable, 3 invalid start file, 4 no start file (older job), 5 PID file removed meanwhile
+# PID_DOUBT says why the answer is 2: empty for ps, "ticks" when the start ticks of the live
+# process cannot be read, "second" for the record of an older omnilane that is one second off.
+PID_DOUBT=""
+recorded_pid_identity() { # pid file, pid -> 0 same process, 1 gone or reused, 2 cannot tell, 3 invalid start file, 4 no start file (older job), 5 PID file removed meanwhile
   local path="$1" pid="$2" start_path="${1}.start" size recorded live same=0
   local LC_ALL=C
+  PID_DOUBT=""
   if [[ ! -e "$start_path" && ! -L "$start_path" ]]; then
     [[ -e "$path" || -L "$path" ]] && return 4
     return 5
@@ -460,6 +468,8 @@ recorded_pid_identity() { # pid file, pid -> 0 same process, 1 gone or reused, 2
   same_start_record "$recorded" "$live" || same=$?
   [[ "$same" -eq 2 ]] || return "$same"
   pid_is_gone "$pid" && return 1
+  # shellcheck disable=SC2034 # jobs.sh reads it.
+  if [[ "$recorded" == *" linux:"* ]]; then PID_DOUBT=ticks; else PID_DOUBT=second; fi
   return 2
 }
 

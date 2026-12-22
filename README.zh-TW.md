@@ -898,11 +898,11 @@ codex 記在 session rollout，agy 寫進 `cli.log`。這是 CLI 自己抄的訂
 
 ## ⬆️ 升級注意：舊版本啟動的工作
 
-`jobs close` 與 `jobs cancel` 必須先由 `ps` 確認程序啟動時間符合 `pid.start` 或 `inbox.holder.pid.start`，才會傳送訊號。舊版本的工作沒有這些檔案：PID 仍在使用時，兩個指令不傳訊號並回傳 1。用 `ps -o lstart=,command= -p PID` 核對；確認確實是該工作程序後，才由你手動用 `kill -USR1 PID` 關閉，或用 `kill -TERM PID` 取消。若是其他程序，保留它；原工作已消失時，可手動把工作目錄移到垃圾桶。PID 已不存在時沿用原行為；舊工作的 `status`、`wait`、`rm` 仍依 `kill -0` 判斷。升級後新啟動的工作不受影響。
+`jobs close` 與 `jobs cancel` 必須先確認程序啟動時間符合 `pid.start` 或 `inbox.holder.pid.start`，才會傳送訊號。Linux 的紀錄另含開機識別碼與 `/proc` 的啟動刻度，並以這兩項為準，因為系統時鐘校正後 `ps` 顯示的秒數可能不同。舊版本的工作沒有這些檔案：PID 仍在使用時，兩個指令不傳訊號並回傳 1。用 `ps -o lstart=,command= -p PID` 核對；確認確實是該工作程序後，才由你手動用 `kill -USR1 PID` 關閉，或用 `kill -TERM PID` 取消。若是其他程序，保留它；原工作已消失時，可手動把工作目錄移到垃圾桶。PID 已不存在時沿用原行為；舊工作的 `status`、`wait`、`rm` 仍依 `kill -0` 判斷。升級後新啟動的工作不受影響。
 
 上述操作與 `jobs wait`、`jobs rm`、`dispatch` 需要可用的 `ps`。macOS 沙箱可能禁止 `/bin/ps`，因此會拒絕執行，派工即使有 `--caller-context` 也不會啟動；已有結束碼或已記錄 PID 經 `kill -0` 確認不存在時，仍可回答。請在一般終端機執行，或依你的權限機制核准沙箱外執行；不能讀取 PID 不代表程序已死。
 
-若啟動時間檔無效且 PID 存在，`status` 顯示 `unknown (invalid start time file)`，`wait`、`cancel`、`close`、`rm` 都拒絕操作；先用上述 `ps` 指令核對。若活著的 PID 啟動時間與紀錄不同，視為其他程序：`status` 顯示 `dead (worker gone, no exit recorded)`，`cancel` 顯示 `not running`，不干擾該程序，並在標準錯誤提供比對指令。
+若啟動時間檔無效且 PID 存在，`status` 顯示 `unknown (invalid start time file)`，`wait`、`cancel`、`close`、`rm` 都拒絕操作；先用上述 `ps` 指令核對。若活著的 PID 啟動時間與紀錄不同，視為其他程序：`status` 顯示 `dead (worker gone, no exit recorded)`，`cancel` 顯示 `not running`，不干擾該程序，並在標準錯誤提供比對指令。在 Linux 上，沒有啟動刻度的紀錄若差一秒，無法確定是不是同一個程序：`status` 顯示 `unknown (start time one second off)`，`wait`、`cancel`、`close`、`rm` 都拒絕操作。
 
 ## 🌱 狀態
 

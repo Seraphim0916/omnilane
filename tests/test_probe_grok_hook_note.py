@@ -32,15 +32,15 @@ class GrokHookNoteTests(unittest.TestCase):
         self.entry = probe_sweep.plan("grok")[0]
         self.command = probe_sweep.command("grok", self.entry["model"], self.entry["effort"])
 
-    def run_cli(self, stderr, *, text=TOKEN, exit_code=0, model=None, vendor="grok"):
+    def run_cli(self, stderr, *, text=TOKEN, exit_code=0, model=None, vendor="grok", stdout=None):
         """Run the production probe against a stand-in for the CLI."""
         script = ("import sys; sys.stdout.write(sys.argv[1]); sys.stderr.write(sys.argv[2]); "
                   "sys.exit(int(sys.argv[3]))")
         popen = probe.subprocess.Popen
 
         def start(argv, **options):
-            return popen([sys.executable, "-c", script, answer(model or self.entry["model"], text),
-                          stderr, str(exit_code)], **options)
+            printed = answer(model or self.entry["model"], text) if stdout is None else stdout
+            return popen([sys.executable, "-c", script, printed, stderr, str(exit_code)], **options)
 
         options = dict(root=self.root, vendor="agy" if vendor == "gemini" else vendor,
                        expected_token=TOKEN, app_root=None)
@@ -77,6 +77,28 @@ class GrokHookNoteTests(unittest.TestCase):
             with self.subTest(**options):
                 self.assertEqual(self.run_cli(NOTE, **options)["verdict"], "fail")
                 self.assertEqual(json.loads(self.saved("json"))["verdict"], "fail")
+
+    def test_note_needs_a_billed_model_and_the_token_in_the_parsed_answer(self):
+        billed = {self.entry["model"]: {}}
+        for name, stdout in {
+                "no billed model": json.dumps({"text": TOKEN}),
+                "empty usage": json.dumps({"text": TOKEN, "modelUsage": {}}),
+                "wrong model": answer("some-other-model"),
+                "wrong model after a note on stdout": NOTE + answer("some-other-model"),
+                "note on stdout": NOTE + answer(self.entry["model"]),
+                "token only in an echoed prompt": json.dumps(
+                    {"text": "bad", "prompt": f"Reply with {TOKEN}", "modelUsage": billed}),
+                "token only in the thought": json.dumps({"text": "bad", "thought": TOKEN, "modelUsage": billed}),
+                "no answer text": json.dumps({"prompt": TOKEN, "modelUsage": billed}),
+                "answer is no text": json.dumps({"text": [TOKEN], "modelUsage": billed}),
+                "plain text": TOKEN}.items():
+            with self.subTest(name):
+                self.assertEqual(self.run_cli(NOTE, stdout=stdout)["verdict"], "fail")
+                self.assertEqual(json.loads(self.saved("json"))["verdict"], "fail")
+                record = dict(command=self.command, exit_code=0, timed_out=False)
+                (self.root / "evidence" / f"{self.entry['name']}.json").write_text(json.dumps(record))
+                self.assertEqual(probe_failure.judge(self.root, self.entry, "grok", self.command, TOKEN,
+                                                     legacy=True)[1][0], "fail")
 
     def test_note_from_another_vendor_is_not_accepted(self):
         self.assertEqual(self.run_cli(NOTE, vendor="gemini")["verdict"], "fail")

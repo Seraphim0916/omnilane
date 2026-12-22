@@ -141,14 +141,19 @@ def contextual_failure(verdict, descriptor, stdout, stderr):
 def accept_hook_note(verdict, descriptor, stdout, stderr, vendor, token):
     """Pass a grok probe whose only fault is the hook note alone on stderr.
 
-    The pinned engine decides everything else as if stderr were empty. The raw
+    The pinned engine decides everything else as if stderr were empty. It also passes
+    an answer without a billed model and a token anywhere on stdout; with the note
+    present both must be proved, the token in the parsed answer. The raw
     line stays in the evidence and in the reason. This lives here because probe.py
     is hashed into every proof.
     """
     if vendor != "grok" or verdict[0] != "fail" or not GROK_HOOK_NOTE.fullmatch(stderr):
         return verdict
     accepted = probe.verdict(descriptor, stdout, "", vendor, token)
-    if accepted[0] != "pass":
+    if accepted[0] != "pass" or accepted[3] != probe.TIER_BILLED:
+        return verdict
+    answer = json.loads(stdout).get("text")  # The billed tier needs a JSON object.
+    if not isinstance(answer, str) or token not in answer:
         return verdict
     return "pass", f"{accepted[1]}; stderr-review: {stderr.strip()}", accepted[2], accepted[3]
 

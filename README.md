@@ -705,7 +705,8 @@ ps -o pid=,ppid=,pgid=,lstart=,stat= -p "$WORKER_PID"
   supervisor is killed partway through cleanup, `status` retains these unknown
   counts instead of hiding the leftovers field.
 - Wait for the recorded worker to disappear. If its PID is present, compare
-  `lstart` with `pid.start` before drawing conclusions or sending any signal: a
+  `lstart` with `pid.start` (on Linux, field 22 of `/proc/PID/stat` with the last
+  number in it) before drawing conclusions or sending any signal: a
   reused PID may belong to another job. Zombies do not perform further writes.
 - For a file owned by this job, compare its size and modification time twice
   after the terminal result. Continued writes are a failed cleanup check, even
@@ -1108,7 +1109,7 @@ working notes, including per-benchmark caveats, live in
 
 ## ⬆️ Upgrade note: jobs started by an older version
 
-`jobs close` and `jobs cancel` now signal a worker only after `ps` confirms that its start time matches the one recorded in `pid.start` or `inbox.holder.pid.start`. A job started by an older version has no such file, so its PID cannot be confirmed:
+`jobs close` and `jobs cancel` now signal a worker only after its start time is confirmed to match the one recorded in `pid.start` or `inbox.holder.pid.start`. On Linux the record also holds the boot ID and the start ticks from `/proc`, and these decide, because `ps` can show another second after the system clock was corrected. A job started by an older version has no such file, so its PID cannot be confirmed:
 
 - While that PID is in use, `jobs close` and `jobs cancel` send no signal and exit 1, naming the PID. Check it with `ps -o lstart=,command= -p PID`. If it is the job's worker, stop it by hand (`kill -USR1 PID` for `close`, `kill -TERM PID` for `cancel`). If it is not, leave that process alone: the worker is gone, and you can move the job directory to the trash.
 - A dead PID behaves as before, and `status`, `wait` and `rm` keep their `kill -0` answer for such a job.
@@ -1118,7 +1119,7 @@ These commands, `jobs wait`, `jobs rm` and `dispatch` need a working `ps`. macOS
 
 A live PID whose start time file is invalid is not treated as finished either: `status` reads `unknown (invalid start time file)`, and `wait`, `cancel`, `close` and `rm` refuse. Check it with `ps -o lstart=,command= -p PID`. If that PID is not the job's worker, the worker is gone and you can move the job directory to the trash by hand.
 
-A live PID whose start time differs from the recorded one is treated as another process: `status` answers `dead (worker gone, no exit recorded)` and `cancel` answers `not running` while that process keeps running. A note on stderr says so, with the command to compare the two.
+A live PID whose start time differs from the recorded one is treated as another process: `status` answers `dead (worker gone, no exit recorded)` and `cancel` answers `not running` while that process keeps running. A note on stderr says so, with the command to compare the two. On Linux, a record without start ticks that is one second off proves neither: `status` reads `unknown (start time one second off)`, and `wait`, `cancel`, `close` and `rm` refuse.
 
 ## 🌱 Status
 

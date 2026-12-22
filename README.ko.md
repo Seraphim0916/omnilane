@@ -910,11 +910,11 @@ v5.0.1에서 점수가 없어진 행은 이전 점수를 이어받지 않고 뺐
 
 ## ⬆️ 업그레이드 참고: 이전 버전에서 시작한 작업
 
-`jobs close`와 `jobs cancel`은 `ps` 시작 시각이 `pid.start` 또는 `inbox.holder.pid.start`와 일치해야 신호를 보냅니다. 이전 버전 작업에는 해당 파일이 없으므로 PID가 사용 중이면 신호를 보내지 않고 1을 반환합니다. `ps -o lstart=,command= -p PID`로 확인하고 실제 해당 워커일 때만 사람이 `kill -USR1 PID`로 닫거나 `kill -TERM PID`로 취소하세요. 다른 프로세스라면 그대로 두고, 원래 워커가 사라졌다면 작업 디렉터리를 수동으로 휴지통에 옮길 수 있습니다. PID가 사라졌다면 기존 동작을 유지하며 이전 작업의 `status`, `wait`, `rm`은 `kill -0` 결과를 사용합니다. 업그레이드 후 시작한 작업은 영향이 없습니다.
+`jobs close`와 `jobs cancel`은 프로세스 시작 시각이 `pid.start` 또는 `inbox.holder.pid.start`와 일치해야 신호를 보냅니다. Linux 기록에는 부팅 ID와 `/proc`의 시작 틱도 들어 있으며 이 두 값으로 판단합니다. 시스템 시계를 보정하면 `ps`가 표시하는 초가 달라질 수 있기 때문입니다. 이전 버전 작업에는 해당 파일이 없으므로 PID가 사용 중이면 신호를 보내지 않고 1을 반환합니다. `ps -o lstart=,command= -p PID`로 확인하고 실제 해당 워커일 때만 사람이 `kill -USR1 PID`로 닫거나 `kill -TERM PID`로 취소하세요. 다른 프로세스라면 그대로 두고, 원래 워커가 사라졌다면 작업 디렉터리를 수동으로 휴지통에 옮길 수 있습니다. PID가 사라졌다면 기존 동작을 유지하며 이전 작업의 `status`, `wait`, `rm`은 `kill -0` 결과를 사용합니다. 업그레이드 후 시작한 작업은 영향이 없습니다.
 
 위 작업과 `jobs wait`, `jobs rm`, `dispatch`에는 동작하는 `ps`가 필요합니다. macOS 샌드박스가 `/bin/ps`를 금지하면 거절되며, `--caller-context`가 있어도 작업을 시작하지 않습니다. 종료 코드가 기록되었거나 기록된 PID가 `kill -0`으로 사라졌음이 확인되면 응답할 수 있습니다. 일반 터미널에서 실행하거나 사용 환경의 권한 절차로 샌드박스 밖 실행을 승인하세요. PID를 확인하지 못했다고 프로세스가 죽은 것은 아닙니다.
 
-시작 시각 파일이 잘못되었고 PID가 살아 있으면 `status`는 `unknown (invalid start time file)`을 표시하며 `wait`, `cancel`, `close`, `rm`은 거절합니다. 먼저 위 `ps` 명령으로 확인하세요. 살아 있는 PID의 시작 시각이 기록과 다르면 다른 프로세스로 처리합니다. `status`는 `dead (worker gone, no exit recorded)`, `cancel`은 `not running`을 표시하고 해당 프로세스는 건드리지 않습니다. 표준 오류로 비교 명령도 안내합니다.
+시작 시각 파일이 잘못되었고 PID가 살아 있으면 `status`는 `unknown (invalid start time file)`을 표시하며 `wait`, `cancel`, `close`, `rm`은 거절합니다. 먼저 위 `ps` 명령으로 확인하세요. 살아 있는 PID의 시작 시각이 기록과 다르면 다른 프로세스로 처리합니다. `status`는 `dead (worker gone, no exit recorded)`, `cancel`은 `not running`을 표시하고 해당 프로세스는 건드리지 않습니다. 표준 오류로 비교 명령도 안내합니다. Linux에서 시작 틱이 없는 기록이 1초 어긋나면 같은 프로세스인지 알 수 없으므로 `status`는 `unknown (start time one second off)`을 표시하고 `wait`, `cancel`, `close`, `rm`은 거절합니다.
 
 ## 🌱 상태
 

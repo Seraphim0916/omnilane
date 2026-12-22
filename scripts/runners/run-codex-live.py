@@ -327,12 +327,12 @@ class CodexLiveClient:
 
     @staticmethod
     def same_identity(recorded: str, live: str | None) -> bool:
-        """Compare the start ticks where both have them, else the text of ps."""
+        """Compare the start ticks where they were recorded, else the text of ps."""
         if live is None:
             return False
         text, _, ticks = recorded.partition(" ticks:")
         live_text, _, live_ticks = live.partition(" ticks:")
-        return ticks == live_ticks if ticks and live_ticks else text == live_text
+        return ticks == live_ticks if ticks else text == live_text
 
     @classmethod
     def process_identity(cls, pid: int) -> str | None:

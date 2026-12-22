@@ -145,7 +145,7 @@ read_job_pid() {
 }
 
 # For probes that send no signal: an older job keeps its kill -0 answer.
-# 0 alive, 1 dead, 2 ps unusable, 3 invalid start file.
+# 0 alive, 1 dead, 2 cannot tell (see PID_DOUBT), 3 invalid start file.
 recorded_pid_state() {
   local rc=0
   recorded_pid_identity "$1" "$2" || rc=$?
@@ -156,8 +156,23 @@ recorded_pid_state() {
   esac
 }
 
+pid_doubt_reason() {
+  case "$PID_DOUBT" in
+    ticks) printf 'its start ticks in /proc cannot be read here' ;;
+    second) printf 'its start time is one second away from the recorded one' ;;
+    *) printf 'ps is blocked here' ;;
+  esac
+}
+
 ps_unusable_message() { # pid, jobs subcommand, job id
-  printf 'cannot confirm that PID %s is still this job'"'"'s process because ps is blocked here. This does not mean the process is dead, and no signal was sent. A sandbox usually causes this; rerun jobs %s outside the sandbox (from a normal terminal, or by approving the unsandboxed run): omnilane jobs %s %s' "$1" "$2" "$2" "$3"
+  local flag=-TERM
+  if [[ "$PID_DOUBT" == second ]]; then
+    [[ "$2" != close ]] || flag=-USR1
+    printf 'job %s was started by an older omnilane, and the start time of PID %s is one second away from the recorded one. On Linux a corrected system clock can cause that, but so can another process that reused the PID, so no signal was sent and nothing was removed. Check it with: ps -o lstart=,command= -p %s. If it is this job'"'"'s worker, you can stop it by hand with: kill %s %s. If it is not, leave that process alone: the worker is gone, and you can move the job directory to the trash.' \
+      "$3" "$1" "$1" "$flag" "$1"
+    return 0
+  fi
+  printf 'cannot confirm that PID %s is still this job'"'"'s process because %s. This does not mean the process is dead, and no signal was sent. A sandbox usually causes this; rerun jobs %s outside the sandbox (from a normal terminal, or by approving the unsandboxed run): omnilane jobs %s %s' "$1" "$(pid_doubt_reason)" "$2" "$2" "$3"
 }
 
 # Only a live PID with a start file of its own differs from a process that is gone.
@@ -307,7 +322,11 @@ read_cli_job_state_once() {
           note_pid_mismatch "$directory/pid" "$RECORDED_PID" ;;
         2)
           JOB_STATE="unknown"
-          JOB_STATE_REASON="ps blocked"
+          case "$PID_DOUBT" in
+            ticks) JOB_STATE_REASON="start ticks unreadable" ;;
+            second) JOB_STATE_REASON="start time one second off" ;;
+            *) JOB_STATE_REASON="ps blocked" ;;
+          esac
           echo "omnilane: $(ps_unusable_message "$RECORDED_PID" status "${directory##*/}")" >&2 ;;
         3)
           JOB_STATE="unknown"
@@ -821,7 +840,7 @@ print(path)
     # present from the start. The deadline is checked before every poll and
     # the last sleep stops at it, so nothing is signalled after it.
     # The start time gets the same checks as recorded_pid_identity: a live PID
-    # with no start file exits 3, and a ps that cannot run at all exits 4.
+    # with no start file exits 3, and one that cannot be confirmed exits 4 with the reason.
     # Only a missing PID file is polled, and a PID is probed once. A PID recorded
     # for a dead process stays dead for this job: the worker refuses to start
     # over an existing PID file, so probing it again could only signal an
@@ -908,7 +927,10 @@ print(path)
             my $same = defined $live ? start_verdict($recorded, $live) : undef;
             if (!defined $same) {
               # ps failing says nothing about the process. Only ESRCH shows that it is gone.
-              unless (!kill(0, $pid) && $!{ESRCH}) { print "blocked $pid\n"; exit 4; }
+              unless (!kill(0, $pid) && $!{ESRCH}) {
+                print !defined $live ? "blocked" : $recorded =~ / linux:/ ? "ticks" : "second", " $pid\n";
+                exit 4;
+              }
             } elsif ($same) {
               exit 1 if now() >= $end;
               if (kill("USR1", $pid)) { print "signaled\n"; }
@@ -928,7 +950,10 @@ print(path)
     fi
     [[ "$wait_rc" -ne 2 ]] || die 1 "live inbox holder is unavailable"
     [[ "$wait_rc" -ne 3 ]] || die 1 "$(older_job_message "$2" "${wait_out##* }" -USR1)"
-    [[ "$wait_rc" -ne 4 ]] || die 1 "$(ps_unusable_message "${wait_out##* }" close "$2")"
+    if [[ "$wait_rc" -eq 4 ]]; then
+      PID_DOUBT="${wait_out%% *}"
+      die 1 "$(ps_unusable_message "${wait_out##* }" close "$2")"
+    fi
     if [[ "$wait_rc" -ne 0 ]]; then
       [[ "$holder_signaled" -eq 1 ]] || {
         if [[ "$holder_rc" -eq 0 ]]; then die 1 "live inbox holder is gone"; fi
@@ -1686,7 +1711,7 @@ print(path)
     recorded_pid_identity "$JOB_DIR/pid" "$pid" || cancel_identity=$?
     case "$cancel_identity" in
       0) ;;
-      2) cancel_refuse ps-unavailable "$pid" "$(ps_unusable_message "$pid" cancel "$2")" ;;
+      2) cancel_refuse "$([[ -n "$PID_DOUBT" ]] && echo start-time-unclear || echo ps-unavailable)" "$pid" "$(ps_unusable_message "$pid" cancel "$2")" ;;
       3) cancel_refuse invalid-start-time "$pid" "$(invalid_start_message "$2" "$JOB_DIR" "$pid" "no signal was sent")" ;;
       4)
         older_state=0
@@ -1773,7 +1798,7 @@ print(path)
       cancel_state=0
       recorded_pid_state "$JOB_DIR/pid" "$pid" || cancel_state=$?
       [[ "$cancel_state" -ne 0 ]] || cancel_refuse not-terminated "$pid" "cancel could not terminate worker pid $pid"
-      [[ "$cancel_state" -ne 2 ]] || cancel_refuse ps-unavailable-after-term "$pid" "$(printf '%s, but whether its worker PID %s stopped cannot be confirmed because ps is blocked here, so no exit status was recorded. This does not mean the process is still running. Check it outside the sandbox with: omnilane jobs status %s' "$(cancel_term_prefix " to job $2")" "$pid" "$2")"
+      [[ "$cancel_state" -ne 2 ]] || cancel_refuse "$([[ -n "$PID_DOUBT" ]] && echo start-time-unclear || echo ps-unavailable)-after-term" "$pid" "$(printf '%s, but whether its worker PID %s stopped cannot be confirmed because %s, so no exit status was recorded. This does not mean the process is still running. Check it outside the sandbox with: omnilane jobs status %s' "$(cancel_term_prefix " to job $2")" "$pid" "$(pid_doubt_reason)" "$2")"
       [[ "$cancel_state" -ne 3 ]] || cancel_refuse invalid-start-time-after-term "$pid" "$(invalid_start_message "$2" "$JOB_DIR" "$pid" "$(cancel_term_prefix ""), but no exit status was recorded")"
       # The worker records its exit before it ends, so it may have written one after
       # the check above. Now that it is gone nothing else will, and it is kept.

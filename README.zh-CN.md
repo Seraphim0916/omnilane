@@ -885,11 +885,11 @@ codex 记在 session rollout，agy 写进 `cli.log`。这是 CLI 自己抄的订
 
 ## ⬆️ 升级注意：旧版本启动的任务
 
-`jobs close` 和 `jobs cancel` 必须先由 `ps` 确认进程启动时间符合 `pid.start` 或 `inbox.holder.pid.start`，才会发送信号。旧版本任务没有这些文件：PID 仍在使用时，两个命令不发送信号并返回 1。用 `ps -o lstart=,command= -p PID` 核对；确认确实是该任务进程后，才由你手动用 `kill -USR1 PID` 关闭，或用 `kill -TERM PID` 取消。如果是其他进程，保留它；原任务已消失时，可手动把任务目录移到回收站。PID 已不存在时沿用原行为；旧任务的 `status`、`wait`、`rm` 仍按 `kill -0` 判断。升级后新启动的任务不受影响。
+`jobs close` 和 `jobs cancel` 必须先确认进程启动时间符合 `pid.start` 或 `inbox.holder.pid.start`，才会发送信号。Linux 的记录还包含启动标识（boot ID）与 `/proc` 的启动刻度，并以这两项为准，因为系统时钟校正后 `ps` 显示的秒数可能不同。旧版本任务没有这些文件：PID 仍在使用时，两个命令不发送信号并返回 1。用 `ps -o lstart=,command= -p PID` 核对；确认确实是该任务进程后，才由你手动用 `kill -USR1 PID` 关闭，或用 `kill -TERM PID` 取消。如果是其他进程，保留它；原任务已消失时，可手动把任务目录移到回收站。PID 已不存在时沿用原行为；旧任务的 `status`、`wait`、`rm` 仍按 `kill -0` 判断。升级后新启动的任务不受影响。
 
 上述操作与 `jobs wait`、`jobs rm`、`dispatch` 需要可用的 `ps`。macOS 沙箱可能禁止 `/bin/ps`，因此会拒绝运行，派发任务即使有 `--caller-context` 也不会启动；已有退出码或已记录 PID 经 `kill -0` 确认不存在时，仍可回答。请在普通终端运行，或按你的权限机制批准沙箱外运行；无法读取 PID 不代表进程已死。
 
-如果启动时间文件无效且 PID 存在，`status` 显示 `unknown (invalid start time file)`，`wait`、`cancel`、`close`、`rm` 都拒绝操作；先用上述 `ps` 命令核对。如果存活 PID 的启动时间与记录不同，则视为其他进程：`status` 显示 `dead (worker gone, no exit recorded)`，`cancel` 显示 `not running`，不干扰该进程，并在标准错误中提供比对命令。
+如果启动时间文件无效且 PID 存在，`status` 显示 `unknown (invalid start time file)`，`wait`、`cancel`、`close`、`rm` 都拒绝操作；先用上述 `ps` 命令核对。如果存活 PID 的启动时间与记录不同，则视为其他进程：`status` 显示 `dead (worker gone, no exit recorded)`，`cancel` 显示 `not running`，不干扰该进程，并在标准错误中提供比对命令。在 Linux 上，没有启动刻度的记录若差一秒，无法确定是不是同一个进程：`status` 显示 `unknown (start time one second off)`，`wait`、`cancel`、`close`、`rm` 都拒绝操作。
 
 ## 🌱 状态
 

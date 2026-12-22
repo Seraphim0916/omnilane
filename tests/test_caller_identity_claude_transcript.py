@@ -113,7 +113,8 @@ class ClaudeTranscriptTests(unittest.TestCase):
         self.assert_fallback("sessions file missing")
 
     def test_07_start_mismatch(self):
-        self.write_session(procStart="Tue Sep 29 19:22:48 2026")
+        # Two seconds: on Linux one second is still the same process.
+        self.write_session(procStart="Tue Sep 29 19:22:49 2026")
         self.assert_fallback("start time mismatch")
 
     def test_08_environment_session_mismatch(self):

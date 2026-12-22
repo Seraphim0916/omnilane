@@ -927,11 +927,11 @@ Hydrogen ページ 4 件を統合したもので（実測行 75 件に加え、�
 
 ## ⬆️ アップグレード時の注意：旧版で開始したジョブ
 
-`jobs close` と `jobs cancel` は、`ps` の開始時刻が `pid.start` または `inbox.holder.pid.start` と一致した場合だけシグナルを送ります。旧版のジョブにはこのファイルがないため、PID が使用中ならシグナルを送らず 1 を返します。`ps -o lstart=,command= -p PID` で確認し、本当にそのワーカーである場合だけ、人間が `kill -USR1 PID` で閉じるか `kill -TERM PID` で取り消してください。別のプロセスなら触れず、元のワーカーが消えていればジョブディレクトリを手動でゴミ箱へ移せます。PID が消えている場合は従来どおりで、旧ジョブの `status`、`wait`、`rm` は `kill -0` の結果を使います。アップグレード後に開始したジョブは影響を受けません。
+`jobs close` と `jobs cancel` は、プロセスの開始時刻が `pid.start` または `inbox.holder.pid.start` と一致した場合だけシグナルを送ります。Linux の記録にはブート ID と `/proc` の開始ティックも含まれ、判定にはこの二つを使います。システム時計の補正後は `ps` の秒表示が変わることがあるためです。旧版のジョブにはこのファイルがないため、PID が使用中ならシグナルを送らず 1 を返します。`ps -o lstart=,command= -p PID` で確認し、本当にそのワーカーである場合だけ、人間が `kill -USR1 PID` で閉じるか `kill -TERM PID` で取り消してください。別のプロセスなら触れず、元のワーカーが消えていればジョブディレクトリを手動でゴミ箱へ移せます。PID が消えている場合は従来どおりで、旧ジョブの `status`、`wait`、`rm` は `kill -0` の結果を使います。アップグレード後に開始したジョブは影響を受けません。
 
 これらと `jobs wait`、`jobs rm`、`dispatch` には動作する `ps` が必要です。macOS サンドボックスが `/bin/ps` を禁止すると拒否され、`--caller-context` があってもジョブを開始しません。終了コードが記録済み、または記録された PID が `kill -0` で消滅確認できる場合は回答できます。通常のターミナルを使うか、利用環境の権限手続きでサンドボックス外実行を承認してください。PID を確認できないことは、プロセスが終了した証拠ではありません。
 
-開始時刻ファイルが不正で PID が生存している場合、`status` は `unknown (invalid start time file)` と表示し、`wait`、`cancel`、`close`、`rm` は拒否します。まず上記の `ps` で確認してください。生存 PID の開始時刻が記録と違う場合は別プロセスとみなし、`status` は `dead (worker gone, no exit recorded)`、`cancel` は `not running` と表示してそのプロセスを残します。標準エラーに比較コマンドも表示します。
+開始時刻ファイルが不正で PID が生存している場合、`status` は `unknown (invalid start time file)` と表示し、`wait`、`cancel`、`close`、`rm` は拒否します。まず上記の `ps` で確認してください。生存 PID の開始時刻が記録と違う場合は別プロセスとみなし、`status` は `dead (worker gone, no exit recorded)`、`cancel` は `not running` と表示してそのプロセスを残します。標準エラーに比較コマンドも表示します。Linux で、開始ティックのない記録が 1 秒ずれている場合は同じプロセスか判断できないため、`status` は `unknown (start time one second off)` と表示し、`wait`、`cancel`、`close`、`rm` は拒否します。
 
 ## 🌱 ステータス
 
