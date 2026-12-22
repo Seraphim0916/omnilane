@@ -201,6 +201,28 @@ file_holders() {
   [[ "$rc" -eq 0 || ( "$rc" -eq 1 && ! -s "$out" ) ]] || return "$rc"
   awk '/^p[0-9]+$/ { pid = substr($0, 2) } /^n/ && pid != "" { print pid, substr($0, 2) }' "$out"
 }
+# On Linux two ps readings of one process can be a second apart, because ps adds the start
+# ticks to a boot time that moves when the clock is stepped, so one second is no reuse
+# there. The test hook LIVE_START_SLACK stands in for that system.
+if [[ -z "${LIVE_START_SLACK:-}" ]]; then
+  LIVE_START_SLACK=0
+  [[ ! -r /proc/self/stat ]] || LIVE_START_SLACK=1
+fi
+# shellcheck disable=SC2016
+SAME_START_AWK='
+    function start_second(text,   f, t, y, m) {
+      if (split(text, f, " ") != 5 || split(f[4], t, ":") != 3) return -1
+      m = (index("JanFebMarAprMayJunJulAugSepOctNovDec", f[2]) + 2) / 3; y = f[5]
+      if (m < 1) return -1
+      if (m < 3) { y--; m += 12 }
+      return (365 * y + int(y / 4) - int(y / 100) + int(y / 400) + int((153 * (m - 3) + 2) / 5) + f[3]) * 86400 \
+        + t[1] * 3600 + t[2] * 60 + t[3]
+    }
+    function same_start(one, two,   a, b) {
+      if (one == two) return 1
+      a = start_second(one); b = start_second(two)
+      return a >= 0 && b >= 0 && a - b <= slack && b - a <= slack
+    }'
 # Reads process table $1, roots $2 ("job pid start", start "-" when none was recorded)
 # and members $3 (earlier output of this function) and prints, for the processes that
 # are still the job's: "M job pid group start" for each and "G job group" for each group
@@ -211,7 +233,7 @@ file_holders() {
 # group and whose ancestors' groups are never signalled. Gets at most $5 seconds and
 # nothing after deadline $6.
 job_processes() {
-  within "$5" "$6" awk -v self="$4" '
+  within "$5" "$6" awk -v self="$4" -v slack="$LIVE_START_SLACK" "$SAME_START_AWK"'
     function add(job, pid,   n, k, list) {
       if ((pid in owner) || (pid in reused)) return
       owner[pid] = job
@@ -239,7 +261,7 @@ job_processes() {
       # Every reused PID is known before anything is added.
       for (k = 1; k <= n; k++) {
         pid = pid_of[k]
-        if (!(pid in begun) || start_of[k] == "-" || begun[pid] == start_of[k]) continue
+        if (!(pid in begun) || start_of[k] == "-" || same_start(begun[pid], start_of[k])) continue
         printf "R\t%s\t%s\t%s\t%s\n", job_of[k], pid, start_of[k], begun[pid]
         reused[pid] = job_of[k]
       }
@@ -267,7 +289,7 @@ job_processes() {
 # holder search runs once for all of those jobs, at most 3s and not after deadline $2, on
 # paths resolved as /proc and lsof report them. Controllers without a start time are printed.
 write_roots() {
-  local out="$1" by="$2" table="$3" i dir start line pid path j listed
+  local out="$1" by="$2" table="$3" i dir start line pid path j
   local -a logs=() log_jobs=() words=()
   shift 3
   : > "$out"
@@ -278,10 +300,11 @@ write_roots() {
     [[ ! -f "$dir/pid.start" ]] || read -r start < "$dir/pid.start" 2>/dev/null || true
     if [[ "$PID_READ" =~ ^[1-9][0-9]*$ && -n "$start" ]]; then
       printf '%s %s %s\n' "$i" "$PID_READ" "$start" >> "$out"
-      listed="$(awk -v p="$PID_READ" '$1 == p && NF >= 8 { print $4, $5, $6, $7, $8; exit }' "$table" 2>/dev/null)" ||
-        listed=""
+      # Linux records carry the start ticks after the five words of ps.
       read -r -a words <<< "$start"
-      [[ "$listed" != "${words[*]}" ]] || continue
+      ! awk -v p="$PID_READ" -v want="${words[*]:0:5}" -v slack="$LIVE_START_SLACK" "$SAME_START_AWK"'
+        $1 == p && NF >= 8 { found = same_start($4 " " $5 " " $6 " " $7 " " $8, want); exit }
+        END { exit found ? 0 : 1 }' "$table" 2>/dev/null || continue
     elif [[ "$PID_READ" =~ ^[1-9][0-9]*$ ]]; then
       printf 'live job %s: PID %s has no recorded start time\n' "${ids[i]}" "$PID_READ" >&2
     fi
@@ -2600,6 +2623,33 @@ PY
       [[ "$(grep -c 'KILL process group' "$log")" -eq 2 ]] || fail "leader-exits: the grandchild's session was not KILLed"
       force_stop_group_gone "$pid" || fail "leader-exits: a member of the job's group is still running"
       [[ "$(force_stop_alive_count)" -eq 0 ]] || fail "leader-exits: a job group is still running"
+      ;;
+    second-off | seconds-off)
+      # Linux shows the same controller one second later: it is still the job's. Five
+      # seconds are another process.
+      force_stop_fixture_job "$home" job0 ignore; pid="$FS_LAST"
+      homes+=("$home") ids+=("job0")
+      i=1; [[ "$scenario" == second-off ]] || i=5
+      perl -MTime::Local=timegm -MPOSIX=strftime -i -pe '
+        BEGIN { $by = shift; @month{qw(Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec)} = (0 .. 11) }
+        /^\w+ (\w+) +(\d+) (\d+):(\d+):(\d+) (\d+)$/ or die "pid.start: $_";
+        $_ = strftime("%a %b %e %H:%M:%S %Y\n", gmtime(timegm($5, $4, $3, $2, $month{$1}, $6) + $by));
+      ' "$i" "$home/jobs/job0/pid.start" || fail "$scenario: could not move the recorded start time"
+      LIVE_START_SLACK=1
+      FORCE_BY=$((SECONDS + 20))
+      force_stop_jobs "$recorded" 0 2> "$log"
+      cat "$log" >&2
+      if [[ "$scenario" == second-off ]]; then
+        ! grep -q 'reused' "$log" || fail "second-off: the job's own controller was taken for a reused PID"
+        grep -q "TERM process group $pid\$" "$log" || fail "second-off: the job's group got no TERM"
+        grep -q "KILL process group $pid\$" "$log" || fail "second-off: the job's group got no KILL"
+        [[ "$(force_stop_alive_count)" -eq 0 ]] || fail "second-off: a job group is still running"
+      else
+        grep -q "PID $pid now started .* as recorded; reused, not signalled" "$log" ||
+          fail "seconds-off: the reused PID was not reported"
+        ! grep -Eq "(TERM|KILL) process group $pid\$" "$log" || fail "seconds-off: a reused PID's group got a signal"
+        kill -0 "$pid" 2>/dev/null || fail "seconds-off: the process listed as reused was signalled"
+      fi
       ;;
     reuse-term | reuse-kill | reuse-term-proc | reuse-kill-proc)
       # The controller's PID is listed with another start time: from the first table it is

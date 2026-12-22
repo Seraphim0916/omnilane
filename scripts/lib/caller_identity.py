@@ -532,6 +532,13 @@ def _claude_start_second(value: str | datetime | None) -> datetime | None:
     return value.astimezone(timezone.utc).replace(microsecond=0)
 
 
+def _same_claude_start(recorded: datetime, live: datetime) -> bool:
+    """On Linux ps derives the start from a boot time that moves when the clock is
+    stepped, so two readings of one process can be a second apart. Elsewhere it is exact."""
+    slack = 1 if sys.platform.startswith("linux") else 0
+    return abs((recorded - live).total_seconds()) <= slack
+
+
 class _IncompleteClaudeIdentity(ValueError):
     """A bound current transcript cannot safely reuse the launch identity."""
 
@@ -618,7 +625,7 @@ def _claude_transcript_overlay(
         live = _claude_start_second((start_time or _claude_process_start)(launcher))
         if recorded is None or live is None:
             return fallback("process start time unavailable")
-        if recorded != live:
+        if not _same_claude_start(recorded, live):
             return fallback("process start time mismatch")
         sid = session.get("sessionId")
         if not isinstance(sid, str) or not UUID_PATTERN.fullmatch(sid):

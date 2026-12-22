@@ -33,6 +33,12 @@ class LiveForceStopTests(unittest.TestCase):
     def test_kill_follows_recorded_members_after_the_leader_exits(self):
         self.run_scenario("leader-exits")
 
+    def test_a_start_time_one_second_off_is_the_same_process_on_linux(self):
+        self.assertNotIn("reused", self.run_scenario("second-off"))
+
+    def test_a_start_time_five_seconds_off_is_a_reused_pid(self):
+        self.assertIn("reused, not signalled", self.run_scenario("seconds-off"))
+
     def test_a_reused_pid_gets_no_term(self):
         self.assertIn("reused, not signalled", self.run_scenario("reuse-term"))
 

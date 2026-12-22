@@ -309,8 +309,33 @@ class CodexLiveClient:
             else:
                 self.steer_turn(text)
 
+    PROC_ROOT = "/proc"
+
+    @classmethod
+    def linux_start(cls, pid: int) -> tuple[int, str] | None:
+        """Parent PID and start ticks of a process on Linux, None on other systems.
+
+        The ticks never change. The time ps prints there does: it is added to a boot
+        time that the kernel moves whenever the system clock is stepped.
+        """
+        try:
+            line = pathlib.Path(cls.PROC_ROOT, str(pid), "stat").read_bytes()
+            fields = line.rpartition(b")")[2].split()
+            return int(fields[1]), str(int(fields[19]))
+        except (OSError, ValueError, IndexError):
+            return None
+
     @staticmethod
-    def process_identity(pid: int) -> str | None:
+    def same_identity(recorded: str, live: str | None) -> bool:
+        """Compare the start ticks where both have them, else the text of ps."""
+        if live is None:
+            return False
+        text, _, ticks = recorded.partition(" ticks:")
+        live_text, _, live_ticks = live.partition(" ticks:")
+        return ticks == live_ticks if ticks and live_ticks else text == live_text
+
+    @classmethod
+    def process_identity(cls, pid: int) -> str | None:
         """Return a stable start-time identity so a recycled PID is never signalled."""
         try:
             result = subprocess.run(
@@ -328,7 +353,8 @@ class CodexLiveClient:
         state, _, identity = value.partition(" ")
         if state.startswith("Z") or not identity.strip():
             return None
-        return " ".join(identity.split())
+        start = cls.linux_start(pid)
+        return " ".join(identity.split()) + (f" ticks:{start[1]}" if start else "")
 
     @classmethod
     def snapshot_descendants(cls, root_pid: int) -> dict[int, str]:
@@ -366,7 +392,10 @@ class CodexLiveClient:
                     continue
                 identity = identities.get(pid)
                 if identity:
-                    found[pid] = identity
+                    # Another parent than in the table: this may be a new process already.
+                    start = cls.linux_start(pid)
+                    found[pid] = identity + (
+                        f" ticks:{start[1]}" if start and start[0] == parent else "")
                 pending.append(pid)
         return found
 
@@ -375,7 +404,7 @@ class CodexLiveClient:
         """Reap app-server helpers that remain after their parent exits."""
         alive: list[int] = []
         for pid, identity in tracked.items():
-            if cls.process_identity(pid) != identity:
+            if not cls.same_identity(identity, cls.process_identity(pid)):
                 continue
             try:
                 os.kill(pid, signal.SIGTERM)
@@ -387,7 +416,7 @@ class CodexLiveClient:
         survivors: list[int] = []
         for pid in alive:
             identity = tracked[pid]
-            if cls.process_identity(pid) != identity:
+            if not cls.same_identity(identity, cls.process_identity(pid)):
                 continue
             try:
                 os.kill(pid, signal.SIGKILL)

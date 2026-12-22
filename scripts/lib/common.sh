@@ -325,17 +325,77 @@ publish_exit_file() { # path, exit code
   return "$rc"
 }
 
-process_start_time() { # pid -> stable ps(1) start timestamp
+# On Linux ps adds the start ticks of a process to the boot time in /proc/stat, and the
+# kernel moves that boot time whenever the system clock is stepped. The same process can
+# then show another second, so the text alone does not identify it there. The ticks since
+# boot (field 22 of /proc/PID/stat) never change; the boot id tells one boot from another.
+# Both follow the ps text in a record. Systems without this /proc keep the text alone.
+PROC_ROOT=/proc
+linux_start_ticks() { # pid -> linux:<boot id>:<start ticks>
+  local pid="$1" boot line
+  local -a fields=()
+  [[ -r "$PROC_ROOT/sys/kernel/random/boot_id" ]] || return 1
+  boot="$(cat "$PROC_ROOT/sys/kernel/random/boot_id" 2>/dev/null)" || return 1
+  [[ "$boot" =~ ^[0-9a-f-]{36}$ ]] || return 1
+  line="$(cat "$PROC_ROOT/$pid/stat" 2>/dev/null)" || return 1
+  # The command name in field 2 may hold spaces and parentheses: count from the last ")".
+  read -r -a fields <<< "${line##*)}" || return 1
+  [[ "${fields[19]:-}" =~ ^[0-9]+$ ]] || return 1
+  printf 'linux:%s:%s\n' "$boot" "${fields[19]}"
+}
+
+print_start_record() { # pid, ps text
+  local ticks
+  if ticks="$(linux_start_ticks "$1")"; then printf '%s %s\n' "$2" "$ticks"
+  else printf '%s\n' "$2"; fi
+}
+
+# Shared with the wait in jobs.sh, which is one Perl process. start_verdict: 1 same
+# process, 0 another one, undef when the ticks of the live process cannot be read.
+# A record without ticks comes from an older omnilane; on Linux it may be one second off.
+# shellcheck disable=SC2016
+START_TIME_PERL='
+  use Time::Local ();
+  sub start_second {
+    my %month; @month{qw(Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec)} = (0 .. 11);
+    $_[0] =~ /\A[A-Z][a-z]{2} ([A-Z][a-z]{2}) +(\d{1,2}) (\d\d):(\d\d):(\d\d) (\d{4})\z/ && exists $month{$1} or return undef;
+    my @at = ($5, $4, $3, $2, $month{$1}, $6);
+    return scalar eval { Time::Local::timegm(@at) };
+  }
+  sub start_verdict {
+    my ($recorded, $live) = @_;
+    my ($had, $has) = map { / (linux:\S+)\z/ ? $1 : undef } $recorded, $live;
+    return defined $has ? ($had eq $has ? 1 : 0) : undef if defined $had;
+    $live =~ s/ linux:\S+\z//;
+    return 1 if $live eq $recorded;
+    return 0 unless defined $has;
+    my ($one, $two) = (start_second($recorded), start_second($live));
+    return defined $one && defined $two && abs($one - $two) <= 1 ? 1 : 0;
+  }
+'
+same_start_record() { # recorded, live -> 0 same process, 1 another one, 2 cannot tell
+  local recorded="$1" live="$2"
+  if [[ "$recorded" == *" linux:"* ]]; then
+    [[ "$live" == *" linux:"* ]] || return 2
+    [[ "${recorded##* }" == "${live##* }" ]] || return 1
+    return 0
+  fi
+  [[ "$recorded" != "${live% linux:*}" ]] || return 0
+  [[ "$live" == *" linux:"* ]] || return 1
+  perl -e "$START_TIME_PERL"' exit(start_verdict(@ARGV) ? 0 : 1)' "$recorded" "$live" 2>/dev/null || return 1
+}
+
+process_start_time() { # pid -> ps(1) start timestamp, with the start ticks on Linux
   local pid="$1" value
   [[ "$pid" =~ ^[1-9][0-9]{0,9}$ ]] || return 1
   value="$(LC_ALL=C ps -o lstart= -p "$pid" 2>/dev/null)" || return 1
   value="${value#"${value%%[![:space:]]*}"}"
   value="${value%"${value##*[![:space:]]}"}"
   [[ -n "$value" ]] || return 1
-  printf '%s\n' "$value"
+  print_start_record "$pid" "$value"
 }
 
-# Start times are compared as strings, so writer and reader must agree on the
+# The text of start times is compared, so writer and reader must agree on the
 # zone. process_start_time keeps the caller's zone: session records rely on it.
 # ps can hang. A query answers unknown after PS_QUERY_LIMIT seconds. Starting a job
 # waits PS_START_LIMIT, because failing a job on a loaded machine costs more than
@@ -358,7 +418,7 @@ pid_file_start_time() { # pid [seconds]
   value="${value#"${value%%[![:space:]]*}"}"
   value="${value%"${value##*[![:space:]]}"}"
   [[ -n "$value" ]] || return 1
-  printf '%s\n' "$value"
+  print_start_record "$pid" "$value"
 }
 
 # dispatch refuses on this answer, and tests/run.sh reports it, so the two cannot disagree.
@@ -372,7 +432,7 @@ pid_is_gone() { # pid
 }
 
 recorded_pid_identity() { # pid file, pid -> 0 same process, 1 gone or reused, 2 ps unusable, 3 invalid start file, 4 no start file (older job), 5 PID file removed meanwhile
-  local path="$1" pid="$2" start_path="${1}.start" size recorded live
+  local path="$1" pid="$2" start_path="${1}.start" size recorded live same=0
   local LC_ALL=C
   if [[ ! -e "$start_path" && ! -L "$start_path" ]]; then
     [[ -e "$path" || -L "$path" ]] && return 4
@@ -397,7 +457,10 @@ recorded_pid_identity() { # pid file, pid -> 0 same process, 1 gone or reused, 2
     pid_is_gone "$pid" && return 1
     return 2
   fi
-  [[ "$live" == "$recorded" ]] || return 1
+  same_start_record "$recorded" "$live" || same=$?
+  [[ "$same" -eq 2 ]] || return "$same"
+  pid_is_gone "$pid" && return 1
+  return 2
 }
 
 older_pid_state() { # pid with no recorded start time -> 0 alive, 1 dead, 2 cannot tell
@@ -452,13 +515,17 @@ read_session_entry() { # path -> SESSION_ENTRY_{PID,START,ID}
 }
 
 prune_stale_session_entries() {
-  local sessions="$OMNILANE_HOME/sessions" entry live_start
+  local sessions="$OMNILANE_HOME/sessions" entry live_start same
   [[ -d "$sessions" && ! -L "$sessions" ]] || return 0
   for entry in "$sessions"/*.json; do
     [[ -f "$entry" && ! -L "$entry" ]] || continue
     read_session_entry "$entry" || continue
-    if ! live_start="$(process_start_time "$SESSION_ENTRY_PID")" ||
-       [[ "$live_start" != "$SESSION_ENTRY_START" ]]; then
+    same=1
+    if live_start="$(process_start_time "$SESSION_ENTRY_PID")"; then
+      same=0
+      same_start_record "$SESSION_ENTRY_START" "$live_start" || same=$?
+    fi
+    if [[ "$same" -eq 1 ]]; then
       rm "$entry" 2>/dev/null || true
     fi
   done
@@ -477,7 +544,8 @@ find_foreman_session() { # dispatch pid -> nearest live Claude foreman session
     start="$(process_start_time "$parent")" || return 1
     entry="$sessions/$parent.json"
     if read_session_entry "$entry" &&
-       [[ "$SESSION_ENTRY_PID" == "$parent" && "$SESSION_ENTRY_START" == "$start" ]]; then
+       [[ "$SESSION_ENTRY_PID" == "$parent" ]] &&
+       same_start_record "$SESSION_ENTRY_START" "$start"; then
       printf '%s\n' "$SESSION_ENTRY_ID"
       return 0
     fi

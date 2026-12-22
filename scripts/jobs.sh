@@ -829,11 +829,15 @@ print(path)
     late_signal=""
     [[ "$holder_rc" -ne 1 ]] || late_signal=1
     wait_rc=0
-    wait_out="$(perl -MTime::HiRes=clock_gettime,CLOCK_MONOTONIC,sleep -e '
-      my ($exit, $limit, $holder, $poll_holder, $ps_limit) = @ARGV;
+    wait_out="$(perl -MTime::HiRes=clock_gettime,CLOCK_MONOTONIC,sleep -e "$START_TIME_PERL"'
+      my ($exit, $limit, $holder, $poll_holder, $ps_limit, $proc) = @ARGV;
       sub now { clock_gettime(CLOCK_MONOTONIC) }
       my $start_path = "$holder.start";
       my $end = now() + $limit;
+      sub proc_text { # The caller reads whole files ($/ is undef).
+        open(my $fh, "<", "$proc/$_[0]") or return undef;
+        return scalar <$fh>;
+      }
       sub start_of {
         my ($pid) = @_;
         local $/;
@@ -855,7 +859,14 @@ print(path)
         close($ps) or return undef;
         return undef unless defined $value;
         $value =~ s/\A\s+|\s+\z//g;
-        return length($value) ? $value : undef;
+        return undef unless length($value);
+        # The same record as print_start_record writes.
+        my ($boot, $stat) = (proc_text("sys/kernel/random/boot_id"), proc_text("$pid/stat"));
+        return $value unless defined $boot && $boot =~ /\A([0-9a-f-]{36})\n?\z/;
+        $boot = $1;
+        return $value unless defined $stat && $stat =~ /.*\)(.*)/s;
+        my $ticks = (split " ", $1)[19];
+        return defined $ticks && $ticks =~ /\A[0-9]+\z/ ? "$value linux:$boot:$ticks" : $value;
       }
       $| = 1;
       until (-e $exit || -l $exit) {
@@ -894,10 +905,11 @@ print(path)
             exit 2 unless defined $recorded && $recorded =~ /\A([ -~]{1,128})\n?\z/;
             $recorded = $1;
             my $live = start_of($pid);
-            if (!defined $live) {
+            my $same = defined $live ? start_verdict($recorded, $live) : undef;
+            if (!defined $same) {
               # ps failing says nothing about the process. Only ESRCH shows that it is gone.
               unless (!kill(0, $pid) && $!{ESRCH}) { print "blocked $pid\n"; exit 4; }
-            } elsif ($live eq $recorded) {
+            } elsif ($same) {
               exit 1 if now() >= $end;
               if (kill("USR1", $pid)) { print "signaled\n"; }
             }
@@ -908,7 +920,7 @@ print(path)
         exit 1 if $left <= 0;
         sleep($left < 0.1 ? $left : 0.1);
       }
-    ' "$JOB_DIR/exit" 11 "$holder_path" "$late_signal" "$PS_QUERY_LIMIT")" || wait_rc=$?
+    ' "$JOB_DIR/exit" 11 "$holder_path" "$late_signal" "$PS_QUERY_LIMIT" "$PROC_ROOT")" || wait_rc=$?
     late_signaled=0
     if [[ "$wait_out" == *signaled* ]]; then
       holder_signaled=1
