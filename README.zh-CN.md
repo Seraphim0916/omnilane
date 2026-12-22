@@ -324,20 +324,8 @@ AA 快照 `aa-v5.1-2026-12-22-v1` 待批准（`proposed`）。Claude Opus 5.6 �
 即使模型相同，也要委派。只有调用方明确确认模型、推理强度、模式、工作目录、
 工具、隔离方式和生命周期都相符时，才可以用原生代理；否则走 CLI。
 主控负责编排和验收，工作代理执行任务，不得再派发。
-以下为 0.63.0 历史示例。当前默认配置见上方通道表；调用方分数上限见[技能](skills/omnilane/SKILL.md#notes-for-your-main-model)。
 
-下面各条的起点只按 AA v5.0.1 实测分数上限推算（`aa-v5.0.1-2026-11-13-v2`，0.63.0 全车道价值重排；衍生上限行不能授权调用方上限）；继承上限、主机探测失败或
-额度不足，都可能让链继续往下走。
-
-- **Claude Code · Fable 5.2**——上限最高的提示词层主控（需要 Claude Code 2.1.321 以上）：领头 hard-judgment（xhigh，其次 medium、low），并在 hardest-coding 排在十个价值行之后的第一个备援（第 11 顺位，xhigh）。在 max、xhigh、high（65／62／62）时，hard-judgment 从 Fable 5.2 自己开始（仍要派发），hardest-coding 在已验证 Carbon 的主机从 Carbon High 开始、否则从 Opus 5.5 high 开始。medium（56）与 low（54）时，hardest-coding 从 Carbon Low（有 Carbon 证明）或 Opus 5.5 high（无证明）开始，hard-judgment 分别从 Fable 5.2 medium 与 Fable 5.2 low 开始（low 时 consult 从 Grok 4.7 开始）。
-- **Claude Code · Fable 5.1**——xhigh 在 hard-judgment 排第四（high、medium、low 接在 Opus 5.5 medium 后完成价值前段），high 与 low 则是 hardest-coding 的价值行（第 6、第 10 顺位）。xhigh（50）时，hard-judgment 从 Fable 5.1 xhigh 自己开始（仍要派发）；hardest-coding 与 taste-final 从 Sonnet 5.5 xhigh 开始；bulk-mechanical 与 ui-draft 从 GPT-6.1 Sol high 开始；fast-agentic 与 long-context 从 GPT-6.1 Sol medium 开始。
-- **Claude Code · Opus 5.5**——high 在 ui-draft 排第二（紧接 Carbon Medium 后）、在 hardest-coding 排第三（紧接 Carbon High 与 Low 后，因此在未验证 Carbon 的主机为首选）；medium 在 hardest-coding 与 hard-judgment 均排第五。xhigh（57）时，hardest-coding 从 Carbon Low（有 Carbon 证明）或 Opus 5.5 high（无证明）开始，bulk-mechanical 从 GPT-6.1 Sol xhigh、hard-judgment 从 Fable 5.2 medium、ui-draft 从 Opus 5.5 high 开始；medium（48）时，hardest-coding 与 hard-judgment 从 Opus 5.5 medium 自己开始，bulk-mechanical、ui-draft 与 long-context 从 GPT-6.1 Sol medium 开始。
-- **Claude Code · Opus 5**——只有 max 有 AA 实测分数（44；较低强度仅有显式指定上限 44），不在任何通道，只作为显式点名的独立复核者。上限 44 时，hardest-coding 从 Sonnet 5.5 high、bulk-mechanical 与 ui-draft 从 GPT-6.1 Terra high、hard-judgment 从 Fable 5.1 medium、long-context 从 Astra low 开始。
-- **Codex · GPT-6.1 Sol**——xhigh 领头 bulk-mechanical（后接 high 与 medium），medium 领头 fast-agentic；medium 在 hardest-coding 排第七，xhigh 在 hard-judgment 排第九，high／xhigh／medium 在 ui-draft 排第三至第五，medium／low 在 long-context 排第二与第四。xhigh（52）时，hardest-coding 与 ui-draft 从 Opus 5.5 high、bulk-mechanical 从 GPT-6.1 Sol xhigh 自己、hard-judgment 从 Fable 5.1 xhigh、long-context 从 Astra medium 开始；high（50）时，hardest-coding 从 Sonnet 5.5 xhigh、bulk-mechanical 与 ui-draft 从 GPT-6.1 Sol high 开始。
-- **Codex · Astra**——consult（xhigh）与 long-context（medium，low 排第三）的第一候选，xhigh 位于 hardest-coding（第 12 顺位）与 taste-final（第 4 顺位）的备援段。xhigh（55）时，hardest-coding 从 Carbon Low（有证明）或 Opus 5.5 high（无证明）、bulk-mechanical 从 GPT-6.1 Sol xhigh、hard-judgment 从 Fable 5.2 low 开始。需要时明确指定 `--vendor codex --effort max`；显式指定的 model／effort 始终优先。
-- **Codex · GPT-6.1 Terra**——Sol 之下的 Codex 性价比行：fast-agentic 第二、第三（medium、low），bulk-mechanical 第四、第五（high、medium），hardest-coding 第八（xhigh），ui-draft 第六（high），taste-final 第八（xhigh）。xhigh（45）时，hardest-coding 从 Terra xhigh 自己、bulk-mechanical 与 ui-draft 从 Terra high、hard-judgment 从 Fable 5.1 medium、long-context 从 Astra low 开始。GPT-5.6 Terra 只剩 max 有实测分数（32），不在任何通道。
-- **Grok Build · Grok 4.7**——live-search 与 coding-overflow 的第一候选，在 taste-final 进入价值前段排第三（high；low 在备援段排第十）、consult 排第三，并担任 hardest-coding 与 hard-judgment 的 Grok 备援尾段（low 也排在 bulk-mechanical、ui-draft、long-context 末尾）。high（上限 35）时，hardest-coding 从 Opus 5.5 low、bulk-mechanical 从 GPT-6.1 Sol low、hard-judgment 从 Flash High、taste-final 从 Grok 4.7 high 自己开始。Grok 4.6 不在任何通道。仍需验证 API 签名和引用的事实。
-- **Antigravity · Gemini 4 Carbon／Argon／Hydrogen／3.8 Flash**——Carbon 在已通过 Google AI Ultra 主机验证时领头 hardest-coding（High 60、Low 54）与 ui-draft（Medium 58）；未验证主机会自动跳过。Argon High（50）与紧随其后的 Hydrogen High（51）在除 arbitrate 外的每条通道占据 Gemini 位置，排在 Flash 前面。Flash 是其后的跨厂商备用：consult、ui-draft、hard-judgment、live-search、coding-overflow 用 High；hardest-coding、bulk-mechanical、taste-final、long-context、fast-agentic 用 Medium；triage 用 Low。不要从代理／编码评测推断审美能力或主控权。
+候选顺序见上方通道表，用 `omnilane list` 查看本机各通道当前可用的选择，调用方分数上限见[技能](skills/omnilane/SKILL.md#notes-for-your-main-model)。Fable 5.2 需要 Claude Code 2.1.321 或更高版本；Hydrogen XHigh 和 Neon XHigh 仅供比较，不能派发任务。
 
 </details>
 

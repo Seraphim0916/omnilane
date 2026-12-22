@@ -6,13 +6,20 @@ semantic version tags.
 
 ## [Unreleased]
 
+### Added
+
+- **升級後請在每台主機執行 `omnilane resign`**：舊證明沿用，只探測新列；探測前，車道會跳過 Claude Opus 5.6 與 Sonnet 5.6，改用下一個有證明的候選。這兩款模型已加入評分表與設定選單，各有五檔（`max`／`xhigh`／`high`／`medium`／`low`：Opus 65／62／61／59／59，Sonnet 59／57／54／49／46）；使用這兩款模型的對話現在可以派工。
+- 新增 `benchmarks/hard-workloads.tsv`（23 題），以 `omnilane workload-suite --suite benchmarks/hard-workloads.tsv` 執行；摘要另列原始分數。
+
 ### Changed
 
 - 2026-12-22 依 AA v5.1 重排五條車道。`hardest-coding` 首選 Claude Opus 5.6 high，`hard-judgment` 與 `consult` 首選 Opus 5.6 xhigh，`bulk-mechanical` 首選 GPT-6.2 Sol high。`fast-agentic` 在 Opus 5.6 low、Sonnet 5.6 low 之後，依序採用 Helium Medium、Low，再接 Sol medium。其餘七條順序與評分政策不變。[指標與離線重算方式](docs/reports/aa-rebaseline-2026-12-22.md)
 
 ### Fixed
 
-- Claude Code 在 macOS 套件目錄（`versions/bundles/<版本>/claude.app`）內更新後，不再每一版都要重新核准位置。先前核准的是某一版的完整路徑時，請執行一次 `omnilane resign --trust-origin claude`，之後同一位置的更新沿用這次核准；簽署者與識別碼照常檢查。
+- Claude Code 在 macOS 套件目錄（`versions/bundles/<版本>/claude.app`）內更新後，不再每一版都要重新核准位置。先前核准的是某一版的完整路徑時，請執行一次 `omnilane resign --trust-origin claude`，之後同一位置的更新沿用這次核准；簽署者與識別碼照常檢查。先前核准的是舊的 `versions/<版本>` 位置時，也要執行一次；這個指令須在互動式終端機執行，並親手輸入確認字串。
+- 未設定 `LANG` 和 `LC_ALL` 時，即使已設定 `LC_CTYPE`，Homebrew Bash 5.3 仍可能當掉，導致派工被誤拒（「ps cannot read process start times here」）；已修正。
+- `workload-suite` 可讀取 Codex 的 token 用量，W03 也接受物件與陣列寫法的時間區間。
 
 ## [0.66.0] - 2026-12-20
 

@@ -23,11 +23,14 @@ class ShellLocaleTests(unittest.TestCase):
                 self.assertEqual(self.common("sh -c 'echo ${LANG-unset}'", **locale), 'C')
 
     def test_caller_locale_is_not_replaced(self):
-        for name in ('LANG', 'LC_CTYPE', 'LC_ALL'):
+        for name, lang in (('LANG', 'en_US.UTF-8'), ('LC_CTYPE', 'C'), ('LC_ALL', 'unset')):
             with self.subTest(name=name):
-                self.assertEqual(self.common('echo "${LANG-unset}"', **{name: 'en_US.UTF-8'}),
-                                 'en_US.UTF-8' if name == 'LANG' else 'unset')
+                self.assertEqual(self.common(f'echo "${{LANG-unset}} ${name}"',
+                                             **{name: 'en_US.UTF-8'}), f'{lang} en_US.UTF-8')
 
     def test_configure_still_detects_mac_language(self):
-        self.assertEqual(self.common('defaults() { echo zh_TW; }; unset OMNILANE_LANG; '
-                                     'source scripts/lib/i18n.sh; echo "$OMNILANE_LANG"'), 'zh-TW')
+        for locale in ({}, dict(LC_CTYPE='UTF-8')):
+            with self.subTest(locale=locale):
+                self.assertEqual(self.common('defaults() { echo zh_TW; }; unset OMNILANE_LANG; '
+                                             'source scripts/lib/i18n.sh; echo "$OMNILANE_LANG"',
+                                             **locale), 'zh-TW')

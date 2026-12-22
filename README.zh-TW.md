@@ -354,20 +354,8 @@ omnilane jobs --json status JOB_ID
 即使模型相同，也要委派給子代理。呼叫端明示模型、推理強度、任務模式與工作目錄，
 並以空工具陣列及 `shared-inherited` 隔離和生命週期能力同列相符時，才採原生代理；否則走 CLI。
 主控負責編排與驗收，工作代理執行任務且不得再派工。
-以下是 0.63.0 當時的範例。現行預設值請看上方車道表，呼叫端分數上限請看[技能](skills/omnilane/SKILL.md#notes-for-your-main-model)。
 
-下面各條的起點只依 AA v5.0.1 實測分數上限推算（`aa-v5.0.1-2026-11-13-v2`，0.63.0 全車道價值重排；衍生上限列不可授權呼叫端上限）；繼承上限、主機探測失敗或額度，
-都可能讓鏈再往下走。
-
-- **Claude Code · Fable 5.2**——上限最高的提示詞層主控（需要 Claude Code 2.1.321 以上）：領頭 hard-judgment（xhigh，其次 medium、low），並在 hardest-coding 排在十個價值列之後的第一個備援（第 11 順位，xhigh）。在 max、xhigh、high（65／62／62）時，hard-judgment 從 Fable 5.2 自己開始（仍要派工），hardest-coding 在已驗證 Carbon 的主機從 Carbon（High）開始、否則從 Opus 5.5（high）開始。medium（56）與 low（54）時，hardest-coding 從 Carbon（Low）（有 Carbon 證明）或 Opus 5.5（high）（無證明）開始，hard-judgment 分別從 Fable 5.2 medium 與 Fable 5.2 low 開始（low 時 consult 從 Grok 4.7 開始）。
-- **Claude Code · Fable 5.1**——xhigh 在 hard-judgment 排第四（high、medium、low 接在 Opus 5.5 medium 後完成價值前段），high 與 low 則是 hardest-coding 的價值列（第 6、第 10 順位）。xhigh（50）時，hard-judgment 從 Fable 5.1 xhigh 自己開始（仍要派工）；hardest-coding 與 taste-final 從 Sonnet 5.5 xhigh 開始；bulk-mechanical 與 ui-draft 從 GPT-6.1 Sol high 開始；fast-agentic 與 long-context 從 GPT-6.1 Sol medium 開始。
-- **Claude Code · Opus 5.5**——high 在 ui-draft 排第二（緊接 Carbon Medium 後）、在 hardest-coding 排第三（緊接 Carbon High 與 Low 後，因此在未驗證 Carbon 的主機為首選）；medium 在 hardest-coding 與 hard-judgment 均排第五。xhigh（57）時，hardest-coding 從 Carbon Low（有 Carbon 證明）或 Opus 5.5 high（無證明）開始，bulk-mechanical 從 GPT-6.1 Sol xhigh、hard-judgment 從 Fable 5.2 medium、ui-draft 從 Opus 5.5 high 開始；medium（48）時，hardest-coding 與 hard-judgment 從 Opus 5.5 medium 自己開始，bulk-mechanical、ui-draft 與 long-context 從 GPT-6.1 Sol medium 開始。
-- **Claude Code · Opus 5**——只有 max 有 AA 實測分數（44；較低強度僅有明確指定上限 44），不在任何車道，只作顯式點名的獨立複核者。上限 44 時，hardest-coding 從 Sonnet 5.5 high、bulk-mechanical 與 ui-draft 從 GPT-6.1 Terra high、hard-judgment 從 Fable 5.1 medium、long-context 從 Astra low 開始。
-- **Codex · GPT-6.1 Sol**——xhigh 領頭 bulk-mechanical（後接 high 與 medium），medium 領頭 fast-agentic；medium 在 hardest-coding 排第七，xhigh 在 hard-judgment 排第九，high／xhigh／medium 在 ui-draft 排第三至第五，medium／low 在 long-context 排第二與第四。xhigh（52）時，hardest-coding 與 ui-draft 從 Opus 5.5 high、bulk-mechanical 從 GPT-6.1 Sol xhigh 自己、hard-judgment 從 Fable 5.1 xhigh、long-context 從 Astra medium 開始；high（50）時，hardest-coding 從 Sonnet 5.5 xhigh、bulk-mechanical 與 ui-draft 從 GPT-6.1 Sol high 開始。
-- **Codex · Astra**——consult（xhigh）與 long-context（medium，low 排第三）的第一候選，xhigh 位於 hardest-coding（第 12 順位）與 taste-final（第 4 順位）的備援段。xhigh（55）時，hardest-coding 從 Carbon Low（有證明）或 Opus 5.5 high（無證明）、bulk-mechanical 從 GPT-6.1 Sol xhigh、hard-judgment 從 Fable 5.2 low 開始。需要時明確指定 `--vendor codex --effort max`；顯式 model／effort 永遠優先。
-- **Codex · GPT-6.1 Terra**——Sol 之下的 Codex 價值列：fast-agentic 第二、第三（medium、low），bulk-mechanical 第四、第五（high、medium），hardest-coding 第八（xhigh），ui-draft 第六（high），taste-final 第八（xhigh）。xhigh（45）時，hardest-coding 從 Terra xhigh 自己、bulk-mechanical 與 ui-draft 從 Terra high、hard-judgment 從 Fable 5.1 medium、long-context 從 Astra low 開始。GPT-5.6 Terra 只剩 max 有實測分數（32），不在任何車道。
-- **Grok Build · Grok 4.7**——live-search 與 coding-overflow 的第一候選，在 taste-final 進入價值前段排第三（high；low 在備援段排第十）、consult 排第三，並擔任 hardest-coding 與 hard-judgment 的 Grok 備援尾段（low 亦排在 bulk-mechanical、ui-draft、long-context 末尾）。high（上限 35）時，hardest-coding 從 Opus 5.5 low、bulk-mechanical 從 GPT-6.1 Sol low、hard-judgment 從 Flash High、taste-final 從 Grok 4.7 high 自己開始。Grok 4.6 不在任何車道。仍要驗證 API 簽章與引用事實。
-- **Antigravity · Gemini 4 Carbon／Argon／Hydrogen／3.8 Flash**——Carbon 在已通過 Google AI Ultra 主機驗證時領頭 hardest-coding（High 60、Low 54）與 ui-draft（Medium 58）；未驗證主機會自動跳過。Argon High（50）與緊接其後的 Hydrogen High（51）在除 arbitrate 外的每條車道佔 Gemini 位置，排在 Flash 前面。Flash 是其後的跨廠商備援：consult、ui-draft、hard-judgment、live-search、coding-overflow 用 High；hardest-coding、bulk-mechanical、taste-final、long-context、fast-agentic 用 Medium；triage 用 Low。不要把代理／編碼評測推論成審美或主控權。
+候選順序請看上方車道表，這台主機各車道目前可用的選擇請用 `omnilane list` 查看，呼叫端分數上限請看[技能](skills/omnilane/SKILL.md#notes-for-your-main-model)。Fable 5.2 需要 Claude Code 2.1.321 以上版本；Hydrogen XHigh 和 Neon XHigh 僅供比較，不能派工。
 
 </details>
 

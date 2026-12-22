@@ -10,8 +10,8 @@ export OMNILANE_REPO
 [[ -f "$OMNILANE_HOME/local.sh" ]] && source "$OMNILANE_HOME/local.sh"
 
 # Homebrew Bash 5.3 can crash restoring an unset locale after $(LC_ALL=C ...).
-# Give each shell (including a separately launched worker) a restore target.
-if [[ -z "${LC_ALL:-}${LC_CTYPE:-}${LANG:-}" ]]; then
+# LC_CTYPE alone is not a restore target. Supply LANG without overriding LC_CTYPE.
+if [[ -z "${LC_ALL:-}${LANG:-}" ]]; then
   # shellcheck disable=SC2034  # Read by i18n.sh in configure's shell only.
   OMNILANE_IMPLICIT_LOCALE=1
   export LANG=C
