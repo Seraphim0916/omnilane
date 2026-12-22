@@ -1440,8 +1440,8 @@ if mode == "eof-clean":
     prefix.with_suffix(".eof-clean").write_text("clean\n", encoding="utf-8")
     raise SystemExit(0)
 
-while True:
-    time.sleep(0.05)
+# Outlast the close deadline even on TERM, but not a killed test indefinitely.
+time.sleep(120)
 PY
   chmod +x "$fake"
 
@@ -1659,7 +1659,10 @@ case "${FAKE_RUNNER_MODE:?}" in
     while IFS= read -r _; do :; done < "${OMNILANE_INBOX:?}"
     # Block in wait: a trapped TERM interrupts it and the trap runs at once. Behind a
     # foreground sleep Bash defers the trap, which a slow host stretches past the 0.1s TERM grace.
-    while :; do /bin/sleep 0.05 & wait "$!" || true; done
+    while [[ -d "${FAKE_TERM_FILE%/*}" && $SECONDS -lt 120 ]]; do
+      /bin/sleep 0.05 & wait "$!" || exit 1
+    done
+    exit 1
     ;;
   *)
     exit 2
@@ -2457,30 +2460,16 @@ force_stop_fixture_job() {
   dir="$home/jobs/$id"
   mkdir -p "$dir"
   (
-    exec perl -MPOSIX=setsid -e 'setsid() or die "setsid: $!"; exec { $ARGV[0] } @ARGV' \
-      /bin/bash -c '
-        dir="$1" mode="$2" pidfile="$3" real_ps="$4"
-        if [[ "$mode" == ignore ]]; then trap "" TERM; else trap "exit 0" TERM; fi
-        (trap "" TERM; exec sleep 300) &
-        perl -MPOSIX=setsid -e '"'"'setsid(); $SIG{TERM} = "IGNORE"; exec "sleep", "300"'"'"' &
-        printf "%s\n" "$!" > "$dir/session"
-        if [[ "$pidfile" == pid ]]; then
-          start="$(TZ=UTC LC_ALL=C "$real_ps" -o lstart= -p "$$")"
-          start="${start#"${start%%[![:space:]]*}"}"
-          printf "%s\n" "${start%"${start##*[![:space:]]}"}" > "$dir/pid.start"
-          printf "%s\n" "$$" > "$dir/pid.tmp" && mv "$dir/pid.tmp" "$dir/pid"
-        fi
-        printf "%s\n" "$$" > "$dir/ready"
-        while :; do sleep 1; done' fake-controller "$dir" "$mode" "$pidfile" "$FS_REAL_PS" \
+    exec perl "$ROOT/tests/live_force_controller.pl" "$dir" "$mode" "$pidfile" "$FS_REAL_PS" "$$" \
       > "$dir/worker.log" 2>&1 < /dev/null &
   )
   while [[ ! -s "$dir/ready" && "$tries" -lt 100 ]]; do sleep 0.1; tries=$((tries + 1)); done
   read -r pid < "$dir/ready" || fail "fake job $id did not start"
   read -r session < "$dir/session" || fail "fake job $id did not record its grandchild"
-  # Both children are started before ready is written; give them a moment to exec.
-  sleep 0.3
   FS_GROUPS="$FS_GROUPS $pid"
   FS_SESSIONS="$FS_SESSIONS $session"
+  # Give the second child a moment to enter its own session.
+  sleep 0.3
   FS_LAST="$pid"
 }
 # Every process of group $1 and of the sessions its members started is gone.
@@ -2547,6 +2536,33 @@ case_force_stop() {
   recorded="$dir/recorded"
   : > "$recorded"
   case "$scenario" in
+    removed-directory)
+      force_stop_fixture_job "$home" job0 ignore nopid
+      # EPERM means the process exists but the sandbox denies signalling it.
+      python3 - "$home/jobs/job0" <<'PY'
+import os, shutil, sys, time
+from pathlib import Path
+
+def alive(pid):
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        pass
+    return True
+
+job = Path(sys.argv[1])
+pids = [int((job / name).read_text()) for name in ('ready', 'session')]
+assert all(map(alive, pids)), f"fixture exited before removal: {pids}"
+shutil.rmtree(job)
+deadline = time.monotonic() + 4
+while any(map(alive, pids)):
+    if time.monotonic() >= deadline:
+        raise AssertionError(f"still alive after directory removal: {list(filter(alive, pids))}")
+    time.sleep(0.05)
+PY
+      ;;
     batch)
       # Four jobs, a process table that takes 2s each time it is taken: one table for all
       # of them leaves time to TERM and KILL every one; a table per job would not.

@@ -155,6 +155,7 @@ def terminate(*args):
     if mode != 'kill':
         sys.exit(0)
 signal.signal(signal.SIGTERM, terminate)
+signal.alarm(120)
 (case / 'ready').touch()
 if mode == 'grace':
     while not (case / 'timer-started').exists(): time.sleep(.01)
@@ -170,7 +171,9 @@ else:
             shell = r'''
 "$PYTHON" "$CASE/runner.py" "$CASE" "$MODE" &
 runner_pid=$!
-while [[ ! -e "$CASE/ready" ]]; do sleep .01; done
+while [[ ! -e "$CASE/ready" ]]; do
+  [[ -d $CASE && $SECONDS -lt 120 ]] && /bin/sleep .01 || exit 1
+done
 close_requested=1
 close_drain_failed=0
 CLOSE_RUNNER_GRACE=0.6

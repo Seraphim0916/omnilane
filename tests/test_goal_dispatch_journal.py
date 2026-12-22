@@ -126,7 +126,11 @@ def link(source, destination, *args, **kwargs):
     global claim_published
     if str(destination).endswith(".outcome.json") and kind == "delay-claim" and '"claim"' in os.read(os.open(source, os.O_RDONLY, dir_fd=kwargs.get("src_dir_fd")), 4096).decode():
         open(os.environ["FAULT_READY"], "w").close()
-        while not os.path.exists(os.environ["FAULT_RELEASE"]): time.sleep(.01)
+        deadline = time.monotonic() + 120
+        while not os.path.exists(os.environ["FAULT_RELEASE"]):
+            if time.monotonic() >= deadline or not os.path.exists(os.environ["FAULT_READY"]):
+                raise SystemExit(98)
+            time.sleep(.01)
     result = original_link(source, destination, *args, **kwargs)
     if str(destination).endswith(".outcome.json"):
         claim_published = True

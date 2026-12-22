@@ -75,6 +75,7 @@ def term(*args):
     (case / 'term').write_text('TERM')
     if mode not in ('stuck', 'flow'): sys.exit(143)
 signal.signal(signal.SIGTERM, term)
+signal.alarm(120)  # The deliberately stuck runner must not outlive a killed test indefinitely.
 with open(os.environ['OMNILANE_INBOX']) as incoming:
     with (case / 'received').open('w', buffering=1) as captured:
         captured.write(incoming.readline())
