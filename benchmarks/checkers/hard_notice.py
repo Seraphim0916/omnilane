@@ -14,7 +14,7 @@ INTERNAL = r"發芽|保養|盤點|主管|停止上班|派車|沒有車|品質不
 MAINLAND = r"信息|質量|視頻|默認|快遞|發貨|反饋|郵箱|激活|渠道"
 WEEK = "一二三四五六日"
 WEEKDAY = r"(?:星期|週|周|禮拜)([一二三四五六日天])"
-DATE = re.compile(rf"(?:{WEEKDAY}[(,]?)?(?<!\d)(?:(\d{{4}})[年/.-])?(\d{{1,2}})[月/.-](\d{{1,2}})(?!\d)[日號]?(?![盤株])"
+DATE = re.compile(rf"(?:{WEEKDAY}[(,]?)?(?<!\d)(?:(\d{{3,4}})[年/.-])?(\d{{1,2}})[月/.-](\d{{1,2}})(?!\d)[日號]?(?![盤株])"
                   rf"(?:[(,]?{WEEKDAY}\)?|\(([一二三四五六日天])\))?")
 TIME = re.compile(r"(上午|早上|中午|下午|傍晚|晚上)?(\d{1,2})(?::(\d\d)|[時點](半)?(?!間))(pm)?"
                   r"|(上午|早上|中午|下午|傍晚|晚上)([一二三四五六七八九十]{1,2})[時點](半)?", re.I)
@@ -38,8 +38,9 @@ def tidy(prose):
 
 
 def real_date(year, month, day):
+    year = int(year or 2026)
     try:
-        return date(int(year or 2026), int(month), int(day))
+        return date(year + 1911 if year < 1000 else year, int(month), int(day))        # 115 is 2026
     except ValueError:
         return None
 

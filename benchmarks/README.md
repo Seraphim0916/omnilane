@@ -116,7 +116,8 @@ mistake ends below 90. Variant c has many small parts, so a small mistake can st
 
 Answers are read as they are written. Only blanks, a code fence, the order of keys, the order of a list that is a set,
 and a whole number written as `41.0` cost nothing. A sign, a unit, a suffix, or two different values for the same thing
-lose the component. An answer without a readable JSON object, or with two different final objects, scores 0.
+lose the component. An answer without a readable JSON object, or with two different final objects, scores 0;
+two objects that list the same things in another order also count as different.
 
 X08 measures facts and hard writing rules, not taste. The notice must tie each number to its crop and each date to its
 delivery or to the reply, with weekday and time of day, and must not contradict the notes. The usual Taiwan ways to

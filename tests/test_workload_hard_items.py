@@ -64,7 +64,7 @@ def notation_variants(item):
     return [first + "```json\n" + json.dumps(want, indent=2, ensure_ascii=False) + "\n```" + ("" if lead else "\nDone."),
             lead + json.dumps(turned(want), separators=(",", ":"), ensure_ascii=False),
             lead + json.dumps(floats(want), ensure_ascii=False),
-            lead + json.dumps(want, ensure_ascii=False) + "\n\n" + json.dumps(turned(want), ensure_ascii=False)]
+            lead + json.dumps(want, ensure_ascii=False) + "\n\n" + json.dumps(dict(reversed(want.items())), ensure_ascii=False)]
 
 
 def altered(value):
@@ -175,6 +175,27 @@ class HardItemTests(unittest.TestCase):
                 for answer in (stored(item) + "\n" + other, other + "\n" + stored(item)):
                     with self.subTest(item=item, other=other[:20]):
                         self.assertEqual(score(item, answer), 0)
+
+    def test_the_same_object_twice_is_one_answer_but_another_order_is_another_answer(self):
+        for item in ITEMS:
+            if item[2] != "8":
+                self.assertEqual(score(item, json.dumps(KEY[item]) + "\n" + json.dumps(KEY[item])), 100)
+        one, two = {"values": ["J1", "J2"]}, {"values": ["J2", "J1"]}
+        self.assertFalse(hard_items.same(one, two))
+        self.assertTrue(hard_items.same({"a": 1, "b": [41.0]}, {"b": [41], "a": 1}))
+
+    def test_ordinary_taiwan_dates_and_times(self):
+        base = notices.GOOD_A["model wording 4"]
+        tail = "\n\n" + json.dumps(KEY["X08a"], ensure_ascii=False)
+        for old, new in (("12月11日", "115年12月11日"), ("12月11日", "民國115年12月11日"), ("12月11日", "115/12/11"),
+                         ("星期", "禮拜"), ("星期", "週"), ("日（", "號（"), ("上午", "早上"),
+                         ("下午5時", "下午五點"), ("下午5時", "下午5點整"), ("下午5時", "17時"), ("下午5時", "17:00")):
+            with self.subTest(new=new):
+                self.assertIn(old, base)
+                self.assertEqual(score("X08a", base.replace(old, new) + tail), 100)
+        for wrong in ("114年12月11日", "2025年12月11日", "115/12/12"):
+            with self.subTest(wrong=wrong):
+                self.assertLess(score("X08a", base.replace("12月11日", wrong) + tail), 90)
 
     def test_a_key_or_row_given_twice_with_different_values_loses_its_component(self):
         lots = json.dumps(KEY["X04a"]["lots"])

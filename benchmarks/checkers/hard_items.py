@@ -34,12 +34,11 @@ def pairs(items):
 
 
 def plain(value):
-    """The value without the allowed differences: 41.0 is 41, and a list of like things is a set."""
+    """The value with 41.0 written as 41. The order of a list stays: in some items it is part of the answer."""
     if isinstance(value, dict):
         return {k: plain(v) for k, v in value.items()}
     if isinstance(value, list):
-        inner = [plain(v) for v in value]
-        return sorted(inner, key=repr) if len({type(v) for v in inner}) < 2 else inner
+        return [plain(v) for v in value]
     return int(value) if isinstance(value, float) and value.is_integer() else value
 
 
