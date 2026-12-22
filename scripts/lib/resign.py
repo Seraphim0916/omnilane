@@ -461,6 +461,11 @@ def record_signers(live: Path, overlay: dict, report: dict, wanted: list[str], l
     return EXIT_OK
 
 
+def adhoc_approved(path, channels):
+    adhoc = [c for c in channels if c["kind"] == "location" and c["accepts"] == "adhoc"]
+    return bool(adhoc and origin_policy.channels_at_location(path, adhoc))
+
+
 def trust_adhoc(live: Path, overlay: dict, report: dict, wanted: list[str], log) -> int:
     """Operator action: an adhoc executable of this vendor, in its current install
     location, may be re-probed unattended from now on.
@@ -482,9 +487,7 @@ def trust_adhoc(live: Path, overlay: dict, report: dict, wanted: list[str], log)
         try:
             data = origin_policy.load()
             existing = data["vendors"].get(vendor, {}).get("channels", [])
-            if entry.get("operator_trust") == cli_provenance.TRUST_ADHOC and any(
-                    c["kind"] == "location" and c["accepts"] == "adhoc"
-                    and c["install_family"] == origin_policy.install_family(entry["path"]) for c in existing):
+            if entry.get("operator_trust") == cli_provenance.TRUST_ADHOC and adhoc_approved(entry["path"], existing):
                 continue
         except (origin_policy.OriginError, OSError) as error:
             log(f"omnilane: origin policy rejected ({error}); nothing recorded")
@@ -1431,9 +1434,7 @@ def _resign(args, live: Path, anchors, log) -> int:
                     channels = []
                     log(f"omnilane: {entry['vendor']}: origin policy unavailable; "
                         "operator trust was not retained / 無法採用通道檔，未沿用操作者信任")
-                if old is not None and any(c["kind"] == "location" and c["accepts"] == "adhoc"
-                                          and c["install_family"] == origin_policy.install_family(entry["path"])
-                                          for c in channels):
+                if old is not None and adhoc_approved(entry["path"], channels):
                     entry["operator_trust"] = old["operator_trust"]
                     entry["operator_trust_recorded_at"] = old.get("operator_trust_recorded_at")
         pending = retain_held(staged, overlay, pins_kept, hold_reasons, summary["checked_at"],

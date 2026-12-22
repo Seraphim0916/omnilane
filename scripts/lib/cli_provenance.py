@@ -21,6 +21,12 @@ VERSION_SEGMENT = re.compile(r"\d+(?:\.\d+)+(?:[-+][0-9A-Za-z.]+)*")
 ANNOTATED_VERSION = re.compile(r"\d+(?:\.\d+)+[-+]")
 
 
+CLAUDE_BUNDLE = re.compile(
+    r"(?:^|/)\.local/share/claude/versions/bundles/"
+    r"(?P<folder>(?P<version>[0-9]+\.[0-9]+\.[0-9]+)@[0-9a-fA-F]{12}\.[0-9a-fA-F]{8})"
+    r"/claude\.app/Contents/MacOS/claude\Z")
+
+
 MACH_O = {b"\xfe\xed\xfa\xce", b"\xce\xfa\xed\xfe", b"\xfe\xed\xfa\xcf",
           b"\xcf\xfa\xed\xfe", b"\xca\xfe\xba\xbe", b"\xbe\xba\xfe\xca",
           b"\xca\xfe\xba\xbf", b"\xbf\xba\xfe\xca"}
@@ -115,6 +121,9 @@ def family(path: Path | str) -> str:
     value = str(path)
     if "/" not in value or "\\" in value:
         return value
+    bundle = CLAUDE_BUNDLE.search(value)
+    if bundle:
+        return value[:bundle.start("folder")] + "<version>" + value[bundle.end("folder"):]
     # Collapse lexical separators only; resolving '..' could cross a symlink.
     parts = [part for part in value.split("/") if part not in ("", ".")]
     prefix = "/" if value.startswith("/") else ""

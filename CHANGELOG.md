@@ -6,6 +6,10 @@ semantic version tags.
 
 ## [Unreleased]
 
+### Fixed
+
+- Claude Code updates inside the macOS bundle directory no longer require approval for every release. If you approved an exact bundle path, run `omnilane resign --trust-origin claude` once to approve updates in that location.
+
 ## [0.66.0] - 2026-12-20
 
 ### Added

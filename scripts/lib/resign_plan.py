@@ -29,6 +29,9 @@ def version_matches(anchor, version):
     if family == path or not words:
         return False
     token = words[0].removeprefix("v")
+    bundle = cli_provenance.CLAUDE_BUNDLE.search(path)
+    if bundle:
+        return bundle["version"] == token
     return (cli_provenance.VERSION_SEGMENT.fullmatch(token) is not None
             and path in (family.replace("<version>", token), family.replace("<version>", "v" + token)))
 

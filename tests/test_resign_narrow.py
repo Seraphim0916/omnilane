@@ -544,6 +544,10 @@ class NarrowResignTests(RetryFixture, unittest.TestCase):
                 self.assertTrue(resign_plan.version_matches({"path": path}, output))
                 self.assertFalse(resign_plan.version_matches({"path": path}, output.replace("2.1.3", "2.1.30")))
         self.assertFalse(resign_plan.version_matches({"path": "/tmp/2.1.3"}, "2.1.3"))
+        bundle = {"path": "/u/.local/share/claude/versions/bundles/"
+                          "2.1.353@aa46899d581d.6ffdf3a6/claude.app/Contents/MacOS/claude"}
+        self.assertTrue(resign_plan.version_matches(bundle, "2.1.353 (Claude Code)"))
+        self.assertFalse(resign_plan.version_matches(bundle, "2.1.352 (Claude Code)"))
 
     def test_one_tampered_proof_is_reprobed(self):
         self.interrupt_batch()
