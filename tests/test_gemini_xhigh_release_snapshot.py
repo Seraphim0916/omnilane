@@ -77,15 +77,14 @@ class GeminiXHighReleaseSnapshotTests(unittest.TestCase):
         self.assertIn(SNAPSHOT_ID, capability)
         self.assertIn("上一份快照", capability)
         snapshot_sections = re.split(r"(?m)^## ", capability)
-        capability_section = next((part for part in snapshot_sections
-                                   if part.startswith("Snapshot — 2026-11-13 ")), "")
-        self.assertTrue(capability_section, "2026-11-13 Hydrogen snapshot section must remain present")
-        capability_lines = capability_section.splitlines()
+        self.assertTrue(any(part.startswith("Snapshot — 2026-11-13 ") for part in snapshot_sections),
+                        "2026-11-13 Hydrogen snapshot section must remain present")
+        capability_lines = snapshot_sections[1].splitlines()
         lane_heading = next(index for index, line in enumerate(capability_lines)
                             if line.strip() == "### Current lane measurements")
         lane_source = next((line.strip() for line in capability_lines[lane_heading + 1:]
                             if line.strip() and not line.lstrip().startswith("|")), "")
-        self.assertTrue(lane_source, "current lane-measurement source paragraph must exist")
+        self.assertIn("aa-v5.1-lane-measures-2026-12-22.json", lane_source)
         self.assertIn(SNAPSHOT_ID, lane_source, "current lane-measurement source must point to the pinned snapshot")
         neon_models = {f"gemini-4-neon-{effort}" for effort in ("high", "medium", "low")}
         current = {row["catalogModel"]: row["mappingReason"] for row in coverage["catalogMappings"]

@@ -23,6 +23,6 @@ AA v5.1, `aa-v5.1-2026-12-22-v1` (proposed). A model caller may delegate only at
 | gemini / gemini-helium | xhigh 55, high 50, medium 40, low 25 |
 | grok / grok-4.7 | xhigh 34, high 33, low 28 |
 
-The five Mythos 5.2 equivalents use Fable 5.2 at the same effort. Orchestrator is explicit-only with a target bound of 57. It grants no caller authority. Helium XHigh, High, Medium and Low passed CLI checks on MacStudio. Helium Minimal is AA-only. Each routed Helium effort requires an exact successful probe before use, even for a human. Older hosts can use the adjacent proven Hydrogen selector. Neon and Hydrogen XHigh remain comparison-only. Argon has no v5.1 score.
+The five Mythos 5.2 equivalents use Fable 5.2 at the same effort. Orchestrator is explicit-only with a target bound of 57. It grants no caller authority. Helium XHigh, High, Medium and Low passed CLI checks on MacStudio. Helium Minimal is AA-only. Each routed Helium effort requires an exact successful probe before use, even for a human. Follow the lane order for proven Gemini selectors: Hydrogen High now precedes Helium High in `hardest-coding` and `hard-judgment`. Neon and Hydrogen XHigh remain comparison-only. Argon has no v5.1 score.
 
 [Claude 5.6 scores and transport requirements](../../../docs/reports/aa-rebaseline-2026-12-22.md)

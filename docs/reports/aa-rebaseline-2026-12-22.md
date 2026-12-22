@@ -1,6 +1,6 @@
 # Claude Opus 5.6 and Sonnet 5.6 — AA Intelligence Index v5.1
 
-`aa-v5.1-2026-12-22-v1` is **proposed**, pending Vincent's review. The registry pin identifies these bytes; it does not record approval or host verification.
+Vincent approved the **lane order** on 2026-12-22. The separate score registry `aa-v5.1-2026-12-22-v1` still says `proposed`. This change neither edits the registry nor proves a host's transport.
 
 The [merged extract](aa-v5.1-extract-2026-12-22.json) keeps all 65 [December 21 records](aa-v5.1-extract-2026-12-21.json) unchanged. It adds five records each from the [Opus](aa-v5.1-opus-5-6-extract-2026-12-22.json) and [Sonnet](aa-v5.1-sonnet-5-6-extract-2026-12-22.json) pages, selected by the respective family slug. No other comparison records or missing fields were imported.
 
@@ -13,13 +13,31 @@ The [Claude evidence](aa-claude-evidence-2026-12-22.md) shows the two-decimal in
 
 Use the exact IDs. The captures do not show where Claude Code's floating aliases point. Tier eligibility follows each 5.5 family; the ten selector/effort pairs still need host probes before model-initiated dispatch.
 
-## Optional lane change
+## Approved lane order — 2026-12-22
 
-`python3 scripts/aa_rebaseline.py value --extract docs/reports/aa-v5.1-extract-2026-12-22.json` changes only `fast-agentic` among the seven value lanes. Opus 5.6 Low (ceilings 59–65) and Sonnet 5.6 Low (46–58) meet the 10-second cap at 6.81 and 6.77 seconds to first answer, scoring 0.794 and 0.736 on AutomationBench. The proposal puts those two picks first, then retains the previous order starting at Sol Medium. This is not a measured win over Sol: its comparable timing is missing.
+The [lane extract](aa-v5.1-lane-measures-2026-12-22.json) is separate from the score extract above. It contains 56 distinct AA records for 62 eligible routing configurations. Some Claude and Gemini selectors share the same AA slug. Each source lists its page URL, capture time, page hash and selected slugs. Each record comes intact from its family page.
 
-The rule still picks Helium Medium (40–45) and Low (38–39) below them. As in the [December 21 review](aa-rebaseline-2026-12-19.md#helium-measurements-on-2026-12-21), the static chain does not adopt that separate Gemini reorder. Purpose-specific lanes such as `consult` are unchanged. See the [lane measurements](../model-capabilities-2026-09.md#current-lane-measurements).
+- `hardest-coding` now uses Terminal-Bench 4.1 and FrontierCode-AA 2.0. Opus 5.6 high (0.677 / 0.532) leads, then Opus 5.6 medium and Carbon High.
+- `bulk-mechanical` uses Terminal-Bench 4.1 with the same two-minute allowance per task. GPT-6.2 Sol high leads, then Sol medium and GPT-6.3 Astra low.
+- `hard-judgment` puts Opus 5.6 xhigh first **by cost**. It scores one percentage point less than Fable 5.2 xhigh on HLE Diamond (74.8% vs 75.8%). Both the gap and the Briefcase overall Elo difference (1702 vs 1731) fit the existing 0.02 and 150 bands. AA's index run costs about $2,410 vs $12,391. Fable xhigh and high follow.
+- `fast-agentic` no longer needs a timing exception. Opus 5.6 low, Sol medium and Sonnet 5.6 low take 252, 245 and 156 seconds per task, respectively. All three meet the separate ten-second first-answer cap. Their AutomationBench scores are 0.794, 0.647 and 0.736. The four value picks are Opus low, Sonnet low, Helium Medium and Helium Low; Sol medium starts the fallback list.
+- `consult` adds Opus 5.6 xhigh (index 61.99, highest below max) ahead of the existing chain. No other candidate moves relative to its peers.
 
-## Reproduction
+`taste-final` uses Briefcase overall Elo alone and keeps its order. `ui-draft` and `long-context` keep their order because AA has published no MMMU-Pro or mlcrOverall data for either 5.6 model below max. `triage`, `live-search`, `coding-overflow` and the disabled `arbitrate` are unchanged.
+
+All seven value lanes list distinct picks from the highest ceiling down, then surviving scored fallbacks in their previous order. No max effort is included. A static order cannot realize every ceiling's optimum: at 61, for example, `hardest-coding` reaches Opus high before the rule's preferred medium. The `value` command lists these exceptions.
+
+## Reproduce the [lane tables](../model-capabilities-2026-09.md#current-lane-measurements) offline
+
+```sh
+LANES=docs/reports/aa-v5.1-lane-measures-2026-12-22.json
+python3 scripts/aa_rebaseline.py value --extract "$LANES"
+python3 scripts/aa_rebaseline.py lanes --extract "$LANES"
+```
+
+For a subscription-specific comparison, pass `--extract "$LANES"` to `omnilane subscription plan`; its default score extract does not include all of these measures.
+
+## Reproduce the score registry
 
 Rebuild from the policy at `2d02a79` saved as `$BASE`:
 

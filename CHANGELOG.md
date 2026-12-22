@@ -6,6 +6,10 @@ semantic version tags.
 
 ## [Unreleased]
 
+### Changed
+
+- 2026-12-22 依 AA v5.1 重排五條車道。`hardest-coding` 首選 Claude Opus 5.6 high，`hard-judgment` 與 `consult` 首選 Opus 5.6 xhigh，`bulk-mechanical` 首選 GPT-6.2 Sol high。`fast-agentic` 在 Opus 5.6 low、Sonnet 5.6 low 之後，依序採用 Helium Medium、Low，再接 Sol medium。其餘七條順序與評分政策不變。[指標與離線重算方式](docs/reports/aa-rebaseline-2026-12-22.md)
+
 ## [0.66.0] - 2026-12-20
 
 ### Added

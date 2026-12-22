@@ -65,14 +65,12 @@ line → `bulk-mechanical`.
 
 The table below describes lane purposes. `omnilane list` prints an option line
 and one availability-based result per lane, such as
-`hard-judgment: codex gpt-6.3-astra xhigh # fallback (12/41)` or
+`hard-judgment: claude claude-opus-5-6 xhigh` or
 `arbitrate: off - -`. Use `omnilane route --list --json` for the versioned
 envelope (`lines`), or `omnilane route --explain LANE` for the ordered
 candidates. These inspection commands do not prove that you can dispatch to a
 row. Preview with `omnilane route --dry-run [flags] LANE "TASK"` to check the
 actual dispatch gates without a provider call.
-
-已核准的 Neon 快照（`approved`）保留下表十二條車道及首選；十一條啟用車道的備援鏈在 Hydrogen high 後加入 Neon high。模型鏈以 `routing.yaml` 與五語 README 為準。
 
 | Lane | Use for |
 |---|---|
@@ -97,12 +95,12 @@ Use `omnilane list` or `omnilane route --explain LANE` for the effective route.
 <!-- BEGIN GENERATED FIRST CHOICES -->
 | Lane | Shipped first choice |
 |---|---|
-| `hardest-coding` | `gemini gemini-4-carbon-high -` |
-| `bulk-mechanical` | `codex gpt-6.2-sol medium` |
+| `hardest-coding` | `claude claude-opus-5-6 high` |
+| `bulk-mechanical` | `codex gpt-6.2-sol high` |
 | `triage` | `codex gpt-6.1-terra low` |
-| `hard-judgment` | `claude claude-fable-5-2 xhigh` |
+| `hard-judgment` | `claude claude-opus-5-6 xhigh` |
 | `taste-final` | `claude claude-sonnet-5-5 xhigh` |
-| `consult` | `codex gpt-6.3-astra xhigh` |
+| `consult` | `claude claude-opus-5-6 xhigh` |
 | `ui-draft` | `gemini gemini-4-carbon-medium -` |
 | `long-context` | `codex gpt-6.2-sol high` |
 | `fast-agentic` | `claude claude-opus-5-6 low` |
@@ -342,11 +340,15 @@ These never widen what you may execute yourself. With no matching row, use the
 lane table; do not assume an older model is equivalent.
 
 Ceilings below use AA v5.1 scores in `aa-v5.1-2026-12-22-v1`
-(proposed). Claude Opus 5.6 and Sonnet 5.6 have five measured efforts each.
-The five Mythos 5.2 ceilings remain estimates from Fable 5.2 at matching effort. Derived target-only bounds cannot authorize
-caller ceilings.
-They are score-only: an inherited ceiling, a failed host probe or a vendor quota
-can still move the chain further down.
+(proposed). The approved lane order does not change scores. With all targets
+proven and available, a ceiling of 62 reaches Opus 5.6 xhigh for `hard-judgment`
+and `consult`. At 59 those lanes start at Fable 5.2 xhigh and GPT-6.3 Astra
+xhigh respectively; `hardest-coding` starts at Opus 5.6 medium. At 48,
+`bulk-mechanical` starts at Sol medium and `fast-agentic` at Sonnet 5.6 low.
+An inherited ceiling, failed host probe or quota can move the choice down.
+
+The five Mythos 5.2 ceilings remain estimates from Fable 5.2 at matching effort.
+Derived target-only bounds cannot authorize caller ceilings.
 
 See [model and ceiling notes](references/model-notes.md).
 

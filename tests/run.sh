@@ -898,8 +898,7 @@ test_consult_lane_and_configurator() {
     GROK_BIN=/usr/bin/true AGY_BIN=/usr/bin/true \
     bash "$ROOT/scripts/configure.sh" > "$home/configure.out" 2>&1
 
-  if [[ "$listed" != *'consult:'* ||
-        "$listed" != *'codex gpt-6.3-astra xhigh'* ]]; then
+  if ! grep -Eq '^consult:[[:space:]]+claude claude-opus-5-6 xhigh' <<< "$listed"; then
     fail "$name" "consult lane missing from effective routing"
   elif grep -Eq '^  [0-9]+\) consult$' "$home/configure.out"; then
     fail "$name" "single-candidate configurator exposed consult"

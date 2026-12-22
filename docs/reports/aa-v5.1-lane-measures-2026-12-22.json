@@ -1,0 +1,4435 @@
+{
+  "benchmark_version": "5.1",
+  "fetched_at": "2026-12-22T14:09:50+08:00",
+  "merge_rule": {
+    "id": "lane-measures-v1",
+    "description": "Take each below-max reasoning configuration in the value pool from its own family page, without field substitution."
+  },
+  "sources": [
+    {
+      "id": "claude-fable-5-2",
+      "source_url": "https://artificialanalysis.ai/models/claude-fable-5-2",
+      "fetched_at": "2026-12-22T14:08:58+08:00",
+      "page_sha256": "1a983dedd8dbd11b2a6bea6b7bdf1b0e1cd1fc816e1fb7ca561f5d10246b9a2b",
+      "records_on_page": 221,
+      "selected_slugs": [
+        "claude-fable-5-2-high",
+        "claude-fable-5-2-low",
+        "claude-fable-5-2-medium",
+        "claude-fable-5-2-xhigh"
+      ]
+    },
+    {
+      "id": "claude-haiku-5-5",
+      "source_url": "https://artificialanalysis.ai/models/claude-haiku-5-5",
+      "fetched_at": "2026-12-22T14:09:11+08:00",
+      "page_sha256": "7da33d11131a4a6a11985b81bf4ee0fc3efb52c6c66148326aefe43c53122e2e",
+      "records_on_page": 221,
+      "selected_slugs": [
+        "claude-haiku-5-5-high",
+        "claude-haiku-5-5-low",
+        "claude-haiku-5-5-medium",
+        "claude-haiku-5-5-xhigh"
+      ]
+    },
+    {
+      "id": "claude-opus-5-5",
+      "source_url": "https://artificialanalysis.ai/models/claude-opus-5-5",
+      "fetched_at": "2026-12-22T14:09:02+08:00",
+      "page_sha256": "1aa394bd70f444ad968b7ffbcd96d8b954b21e1c8afa36726af17f5d679b05a9",
+      "records_on_page": 35,
+      "selected_slugs": [
+        "claude-opus-5-5-high",
+        "claude-opus-5-5-low",
+        "claude-opus-5-5-medium",
+        "claude-opus-5-5-xhigh"
+      ]
+    },
+    {
+      "id": "claude-opus-5-6",
+      "source_url": "https://artificialanalysis.ai/models/claude-opus-5-6",
+      "fetched_at": "2026-12-22T09:56:39+08:00",
+      "page_sha256": "27ac08e11a714c7644062a20206efad764164dc6dc560ead010aa55ffc1fee57",
+      "records_on_page": 220,
+      "selected_slugs": [
+        "claude-opus-5-6-high",
+        "claude-opus-5-6-low",
+        "claude-opus-5-6-medium",
+        "claude-opus-5-6-xhigh"
+      ]
+    },
+    {
+      "id": "claude-sonnet-5-5",
+      "source_url": "https://artificialanalysis.ai/models/claude-sonnet-5-5",
+      "fetched_at": "2026-12-22T14:09:07+08:00",
+      "page_sha256": "b31ce6e8188506997f542729c80660ac6238ed6dbe0a0760437693c1ece3978a",
+      "records_on_page": 35,
+      "selected_slugs": [
+        "claude-sonnet-5-5-high",
+        "claude-sonnet-5-5-low",
+        "claude-sonnet-5-5-medium",
+        "claude-sonnet-5-5-xhigh"
+      ]
+    },
+    {
+      "id": "claude-sonnet-5-6",
+      "source_url": "https://artificialanalysis.ai/models/claude-sonnet-5-6",
+      "fetched_at": "2026-12-22T10:03:14+08:00",
+      "page_sha256": "a50a1590b23b02bb906051dbbc069f91e8babe6e97736538fda0f27f472cda61",
+      "records_on_page": 220,
+      "selected_slugs": [
+        "claude-sonnet-5-6-high",
+        "claude-sonnet-5-6-low",
+        "claude-sonnet-5-6-medium",
+        "claude-sonnet-5-6-xhigh"
+      ]
+    },
+    {
+      "id": "gemini-4-carbon",
+      "source_url": "https://artificialanalysis.ai/models/gemini-4-carbon",
+      "fetched_at": "2026-12-22T14:09:33+08:00",
+      "page_sha256": "c3915597149b3e2557545fa9167629341ce15949d0625d7e867c57590efc2b29",
+      "records_on_page": 219,
+      "selected_slugs": [
+        "gemini-4-carbon",
+        "gemini-4-carbon-low",
+        "gemini-4-carbon-medium"
+      ]
+    },
+    {
+      "id": "gemini-4-hydrogen",
+      "source_url": "https://artificialanalysis.ai/models/gemini-4-hydrogen",
+      "fetched_at": "2026-12-22T14:09:41+08:00",
+      "page_sha256": "2112d223d0b0c64c4d6adbe9630ac38036685ca4bc42fc5f85ea005e3584318a",
+      "records_on_page": 220,
+      "selected_slugs": [
+        "gemini-4-hydrogen-high",
+        "gemini-4-hydrogen-low",
+        "gemini-4-hydrogen-medium"
+      ]
+    },
+    {
+      "id": "gemini-4-neon",
+      "source_url": "https://artificialanalysis.ai/models/gemini-4-neon",
+      "fetched_at": "2026-12-22T14:09:37+08:00",
+      "page_sha256": "f45f086971bdd6d10a7791fbe18f097f253861c2366edde488993e61a839f8dd",
+      "records_on_page": 220,
+      "selected_slugs": [
+        "gemini-4-neon-high",
+        "gemini-4-neon-low",
+        "gemini-4-neon-medium"
+      ]
+    },
+    {
+      "id": "gemini-helium",
+      "source_url": "https://artificialanalysis.ai/models/gemini-helium",
+      "fetched_at": "2026-12-22T14:09:46+08:00",
+      "page_sha256": "36df12e1f06c8d6bdfe9d69387299926cada9c860b80474b5bbdf9a6f8f9863f",
+      "records_on_page": 221,
+      "selected_slugs": [
+        "gemini-helium",
+        "gemini-helium-high",
+        "gemini-helium-low",
+        "gemini-helium-medium"
+      ]
+    },
+    {
+      "id": "gpt-6-1-terra",
+      "source_url": "https://artificialanalysis.ai/models/gpt-6-1-terra",
+      "fetched_at": "2026-12-22T14:09:24+08:00",
+      "page_sha256": "553ad8ca7d3afc56942404ffbc65c75ab558b014027781ab78e09b271f5680d3",
+      "records_on_page": 222,
+      "selected_slugs": [
+        "gpt-6-1-terra-high",
+        "gpt-6-1-terra-low",
+        "gpt-6-1-terra-medium",
+        "gpt-6-1-terra-xhigh"
+      ]
+    },
+    {
+      "id": "gpt-6-2-sol",
+      "source_url": "https://artificialanalysis.ai/models/gpt-6-2-sol",
+      "fetched_at": "2026-12-22T14:09:20+08:00",
+      "page_sha256": "c5e4f8f21dee591e7be5dd10e3d8c75f359e46a00ff372aae718b3249b857ca2",
+      "records_on_page": 221,
+      "selected_slugs": [
+        "gpt-6-2-sol-high",
+        "gpt-6-2-sol-low",
+        "gpt-6-2-sol-medium",
+        "gpt-6-2-sol-xhigh"
+      ]
+    },
+    {
+      "id": "gpt-6-3-astra",
+      "source_url": "https://artificialanalysis.ai/models/gpt-6-3-astra",
+      "fetched_at": "2026-12-22T14:09:15+08:00",
+      "page_sha256": "f9affae06786b6502ec718dca7dcfc88850f16786e485145f1df8bff4b53a660",
+      "records_on_page": 222,
+      "selected_slugs": [
+        "gpt-6-3-astra-high",
+        "gpt-6-3-astra-low",
+        "gpt-6-3-astra-medium",
+        "gpt-6-3-astra-xhigh"
+      ]
+    },
+    {
+      "id": "gpt-6-luna",
+      "source_url": "https://artificialanalysis.ai/models/gpt-6-luna",
+      "fetched_at": "2026-12-22T14:09:28+08:00",
+      "page_sha256": "bbe0c234db737b5e21663916038145d3435a7e40eae5faa10ee256bd64297872",
+      "records_on_page": 222,
+      "selected_slugs": [
+        "gpt-6-luna-high",
+        "gpt-6-luna-low",
+        "gpt-6-luna-medium",
+        "gpt-6-luna-xhigh"
+      ]
+    },
+    {
+      "id": "grok-4-7",
+      "source_url": "https://artificialanalysis.ai/models/grok-4-7",
+      "fetched_at": "2026-12-22T14:09:50+08:00",
+      "page_sha256": "36da38cf4d778c80fa4001755ae0005333f9a610e17a8abc8a2aa8f835649443",
+      "records_on_page": 219,
+      "selected_slugs": [
+        "grok-4-7",
+        "grok-4-7-high",
+        "grok-4-7-low"
+      ]
+    }
+  ],
+  "records": {
+    "claude-fable-5-2-high": {
+      "name": "Claude Fable 5.2 (High, Default Fallback)",
+      "intelligenceIndex": 58.0533971742478,
+      "intelligenceIndexIsEstimated": null,
+      "releaseDate": "2026-11-09",
+      "deprecated": false,
+      "contextWindowTokens": 1000000,
+      "terminalBench21": null,
+      "terminalbenchHard": null,
+      "scicode": 0.594907407407407,
+      "hle": 0.661723818350324,
+      "gpqa": null,
+      "omniscience": 64.03333333333333,
+      "tau2": null,
+      "lcr": 0.833333333333333,
+      "ifbench": null,
+      "critpt": 0.328571428571429,
+      "gdpvalNormalized": null,
+      "itBenchSre": null,
+      "apexAgents": null,
+      "price1mInputTokens": 8,
+      "price1mOutputTokens": 40,
+      "price1mBlended7To2To1": 5.74,
+      "intelligenceIndexOutputTokensPerTask": {
+        "reasoning": 69003.9874683076,
+        "answer": 52618.174694246496,
+        "output": 121622.1621625541
+      },
+      "timeToFirstAnswerToken": {
+        "total": 22.6059507525151
+      },
+      "terminalBench40": 0.595959595959596,
+      "automationBenchPartialScore": 0.6855875390246724,
+      "tauBanking": null,
+      "mlcrOverall": null,
+      "mmmuPro": null,
+      "omniscienceBreakdown": {
+        "hallucinationRate": 0.5797950219619327,
+        "accuracy": 0.7723333333333333
+      },
+      "briefcaseBreakdown": {
+        "overall": {
+          "elo": 1672.33,
+          "lower95ci": 1662.68,
+          "upper95ci": 1682.46
+        }
+      },
+      "intelligenceIndexCost": {
+        "total": 7218.597213894817,
+        "input": 3764.650412982337,
+        "nonCacheInput": 9.53385820354,
+        "cacheRead": 1789.838269245271,
+        "cacheWrite": 1965.2782855335272,
+        "output": 3453.9468009124803,
+        "reasoning": 2107.7717051275004,
+        "answer": 1346.1750957849802
+      },
+      "intelligenceIndexTimePerTask": 1123.7712168280364,
+      "outputSpeed": 108.226799495582,
+      "cacheHitPrice": 0.2,
+      "capabilities": {
+        "financeAndAccounting": 63.4092335703419,
+        "strategyAndOps": 63.6514933434904,
+        "legal": 62.0016863088188,
+        "engineering": 65.0140078212573,
+        "economics": 65.7182666666667
+      },
+      "hleDiamond": 0.738,
+      "critptAgenticHard": 0.73,
+      "gdpPdfAllPass": 0.416,
+      "terminalBench41": 0.601010101010101,
+      "terminalBenchScience": 0.7,
+      "frontiercode20": 0.491275757575758,
+      "effort_label": "high"
+    },
+    "claude-fable-5-2-low": {
+      "name": "Claude Fable 5.2 (Low, Default Fallback)",
+      "intelligenceIndex": 50.6421645700685,
+      "intelligenceIndexIsEstimated": null,
+      "releaseDate": "2026-11-09",
+      "deprecated": false,
+      "contextWindowTokens": 1000000,
+      "terminalBench21": null,
+      "terminalbenchHard": null,
+      "scicode": 0.577546296296296,
+      "hle": 0.597312326227989,
+      "gpqa": null,
+      "omniscience": 62.93333333333333,
+      "tau2": null,
+      "lcr": 0.8,
+      "ifbench": null,
+      "critpt": 0.294285714285714,
+      "gdpvalNormalized": null,
+      "itBenchSre": null,
+      "apexAgents": null,
+      "price1mInputTokens": 8,
+      "price1mOutputTokens": 40,
+      "price1mBlended7To2To1": 5.74,
+      "intelligenceIndexOutputTokensPerTask": {
+        "reasoning": 20284.859156058756,
+        "answer": 25493.60051810042,
+        "output": 45778.459674159174
+      },
+      "timeToFirstAnswerToken": {
+        "total": 9.87594023433576
+      },
+      "terminalBench40": 0.545454545454545,
+      "automationBenchPartialScore": 0.6430975575180827,
+      "tauBanking": null,
+      "mlcrOverall": null,
+      "mmmuPro": null,
+      "omniscienceBreakdown": {
+        "hallucinationRate": 0.5639943741209564,
+        "accuracy": 0.763
+      },
+      "briefcaseBreakdown": {
+        "overall": {
+          "elo": 1559.11,
+          "lower95ci": 1550.53,
+          "upper95ci": 1568.75
+        }
+      },
+      "intelligenceIndexCost": {
+        "total": 2468.275315815106,
+        "input": 1202.127423113201,
+        "nonCacheInput": 9.521890168275,
+        "cacheRead": 413.21670975740733,
+        "cacheWrite": 779.3888231875188,
+        "output": 1266.147892701905,
+        "reasoning": 584.3611102714,
+        "answer": 681.7867824305049
+      },
+      "intelligenceIndexTimePerTask": 420.08736339872115,
+      "outputSpeed": 108.973665153334,
+      "cacheHitPrice": 0.2,
+      "capabilities": {
+        "financeAndAccounting": 58.5478803050042,
+        "strategyAndOps": 60.7652093851456,
+        "legal": 57.7755465966454,
+        "engineering": 57.8195550383642,
+        "economics": 60.3776166666667
+      },
+      "hleDiamond": 0.608,
+      "critptAgenticHard": 0.6,
+      "gdpPdfAllPass": 0.398,
+      "terminalBench41": 0.545454545454545,
+      "terminalBenchScience": 0.538095238095238,
+      "frontiercode20": 0.384397474747475,
+      "effort_label": "low"
+    },
+    "claude-fable-5-2-medium": {
+      "name": "Claude Fable 5.2 (Medium, Default Fallback)",
+      "intelligenceIndex": 53.5376399869308,
+      "intelligenceIndexIsEstimated": null,
+      "releaseDate": "2026-11-09",
+      "deprecated": false,
+      "contextWindowTokens": 1000000,
+      "terminalBench21": null,
+      "terminalbenchHard": null,
+      "scicode": 0.597222222222222,
+      "hle": 0.619091751621872,
+      "gpqa": null,
+      "omniscience": 63.5,
+      "tau2": null,
+      "lcr": 0.8,
+      "ifbench": null,
+      "critpt": 0.308571428571429,
+      "gdpvalNormalized": null,
+      "itBenchSre": null,
+      "apexAgents": null,
+      "price1mInputTokens": 8,
+      "price1mOutputTokens": 40,
+      "price1mBlended7To2To1": 5.74,
+      "intelligenceIndexOutputTokensPerTask": {
+        "reasoning": 25309.96995151515,
+        "answer": 29747.074194118843,
+        "output": 55057.04414563399
+      },
+      "timeToFirstAnswerToken": {
+        "total": 11.8364170876624
+      },
+      "terminalBench40": 0.55050505050505,
+      "automationBenchPartialScore": 0.6342263366207928,
+      "tauBanking": null,
+      "mlcrOverall": null,
+      "mmmuPro": null,
+      "omniscienceBreakdown": {
+        "hallucinationRate": 0.5846599131693199,
+        "accuracy": 0.7696666666666667
+      },
+      "briefcaseBreakdown": {
+        "overall": {
+          "elo": 1617.37,
+          "lower95ci": 1608.1,
+          "upper95ci": 1627.46
+        }
+      },
+      "intelligenceIndexCost": {
+        "total": 3033.9050365651124,
+        "input": 1495.5739049773124,
+        "nonCacheInput": 9.490759560986,
+        "cacheRead": 564.7044960645542,
+        "cacheWrite": 921.3786493517721,
+        "output": 1538.3311315878,
+        "reasoning": 757.60358628935,
+        "answer": 780.72754529845
+      },
+      "intelligenceIndexTimePerTask": 516.236465191512,
+      "outputSpeed": 106.650823523691,
+      "cacheHitPrice": 0.2,
+      "capabilities": {
+        "financeAndAccounting": 59.982769135235,
+        "strategyAndOps": 61.3119802409204,
+        "legal": 59.4399304107781,
+        "engineering": 61.3433146337427,
+        "economics": 62.6686
+      },
+      "hleDiamond": 0.663,
+      "critptAgenticHard": 0.615,
+      "gdpPdfAllPass": 0.404,
+      "terminalBench41": 0.545454545454545,
+      "terminalBenchScience": 0.604761904761905,
+      "frontiercode20": 0.412984090909091,
+      "effort_label": "medium"
+    },
+    "claude-fable-5-2-xhigh": {
+      "name": "Claude Fable 5.2 (Xhigh, Default Fallback)",
+      "intelligenceIndex": 58.9850085111108,
+      "intelligenceIndexIsEstimated": null,
+      "releaseDate": "2026-11-09",
+      "deprecated": false,
+      "contextWindowTokens": 1000000,
+      "terminalBench21": null,
+      "terminalbenchHard": null,
+      "scicode": 0.65625,
+      "hle": 0.688600556070436,
+      "gpqa": null,
+      "omniscience": 64.76666666666667,
+      "tau2": null,
+      "lcr": 0.826666666666667,
+      "ifbench": null,
+      "critpt": 0.357142857142857,
+      "gdpvalNormalized": null,
+      "itBenchSre": null,
+      "apexAgents": null,
+      "price1mInputTokens": 8,
+      "price1mOutputTokens": 40,
+      "price1mBlended7To2To1": 5.74,
+      "intelligenceIndexOutputTokensPerTask": {
+        "reasoning": 124224.73412260148,
+        "answer": 74278.7331320846,
+        "output": 198503.46725468608
+      },
+      "timeToFirstAnswerToken": {
+        "total": 67.3207539965095
+      },
+      "terminalBench40": 0.616161616161616,
+      "automationBenchPartialScore": 0.711316757749005,
+      "tauBanking": null,
+      "mlcrOverall": null,
+      "mmmuPro": null,
+      "omniscienceBreakdown": {
+        "hallucinationRate": 0.6039453717754173,
+        "accuracy": 0.7803333333333333
+      },
+      "briefcaseBreakdown": {
+        "overall": {
+          "elo": 1730.73,
+          "lower95ci": 1721.16,
+          "upper95ci": 1740.77
+        }
+      },
+      "intelligenceIndexCost": {
+        "total": 12391.17669642907,
+        "input": 6527.527138145839,
+        "nonCacheInput": 9.497681136598,
+        "cacheRead": 3344.871592871159,
+        "cacheWrite": 3173.1578641380825,
+        "output": 5863.649558283229,
+        "reasoning": 3974.5613802751996,
+        "answer": 1889.08817800803
+      },
+      "intelligenceIndexTimePerTask": 1817.1466354960671,
+      "outputSpeed": 109.239102325111,
+      "cacheHitPrice": 0.2,
+      "capabilities": {
+        "financeAndAccounting": 63.9031198848867,
+        "strategyAndOps": 65.4581217353339,
+        "legal": 63.6412299561786,
+        "engineering": 66.0698803871592,
+        "economics": 67.2367
+      },
+      "hleDiamond": 0.758,
+      "critptAgenticHard": 0.735,
+      "gdpPdfAllPass": 0.428,
+      "terminalBench41": 0.616161616161616,
+      "terminalBenchScience": 0.676190476190476,
+      "frontiercode20": 0.475810858585859,
+      "effort_label": "xhigh"
+    },
+    "claude-haiku-5-5-high": {
+      "name": "Claude Haiku 5.5 (High)",
+      "intelligenceIndex": 26.2634377735964,
+      "intelligenceIndexIsEstimated": null,
+      "releaseDate": "2026-10-07",
+      "deprecated": false,
+      "contextWindowTokens": 1000000,
+      "terminalBench21": null,
+      "terminalbenchHard": null,
+      "scicode": 0.487268518518519,
+      "hle": 0.3725671918443,
+      "gpqa": null,
+      "omniscience": 5.3,
+      "tau2": null,
+      "lcr": 0.773333333333333,
+      "ifbench": null,
+      "critpt": 0.185714285714286,
+      "gdpvalNormalized": null,
+      "itBenchSre": null,
+      "apexAgents": null,
+      "price1mInputTokens": 0.1,
+      "price1mOutputTokens": 0.5,
+      "price1mBlended7To2To1": 0.077,
+      "intelligenceIndexOutputTokensPerTask": {
+        "reasoning": 71123.71063488549,
+        "answer": 38304.346057625706,
+        "output": 109428.05669251119
+      },
+      "timeToFirstAnswerToken": {
+        "total": 17.4287975942583
+      },
+      "terminalBench40": 0.217171717171717,
+      "automationBenchPartialScore": 0.33670015217469634,
+      "tauBanking": null,
+      "mlcrOverall": 0.15,
+      "mmmuPro": null,
+      "omniscienceBreakdown": {
+        "hallucinationRate": 0.38924205378973104,
+        "accuracy": 0.31833333333333336
+      },
+      "briefcaseBreakdown": {
+        "overall": {
+          "elo": 1434.22,
+          "lower95ci": 1425.17,
+          "upper95ci": 1442.98
+        }
+      },
+      "intelligenceIndexCost": {
+        "total": 500.97035216864293,
+        "input": 368.17261366864295,
+        "nonCacheInput": 0.1200953,
+        "cacheRead": 288.2921745549006,
+        "cacheWrite": 79.76034381374235,
+        "output": 132.79773849999998,
+        "reasoning": 85.233211,
+        "answer": 47.5645275
+      },
+      "intelligenceIndexTimePerTask": 485.70022262055664,
+      "outputSpeed": 225.299581091606,
+      "cacheHitPrice": 0.01,
+      "capabilities": {
+        "financeAndAccounting": 38.9479863712823,
+        "strategyAndOps": 37.4989506119828,
+        "legal": 36.2984954956749,
+        "healthcareAndMedical": 32.250772680301,
+        "engineering": 32.2496283422776,
+        "economics": 39.80325
+      },
+      "hleDiamond": 0.237,
+      "critptAgenticHard": 0.45,
+      "gdpPdfAllPass": 0.296,
+      "terminalBench41": 0.227272727272727,
+      "terminalBenchScience": 0.1,
+      "frontiercode20": 0.232000505050505,
+      "effort_label": "high"
+    },
+    "claude-haiku-5-5-low": {
+      "name": "Claude Haiku 5.5 (Low)",
+      "intelligenceIndex": 17.1695616775473,
+      "intelligenceIndexIsEstimated": null,
+      "releaseDate": "2026-10-07",
+      "deprecated": false,
+      "contextWindowTokens": 1000000,
+      "terminalBench21": null,
+      "terminalbenchHard": null,
+      "scicode": 0.491898148148148,
+      "hle": 0.270157553290083,
+      "gpqa": null,
+      "omniscience": 2.1666666666666665,
+      "tau2": null,
+      "lcr": 0.72,
+      "ifbench": null,
+      "critpt": 0.0914285714285714,
+      "gdpvalNormalized": null,
+      "itBenchSre": null,
+      "apexAgents": null,
+      "price1mInputTokens": 0.1,
+      "price1mOutputTokens": 0.5,
+      "price1mBlended7To2To1": 0.077,
+      "intelligenceIndexOutputTokensPerTask": {
+        "reasoning": 22604.699577590927,
+        "answer": 17220.495673100973,
+        "output": 39825.195250691904
+      },
+      "timeToFirstAnswerToken": {
+        "total": 4.51327155287623
+      },
+      "terminalBench40": 0.126262626262626,
+      "automationBenchPartialScore": 0.2595945982187719,
+      "tauBanking": null,
+      "mlcrOverall": 0.122222222222222,
+      "mmmuPro": null,
+      "omniscienceBreakdown": {
+        "hallucinationRate": 0.40497845859262804,
+        "accuracy": 0.30366666666666664
+      },
+      "briefcaseBreakdown": {
+        "overall": {
+          "elo": 1109.43,
+          "lower95ci": 1099.27,
+          "upper95ci": 1118.59
+        }
+      },
+      "intelligenceIndexCost": {
+        "total": 111.49400094034033,
+        "input": 79.07024444034033,
+        "nonCacheInput": 0.1211943,
+        "cacheRead": 59.22373129214432,
+        "cacheWrite": 19.72531884819601,
+        "output": 32.423756499999996,
+        "reasoning": 18.53194,
+        "answer": 13.891816500000001
+      },
+      "intelligenceIndexTimePerTask": 176.51373034850394,
+      "outputSpeed": 225.620948421758,
+      "cacheHitPrice": 0.01,
+      "capabilities": {
+        "financeAndAccounting": 30.0462791347652,
+        "strategyAndOps": 27.9768313237333,
+        "legal": 27.4106714069552,
+        "healthcareAndMedical": 23.6759915837019,
+        "engineering": 24.9061696518553,
+        "economics": 29.5987
+      },
+      "hleDiamond": 0.141,
+      "critptAgenticHard": 0.215,
+      "gdpPdfAllPass": 0.18,
+      "terminalBench41": 0.126262626262626,
+      "terminalBenchScience": 0.019047619047619,
+      "frontiercode20": 0.0803666666666667,
+      "effort_label": "low"
+    },
+    "claude-haiku-5-5-medium": {
+      "name": "Claude Haiku 5.5 (Medium)",
+      "intelligenceIndex": 22.1049688065803,
+      "intelligenceIndexIsEstimated": null,
+      "releaseDate": "2026-10-07",
+      "deprecated": false,
+      "contextWindowTokens": 1000000,
+      "terminalBench21": null,
+      "terminalbenchHard": null,
+      "scicode": 0.489583333333333,
+      "hle": 0.337812789620019,
+      "gpqa": null,
+      "omniscience": 4.166666666666667,
+      "tau2": null,
+      "lcr": 0.773333333333333,
+      "ifbench": null,
+      "critpt": 0.128571428571429,
+      "gdpvalNormalized": null,
+      "itBenchSre": null,
+      "apexAgents": null,
+      "price1mInputTokens": 0.1,
+      "price1mOutputTokens": 0.5,
+      "price1mBlended7To2To1": 0.077,
+      "intelligenceIndexOutputTokensPerTask": {
+        "reasoning": 42973.9692894106,
+        "answer": 27219.013228077478,
+        "output": 70192.98251748807
+      },
+      "timeToFirstAnswerToken": {
+        "total": 9.11540581007712
+      },
+      "terminalBench40": 0.151515151515152,
+      "automationBenchPartialScore": 0.28196517389665143,
+      "tauBanking": null,
+      "mlcrOverall": 0.161111111111111,
+      "mmmuPro": null,
+      "omniscienceBreakdown": {
+        "hallucinationRate": 0.40380859375,
+        "accuracy": 0.31733333333333336
+      },
+      "briefcaseBreakdown": {
+        "overall": {
+          "elo": 1361.06,
+          "lower95ci": 1352.33,
+          "upper95ci": 1369.79
+        }
+      },
+      "intelligenceIndexCost": {
+        "total": 273.4530990540825,
+        "input": 199.13872405408245,
+        "nonCacheInput": 0.1209155,
+        "cacheRead": 154.06737329964503,
+        "cacheWrite": 44.950435254437444,
+        "output": 74.31437500000001,
+        "reasoning": 44.7544465,
+        "answer": 29.559928499999998
+      },
+      "intelligenceIndexTimePerTask": 308.2609440021832,
+      "outputSpeed": 227.706376312761,
+      "cacheHitPrice": 0.01,
+      "capabilities": {
+        "financeAndAccounting": 35.0560345428345,
+        "strategyAndOps": 33.5048731458345,
+        "legal": 32.9424260957703,
+        "healthcareAndMedical": 29.4336258500472,
+        "engineering": 28.9880222153709,
+        "economics": 35.27435
+      },
+      "hleDiamond": 0.168,
+      "critptAgenticHard": 0.305,
+      "gdpPdfAllPass": 0.228,
+      "terminalBench41": 0.151515151515152,
+      "terminalBenchScience": 0.0714285714285714,
+      "frontiercode20": 0.16091994949495,
+      "effort_label": "medium"
+    },
+    "claude-haiku-5-5-xhigh": {
+      "name": "Claude Haiku 5.5 (Xhigh)",
+      "intelligenceIndex": 31.206458614232,
+      "intelligenceIndexIsEstimated": null,
+      "releaseDate": "2026-10-07",
+      "deprecated": false,
+      "contextWindowTokens": 1000000,
+      "terminalBench21": null,
+      "terminalbenchHard": null,
+      "scicode": 0.517361111111111,
+      "hle": 0.42678405931418,
+      "gpqa": null,
+      "omniscience": 7.833333333333333,
+      "tau2": null,
+      "lcr": 0.783333333333333,
+      "ifbench": null,
+      "critpt": 0.225714285714286,
+      "gdpvalNormalized": null,
+      "itBenchSre": null,
+      "apexAgents": null,
+      "price1mInputTokens": 0.1,
+      "price1mOutputTokens": 0.5,
+      "price1mBlended7To2To1": 0.077,
+      "intelligenceIndexOutputTokensPerTask": {
+        "reasoning": 115274.92938793983,
+        "answer": 48814.36931762867,
+        "output": 164089.2987055685
+      },
+      "timeToFirstAnswerToken": {
+        "total": 42.7525136878796
+      },
+      "terminalBench40": 0.292929292929293,
+      "automationBenchPartialScore": 0.42037966214359973,
+      "tauBanking": null,
+      "mlcrOverall": 0.15,
+      "mmmuPro": null,
+      "omniscienceBreakdown": {
+        "hallucinationRate": 0.39154504277805735,
+        "accuracy": 0.33766666666666667
+      },
+      "briefcaseBreakdown": {
+        "overall": {
+          "elo": 1516.13,
+          "lower95ci": 1507.27,
+          "upper95ci": 1524.55
+        }
+      },
+      "intelligenceIndexCost": {
+        "total": 814.2390458109605,
+        "input": 591.7108573109606,
+        "nonCacheInput": 0.1189946,
+        "cacheRead": 464.6681605251339,
+        "cacheWrite": 126.92370218582678,
+        "output": 222.5281885,
+        "reasoning": 156.8142675,
+        "answer": 65.713921
+      },
+      "intelligenceIndexTimePerTask": 683.914901705508,
+      "outputSpeed": 239.92648543901,
+      "cacheHitPrice": 0.01,
+      "capabilities": {
+        "financeAndAccounting": 42.5149993170769,
+        "strategyAndOps": 42.1093278397307,
+        "legal": 39.0821065769106,
+        "healthcareAndMedical": 35.2979997191764,
+        "engineering": 36.0661542944606,
+        "economics": 43.2704333333333
+      },
+      "hleDiamond": 0.288,
+      "critptAgenticHard": 0.475,
+      "gdpPdfAllPass": 0.336,
+      "terminalBench41": 0.287878787878788,
+      "terminalBenchScience": 0.180952380952381,
+      "frontiercode20": 0.299334090909091,
+      "effort_label": "xhigh"
+    },
+    "claude-opus-5-5-high": {
+      "name": "Claude Opus 5.5 (High, Default Fallback)",
+      "intelligenceIndex": 47.6419973115874,
+      "intelligenceIndexIsEstimated": null,
+      "releaseDate": "2026-09-22",
+      "deprecated": true,
+      "contextWindowTokens": 1000000,
+      "terminalBench21": null,
+      "terminalbenchHard": null,
+      "scicode": 0.604166666666667,
+      "hle": 0.555607043558851,
+      "gpqa": null,
+      "omniscience": 42.36666666666667,
+      "tau2": null,
+      "lcr": 0.826666666666667,
+      "ifbench": null,
+      "critpt": 0.308571428571429,
+      "gdpvalNormalized": null,
+      "itBenchSre": null,
+      "apexAgents": null,
+      "price1mInputTokens": 4,
+      "price1mOutputTokens": 20,
+      "price1mBlended7To2To1": 2.94,
+      "intelligenceIndexOutputTokensPerTask": {
+        "reasoning": 37313.70932532282,
+        "answer": 35595.61118902949,
+        "output": 72909.32051435232
+      },
+      "timeToFirstAnswerToken": {
+        "total": 24.0014944375111
+      },
+      "terminalBench40": 0.565656565656566,
+      "automationBenchPartialScore": 0.5471688858579308,
+      "tauBanking": null,
+      "mlcrOverall": 0.15,
+      "mmmuPro": 0.858381502890173,
+      "omniscienceBreakdown": {
+        "hallucinationRate": 0.6388625592417062,
+        "accuracy": 0.6483333333333333
+      },
+      "briefcaseBreakdown": {
+        "overall": {
+          "elo": 1674.94,
+          "lower95ci": 1667.21,
+          "upper95ci": 1683.11
+        }
+      },
+      "intelligenceIndexCost": {
+        "total": 2703.7084088191855,
+        "input": 1608.9093651453657,
+        "nonCacheInput": 4.87692673173,
+        "cacheRead": 1054.2111443755794,
+        "cacheWrite": 549.8212940380564,
+        "output": 1094.7990436738198,
+        "reasoning": 629.88467890572,
+        "answer": 464.9143647680999
+      },
+      "intelligenceIndexTimePerTask": 667.9837204863173,
+      "outputSpeed": 109.148349395808,
+      "cacheHitPrice": 0.2,
+      "capabilities": {
+        "financeAndAccounting": 53.1179646788631,
+        "strategyAndOps": 55.0038787109163,
+        "legal": 51.8782075841463,
+        "healthcareAndMedical": 49.4986172372386,
+        "engineering": 53.6286472261253,
+        "economics": 56.7008333333333
+      },
+      "hleDiamond": 0.556,
+      "critptAgenticHard": 0.595,
+      "gdpPdfAllPass": 0.38,
+      "terminalBench41": 0.560606060606061,
+      "terminalBenchScience": 0.49047619047619,
+      "frontiercode20": 0.359278535353535,
+      "effort_label": "high"
+    },
+    "claude-opus-5-5-low": {
+      "name": "Claude Opus 5.5 (Low, Default Fallback)",
+      "intelligenceIndex": 31.7665146569328,
+      "intelligenceIndexIsEstimated": null,
+      "releaseDate": "2026-09-22",
+      "deprecated": true,
+      "contextWindowTokens": 1000000,
+      "terminalBench21": null,
+      "terminalbenchHard": null,
+      "scicode": 0.585648148148148,
+      "hle": 0.483317886932345,
+      "gpqa": null,
+      "omniscience": 39.03333333333333,
+      "tau2": null,
+      "lcr": 0.806666666666667,
+      "ifbench": null,
+      "critpt": 0.177142857142857,
+      "gdpvalNormalized": null,
+      "itBenchSre": null,
+      "apexAgents": null,
+      "price1mInputTokens": 4,
+      "price1mOutputTokens": 20,
+      "price1mBlended7To2To1": 2.94,
+      "intelligenceIndexOutputTokensPerTask": {
+        "reasoning": 8484.868048031598,
+        "answer": 15107.383492520443,
+        "output": 23592.25154055204
+      },
+      "timeToFirstAnswerToken": {
+        "total": 4.96180769555223
+      },
+      "terminalBench40": 0.313131313131313,
+      "automationBenchPartialScore": 0.46885177777910475,
+      "tauBanking": null,
+      "mlcrOverall": 0.194444444444444,
+      "mmmuPro": 0.846820809248555,
+      "omniscienceBreakdown": {
+        "hallucinationRate": 0.6627272727272727,
+        "accuracy": 0.6333333333333333
+      },
+      "briefcaseBreakdown": {
+        "overall": {
+          "elo": 1275.85,
+          "lower95ci": 1266.9,
+          "upper95ci": 1284.35
+        }
+      },
+      "intelligenceIndexCost": {
+        "total": 785.7992309428158,
+        "input": 439.4883247593907,
+        "nonCacheInput": 4.933442958969,
+        "cacheRead": 237.61953284880022,
+        "cacheWrite": 196.93534895162153,
+        "output": 346.310906183425,
+        "reasoning": 132.642400085605,
+        "answer": 213.66850609781994
+      },
+      "intelligenceIndexTimePerTask": 214.45186760025337,
+      "outputSpeed": 110.011872615299,
+      "cacheHitPrice": 0.2,
+      "capabilities": {
+        "financeAndAccounting": 43.0951869954446,
+        "strategyAndOps": 44.8333805788869,
+        "legal": 43.4081590291967,
+        "healthcareAndMedical": 42.7754863468493,
+        "engineering": 40.1726076800142,
+        "economics": 45.5522833333333
+      },
+      "hleDiamond": 0.417,
+      "critptAgenticHard": 0.36,
+      "gdpPdfAllPass": 0.328,
+      "terminalBench41": 0.313131313131313,
+      "terminalBenchScience": 0.242857142857143,
+      "frontiercode20": 0.158378282828283,
+      "effort_label": "low"
+    },
+    "claude-opus-5-5-medium": {
+      "name": "Claude Opus 5.5 (Medium, Default Fallback)",
+      "intelligenceIndex": 44.7075793419515,
+      "intelligenceIndexIsEstimated": null,
+      "releaseDate": "2026-09-22",
+      "deprecated": true,
+      "contextWindowTokens": 1000000,
+      "terminalBench21": null,
+      "terminalbenchHard": null,
+      "scicode": 0.592592592592593,
+      "hle": 0.547265987025023,
+      "gpqa": null,
+      "omniscience": 39.766666666666666,
+      "tau2": null,
+      "lcr": 0.843333333333333,
+      "ifbench": null,
+      "critpt": 0.277142857142857,
+      "gdpvalNormalized": null,
+      "itBenchSre": null,
+      "apexAgents": null,
+      "price1mInputTokens": 4,
+      "price1mOutputTokens": 20,
+      "price1mBlended7To2To1": 2.94,
+      "intelligenceIndexOutputTokensPerTask": {
+        "reasoning": 24628.602345806044,
+        "answer": 28704.50596200651,
+        "output": 53333.10830781255
+      },
+      "timeToFirstAnswerToken": {
+        "total": 13.4944061950241
+      },
+      "terminalBench40": 0.525252525252525,
+      "automationBenchPartialScore": 0.5291588828650452,
+      "tauBanking": null,
+      "mlcrOverall": 0.222222222222222,
+      "mmmuPro": 0.857225433526012,
+      "omniscienceBreakdown": {
+        "hallucinationRate": 0.6685133887349953,
+        "accuracy": 0.639
+      },
+      "briefcaseBreakdown": {
+        "overall": {
+          "elo": 1611.52,
+          "lower95ci": 1603.97,
+          "upper95ci": 1619.6
+        }
+      },
+      "intelligenceIndexCost": {
+        "total": 1909.4351671762365,
+        "input": 1112.5163610629766,
+        "nonCacheInput": 4.8795730551,
+        "cacheRead": 690.6082203291949,
+        "cacheWrite": 417.02856767868195,
+        "output": 796.91880611326,
+        "reasoning": 415.618011062925,
+        "answer": 381.30079505033507
+      },
+      "intelligenceIndexTimePerTask": 483.5498067142553,
+      "outputSpeed": 110.294963553421,
+      "cacheHitPrice": 0.2,
+      "capabilities": {
+        "financeAndAccounting": 51.619613549524,
+        "strategyAndOps": 52.8865912308904,
+        "legal": 50.4622196085898,
+        "healthcareAndMedical": 49.4173323300126,
+        "engineering": 49.9409787652406,
+        "economics": 54.8840833333333
+      },
+      "hleDiamond": 0.514,
+      "critptAgenticHard": 0.54,
+      "gdpPdfAllPass": 0.398,
+      "terminalBench41": 0.53030303030303,
+      "terminalBenchScience": 0.433333333333333,
+      "frontiercode20": 0.330793181818182,
+      "effort_label": "medium"
+    },
+    "claude-opus-5-5-xhigh": {
+      "name": "Claude Opus 5.5 (Xhigh, Default Fallback)",
+      "intelligenceIndex": 53.5729037882185,
+      "intelligenceIndexIsEstimated": null,
+      "releaseDate": "2026-09-22",
+      "deprecated": true,
+      "contextWindowTokens": 1000000,
+      "terminalBench21": null,
+      "terminalbenchHard": null,
+      "scicode": 0.650462962962963,
+      "hle": 0.575069508804449,
+      "gpqa": null,
+      "omniscience": 43.13333333333333,
+      "tau2": null,
+      "lcr": 0.846666666666667,
+      "ifbench": null,
+      "critpt": 0.317142857142857,
+      "gdpvalNormalized": null,
+      "itBenchSre": null,
+      "apexAgents": null,
+      "price1mInputTokens": 4,
+      "price1mOutputTokens": 20,
+      "price1mBlended7To2To1": 2.94,
+      "intelligenceIndexOutputTokensPerTask": {
+        "reasoning": 74182.73961495541,
+        "answer": 50676.348541031184,
+        "output": 124859.0881559866
+      },
+      "timeToFirstAnswerToken": {
+        "total": 67.1992969099178
+      },
+      "terminalBench40": 0.595959595959596,
+      "automationBenchPartialScore": 0.6043041962424672,
+      "tauBanking": null,
+      "mlcrOverall": 0.25,
+      "mmmuPro": 0.865895953757225,
+      "omniscienceBreakdown": {
+        "hallucinationRate": 0.6499032882011605,
+        "accuracy": 0.6553333333333333
+      },
+      "briefcaseBreakdown": {
+        "overall": {
+          "elo": 1753,
+          "lower95ci": 1744.84,
+          "upper95ci": 1762.21
+        }
+      },
+      "intelligenceIndexCost": {
+        "total": 5019.271606142926,
+        "input": 2986.478578116522,
+        "nonCacheInput": 4.853435053728,
+        "cacheRead": 2084.1206343819467,
+        "cacheWrite": 897.5045086808476,
+        "output": 2032.7930280264054,
+        "reasoning": 1374.5856035674801,
+        "answer": 658.207424458925
+      },
+      "intelligenceIndexTimePerTask": 1119.9622365300452,
+      "outputSpeed": 111.485087696202,
+      "cacheHitPrice": 0.2,
+      "capabilities": {
+        "financeAndAccounting": 56.8262868701956,
+        "strategyAndOps": 57.1929050462044,
+        "legal": 55.6280008506926,
+        "healthcareAndMedical": 53.6687912638913,
+        "engineering": 58.4804704962082,
+        "economics": 60.4127833333333
+      },
+      "hleDiamond": 0.64,
+      "critptAgenticHard": 0.675,
+      "gdpPdfAllPass": 0.418,
+      "terminalBench41": 0.595959595959596,
+      "terminalBenchScience": 0.619047619047619,
+      "frontiercode20": 0.442261111111111,
+      "effort_label": "xhigh"
+    },
+    "claude-opus-5-6-high": {
+      "name": "Claude Opus 5.6 (High, Default Fallback)",
+      "intelligenceIndex": 61.2017898455013,
+      "intelligenceIndexIsEstimated": null,
+      "releaseDate": "2026-12-21",
+      "deprecated": false,
+      "contextWindowTokens": 1000000,
+      "terminalBench21": null,
+      "terminalbenchHard": null,
+      "scicode": null,
+      "hle": null,
+      "gpqa": null,
+      "omniscience": 66.23333333333333,
+      "tau2": null,
+      "lcr": null,
+      "ifbench": null,
+      "critpt": null,
+      "gdpvalNormalized": null,
+      "itBenchSre": null,
+      "apexAgents": null,
+      "price1mInputTokens": 4,
+      "price1mOutputTokens": 20,
+      "price1mBlended7To2To1": 2.94,
+      "intelligenceIndexOutputTokensPerTask": {
+        "reasoning": 16929.31797855848,
+        "answer": 27874.47904041514,
+        "output": 44803.79701897362
+      },
+      "timeToFirstAnswerToken": {
+        "total": 13.8817036268167
+      },
+      "terminalBench40": null,
+      "automationBenchPartialScore": 0.8366325912177225,
+      "tauBanking": null,
+      "mlcrOverall": null,
+      "mmmuPro": null,
+      "omniscienceBreakdown": {
+        "hallucinationRate": 0.3470744680851064,
+        "accuracy": 0.7493333333333333
+      },
+      "briefcaseBreakdown": {
+        "overall": {
+          "elo": 1678.34,
+          "lower95ci": 1668.05,
+          "upper95ci": 1688.62
+        }
+      },
+      "intelligenceIndexCost": {
+        "total": 1561.2082861984097,
+        "input": 838.4731586423848,
+        "nonCacheInput": 4.897113452042,
+        "cacheRead": 330.2869267013669,
+        "cacheWrite": 503.2891184889758,
+        "output": 722.735127556025,
+        "reasoning": 343.05256661476506,
+        "answer": 379.68256094125996
+      },
+      "intelligenceIndexTimePerTask": 341.12315704591015,
+      "outputSpeed": 131.341998024906,
+      "cacheHitPrice": 0.2,
+      "capabilities": {
+        "financeAndAccounting": 67.6725905274905,
+        "strategyAndOps": 69.0557490249056,
+        "legal": 66.8471983667379,
+        "engineering": 65.9117264123779,
+        "economics": 66.2217666666667
+      },
+      "hleDiamond": 0.734,
+      "critptAgenticHard": 0.705,
+      "gdpPdfAllPass": 0.422,
+      "terminalBench41": 0.676767676767677,
+      "terminalBenchScience": 0.719047619047619,
+      "frontiercode20": 0.532237626262626,
+      "effort_label": "high"
+    },
+    "claude-opus-5-6-low": {
+      "name": "Claude Opus 5.6 (Low, Default Fallback)",
+      "intelligenceIndex": 58.7071304407288,
+      "intelligenceIndexIsEstimated": null,
+      "releaseDate": "2026-12-21",
+      "deprecated": false,
+      "contextWindowTokens": 1000000,
+      "terminalBench21": null,
+      "terminalbenchHard": null,
+      "scicode": null,
+      "hle": null,
+      "gpqa": null,
+      "omniscience": 64.8,
+      "tau2": null,
+      "lcr": null,
+      "ifbench": null,
+      "critpt": null,
+      "gdpvalNormalized": null,
+      "itBenchSre": null,
+      "apexAgents": null,
+      "price1mInputTokens": 4,
+      "price1mOutputTokens": 20,
+      "price1mBlended7To2To1": 2.94,
+      "intelligenceIndexOutputTokensPerTask": {
+        "reasoning": 10082.214393828393,
+        "answer": 20849.954525252524,
+        "output": 30932.16891908092
+      },
+      "timeToFirstAnswerToken": {
+        "total": 6.81282087871428
+      },
+      "terminalBench40": null,
+      "automationBenchPartialScore": 0.7940570761832678,
+      "tauBanking": null,
+      "mlcrOverall": null,
+      "mmmuPro": null,
+      "omniscienceBreakdown": {
+        "hallucinationRate": 0.36258064516129035,
+        "accuracy": 0.7416666666666667
+      },
+      "briefcaseBreakdown": {
+        "overall": {
+          "elo": 1615.6,
+          "lower95ci": 1605.71,
+          "upper95ci": 1625.48
+        }
+      },
+      "intelligenceIndexCost": {
+        "total": 1029.639156504705,
+        "input": 556.7299438687701,
+        "nonCacheInput": 4.8962973124269995,
+        "cacheRead": 165.94754275145777,
+        "cacheWrite": 385.88610380488524,
+        "output": 472.90921263593503,
+        "reasoning": 179.56133897208002,
+        "answer": 293.347873663855
+      },
+      "intelligenceIndexTimePerTask": 252.09996668071756,
+      "outputSpeed": 122.698028589017,
+      "cacheHitPrice": 0.2,
+      "capabilities": {
+        "financeAndAccounting": 64.3571651020651,
+        "strategyAndOps": 65.7301339338435,
+        "legal": 64.9867321894733,
+        "engineering": 63.6651716261672,
+        "economics": 63.3505166666667
+      },
+      "hleDiamond": 0.686,
+      "critptAgenticHard": 0.725,
+      "gdpPdfAllPass": 0.42,
+      "terminalBench41": 0.646464646464647,
+      "terminalBenchScience": 0.657142857142857,
+      "frontiercode20": 0.543471212121212,
+      "effort_label": "low"
+    },
+    "claude-opus-5-6-medium": {
+      "name": "Claude Opus 5.6 (Medium, Default Fallback)",
+      "intelligenceIndex": 58.9123694324357,
+      "intelligenceIndexIsEstimated": null,
+      "releaseDate": "2026-12-21",
+      "deprecated": false,
+      "contextWindowTokens": 1000000,
+      "terminalBench21": null,
+      "terminalbenchHard": null,
+      "scicode": null,
+      "hle": null,
+      "gpqa": null,
+      "omniscience": 65.06666666666666,
+      "tau2": null,
+      "lcr": null,
+      "ifbench": null,
+      "critpt": null,
+      "gdpvalNormalized": null,
+      "itBenchSre": null,
+      "apexAgents": null,
+      "price1mInputTokens": 4,
+      "price1mOutputTokens": 20,
+      "price1mBlended7To2To1": 2.94,
+      "intelligenceIndexOutputTokensPerTask": {
+        "reasoning": 11732.281645114148,
+        "answer": 22694.389676134975,
+        "output": 34426.67132124912
+      },
+      "timeToFirstAnswerToken": {
+        "total": 7.11739060881482
+      },
+      "terminalBench40": null,
+      "automationBenchPartialScore": 0.8209763975901043,
+      "tauBanking": null,
+      "mlcrOverall": null,
+      "mmmuPro": null,
+      "omniscienceBreakdown": {
+        "hallucinationRate": 0.352258064516129,
+        "accuracy": 0.7416666666666667
+      },
+      "briefcaseBreakdown": {
+        "overall": {
+          "elo": 1646.68,
+          "lower95ci": 1636.86,
+          "upper95ci": 1656.5
+        }
+      },
+      "intelligenceIndexCost": {
+        "total": 1173.363440448616,
+        "input": 619.342220142591,
+        "nonCacheInput": 4.917525433912,
+        "cacheRead": 200.7408156333069,
+        "cacheWrite": 413.68387907537203,
+        "output": 554.0212203060249,
+        "reasoning": 238.22503943675497,
+        "answer": 315.79618086926996
+      },
+      "intelligenceIndexTimePerTask": 275.91618158125914,
+      "outputSpeed": 124.772208443709,
+      "cacheHitPrice": 0.2,
+      "capabilities": {
+        "financeAndAccounting": 65.9421280097096,
+        "strategyAndOps": 67.5034575433034,
+        "legal": 65.5939501381912,
+        "engineering": 64.0746026227657,
+        "economics": 64.6083833333333
+      },
+      "hleDiamond": 0.709,
+      "critptAgenticHard": 0.72,
+      "gdpPdfAllPass": 0.41,
+      "terminalBench41": 0.661616161616162,
+      "terminalBenchScience": 0.623809523809524,
+      "frontiercode20": 0.529256060606061,
+      "effort_label": "medium"
+    },
+    "claude-opus-5-6-xhigh": {
+      "name": "Claude Opus 5.6 (Xhigh, Default Fallback)",
+      "intelligenceIndex": 61.9853089762242,
+      "intelligenceIndexIsEstimated": null,
+      "releaseDate": "2026-12-21",
+      "deprecated": false,
+      "contextWindowTokens": 1000000,
+      "terminalBench21": null,
+      "terminalbenchHard": null,
+      "scicode": null,
+      "hle": null,
+      "gpqa": null,
+      "omniscience": 67.46666666666667,
+      "tau2": null,
+      "lcr": null,
+      "ifbench": null,
+      "critpt": null,
+      "gdpvalNormalized": null,
+      "itBenchSre": null,
+      "apexAgents": null,
+      "price1mInputTokens": 4,
+      "price1mOutputTokens": 20,
+      "price1mBlended7To2To1": 2.94,
+      "intelligenceIndexOutputTokensPerTask": {
+        "reasoning": 30325.069159314757,
+        "answer": 37881.6913561494,
+        "output": 68206.76051546415
+      },
+      "timeToFirstAnswerToken": {
+        "total": 24.16210529465
+      },
+      "terminalBench40": null,
+      "automationBenchPartialScore": 0.8573466276524396,
+      "tauBanking": null,
+      "mlcrOverall": null,
+      "mmmuPro": null,
+      "omniscienceBreakdown": {
+        "hallucinationRate": 0.3612273361227336,
+        "accuracy": 0.761
+      },
+      "briefcaseBreakdown": {
+        "overall": {
+          "elo": 1701.67,
+          "lower95ci": 1690.78,
+          "upper95ci": 1712.55
+        }
+      },
+      "intelligenceIndexCost": {
+        "total": 2410.053757518533,
+        "input": 1335.5532824052282,
+        "nonCacheInput": 4.8665838980460006,
+        "cacheRead": 649.7689033766942,
+        "cacheWrite": 680.9177951304879,
+        "output": 1074.5004751133051,
+        "reasoning": 570.76870223358,
+        "answer": 503.73177287972504
+      },
+      "intelligenceIndexTimePerTask": 519.4431642230039,
+      "outputSpeed": 131.307456163158,
+      "cacheHitPrice": 0.2,
+      "capabilities": {
+        "financeAndAccounting": 68.7484934014996,
+        "strategyAndOps": 69.6160104204031,
+        "legal": 67.5470088477465,
+        "engineering": 66.9318086585468,
+        "economics": 66.89535
+      },
+      "hleDiamond": 0.748,
+      "critptAgenticHard": 0.735,
+      "gdpPdfAllPass": 0.418,
+      "terminalBench41": 0.686868686868687,
+      "terminalBenchScience": 0.728571428571429,
+      "frontiercode20": 0.532383333333333,
+      "effort_label": "xhigh"
+    },
+    "claude-sonnet-5-5-high": {
+      "name": "Claude Sonnet 5.5 (High, Default Fallback)",
+      "intelligenceIndex": 37.6668881691849,
+      "intelligenceIndexIsEstimated": null,
+      "releaseDate": "2026-09-28",
+      "deprecated": true,
+      "contextWindowTokens": 1000000,
+      "terminalBench21": null,
+      "terminalbenchHard": null,
+      "scicode": 0.537037037037037,
+      "hle": 0.458294717330862,
+      "gpqa": null,
+      "omniscience": 18.733333333333334,
+      "tau2": null,
+      "lcr": 0.78,
+      "ifbench": null,
+      "critpt": 0.245714285714286,
+      "gdpvalNormalized": null,
+      "itBenchSre": null,
+      "apexAgents": null,
+      "price1mInputTokens": 2,
+      "price1mOutputTokens": 10,
+      "price1mBlended7To2To1": 1.47,
+      "intelligenceIndexOutputTokensPerTask": {
+        "reasoning": 39209.03323136123,
+        "answer": 33867.31673379954,
+        "output": 73076.34996516077
+      },
+      "timeToFirstAnswerToken": {
+        "total": 10.6897874074814
+      },
+      "terminalBench40": 0.439393939393939,
+      "automationBenchPartialScore": 0.49602652061434477,
+      "tauBanking": null,
+      "mlcrOverall": 0.188888888888889,
+      "mmmuPro": null,
+      "omniscienceBreakdown": {
+        "hallucinationRate": 0.636241610738255,
+        "accuracy": 0.5033333333333333
+      },
+      "briefcaseBreakdown": {
+        "overall": {
+          "elo": 1628.11,
+          "lower95ci": 1620.29,
+          "upper95ci": 1636.49
+        }
+      },
+      "intelligenceIndexCost": {
+        "total": 1272.6228000849794,
+        "input": 724.8080600849796,
+        "nonCacheInput": 2.405298,
+        "cacheRead": 415.0249355381259,
+        "cacheWrite": 307.3778265468536,
+        "output": 547.81474,
+        "reasoning": 330.71378000000004,
+        "answer": 217.10096000000004
+      },
+      "intelligenceIndexTimePerTask": 525.1184235251737,
+      "outputSpeed": 139.161657049836,
+      "cacheHitPrice": 0.1,
+      "capabilities": {
+        "financeAndAccounting": 44.778655787593,
+        "strategyAndOps": 47.5201913509094,
+        "legal": 43.8340318881833,
+        "healthcareAndMedical": 40.2075109845302,
+        "engineering": 42.3722915418823,
+        "economics": 46.0113833333333
+      },
+      "hleDiamond": 0.338,
+      "critptAgenticHard": 0.515,
+      "gdpPdfAllPass": 0.348,
+      "terminalBench41": 0.439393939393939,
+      "terminalBenchScience": 0.342857142857143,
+      "frontiercode20": 0.255275757575758,
+      "effort_label": "high"
+    },
+    "claude-sonnet-5-5-low": {
+      "name": "Claude Sonnet 5.5 (Low, Default Fallback)",
+      "intelligenceIndex": 23.0915454560917,
+      "intelligenceIndexIsEstimated": null,
+      "releaseDate": "2026-09-28",
+      "deprecated": true,
+      "contextWindowTokens": 1000000,
+      "terminalBench21": null,
+      "terminalbenchHard": null,
+      "scicode": 0.490740740740741,
+      "hle": 0.362372567191844,
+      "gpqa": null,
+      "omniscience": 20.266666666666666,
+      "tau2": null,
+      "lcr": 0.76,
+      "ifbench": null,
+      "critpt": 0.114285714285714,
+      "gdpvalNormalized": null,
+      "itBenchSre": null,
+      "apexAgents": null,
+      "price1mInputTokens": 2,
+      "price1mOutputTokens": 10,
+      "price1mBlended7To2To1": 1.47,
+      "intelligenceIndexOutputTokensPerTask": {
+        "reasoning": 11686.128987863987,
+        "answer": 15455.156184073332,
+        "output": 27141.28517193732
+      },
+      "timeToFirstAnswerToken": {
+        "total": 3.12227249296919
+      },
+      "terminalBench40": 0.207070707070707,
+      "automationBenchPartialScore": 0.3955429955945537,
+      "tauBanking": null,
+      "mlcrOverall": 0.194444444444444,
+      "mmmuPro": null,
+      "omniscienceBreakdown": {
+        "hallucinationRate": 0.4765432098765432,
+        "accuracy": 0.46
+      },
+      "briefcaseBreakdown": {
+        "overall": {
+          "elo": 1267.97,
+          "lower95ci": 1259.47,
+          "upper95ci": 1277.05
+        }
+      },
+      "intelligenceIndexCost": {
+        "total": 413.96945861773384,
+        "input": 226.2422786177338,
+        "nonCacheInput": 2.422262,
+        "cacheRead": 108.33934170342775,
+        "cacheWrite": 115.48067491430606,
+        "output": 187.72717999999998,
+        "reasoning": 71.84326999999999,
+        "answer": 115.88391000000001
+      },
+      "intelligenceIndexTimePerTask": 206.0079576802077,
+      "outputSpeed": 131.748722124946,
+      "cacheHitPrice": 0.1,
+      "capabilities": {
+        "financeAndAccounting": 35.871181358704,
+        "strategyAndOps": 38.768028282313,
+        "legal": 36.560826900778,
+        "healthcareAndMedical": 33.576180392598,
+        "engineering": 30.8582546804598,
+        "economics": 36.0440833333333
+      },
+      "hleDiamond": 0.206,
+      "critptAgenticHard": 0.26,
+      "gdpPdfAllPass": 0.252,
+      "terminalBench41": 0.202020202020202,
+      "terminalBenchScience": 0.104761904761905,
+      "frontiercode20": 0.0712575757575758,
+      "effort_label": "low"
+    },
+    "claude-sonnet-5-5-medium": {
+      "name": "Claude Sonnet 5.5 (Medium, Default Fallback)",
+      "intelligenceIndex": 27.8701246680907,
+      "intelligenceIndexIsEstimated": null,
+      "releaseDate": "2026-09-28",
+      "deprecated": true,
+      "contextWindowTokens": 1000000,
+      "terminalBench21": null,
+      "terminalbenchHard": null,
+      "scicode": 0.528935185185185,
+      "hle": 0.39805375347544,
+      "gpqa": null,
+      "omniscience": 18.633333333333333,
+      "tau2": null,
+      "lcr": 0.763333333333333,
+      "ifbench": null,
+      "critpt": 0.168571428571429,
+      "gdpvalNormalized": null,
+      "itBenchSre": null,
+      "apexAgents": null,
+      "price1mInputTokens": 2,
+      "price1mOutputTokens": 10,
+      "price1mBlended7To2To1": 1.47,
+      "intelligenceIndexOutputTokensPerTask": {
+        "reasoning": 18355.62253186813,
+        "answer": 20518.73243634699,
+        "output": 38874.35496821512
+      },
+      "timeToFirstAnswerToken": {
+        "total": 4.85913249714592
+      },
+      "terminalBench40": 0.297979797979798,
+      "automationBenchPartialScore": 0.4504378926280636,
+      "tauBanking": null,
+      "mlcrOverall": 0.177777777777778,
+      "mmmuPro": null,
+      "omniscienceBreakdown": {
+        "hallucinationRate": 0.5003073140749846,
+        "accuracy": 0.45766666666666667
+      },
+      "briefcaseBreakdown": {
+        "overall": {
+          "elo": 1433.24,
+          "lower95ci": 1425.03,
+          "upper95ci": 1441.16
+        }
+      },
+      "intelligenceIndexCost": {
+        "total": 607.4554452593131,
+        "input": 334.9472052593132,
+        "nonCacheInput": 2.42266,
+        "cacheRead": 170.8108812391953,
+        "cacheWrite": 161.71366402011787,
+        "output": 272.50824,
+        "reasoning": 126.86905999999999,
+        "answer": 145.63917999999998
+      },
+      "intelligenceIndexTimePerTask": 279.8353473721884,
+      "outputSpeed": 138.918672473893,
+      "cacheHitPrice": 0.1,
+      "capabilities": {
+        "financeAndAccounting": 40.9419123056979,
+        "strategyAndOps": 42.8479098828375,
+        "legal": 38.5396365473732,
+        "healthcareAndMedical": 37.2822830481996,
+        "engineering": 34.4528949354984,
+        "economics": 40.3332333333333
+      },
+      "hleDiamond": 0.238,
+      "critptAgenticHard": 0.335,
+      "gdpPdfAllPass": 0.276,
+      "terminalBench41": 0.303030303030303,
+      "terminalBenchScience": 0.161904761904762,
+      "frontiercode20": 0.109708080808081,
+      "effort_label": "medium"
+    },
+    "claude-sonnet-5-5-xhigh": {
+      "name": "Claude Sonnet 5.5 (Xhigh, Default Fallback)",
+      "intelligenceIndex": 46.3952173084171,
+      "intelligenceIndexIsEstimated": null,
+      "releaseDate": "2026-09-28",
+      "deprecated": true,
+      "contextWindowTokens": 1000000,
+      "terminalBench21": null,
+      "terminalbenchHard": null,
+      "scicode": 0.572916666666667,
+      "hle": 0.5,
+      "gpqa": null,
+      "omniscience": 20.6,
+      "tau2": null,
+      "lcr": 0.796666666666667,
+      "ifbench": null,
+      "critpt": 0.311428571428571,
+      "gdpvalNormalized": null,
+      "itBenchSre": null,
+      "apexAgents": null,
+      "price1mInputTokens": 2,
+      "price1mOutputTokens": 10,
+      "price1mBlended7To2To1": 1.47,
+      "intelligenceIndexOutputTokensPerTask": {
+        "reasoning": 95767.74282287713,
+        "answer": 55984.36080934622,
+        "output": 151752.10363222336
+      },
+      "timeToFirstAnswerToken": {
+        "total": 26.9308886511663
+      },
+      "terminalBench40": 0.570707070707071,
+      "automationBenchPartialScore": 0.5716330782377644,
+      "tauBanking": null,
+      "mlcrOverall": 0.205555555555556,
+      "mmmuPro": null,
+      "omniscienceBreakdown": {
+        "hallucinationRate": 0.6171079429735234,
+        "accuracy": 0.509
+      },
+      "briefcaseBreakdown": {
+        "overall": {
+          "elo": 1729.84,
+          "lower95ci": 1721.37,
+          "upper95ci": 1739.14
+        }
+      },
+      "intelligenceIndexCost": {
+        "total": 3141.507322441991,
+        "input": 1981.8894424419907,
+        "nonCacheInput": 2.40024,
+        "cacheRead": 1280.8489658357503,
+        "cacheWrite": 698.6402366062405,
+        "output": 1159.61788,
+        "reasoning": 809.51889,
+        "answer": 350.09899
+      },
+      "intelligenceIndexTimePerTask": 1103.1073363532423,
+      "outputSpeed": 137.567849139595,
+      "cacheHitPrice": 0.1,
+      "capabilities": {
+        "financeAndAccounting": 48.4359082636159,
+        "strategyAndOps": 52.1590393234819,
+        "legal": 48.2962349363928,
+        "healthcareAndMedical": 45.046783631138,
+        "engineering": 49.8806923716341,
+        "economics": 50.9155166666667
+      },
+      "hleDiamond": 0.441,
+      "critptAgenticHard": 0.575,
+      "gdpPdfAllPass": 0.416,
+      "terminalBench41": 0.565656565656566,
+      "terminalBenchScience": 0.523809523809524,
+      "frontiercode20": 0.356494696969697,
+      "effort_label": "xhigh"
+    },
+    "claude-sonnet-5-6-high": {
+      "name": "Claude Sonnet 5.6 (High, Default Fallback)",
+      "intelligenceIndex": 54.2498241094267,
+      "intelligenceIndexIsEstimated": null,
+      "releaseDate": "2026-12-21",
+      "deprecated": false,
+      "contextWindowTokens": 1000000,
+      "terminalBench21": null,
+      "terminalbenchHard": null,
+      "scicode": null,
+      "hle": null,
+      "gpqa": null,
+      "omniscience": 59.03333333333333,
+      "tau2": null,
+      "lcr": null,
+      "ifbench": null,
+      "critpt": null,
+      "gdpvalNormalized": null,
+      "itBenchSre": null,
+      "apexAgents": null,
+      "price1mInputTokens": 2,
+      "price1mOutputTokens": 10,
+      "price1mBlended7To2To1": 1.47,
+      "intelligenceIndexOutputTokensPerTask": {
+        "reasoning": 27593.780495017945,
+        "answer": 29138.736756549006,
+        "output": 56732.517251566955
+      },
+      "timeToFirstAnswerToken": {
+        "total": 15.4182049902143
+      },
+      "terminalBench40": null,
+      "automationBenchPartialScore": 0.7900102614804345,
+      "tauBanking": null,
+      "mlcrOverall": null,
+      "mmmuPro": null,
+      "omniscienceBreakdown": {
+        "hallucinationRate": 0.39184597961494905,
+        "accuracy": 0.7056666666666667
+      },
+      "briefcaseBreakdown": {
+        "overall": {
+          "elo": 1605.08,
+          "lower95ci": 1595.12,
+          "upper95ci": 1615.04
+        }
+      },
+      "intelligenceIndexCost": {
+        "total": 964.6259504322556,
+        "input": 545.5904004322556,
+        "nonCacheInput": 2.424168,
+        "cacheRead": 252.31139593953412,
+        "cacheWrite": 290.8548364927215,
+        "output": 419.03554999999994,
+        "reasoning": 227.62216,
+        "answer": 191.41339
+      },
+      "intelligenceIndexTimePerTask": 352.1938718532035,
+      "outputSpeed": 161.083203841813,
+      "cacheHitPrice": 0.1,
+      "capabilities": {
+        "financeAndAccounting": 62.7224895516515,
+        "strategyAndOps": 64.6877932107127,
+        "legal": 59.9937930011349,
+        "engineering": 58.6694117008208,
+        "economics": 60.4212
+      },
+      "hleDiamond": 0.605,
+      "critptAgenticHard": 0.625,
+      "gdpPdfAllPass": 0.388,
+      "terminalBench41": 0.570707070707071,
+      "terminalBenchScience": 0.552380952380952,
+      "frontiercode20": 0.523900252525253,
+      "effort_label": "high"
+    },
+    "claude-sonnet-5-6-low": {
+      "name": "Claude Sonnet 5.6 (Low, Default Fallback)",
+      "intelligenceIndex": 45.9235210984581,
+      "intelligenceIndexIsEstimated": null,
+      "releaseDate": "2026-12-21",
+      "deprecated": false,
+      "contextWindowTokens": 1000000,
+      "terminalBench21": null,
+      "terminalbenchHard": null,
+      "scicode": null,
+      "hle": null,
+      "gpqa": null,
+      "omniscience": 56.2,
+      "tau2": null,
+      "lcr": null,
+      "ifbench": null,
+      "critpt": null,
+      "gdpvalNormalized": null,
+      "itBenchSre": null,
+      "apexAgents": null,
+      "price1mInputTokens": 2,
+      "price1mOutputTokens": 10,
+      "price1mBlended7To2To1": 1.47,
+      "intelligenceIndexOutputTokensPerTask": {
+        "reasoning": 9088.291616757317,
+        "answer": 15531.917995482298,
+        "output": 24620.209612239614
+      },
+      "timeToFirstAnswerToken": {
+        "total": 6.77234671204
+      },
+      "terminalBench40": null,
+      "automationBenchPartialScore": 0.7358751655558424,
+      "tauBanking": null,
+      "mlcrOverall": null,
+      "mmmuPro": null,
+      "omniscienceBreakdown": {
+        "hallucinationRate": 0.4174757281553398,
+        "accuracy": 0.691
+      },
+      "briefcaseBreakdown": {
+        "overall": {
+          "elo": 1427.58,
+          "lower95ci": 1418.14,
+          "upper95ci": 1437.03
+        }
+      },
+      "intelligenceIndexCost": {
+        "total": 390.64138880785777,
+        "input": 211.23044880785773,
+        "nonCacheInput": 2.425122,
+        "cacheRead": 63.49349489412112,
+        "cacheWrite": 145.31183191373663,
+        "output": 179.41093999999998,
+        "reasoning": 70.90804,
+        "answer": 108.5029
+      },
+      "intelligenceIndexTimePerTask": 155.63324539319711,
+      "outputSpeed": 158.193768625966,
+      "cacheHitPrice": 0.1,
+      "capabilities": {
+        "financeAndAccounting": 58.0892441563285,
+        "strategyAndOps": 60.1052531544105,
+        "legal": 55.856606456989,
+        "engineering": 50.5686546834613,
+        "economics": 55.4370333333333
+      },
+      "hleDiamond": 0.51,
+      "critptAgenticHard": 0.575,
+      "gdpPdfAllPass": 0.396,
+      "terminalBench41": 0.45959595959596,
+      "terminalBenchScience": 0.380952380952381,
+      "frontiercode20": 0.445882323232323,
+      "effort_label": "low"
+    },
+    "claude-sonnet-5-6-medium": {
+      "name": "Claude Sonnet 5.6 (Medium, Default Fallback)",
+      "intelligenceIndex": 49.0657375386896,
+      "intelligenceIndexIsEstimated": null,
+      "releaseDate": "2026-12-21",
+      "deprecated": false,
+      "contextWindowTokens": 1000000,
+      "terminalBench21": null,
+      "terminalbenchHard": null,
+      "scicode": null,
+      "hle": null,
+      "gpqa": null,
+      "omniscience": 56.766666666666666,
+      "tau2": null,
+      "lcr": null,
+      "ifbench": null,
+      "critpt": null,
+      "gdpvalNormalized": null,
+      "itBenchSre": null,
+      "apexAgents": null,
+      "price1mInputTokens": 2,
+      "price1mOutputTokens": 10,
+      "price1mBlended7To2To1": 1.47,
+      "intelligenceIndexOutputTokensPerTask": {
+        "reasoning": 13022.288238063788,
+        "answer": 19036.786685573687,
+        "output": 32059.074923637476
+      },
+      "timeToFirstAnswerToken": {
+        "total": 9.58680084871666
+      },
+      "terminalBench40": null,
+      "automationBenchPartialScore": 0.7410124804961412,
+      "tauBanking": null,
+      "mlcrOverall": null,
+      "mmmuPro": null,
+      "omniscienceBreakdown": {
+        "hallucinationRate": 0.42684268426842686,
+        "accuracy": 0.697
+      },
+      "briefcaseBreakdown": {
+        "overall": {
+          "elo": 1496.41,
+          "lower95ci": 1486.99,
+          "upper95ci": 1505.84
+        }
+      },
+      "intelligenceIndexCost": {
+        "total": 509.9117480692576,
+        "input": 277.77180806925765,
+        "nonCacheInput": 2.4251260000000006,
+        "cacheRead": 98.52079331388899,
+        "cacheWrite": 176.82588875536865,
+        "output": 232.13994000000002,
+        "reasoning": 102.46649000000002,
+        "answer": 129.67345
+      },
+      "intelligenceIndexTimePerTask": 208.1688547513123,
+      "outputSpeed": 154.005146264251,
+      "cacheHitPrice": 0.1,
+      "capabilities": {
+        "financeAndAccounting": 59.1593685283842,
+        "strategyAndOps": 61.2121186460239,
+        "legal": 57.1434149636779,
+        "engineering": 53.6592035828036,
+        "economics": 57.0594833333333
+      },
+      "hleDiamond": 0.538,
+      "critptAgenticHard": 0.6,
+      "gdpPdfAllPass": 0.402,
+      "terminalBench41": 0.52020202020202,
+      "terminalBenchScience": 0.433333333333333,
+      "frontiercode20": 0.482468434343434,
+      "effort_label": "medium"
+    },
+    "claude-sonnet-5-6-xhigh": {
+      "name": "Claude Sonnet 5.6 (Xhigh, Default Fallback)",
+      "intelligenceIndex": 57.3980468690018,
+      "intelligenceIndexIsEstimated": null,
+      "releaseDate": "2026-12-21",
+      "deprecated": false,
+      "contextWindowTokens": 1000000,
+      "terminalBench21": null,
+      "terminalbenchHard": null,
+      "scicode": null,
+      "hle": null,
+      "gpqa": null,
+      "omniscience": 59.9,
+      "tau2": null,
+      "lcr": null,
+      "ifbench": null,
+      "critpt": null,
+      "gdpvalNormalized": null,
+      "itBenchSre": null,
+      "apexAgents": null,
+      "price1mInputTokens": 2,
+      "price1mOutputTokens": 10,
+      "price1mBlended7To2To1": 1.47,
+      "intelligenceIndexOutputTokensPerTask": {
+        "reasoning": 56201.68532081068,
+        "answer": 43994.06268349983,
+        "output": 100195.7480043105
+      },
+      "timeToFirstAnswerToken": {
+        "total": 41.0063976981417
+      },
+      "terminalBench40": null,
+      "automationBenchPartialScore": 0.8003471358078862,
+      "tauBanking": null,
+      "mlcrOverall": null,
+      "mmmuPro": null,
+      "omniscienceBreakdown": {
+        "hallucinationRate": 0.3891454965357968,
+        "accuracy": 0.7113333333333334
+      },
+      "briefcaseBreakdown": {
+        "overall": {
+          "elo": 1665.78,
+          "lower95ci": 1655.52,
+          "upper95ci": 1676.04
+        }
+      },
+      "intelligenceIndexCost": {
+        "total": 1862.1337429835776,
+        "input": 1117.8376029835777,
+        "nonCacheInput": 2.4037060000000006,
+        "cacheRead": 620.6945634603078,
+        "cacheWrite": 494.73933352327003,
+        "output": 744.29614,
+        "reasoning": 465.55249000000003,
+        "answer": 278.74365
+      },
+      "intelligenceIndexTimePerTask": 623.8127750100819,
+      "outputSpeed": 160.618300903971,
+      "cacheHitPrice": 0.1,
+      "capabilities": {
+        "financeAndAccounting": 64.7016963961102,
+        "strategyAndOps": 66.0383604239045,
+        "legal": 62.0768151926188,
+        "engineering": 61.4712885824537,
+        "economics": 62.5983
+      },
+      "hleDiamond": 0.639,
+      "critptAgenticHard": 0.635,
+      "gdpPdfAllPass": 0.402,
+      "terminalBench41": 0.616161616161616,
+      "terminalBenchScience": 0.652380952380952,
+      "frontiercode20": 0.511347727272727,
+      "effort_label": "xhigh"
+    },
+    "gemini-4-carbon": {
+      "name": "Gemini 4 Carbon",
+      "intelligenceIndex": 55.1224907887534,
+      "intelligenceIndexIsEstimated": null,
+      "releaseDate": "2026-10-28",
+      "deprecated": false,
+      "contextWindowTokens": 1000000,
+      "terminalBench21": null,
+      "terminalbenchHard": null,
+      "scicode": null,
+      "hle": null,
+      "gpqa": null,
+      "omniscience": 53.5,
+      "tau2": null,
+      "lcr": null,
+      "ifbench": null,
+      "critpt": null,
+      "gdpvalNormalized": null,
+      "itBenchSre": null,
+      "apexAgents": null,
+      "price1mInputTokens": 4,
+      "price1mOutputTokens": 20,
+      "price1mBlended7To2To1": 2.94,
+      "intelligenceIndexOutputTokensPerTask": {
+        "reasoning": 72342.10812680284,
+        "answer": 61401.58852223703,
+        "output": 133743.69664903986
+      },
+      "timeToFirstAnswerToken": {
+        "total": 65.690237118593
+      },
+      "terminalBench40": 0.651515151515151,
+      "automationBenchPartialScore": 0.7750735202031726,
+      "tauBanking": null,
+      "mlcrOverall": 0.194444444444444,
+      "mmmuPro": null,
+      "omniscienceBreakdown": {
+        "hallucinationRate": 0.11421725239616613,
+        "accuracy": 0.5826666666666667
+      },
+      "briefcaseBreakdown": {
+        "overall": {
+          "elo": 1610.63,
+          "lower95ci": 1600.75,
+          "upper95ci": 1621.24
+        }
+      },
+      "intelligenceIndexCost": {
+        "total": 7869.04884929377,
+        "input": 4189.565289293769,
+        "nonCacheInput": 293.069936,
+        "cacheRead": 1498.636263931907,
+        "cacheWrite": 2397.859089361862,
+        "output": 3679.4835600000006,
+        "reasoning": 2928.78582,
+        "answer": 750.69774
+      },
+      "intelligenceIndexTimePerTask": 1427.7892946277825,
+      "outputSpeed": 93.6718724200171,
+      "cacheHitPrice": 0.2,
+      "capabilities": {
+        "financeAndAccounting": 62.4219731638241,
+        "strategyAndOps": 62.0851600173041,
+        "legal": 62.5988521009846,
+        "healthcareAndMedical": 54.87003893616,
+        "engineering": 59.7573616863706,
+        "economics": 61.5266
+      },
+      "hleDiamond": 0.691,
+      "critptAgenticHard": 0.69,
+      "gdpPdfAllPass": 0.412,
+      "terminalBench41": 0.661616161616162,
+      "terminalBenchScience": 0.647619047619048,
+      "frontiercode20": 0.405606060606061,
+      "effort_label": "high"
+    },
+    "gemini-4-carbon-low": {
+      "name": "Gemini 4 Carbon (Low)",
+      "intelligenceIndex": 50.217171956498,
+      "intelligenceIndexIsEstimated": null,
+      "releaseDate": "2026-10-28",
+      "deprecated": false,
+      "contextWindowTokens": 1000000,
+      "terminalBench21": null,
+      "terminalbenchHard": null,
+      "scicode": null,
+      "hle": null,
+      "gpqa": null,
+      "omniscience": 39.2,
+      "tau2": null,
+      "lcr": null,
+      "ifbench": null,
+      "critpt": null,
+      "gdpvalNormalized": null,
+      "itBenchSre": null,
+      "apexAgents": null,
+      "price1mInputTokens": 4,
+      "price1mOutputTokens": 20,
+      "price1mBlended7To2To1": 2.94,
+      "intelligenceIndexOutputTokensPerTask": {
+        "reasoning": 25592.831469909717,
+        "answer": 66071.24778625634,
+        "output": 91664.07925616606
+      },
+      "timeToFirstAnswerToken": {
+        "total": 7.11727052170123
+      },
+      "terminalBench40": 0.626262626262626,
+      "automationBenchPartialScore": 0.7559460295673675,
+      "tauBanking": null,
+      "mlcrOverall": 0.188888888888889,
+      "mmmuPro": null,
+      "omniscienceBreakdown": {
+        "hallucinationRate": 0.19763624425476034,
+        "accuracy": 0.49233333333333335
+      },
+      "briefcaseBreakdown": {
+        "overall": {
+          "elo": 1567.14,
+          "lower95ci": 1556.43,
+          "upper95ci": 1578.45
+        }
+      },
+      "intelligenceIndexCost": {
+        "total": 5763.624953617818,
+        "input": 4142.489353617817,
+        "nonCacheInput": 110.033012,
+        "cacheRead": 1613.0902603359045,
+        "cacheWrite": 2419.3660812819135,
+        "output": 1621.1356,
+        "reasoning": 450.06366,
+        "answer": 1171.0719399999998
+      },
+      "intelligenceIndexTimePerTask": 1147.187581343063,
+      "outputSpeed": 79.9033050452402,
+      "cacheHitPrice": 0.2,
+      "capabilities": {
+        "financeAndAccounting": 58.0207661349622,
+        "strategyAndOps": 57.6128829394507,
+        "legal": 55.6630863215749,
+        "healthcareAndMedical": 52.2399231645127,
+        "engineering": 54.877597055909,
+        "economics": 57.4542666666667
+      },
+      "hleDiamond": 0.619,
+      "critptAgenticHard": 0.65,
+      "gdpPdfAllPass": 0.434,
+      "terminalBench41": 0.621212121212121,
+      "terminalBenchScience": 0.619047619047619,
+      "frontiercode20": 0.296189898989899,
+      "effort_label": "low"
+    },
+    "gemini-4-carbon-medium": {
+      "name": "Gemini 4 Carbon (Medium)",
+      "intelligenceIndex": 53.3946535244072,
+      "intelligenceIndexIsEstimated": null,
+      "releaseDate": "2026-10-28",
+      "deprecated": false,
+      "contextWindowTokens": 1000000,
+      "terminalBench21": null,
+      "terminalbenchHard": null,
+      "scicode": null,
+      "hle": null,
+      "gpqa": null,
+      "omniscience": 46.766666666666666,
+      "tau2": null,
+      "lcr": null,
+      "ifbench": null,
+      "critpt": null,
+      "gdpvalNormalized": null,
+      "itBenchSre": null,
+      "apexAgents": null,
+      "price1mInputTokens": 4,
+      "price1mOutputTokens": 20,
+      "price1mBlended7To2To1": 2.94,
+      "intelligenceIndexOutputTokensPerTask": {
+        "reasoning": 57888.9195513135,
+        "answer": 56729.29640902061,
+        "output": 114618.21596033411
+      },
+      "timeToFirstAnswerToken": {
+        "total": 27.0905867723988
+      },
+      "terminalBench40": 0.606060606060606,
+      "automationBenchPartialScore": 0.7672379651457001,
+      "tauBanking": null,
+      "mlcrOverall": 0.183333333333333,
+      "mmmuPro": 0.892485549132948,
+      "omniscienceBreakdown": {
+        "hallucinationRate": 0.04242819843342036,
+        "accuracy": 0.48933333333333334
+      },
+      "briefcaseBreakdown": {
+        "overall": {
+          "elo": 1601.74,
+          "lower95ci": 1590.49,
+          "upper95ci": 1612.33
+        }
+      },
+      "intelligenceIndexCost": {
+        "total": 5582.572525928034,
+        "input": 3430.295325928035,
+        "nonCacheInput": 111.133464,
+        "cacheRead": 1263.7094691616826,
+        "cacheWrite": 2055.4523927663517,
+        "output": 2152.2772,
+        "reasoning": 1466.00718,
+        "answer": 686.2700199999999
+      },
+      "intelligenceIndexTimePerTask": 1245.8609210361292,
+      "outputSpeed": 91.9992063520309,
+      "cacheHitPrice": 0.2,
+      "capabilities": {
+        "financeAndAccounting": 59.4763924653258,
+        "strategyAndOps": 58.0047910407778,
+        "legal": 59.6345420485956,
+        "healthcareAndMedical": 52.7883275096056,
+        "engineering": 58.6238954556366,
+        "economics": 58.7677333333333
+      },
+      "hleDiamond": 0.674,
+      "critptAgenticHard": 0.69,
+      "gdpPdfAllPass": 0.38,
+      "terminalBench41": 0.616161616161616,
+      "terminalBenchScience": 0.623809523809524,
+      "frontiercode20": 0.394523232323232,
+      "effort_label": "medium"
+    },
+    "gemini-4-hydrogen-high": {
+      "name": "Gemini 4 Hydrogen (High)",
+      "intelligenceIndex": 46.772830123134,
+      "intelligenceIndexIsEstimated": null,
+      "releaseDate": "2026-11-12",
+      "deprecated": false,
+      "contextWindowTokens": 1000000,
+      "terminalBench21": null,
+      "terminalbenchHard": null,
+      "scicode": null,
+      "hle": null,
+      "gpqa": null,
+      "omniscience": 43.666666666666664,
+      "tau2": null,
+      "lcr": null,
+      "ifbench": null,
+      "critpt": null,
+      "gdpvalNormalized": null,
+      "itBenchSre": null,
+      "apexAgents": null,
+      "price1mInputTokens": 1.5,
+      "price1mOutputTokens": 7.5,
+      "price1mBlended7To2To1": 1.1025,
+      "intelligenceIndexOutputTokensPerTask": {
+        "reasoning": 49941.44196746957,
+        "answer": 46330.66765358715,
+        "output": 96272.10962105672
+      },
+      "timeToFirstAnswerToken": {
+        "total": 12.8826015314187
+      },
+      "terminalBench40": 0.54040404040404,
+      "automationBenchPartialScore": 0.7855641583620274,
+      "tauBanking": null,
+      "mlcrOverall": 0.272222222222222,
+      "mmmuPro": null,
+      "omniscienceBreakdown": {
+        "hallucinationRate": 0.08681672025723473,
+        "accuracy": 0.4816666666666667
+      },
+      "briefcaseBreakdown": {
+        "overall": {
+          "elo": 1495.86,
+          "lower95ci": 1486.02,
+          "upper95ci": 1505.59
+        }
+      },
+      "intelligenceIndexCost": {
+        "total": 1749.3826421295003,
+        "input": 973.3109471295002,
+        "nonCacheInput": 69.18774900000001,
+        "cacheRead": 415.6767390195,
+        "cacheWrite": 488.44645911000026,
+        "output": 776.0716950000001,
+        "reasoning": 564.02865,
+        "answer": 212.043045
+      },
+      "intelligenceIndexTimePerTask": 488.9085923278633,
+      "outputSpeed": 196.912288169598,
+      "cacheHitPrice": 0.075,
+      "capabilities": {
+        "financeAndAccounting": 56.5176158206873,
+        "strategyAndOps": 57.6868267040773,
+        "legal": 55.8983685709876,
+        "healthcareAndMedical": 52.0287086138932,
+        "engineering": 52.0899181490603,
+        "economics": 54.8121666666667
+      },
+      "hleDiamond": 0.549,
+      "critptAgenticHard": 0.615,
+      "gdpPdfAllPass": 0.418,
+      "terminalBench41": 0.560606060606061,
+      "terminalBenchScience": 0.414285714285714,
+      "frontiercode20": 0.363275252525253,
+      "effort_label": "high"
+    },
+    "gemini-4-hydrogen-low": {
+      "name": "Gemini 4 Hydrogen (Low)",
+      "intelligenceIndex": 22.0302924315659,
+      "intelligenceIndexIsEstimated": null,
+      "releaseDate": "2026-11-12",
+      "deprecated": false,
+      "contextWindowTokens": 1000000,
+      "terminalBench21": null,
+      "terminalbenchHard": null,
+      "scicode": null,
+      "hle": null,
+      "gpqa": null,
+      "omniscience": 36.1,
+      "tau2": null,
+      "lcr": null,
+      "ifbench": null,
+      "critpt": null,
+      "gdpvalNormalized": null,
+      "itBenchSre": null,
+      "apexAgents": null,
+      "price1mInputTokens": 1.5,
+      "price1mOutputTokens": 7.5,
+      "price1mBlended7To2To1": 1.1025,
+      "intelligenceIndexOutputTokensPerTask": {
+        "reasoning": 6395.077169561919,
+        "answer": 9563.656707437007,
+        "output": 15958.733876998926
+      },
+      "timeToFirstAnswerToken": {
+        "total": 6.44506725431203
+      },
+      "terminalBench40": 0.0656565656565657,
+      "automationBenchPartialScore": 0.5255400144877868,
+      "tauBanking": null,
+      "mlcrOverall": 0.222222222222222,
+      "mmmuPro": null,
+      "omniscienceBreakdown": {
+        "hallucinationRate": 0.1884686918784873,
+        "accuracy": 0.4623333333333333
+      },
+      "briefcaseBreakdown": {
+        "overall": {
+          "elo": 947.16,
+          "lower95ci": 936.42,
+          "upper95ci": 957.6
+        }
+      },
+      "intelligenceIndexCost": {
+        "total": 306.53462810354097,
+        "input": 193.42856810354098,
+        "nonCacheInput": 1.584438,
+        "cacheRead": 33.29799720507679,
+        "cacheWrite": 158.5461328984642,
+        "output": 113.10605999999999,
+        "reasoning": 62.68379999999999,
+        "answer": 50.42226000000001
+      },
+      "intelligenceIndexTimePerTask": 85.10260631082662,
+      "outputSpeed": 187.52344456657,
+      "cacheHitPrice": 0.075,
+      "capabilities": {
+        "financeAndAccounting": 40.4266968980445,
+        "strategyAndOps": 39.048407456057,
+        "legal": 41.4116551732451,
+        "healthcareAndMedical": 34.9452520709977,
+        "engineering": 31.6369475429061,
+        "economics": 38.5173166666667
+      },
+      "hleDiamond": 0.322,
+      "critptAgenticHard": 0.48,
+      "gdpPdfAllPass": 0.32,
+      "terminalBench41": 0.0656565656565657,
+      "terminalBenchScience": 0.0238095238095238,
+      "frontiercode20": 0.0928621212121212,
+      "effort_label": "low"
+    },
+    "gemini-4-hydrogen-medium": {
+      "name": "Gemini 4 Hydrogen (Medium)",
+      "intelligenceIndex": 35.9804283726483,
+      "intelligenceIndexIsEstimated": null,
+      "releaseDate": "2026-11-12",
+      "deprecated": false,
+      "contextWindowTokens": 1000000,
+      "terminalBench21": null,
+      "terminalbenchHard": null,
+      "scicode": null,
+      "hle": null,
+      "gpqa": null,
+      "omniscience": 41.9,
+      "tau2": null,
+      "lcr": null,
+      "ifbench": null,
+      "critpt": null,
+      "gdpvalNormalized": null,
+      "itBenchSre": null,
+      "apexAgents": null,
+      "price1mInputTokens": 1.5,
+      "price1mOutputTokens": 7.5,
+      "price1mBlended7To2To1": 1.1025,
+      "intelligenceIndexOutputTokensPerTask": {
+        "reasoning": 21692.248538907388,
+        "answer": 22913.73298325193,
+        "output": 44605.981522159316
+      },
+      "timeToFirstAnswerToken": {
+        "total": 10.0357806513459
+      },
+      "terminalBench40": 0.292929292929293,
+      "automationBenchPartialScore": 0.6866386093036477,
+      "tauBanking": null,
+      "mlcrOverall": 0.2,
+      "mmmuPro": null,
+      "omniscienceBreakdown": {
+        "hallucinationRate": 0.12451612903225806,
+        "accuracy": 0.48333333333333334
+      },
+      "briefcaseBreakdown": {
+        "overall": {
+          "elo": 1294.97,
+          "lower95ci": 1285.54,
+          "upper95ci": 1305.68
+        }
+      },
+      "intelligenceIndexCost": {
+        "total": 732.6323650806,
+        "input": 370.8643825806001,
+        "nonCacheInput": 11.468992499999999,
+        "cacheRead": 150.6517972326,
+        "cacheWrite": 208.7435928480001,
+        "output": 361.7679825,
+        "reasoning": 251.72498249999998,
+        "answer": 110.043
+      },
+      "intelligenceIndexTimePerTask": 222.12338736601626,
+      "outputSpeed": 200.816231244742,
+      "cacheHitPrice": 0.075,
+      "capabilities": {
+        "financeAndAccounting": 51.5186747631368,
+        "strategyAndOps": 50.6780888185614,
+        "legal": 51.4737449459905,
+        "healthcareAndMedical": 44.8174639824077,
+        "engineering": 43.5582117144371,
+        "economics": 49.7980666666667
+      },
+      "hleDiamond": 0.477,
+      "critptAgenticHard": 0.61,
+      "gdpPdfAllPass": 0.418,
+      "terminalBench41": 0.282828282828283,
+      "terminalBenchScience": 0.152380952380952,
+      "frontiercode20": 0.315239393939394,
+      "effort_label": "medium"
+    },
+    "gemini-4-neon-high": {
+      "name": "Gemini 4 Neon (High)",
+      "intelligenceIndex": 56.8318463351923,
+      "intelligenceIndexIsEstimated": null,
+      "releaseDate": "2026-11-18",
+      "deprecated": false,
+      "contextWindowTokens": 1000000,
+      "terminalBench21": null,
+      "terminalbenchHard": null,
+      "scicode": null,
+      "hle": null,
+      "gpqa": null,
+      "omniscience": 53.766666666666666,
+      "tau2": null,
+      "lcr": null,
+      "ifbench": null,
+      "critpt": null,
+      "gdpvalNormalized": null,
+      "itBenchSre": null,
+      "apexAgents": null,
+      "price1mInputTokens": 3,
+      "price1mOutputTokens": 15,
+      "price1mBlended7To2To1": 2.205,
+      "intelligenceIndexOutputTokensPerTask": {
+        "reasoning": 47589.60007614052,
+        "answer": 55238.6210486125,
+        "output": 102828.22112475302
+      },
+      "timeToFirstAnswerToken": {
+        "total": 26.3833969353407
+      },
+      "terminalBench40": 0.616161616161616,
+      "automationBenchPartialScore": 0.8728579893798413,
+      "tauBanking": null,
+      "mlcrOverall": 0.288888888888889,
+      "mmmuPro": null,
+      "omniscienceBreakdown": {
+        "hallucinationRate": 0.138752052545156,
+        "accuracy": 0.594
+      },
+      "briefcaseBreakdown": {
+        "overall": {
+          "elo": 1626.81,
+          "lower95ci": 1617,
+          "upper95ci": 1637.2
+        }
+      },
+      "intelligenceIndexCost": {
+        "total": 3604.170904988584,
+        "input": 1892.7731599885835,
+        "nonCacheInput": 96.711489,
+        "cacheRead": 661.150494842706,
+        "cacheWrite": 1134.9111761458776,
+        "output": 1711.397745,
+        "reasoning": 1202.9170350000002,
+        "answer": 508.48071000000004
+      },
+      "intelligenceIndexTimePerTask": 810.5082429938639,
+      "outputSpeed": 126.86881597271,
+      "cacheHitPrice": 0.15,
+      "capabilities": {
+        "financeAndAccounting": 63.7161516920964,
+        "strategyAndOps": 66.1541476692441,
+        "legal": 64.356518134615,
+        "healthcareAndMedical": 59.224722499378,
+        "engineering": 61.23889781985,
+        "economics": 61.8803
+      },
+      "hleDiamond": 0.684,
+      "critptAgenticHard": 0.59,
+      "gdpPdfAllPass": 0.42,
+      "terminalBench41": 0.636363636363636,
+      "terminalBenchScience": 0.657142857142857,
+      "frontiercode20": 0.432772727272727,
+      "effort_label": "high"
+    },
+    "gemini-4-neon-low": {
+      "name": "Gemini 4 Neon (Low)",
+      "intelligenceIndex": 38.7964784032115,
+      "intelligenceIndexIsEstimated": null,
+      "releaseDate": "2026-11-18",
+      "deprecated": false,
+      "contextWindowTokens": 1000000,
+      "terminalBench21": null,
+      "terminalbenchHard": null,
+      "scicode": null,
+      "hle": null,
+      "gpqa": null,
+      "omniscience": 48.5,
+      "tau2": null,
+      "lcr": null,
+      "ifbench": null,
+      "critpt": null,
+      "gdpvalNormalized": null,
+      "itBenchSre": null,
+      "apexAgents": null,
+      "price1mInputTokens": 3,
+      "price1mOutputTokens": 15,
+      "price1mBlended7To2To1": 2.205,
+      "intelligenceIndexOutputTokensPerTask": {
+        "reasoning": 9543.5334493636,
+        "answer": 16071.170087597588,
+        "output": 25614.703536961188
+      },
+      "timeToFirstAnswerToken": {
+        "total": 13.7564389537168
+      },
+      "terminalBench40": 0.328282828282828,
+      "automationBenchPartialScore": 0.7042087258442388,
+      "tauBanking": null,
+      "mlcrOverall": 0.261111111111111,
+      "mmmuPro": null,
+      "omniscienceBreakdown": {
+        "hallucinationRate": 0.18754803996925443,
+        "accuracy": 0.5663333333333334
+      },
+      "briefcaseBreakdown": {
+        "overall": {
+          "elo": 1291.7,
+          "lower95ci": 1281.75,
+          "upper95ci": 1301.51
+        }
+      },
+      "intelligenceIndexCost": {
+        "total": 767.4943738775896,
+        "input": 422.9872738775896,
+        "nonCacheInput": 3.368382,
+        "cacheRead": 90.75917826960054,
+        "cacheWrite": 328.859713607989,
+        "output": 344.5071,
+        "reasoning": 185.60526,
+        "answer": 158.90184
+      },
+      "intelligenceIndexTimePerTask": 209.20329116343476,
+      "outputSpeed": 122.439295264004,
+      "cacheHitPrice": 0.15,
+      "capabilities": {
+        "financeAndAccounting": 54.2825283789236,
+        "strategyAndOps": 53.6119409125816,
+        "legal": 55.2485539814113,
+        "healthcareAndMedical": 49.1805865334555,
+        "engineering": 46.3408155762897,
+        "economics": 52.7990666666667
+      },
+      "hleDiamond": 0.542,
+      "critptAgenticHard": 0.62,
+      "gdpPdfAllPass": 0.436,
+      "terminalBench41": 0.328282828282828,
+      "terminalBenchScience": 0.271428571428571,
+      "frontiercode20": 0.269490151515151,
+      "effort_label": "low"
+    },
+    "gemini-4-neon-medium": {
+      "name": "Gemini 4 Neon (Medium)",
+      "intelligenceIndex": 50.5078511325897,
+      "intelligenceIndexIsEstimated": null,
+      "releaseDate": "2026-11-18",
+      "deprecated": false,
+      "contextWindowTokens": 1000000,
+      "terminalBench21": null,
+      "terminalbenchHard": null,
+      "scicode": null,
+      "hle": null,
+      "gpqa": null,
+      "omniscience": 51.1,
+      "tau2": null,
+      "lcr": null,
+      "ifbench": null,
+      "critpt": null,
+      "gdpvalNormalized": null,
+      "itBenchSre": null,
+      "apexAgents": null,
+      "price1mInputTokens": 3,
+      "price1mOutputTokens": 15,
+      "price1mBlended7To2To1": 2.205,
+      "intelligenceIndexOutputTokensPerTask": {
+        "reasoning": 24751.165984373038,
+        "answer": 32279.47063161283,
+        "output": 57030.636615985866
+      },
+      "timeToFirstAnswerToken": {
+        "total": 19.5777681084161
+      },
+      "terminalBench40": 0.545454545454545,
+      "automationBenchPartialScore": 0.7837784914073533,
+      "tauBanking": null,
+      "mlcrOverall": 0.305555555555556,
+      "mmmuPro": null,
+      "omniscienceBreakdown": {
+        "hallucinationRate": 0.1624405705229794,
+        "accuracy": 0.5793333333333334
+      },
+      "briefcaseBreakdown": {
+        "overall": {
+          "elo": 1517.27,
+          "lower95ci": 1508.27,
+          "upper95ci": 1526.46
+        }
+      },
+      "intelligenceIndexCost": {
+        "total": 1710.9901583021815,
+        "input": 869.8579583021816,
+        "nonCacheInput": 16.033293,
+        "cacheRead": 294.37024851041144,
+        "cacheWrite": 559.4544167917702,
+        "output": 841.1322,
+        "reasoning": 536.74749,
+        "answer": 304.38471000000004
+      },
+      "intelligenceIndexTimePerTask": 450.8836209591975,
+      "outputSpeed": 126.486379111888,
+      "cacheHitPrice": 0.15,
+      "capabilities": {
+        "financeAndAccounting": 60.1259021329729,
+        "strategyAndOps": 60.5846709644043,
+        "legal": 60.9804370283382,
+        "healthcareAndMedical": 55.1066206175045,
+        "engineering": 55.9989570729009,
+        "economics": 58.8127666666667
+      },
+      "hleDiamond": 0.636,
+      "critptAgenticHard": 0.615,
+      "gdpPdfAllPass": 0.432,
+      "terminalBench41": 0.55050505050505,
+      "terminalBenchScience": 0.547619047619048,
+      "frontiercode20": 0.369268434343434,
+      "effort_label": "medium"
+    },
+    "gemini-helium": {
+      "name": "Gemini Helium",
+      "intelligenceIndex": 54.7610961734445,
+      "intelligenceIndexIsEstimated": null,
+      "releaseDate": "2026-12-18",
+      "deprecated": false,
+      "contextWindowTokens": 1000000,
+      "terminalBench21": null,
+      "terminalbenchHard": null,
+      "scicode": null,
+      "hle": null,
+      "gpqa": null,
+      "omniscience": 47.96666666666667,
+      "tau2": null,
+      "lcr": null,
+      "ifbench": null,
+      "critpt": null,
+      "gdpvalNormalized": null,
+      "itBenchSre": null,
+      "apexAgents": null,
+      "price1mInputTokens": 1.5,
+      "price1mOutputTokens": 7.5,
+      "price1mBlended7To2To1": 1.1025,
+      "intelligenceIndexOutputTokensPerTask": {
+        "reasoning": 81659.84436036926,
+        "answer": 84165.71286975617,
+        "output": 165825.5572301254
+      },
+      "timeToFirstAnswerToken": {
+        "total": 25.1029265957241
+      },
+      "terminalBench40": null,
+      "automationBenchPartialScore": 0.8518639290309593,
+      "tauBanking": null,
+      "mlcrOverall": null,
+      "mmmuPro": null,
+      "omniscienceBreakdown": {
+        "hallucinationRate": 0.18078668683812404,
+        "accuracy": 0.5593333333333333
+      },
+      "briefcaseBreakdown": {
+        "overall": {
+          "elo": 1752.8,
+          "lower95ci": 1741.14,
+          "upper95ci": 1764.47
+        }
+      },
+      "intelligenceIndexCost": {
+        "total": 4271.673848249926,
+        "input": 1950.1734682499257,
+        "nonCacheInput": 433.8515145,
+        "cacheRead": 686.9041666184249,
+        "cacheWrite": 829.4177871315007,
+        "output": 2321.50038,
+        "reasoning": 1934.2824600000001,
+        "answer": 387.21792000000005
+      },
+      "intelligenceIndexTimePerTask": 688.3780998048477,
+      "outputSpeed": 240.89313311556,
+      "cacheHitPrice": 0.075,
+      "capabilities": {
+        "financeAndAccounting": 64.1589242794243,
+        "strategyAndOps": 66.3485600324116,
+        "legal": 62.9146044613854,
+        "engineering": 59.3074609545438,
+        "economics": 61.7478333333333
+      },
+      "hleDiamond": 0.647,
+      "critptAgenticHard": 0.63,
+      "gdpPdfAllPass": 0.374,
+      "terminalBench41": 0.616161616161616,
+      "terminalBenchScience": 0.59047619047619,
+      "frontiercode20": 0.401617424242424,
+      "effort_label": "xhigh"
+    },
+    "gemini-helium-high": {
+      "name": "Gemini Helium (High)",
+      "intelligenceIndex": 49.8110294411515,
+      "intelligenceIndexIsEstimated": null,
+      "releaseDate": "2026-12-18",
+      "deprecated": false,
+      "contextWindowTokens": 1000000,
+      "terminalBench21": null,
+      "terminalbenchHard": null,
+      "scicode": null,
+      "hle": null,
+      "gpqa": null,
+      "omniscience": 46.53333333333333,
+      "tau2": null,
+      "lcr": null,
+      "ifbench": null,
+      "critpt": null,
+      "gdpvalNormalized": null,
+      "itBenchSre": null,
+      "apexAgents": null,
+      "price1mInputTokens": 1.5,
+      "price1mOutputTokens": 7.5,
+      "price1mBlended7To2To1": 1.1025,
+      "intelligenceIndexOutputTokensPerTask": {
+        "reasoning": 38100.90004935435,
+        "answer": 58886.65022546527,
+        "output": 96987.55027481963
+      },
+      "timeToFirstAnswerToken": {
+        "total": 13.80858599332
+      },
+      "terminalBench40": null,
+      "automationBenchPartialScore": 0.8052405749923913,
+      "tauBanking": null,
+      "mlcrOverall": null,
+      "mmmuPro": null,
+      "omniscienceBreakdown": {
+        "hallucinationRate": 0.15812274368231047,
+        "accuracy": 0.5383333333333333
+      },
+      "briefcaseBreakdown": {
+        "overall": {
+          "elo": 1652.5,
+          "lower95ci": 1641.91,
+          "upper95ci": 1663.1
+        }
+      },
+      "intelligenceIndexCost": {
+        "total": 1699.1109501801002,
+        "input": 1006.2064551801004,
+        "nonCacheInput": 21.809067,
+        "cacheRead": 445.31794962209995,
+        "cacheWrite": 539.0794385580004,
+        "output": 692.9044949999999,
+        "reasoning": 421.554345,
+        "answer": 271.35015
+      },
+      "intelligenceIndexTimePerTask": 396.8464890378018,
+      "outputSpeed": 244.395636483963,
+      "cacheHitPrice": 0.075,
+      "capabilities": {
+        "financeAndAccounting": 60.1837509154342,
+        "strategyAndOps": 62.2153567647087,
+        "legal": 59.9521229250522,
+        "engineering": 55.0259049310657,
+        "economics": 57.6248666666667
+      },
+      "hleDiamond": 0.571,
+      "critptAgenticHard": 0.635,
+      "gdpPdfAllPass": 0.364,
+      "terminalBench41": 0.580808080808081,
+      "terminalBenchScience": 0.5,
+      "frontiercode20": 0.370557575757576,
+      "effort_label": "high"
+    },
+    "gemini-helium-low": {
+      "name": "Gemini Helium (Low)",
+      "intelligenceIndex": 25.1091515509855,
+      "intelligenceIndexIsEstimated": null,
+      "releaseDate": "2026-12-18",
+      "deprecated": false,
+      "contextWindowTokens": 1000000,
+      "terminalBench21": null,
+      "terminalbenchHard": null,
+      "scicode": null,
+      "hle": null,
+      "gpqa": null,
+      "omniscience": 36.766666666666666,
+      "tau2": null,
+      "lcr": null,
+      "ifbench": null,
+      "critpt": null,
+      "gdpvalNormalized": null,
+      "itBenchSre": null,
+      "apexAgents": null,
+      "price1mInputTokens": 1.5,
+      "price1mOutputTokens": 7.5,
+      "price1mBlended7To2To1": 1.1025,
+      "intelligenceIndexOutputTokensPerTask": {
+        "reasoning": 3783.136494405595,
+        "answer": 10133.12470026455,
+        "output": 13916.261194670145
+      },
+      "timeToFirstAnswerToken": {
+        "total": 3.09525550549043
+      },
+      "terminalBench40": null,
+      "automationBenchPartialScore": 0.6068779442097871,
+      "tauBanking": null,
+      "mlcrOverall": null,
+      "mmmuPro": null,
+      "omniscienceBreakdown": {
+        "hallucinationRate": 0.2966507177033493,
+        "accuracy": 0.5123333333333333
+      },
+      "briefcaseBreakdown": {
+        "overall": {
+          "elo": 1197.4,
+          "lower95ci": 1187.77,
+          "upper95ci": 1207.03
+        }
+      },
+      "intelligenceIndexCost": {
+        "total": 168.61056441510004,
+        "input": 79.42515441510002,
+        "nonCacheInput": 1.602438,
+        "cacheRead": 23.1226220571,
+        "cacheWrite": 54.70009435800003,
+        "output": 89.18540999999999,
+        "reasoning": 35.41158000000001,
+        "answer": 53.77383
+      },
+      "intelligenceIndexTimePerTask": 63.87313209237031,
+      "outputSpeed": 217.87347416352,
+      "cacheHitPrice": 0.075,
+      "capabilities": {
+        "financeAndAccounting": 46.7076661031357,
+        "strategyAndOps": 47.0437504604292,
+        "legal": 45.1909630612292,
+        "engineering": 33.9537127489006,
+        "economics": 44.1914
+      },
+      "hleDiamond": 0.337,
+      "critptAgenticHard": 0.56,
+      "gdpPdfAllPass": 0.38,
+      "terminalBench41": 0.095959595959596,
+      "terminalBenchScience": 0.0238095238095238,
+      "frontiercode20": 0.0956030303030303,
+      "effort_label": "low"
+    },
+    "gemini-helium-medium": {
+      "name": "Gemini Helium (Medium)",
+      "intelligenceIndex": 39.9245351842949,
+      "intelligenceIndexIsEstimated": null,
+      "releaseDate": "2026-12-18",
+      "deprecated": false,
+      "contextWindowTokens": 1000000,
+      "terminalBench21": null,
+      "terminalbenchHard": null,
+      "scicode": null,
+      "hle": null,
+      "gpqa": null,
+      "omniscience": 43.5,
+      "tau2": null,
+      "lcr": null,
+      "ifbench": null,
+      "critpt": null,
+      "gdpvalNormalized": null,
+      "itBenchSre": null,
+      "apexAgents": null,
+      "price1mInputTokens": 1.5,
+      "price1mOutputTokens": 7.5,
+      "price1mBlended7To2To1": 1.1025,
+      "intelligenceIndexOutputTokensPerTask": {
+        "reasoning": 14915.440422797572,
+        "answer": 29361.147774540274,
+        "output": 44276.58819733784
+      },
+      "timeToFirstAnswerToken": {
+        "total": 6.87154419137065
+      },
+      "terminalBench40": null,
+      "automationBenchPartialScore": 0.698339552215914,
+      "tauBanking": null,
+      "mlcrOverall": null,
+      "mmmuPro": null,
+      "omniscienceBreakdown": {
+        "hallucinationRate": 0.19872701555869873,
+        "accuracy": 0.5286666666666666
+      },
+      "briefcaseBreakdown": {
+        "overall": {
+          "elo": 1518.12,
+          "lower95ci": 1507.98,
+          "upper95ci": 1528.25
+        }
+      },
+      "intelligenceIndexCost": {
+        "total": 660.5170525157251,
+        "input": 392.4204550157251,
+        "nonCacheInput": 1.602438,
+        "cacheRead": 165.76410492022498,
+        "cacheWrite": 225.05391209550012,
+        "output": 268.0965975,
+        "reasoning": 127.9901025,
+        "answer": 140.106495
+      },
+      "intelligenceIndexTimePerTask": 184.55216546723307,
+      "outputSpeed": 239.913674733874,
+      "cacheHitPrice": 0.075,
+      "capabilities": {
+        "financeAndAccounting": 55.1789537473724,
+        "strategyAndOps": 55.7975808107718,
+        "legal": 54.5417915749025,
+        "engineering": 46.600879156853,
+        "economics": 52.9759833333333
+      },
+      "hleDiamond": 0.45,
+      "critptAgenticHard": 0.625,
+      "gdpPdfAllPass": 0.42,
+      "terminalBench41": 0.393939393939394,
+      "terminalBenchScience": 0.314285714285714,
+      "frontiercode20": 0.237686616161616,
+      "effort_label": "medium"
+    },
+    "gpt-6-1-terra-high": {
+      "name": "GPT-6.1 Terra (High)",
+      "intelligenceIndex": 37.9312786790921,
+      "intelligenceIndexIsEstimated": null,
+      "releaseDate": "2026-10-26",
+      "deprecated": false,
+      "contextWindowTokens": 1000000,
+      "terminalBench21": null,
+      "terminalbenchHard": null,
+      "scicode": 0.516203703703704,
+      "hle": 0.432808155699722,
+      "gpqa": null,
+      "omniscience": 27.766666666666666,
+      "tau2": null,
+      "lcr": 0.823333333333333,
+      "ifbench": null,
+      "critpt": 0.257142857142857,
+      "gdpvalNormalized": null,
+      "itBenchSre": null,
+      "apexAgents": null,
+      "price1mInputTokens": 1,
+      "price1mOutputTokens": 5,
+      "price1mBlended7To2To1": 0.735,
+      "intelligenceIndexOutputTokensPerTask": {
+        "reasoning": 8872.589905888555,
+        "answer": 11604.541152645503,
+        "output": 20477.131058534058
+      },
+      "timeToFirstAnswerToken": {
+        "total": 11.2483824842831
+      },
+      "terminalBench40": 0.419191919191919,
+      "automationBenchPartialScore": 0.60252646824294,
+      "tauBanking": null,
+      "mlcrOverall": null,
+      "mmmuPro": 0.838150289017341,
+      "omniscienceBreakdown": {
+        "hallucinationRate": 0.3697850821744627,
+        "accuracy": 0.4726666666666667
+      },
+      "briefcaseBreakdown": {
+        "overall": {
+          "elo": 1264.33,
+          "lower95ci": 1255.43,
+          "upper95ci": 1273.13
+        }
+      },
+      "intelligenceIndexCost": {
+        "total": 228.90029237428197,
+        "input": 138.480547374282,
+        "nonCacheInput": 1.015093,
+        "cacheRead": 69.70706950523825,
+        "cacheWrite": 67.75838486904375,
+        "output": 90.41974499999998,
+        "reasoning": 51.1121,
+        "answer": 39.307644999999994
+      },
+      "intelligenceIndexTimePerTask": 340.56729870668363,
+      "outputSpeed": 60.1265333938305,
+      "cacheHitPrice": 0.05,
+      "capabilities": {
+        "financeAndAccounting": 46.5400263153396,
+        "strategyAndOps": 47.254612576228,
+        "legal": 44.0374308246474,
+        "engineering": 41.1066632891538,
+        "economics": 45.21615
+      },
+      "hleDiamond": 0.354,
+      "critptAgenticHard": 0.615,
+      "gdpPdfAllPass": 0.42,
+      "terminalBench41": 0.429292929292929,
+      "terminalBenchScience": 0.333333333333333,
+      "frontiercode20": 0.37457904040404,
+      "effort_label": "high"
+    },
+    "gpt-6-1-terra-low": {
+      "name": "GPT-6.1 Terra (Low)",
+      "intelligenceIndex": 25.0242179884643,
+      "intelligenceIndexIsEstimated": null,
+      "releaseDate": "2026-10-26",
+      "deprecated": false,
+      "contextWindowTokens": 1000000,
+      "terminalBench21": null,
+      "terminalbenchHard": null,
+      "scicode": 0.524305555555556,
+      "hle": 0.35820203892493,
+      "gpqa": null,
+      "omniscience": 22.933333333333334,
+      "tau2": null,
+      "lcr": 0.81,
+      "ifbench": null,
+      "critpt": 0.151428571428571,
+      "gdpvalNormalized": null,
+      "itBenchSre": null,
+      "apexAgents": null,
+      "price1mInputTokens": 1,
+      "price1mOutputTokens": 5,
+      "price1mBlended7To2To1": 0.735,
+      "intelligenceIndexOutputTokensPerTask": {
+        "reasoning": 1195.2875324009324,
+        "answer": 4380.2455217634215,
+        "output": 5575.533054164354
+      },
+      "timeToFirstAnswerToken": {
+        "total": 2.64854058724635
+      },
+      "terminalBench40": 0.151515151515152,
+      "automationBenchPartialScore": 0.5290420232389582,
+      "tauBanking": null,
+      "mlcrOverall": null,
+      "mmmuPro": 0.82485549132948,
+      "omniscienceBreakdown": {
+        "hallucinationRate": 0.41579914268218005,
+        "accuracy": 0.45566666666666666
+      },
+      "briefcaseBreakdown": {
+        "overall": {
+          "elo": 1031.57,
+          "lower95ci": 1021.74,
+          "upper95ci": 1040.88
+        }
+      },
+      "intelligenceIndexCost": {
+        "total": 62.583230090974205,
+        "input": 38.9078350909742,
+        "nonCacheInput": 1.015093,
+        "cacheRead": 12.607148454542742,
+        "cacheWrite": 25.285593636431464,
+        "output": 23.675395,
+        "reasoning": 7.272675,
+        "answer": 16.402720000000002
+      },
+      "intelligenceIndexTimePerTask": 92.81763771174012,
+      "outputSpeed": 60.0697582013459,
+      "cacheHitPrice": 0.05,
+      "capabilities": {
+        "financeAndAccounting": 39.1962345219232,
+        "strategyAndOps": 40.6392107192693,
+        "legal": 38.1924036853072,
+        "engineering": 30.420204613819,
+        "economics": 37.6604333333333
+      },
+      "hleDiamond": 0.249,
+      "critptAgenticHard": 0.505,
+      "gdpPdfAllPass": 0.37,
+      "terminalBench41": 0.151515151515152,
+      "terminalBenchScience": 0.0761904761904762,
+      "frontiercode20": 0.244852272727273,
+      "effort_label": "low"
+    },
+    "gpt-6-1-terra-medium": {
+      "name": "GPT-6.1 Terra (Medium)",
+      "intelligenceIndex": 33.6983098706993,
+      "intelligenceIndexIsEstimated": null,
+      "releaseDate": "2026-10-26",
+      "deprecated": false,
+      "contextWindowTokens": 1000000,
+      "terminalBench21": null,
+      "terminalbenchHard": null,
+      "scicode": 0.516203703703704,
+      "hle": 0.402224281742354,
+      "gpqa": null,
+      "omniscience": 26.6,
+      "tau2": null,
+      "lcr": 0.806666666666667,
+      "ifbench": null,
+      "critpt": 0.214285714285714,
+      "gdpvalNormalized": null,
+      "itBenchSre": null,
+      "apexAgents": null,
+      "price1mInputTokens": 1,
+      "price1mOutputTokens": 5,
+      "price1mBlended7To2To1": 0.735,
+      "intelligenceIndexOutputTokensPerTask": {
+        "reasoning": 4934.3665003441,
+        "answer": 8788.052162567063,
+        "output": 13722.418662911163
+      },
+      "timeToFirstAnswerToken": {
+        "total": 5.4311396270016
+      },
+      "terminalBench40": 0.323232323232323,
+      "automationBenchPartialScore": 0.5681270625654283,
+      "tauBanking": null,
+      "mlcrOverall": null,
+      "mmmuPro": 0.827745664739884,
+      "omniscienceBreakdown": {
+        "hallucinationRate": 0.39632213062777427,
+        "accuracy": 0.47433333333333333
+      },
+      "briefcaseBreakdown": {
+        "overall": {
+          "elo": 1193.21,
+          "lower95ci": 1184.61,
+          "upper95ci": 1202.77
+        }
+      },
+      "intelligenceIndexCost": {
+        "total": 148.52455213164012,
+        "input": 91.91478713164013,
+        "nonCacheInput": 1.015093,
+        "cacheRead": 41.99783758826499,
+        "cacheWrite": 48.90185654337513,
+        "output": 56.609764999999996,
+        "reasoning": 26.280269999999998,
+        "answer": 30.329495
+      },
+      "intelligenceIndexTimePerTask": 240.5540314605242,
+      "outputSpeed": 57.0450579422655,
+      "cacheHitPrice": 0.05,
+      "capabilities": {
+        "financeAndAccounting": 44.1054239809092,
+        "strategyAndOps": 44.534387749762,
+        "legal": 41.9089820050215,
+        "engineering": 37.5372070183703,
+        "economics": 42.7678
+      },
+      "hleDiamond": 0.313,
+      "critptAgenticHard": 0.565,
+      "gdpPdfAllPass": 0.418,
+      "terminalBench41": 0.318181818181818,
+      "terminalBenchScience": 0.247619047619048,
+      "frontiercode20": 0.345359343434343,
+      "effort_label": "medium"
+    },
+    "gpt-6-1-terra-xhigh": {
+      "name": "GPT-6.1 Terra (Xhigh)",
+      "intelligenceIndex": 41.0686596540158,
+      "intelligenceIndexIsEstimated": null,
+      "releaseDate": "2026-10-26",
+      "deprecated": false,
+      "contextWindowTokens": 1000000,
+      "terminalBench21": null,
+      "terminalbenchHard": null,
+      "scicode": 0.533564814814815,
+      "hle": 0.437442075996293,
+      "gpqa": null,
+      "omniscience": 28.933333333333334,
+      "tau2": null,
+      "lcr": 0.816666666666667,
+      "ifbench": null,
+      "critpt": 0.265714285714286,
+      "gdpvalNormalized": null,
+      "itBenchSre": null,
+      "apexAgents": null,
+      "price1mInputTokens": 1,
+      "price1mOutputTokens": 5,
+      "price1mBlended7To2To1": 0.735,
+      "intelligenceIndexOutputTokensPerTask": {
+        "reasoning": 15392.379881442634,
+        "answer": 14824.871772803122,
+        "output": 30217.251654245756
+      },
+      "timeToFirstAnswerToken": {
+        "total": 34.8804395921284
+      },
+      "terminalBench40": 0.464646464646465,
+      "automationBenchPartialScore": 0.6246488307042849,
+      "tauBanking": null,
+      "mlcrOverall": null,
+      "mmmuPro": 0.838150289017341,
+      "omniscienceBreakdown": {
+        "hallucinationRate": 0.36754329698524696,
+        "accuracy": 0.48033333333333333
+      },
+      "briefcaseBreakdown": {
+        "overall": {
+          "elo": 1331.84,
+          "lower95ci": 1322.22,
+          "upper95ci": 1340.7
+        }
+      },
+      "intelligenceIndexCost": {
+        "total": 356.48435003818804,
+        "input": 199.20448503818807,
+        "nonCacheInput": 1.015093,
+        "cacheRead": 106.82426679007551,
+        "cacheWrite": 91.36512524811258,
+        "output": 157.279865,
+        "reasoning": 107.82639499999999,
+        "answer": 49.453469999999996
+      },
+      "intelligenceIndexTimePerTask": 506.42796411338907,
+      "outputSpeed": 59.6674231983764,
+      "cacheHitPrice": 0.05,
+      "capabilities": {
+        "financeAndAccounting": 49.3066309919512,
+        "strategyAndOps": 49.3410701388625,
+        "legal": 45.5069656046398,
+        "engineering": 44.3884803800815,
+        "economics": 48.1588
+      },
+      "hleDiamond": 0.423,
+      "critptAgenticHard": 0.605,
+      "gdpPdfAllPass": 0.41,
+      "terminalBench41": 0.464646464646465,
+      "terminalBenchScience": 0.419047619047619,
+      "frontiercode20": 0.368595202020202,
+      "effort_label": "xhigh"
+    },
+    "gpt-6-2-sol-high": {
+      "name": "GPT-6.2 Sol (High)",
+      "intelligenceIndex": 51.0594778465979,
+      "intelligenceIndexIsEstimated": null,
+      "releaseDate": "2026-11-17",
+      "deprecated": false,
+      "contextWindowTokens": 1000000,
+      "terminalBench21": null,
+      "terminalbenchHard": null,
+      "scicode": null,
+      "hle": null,
+      "gpqa": null,
+      "omniscience": 38.3,
+      "tau2": null,
+      "lcr": null,
+      "ifbench": null,
+      "critpt": null,
+      "gdpvalNormalized": null,
+      "itBenchSre": null,
+      "apexAgents": null,
+      "price1mInputTokens": 2,
+      "price1mOutputTokens": 10,
+      "price1mBlended7To2To1": 1.47,
+      "intelligenceIndexOutputTokensPerTask": {
+        "reasoning": 8678.701851228401,
+        "answer": 15180.325854099605,
+        "output": 23859.027705328008
+      },
+      "timeToFirstAnswerToken": {
+        "total": 11.4767020535407
+      },
+      "terminalBench40": 0.585858585858586,
+      "automationBenchPartialScore": 0.6740991296166249,
+      "tauBanking": null,
+      "mlcrOverall": 0.338888888888889,
+      "mmmuPro": null,
+      "omniscienceBreakdown": {
+        "hallucinationRate": 0.5998271391529818,
+        "accuracy": 0.6143333333333333
+      },
+      "briefcaseBreakdown": {
+        "overall": {
+          "elo": 1536.08,
+          "lower95ci": 1526.59,
+          "upper95ci": 1546.3
+        }
+      },
+      "intelligenceIndexCost": {
+        "total": 466.8128868393526,
+        "input": 262.5302868393526,
+        "nonCacheInput": 2.030188,
+        "cacheRead": 117.31485609002698,
+        "cacheWrite": 143.18524274932562,
+        "output": 204.2826,
+        "reasoning": 106.13963999999999,
+        "answer": 98.14296
+      },
+      "intelligenceIndexTimePerTask": 349.31949290009965,
+      "outputSpeed": 68.3014495047127,
+      "cacheHitPrice": 0.1,
+      "capabilities": {
+        "financeAndAccounting": 55.985705806954,
+        "strategyAndOps": 56.8394555189383,
+        "legal": 52.8105164808077,
+        "healthcareAndMedical": 51.1235711212097,
+        "engineering": 54.3099445537314,
+        "economics": 56.7573166666667
+      },
+      "hleDiamond": 0.583,
+      "critptAgenticHard": 0.615,
+      "gdpPdfAllPass": 0.428,
+      "terminalBench41": 0.580808080808081,
+      "terminalBenchScience": 0.676190476190476,
+      "frontiercode20": 0.40224898989899,
+      "effort_label": "high"
+    },
+    "gpt-6-2-sol-low": {
+      "name": "GPT-6.2 Sol (Low)",
+      "intelligenceIndex": 35.9125644548588,
+      "intelligenceIndexIsEstimated": null,
+      "releaseDate": "2026-11-17",
+      "deprecated": false,
+      "contextWindowTokens": 1000000,
+      "terminalBench21": null,
+      "terminalbenchHard": null,
+      "scicode": null,
+      "hle": null,
+      "gpqa": null,
+      "omniscience": 24.766666666666666,
+      "tau2": null,
+      "lcr": null,
+      "ifbench": null,
+      "critpt": null,
+      "gdpvalNormalized": null,
+      "itBenchSre": null,
+      "apexAgents": null,
+      "price1mInputTokens": 2,
+      "price1mOutputTokens": 10,
+      "price1mBlended7To2To1": 1.47,
+      "intelligenceIndexOutputTokensPerTask": {
+        "reasoning": 1710.5856921633922,
+        "answer": 6381.205364607615,
+        "output": 8091.791056771007
+      },
+      "timeToFirstAnswerToken": {
+        "total": 1.6068947800492
+      },
+      "terminalBench40": 0.378787878787879,
+      "automationBenchPartialScore": 0.528320146522193,
+      "tauBanking": null,
+      "mlcrOverall": 0.322222222222222,
+      "mmmuPro": null,
+      "omniscienceBreakdown": {
+        "hallucinationRate": 0.6583394562821455,
+        "accuracy": 0.5463333333333333
+      },
+      "briefcaseBreakdown": {
+        "overall": {
+          "elo": 1229.93,
+          "lower95ci": 1220.21,
+          "upper95ci": 1240.1
+        }
+      },
+      "intelligenceIndexCost": {
+        "total": 150.11228248518532,
+        "input": 94.25694248518532,
+        "nonCacheInput": 2.030188,
+        "cacheRead": 37.15755397978395,
+        "cacheWrite": 55.069200505401376,
+        "output": 55.85534,
+        "reasoning": 11.780660000000001,
+        "answer": 44.074679999999994
+      },
+      "intelligenceIndexTimePerTask": 125.94870333966867,
+      "outputSpeed": 64.2467198328228,
+      "cacheHitPrice": 0.1,
+      "capabilities": {
+        "financeAndAccounting": 41.7488729525776,
+        "strategyAndOps": 45.5444845134049,
+        "legal": 40.8384086027051,
+        "healthcareAndMedical": 39.57922731526,
+        "engineering": 39.7175976919703,
+        "economics": 43.17425
+      },
+      "hleDiamond": 0.345,
+      "critptAgenticHard": 0.58,
+      "gdpPdfAllPass": 0.4,
+      "terminalBench41": 0.378787878787879,
+      "terminalBenchScience": 0.371428571428571,
+      "frontiercode20": 0.313682323232323,
+      "effort_label": "low"
+    },
+    "gpt-6-2-sol-medium": {
+      "name": "GPT-6.2 Sol (Medium)",
+      "intelligenceIndex": 47.8942122420326,
+      "intelligenceIndexIsEstimated": null,
+      "releaseDate": "2026-11-17",
+      "deprecated": false,
+      "contextWindowTokens": 1000000,
+      "terminalBench21": null,
+      "terminalbenchHard": null,
+      "scicode": null,
+      "hle": null,
+      "gpqa": null,
+      "omniscience": 34.2,
+      "tau2": null,
+      "lcr": null,
+      "ifbench": null,
+      "critpt": null,
+      "gdpvalNormalized": null,
+      "itBenchSre": null,
+      "apexAgents": null,
+      "price1mInputTokens": 2,
+      "price1mOutputTokens": 10,
+      "price1mBlended7To2To1": 1.47,
+      "intelligenceIndexOutputTokensPerTask": {
+        "reasoning": 4942.531029089429,
+        "answer": 11868.32557842528,
+        "output": 16810.85660751471
+      },
+      "timeToFirstAnswerToken": {
+        "total": 2.79594757568031
+      },
+      "terminalBench40": 0.560606060606061,
+      "automationBenchPartialScore": 0.6472630344970681,
+      "tauBanking": null,
+      "mlcrOverall": 0.316666666666667,
+      "mmmuPro": null,
+      "omniscienceBreakdown": {
+        "hallucinationRate": 0.6114285714285714,
+        "accuracy": 0.5916666666666667
+      },
+      "briefcaseBreakdown": {
+        "overall": {
+          "elo": 1492.06,
+          "lower95ci": 1482.63,
+          "upper95ci": 1502.51
+        }
+      },
+      "intelligenceIndexCost": {
+        "total": 324.08264103382675,
+        "input": 197.66992103382674,
+        "nonCacheInput": 2.030188,
+        "cacheRead": 86.23846612359056,
+        "cacheWrite": 109.4012669102362,
+        "output": 126.41272000000001,
+        "reasoning": 48.33049,
+        "answer": 78.08223
+      },
+      "intelligenceIndexTimePerTask": 245.3819860453011,
+      "outputSpeed": 68.508927156581,
+      "cacheHitPrice": 0.1,
+      "capabilities": {
+        "financeAndAccounting": 51.9431903356576,
+        "strategyAndOps": 54.5195885058713,
+        "legal": 49.7465744404892,
+        "healthcareAndMedical": 47.1692140622084,
+        "engineering": 51.1662935341937,
+        "economics": 52.8954166666667
+      },
+      "hleDiamond": 0.507,
+      "critptAgenticHard": 0.64,
+      "gdpPdfAllPass": 0.412,
+      "terminalBench41": 0.535353535353535,
+      "terminalBenchScience": 0.604761904761905,
+      "frontiercode20": 0.413984848484848,
+      "effort_label": "medium"
+    },
+    "gpt-6-2-sol-xhigh": {
+      "name": "GPT-6.2 Sol (Xhigh)",
+      "intelligenceIndex": 51.7941421673906,
+      "intelligenceIndexIsEstimated": null,
+      "releaseDate": "2026-11-17",
+      "deprecated": false,
+      "contextWindowTokens": 1000000,
+      "terminalBench21": null,
+      "terminalbenchHard": null,
+      "scicode": null,
+      "hle": null,
+      "gpqa": null,
+      "omniscience": 38.6,
+      "tau2": null,
+      "lcr": null,
+      "ifbench": null,
+      "critpt": null,
+      "gdpvalNormalized": null,
+      "itBenchSre": null,
+      "apexAgents": null,
+      "price1mInputTokens": 2,
+      "price1mOutputTokens": 10,
+      "price1mBlended7To2To1": 1.47,
+      "intelligenceIndexOutputTokensPerTask": {
+        "reasoning": 11365.536129057979,
+        "answer": 16510.55909062604,
+        "output": 27876.09521968402
+      },
+      "timeToFirstAnswerToken": {
+        "total": 38.6183122318972
+      },
+      "terminalBench40": 0.560606060606061,
+      "automationBenchPartialScore": 0.6857839619599372,
+      "tauBanking": null,
+      "mlcrOverall": 0.35,
+      "mmmuPro": null,
+      "omniscienceBreakdown": {
+        "hallucinationRate": 0.5623409669211196,
+        "accuracy": 0.607
+      },
+      "briefcaseBreakdown": {
+        "overall": {
+          "elo": 1570.63,
+          "lower95ci": 1561.07,
+          "upper95ci": 1580.02
+        }
+      },
+      "intelligenceIndexCost": {
+        "total": 598.0860183426214,
+        "input": 296.50433834262134,
+        "nonCacheInput": 2.030188,
+        "cacheRead": 132.0319674857241,
+        "cacheWrite": 162.4421828568972,
+        "output": 301.58168,
+        "reasoning": 194.48049000000003,
+        "answer": 107.10119
+      },
+      "intelligenceIndexTimePerTask": 400.6159026417382,
+      "outputSpeed": 69.5830970160288,
+      "cacheHitPrice": 0.1,
+      "capabilities": {
+        "financeAndAccounting": 56.298968189313,
+        "strategyAndOps": 57.6912649581715,
+        "legal": 54.3957942769288,
+        "healthcareAndMedical": 51.9312945670255,
+        "engineering": 55.2609050962369,
+        "economics": 57.9572166666667
+      },
+      "hleDiamond": 0.618,
+      "critptAgenticHard": 0.625,
+      "gdpPdfAllPass": 0.452,
+      "terminalBench41": 0.55050505050505,
+      "terminalBenchScience": 0.666666666666667,
+      "frontiercode20": 0.427523484848485,
+      "effort_label": "xhigh"
+    },
+    "gpt-6-3-astra-high": {
+      "name": "GPT-6.3 Astra (High)",
+      "intelligenceIndex": 57.6399601431962,
+      "intelligenceIndexIsEstimated": null,
+      "releaseDate": "2026-12-11",
+      "deprecated": false,
+      "contextWindowTokens": 1000000,
+      "terminalBench21": null,
+      "terminalbenchHard": null,
+      "scicode": null,
+      "hle": null,
+      "gpqa": null,
+      "omniscience": 43.1,
+      "tau2": null,
+      "lcr": null,
+      "ifbench": null,
+      "critpt": null,
+      "gdpvalNormalized": null,
+      "itBenchSre": null,
+      "apexAgents": null,
+      "price1mInputTokens": 8,
+      "price1mOutputTokens": 40,
+      "price1mBlended7To2To1": 5.88,
+      "intelligenceIndexOutputTokensPerTask": {
+        "reasoning": 3852.3021516613017,
+        "answer": 13208.883476947125,
+        "output": 17061.185628608426
+      },
+      "timeToFirstAnswerToken": {
+        "total": 12.8450931655085
+      },
+      "terminalBench40": null,
+      "automationBenchPartialScore": 0.7767742193516664,
+      "tauBanking": null,
+      "mlcrOverall": null,
+      "mmmuPro": 0.871676300578035,
+      "omniscienceBreakdown": {
+        "hallucinationRate": 0.5295698924731183,
+        "accuracy": 0.628
+      },
+      "briefcaseBreakdown": {
+        "overall": {
+          "elo": 1644.31,
+          "lower95ci": 1634.83,
+          "upper95ci": 1655.96
+        }
+      },
+      "intelligenceIndexCost": {
+        "total": 1688.9880245737138,
+        "input": 1103.556984573714,
+        "nonCacheInput": 8.120752,
+        "cacheRead": 533.6460919760952,
+        "cacheWrite": 561.7901405976187,
+        "output": 585.43104,
+        "reasoning": 231.32284,
+        "answer": 354.1082
+      },
+      "intelligenceIndexTimePerTask": 305.7700640382691,
+      "outputSpeed": 55.7974361625967,
+      "cacheHitPrice": 0.4,
+      "capabilities": {
+        "financeAndAccounting": 61.2796073075548,
+        "strategyAndOps": 62.7018870709278,
+        "legal": 58.102735604469,
+        "engineering": 60.5791658717184,
+        "economics": 61.46
+      },
+      "hleDiamond": 0.66,
+      "critptAgenticHard": 0.705,
+      "gdpPdfAllPass": 0.458,
+      "terminalBench41": 0.641414141414141,
+      "terminalBenchScience": 0.780952380952381,
+      "frontiercode20": 0.449530050505051,
+      "effort_label": "high"
+    },
+    "gpt-6-3-astra-low": {
+      "name": "GPT-6.3 Astra (Low)",
+      "intelligenceIndex": 38.6282534911332,
+      "intelligenceIndexIsEstimated": null,
+      "releaseDate": "2026-12-11",
+      "deprecated": false,
+      "contextWindowTokens": 1000000,
+      "terminalBench21": null,
+      "terminalbenchHard": null,
+      "scicode": null,
+      "hle": null,
+      "gpqa": null,
+      "omniscience": 37.5,
+      "tau2": null,
+      "lcr": null,
+      "ifbench": null,
+      "critpt": null,
+      "gdpvalNormalized": null,
+      "itBenchSre": null,
+      "apexAgents": null,
+      "price1mInputTokens": 8,
+      "price1mOutputTokens": 40,
+      "price1mBlended7To2To1": 5.88,
+      "intelligenceIndexOutputTokensPerTask": {
+        "reasoning": 236.75166546786545,
+        "answer": 3686.1965737447736,
+        "output": 3922.9482392126392
+      },
+      "timeToFirstAnswerToken": {
+        "total": 2.04279240260623
+      },
+      "terminalBench40": null,
+      "automationBenchPartialScore": 0.6096409049312458,
+      "tauBanking": null,
+      "mlcrOverall": null,
+      "mmmuPro": 0.855491329479769,
+      "omniscienceBreakdown": {
+        "hallucinationRate": 0.5120967741935484,
+        "accuracy": 0.5866666666666667
+      },
+      "briefcaseBreakdown": {
+        "overall": {
+          "elo": 1168.33,
+          "lower95ci": 1157.72,
+          "upper95ci": 1178.94
+        }
+      },
+      "intelligenceIndexCost": {
+        "total": 320.6180911551641,
+        "input": 189.04489115516412,
+        "nonCacheInput": 8.120752,
+        "cacheRead": 57.38392295186817,
+        "cacheWrite": 123.54021620329596,
+        "output": 131.5732,
+        "reasoning": 13.31108,
+        "answer": 118.26212000000001
+      },
+      "intelligenceIndexTimePerTask": 74.37049194392205,
+      "outputSpeed": 52.7487197767991,
+      "cacheHitPrice": 0.4,
+      "capabilities": {
+        "financeAndAccounting": 47.5211479820105,
+        "strategyAndOps": 48.3333057296869,
+        "legal": 46.8614739584884,
+        "engineering": 43.9777246664491,
+        "economics": 47.5066666666667
+      },
+      "hleDiamond": 0.459,
+      "critptAgenticHard": 0.58,
+      "gdpPdfAllPass": 0.422,
+      "terminalBench41": 0.484848484848485,
+      "terminalBenchScience": 0.419047619047619,
+      "frontiercode20": 0.232504292929293,
+      "effort_label": "low"
+    },
+    "gpt-6-3-astra-medium": {
+      "name": "GPT-6.3 Astra (Medium)",
+      "intelligenceIndex": 53.6787721354343,
+      "intelligenceIndexIsEstimated": null,
+      "releaseDate": "2026-12-11",
+      "deprecated": false,
+      "contextWindowTokens": 1000000,
+      "terminalBench21": null,
+      "terminalbenchHard": null,
+      "scicode": null,
+      "hle": null,
+      "gpqa": null,
+      "omniscience": 40.63333333333333,
+      "tau2": null,
+      "lcr": null,
+      "ifbench": null,
+      "critpt": null,
+      "gdpvalNormalized": null,
+      "itBenchSre": null,
+      "apexAgents": null,
+      "price1mInputTokens": 8,
+      "price1mOutputTokens": 40,
+      "price1mBlended7To2To1": 5.88,
+      "intelligenceIndexOutputTokensPerTask": {
+        "reasoning": 1321.761508217708,
+        "answer": 8523.190226815777,
+        "output": 9844.951735033486
+      },
+      "timeToFirstAnswerToken": {
+        "total": 3.06589642696417
+      },
+      "terminalBench40": null,
+      "automationBenchPartialScore": 0.7126716234306852,
+      "tauBanking": null,
+      "mlcrOverall": null,
+      "mmmuPro": 0.857225433526012,
+      "omniscienceBreakdown": {
+        "hallucinationRate": 0.5004212299915753,
+        "accuracy": 0.6043333333333333
+      },
+      "briefcaseBreakdown": {
+        "overall": {
+          "elo": 1485.98,
+          "lower95ci": 1475.23,
+          "upper95ci": 1497.36
+        }
+      },
+      "intelligenceIndexCost": {
+        "total": 832.7480254414843,
+        "input": 528.5057054414843,
+        "nonCacheInput": 8.120752,
+        "cacheRead": 219.5537577732715,
+        "cacheWrite": 300.83119566821284,
+        "output": 304.24232000000006,
+        "reasoning": 66.44972,
+        "answer": 237.7926
+      },
+      "intelligenceIndexTimePerTask": 179.16775708841658,
+      "outputSpeed": 54.9482334043795,
+      "cacheHitPrice": 0.4,
+      "capabilities": {
+        "financeAndAccounting": 55.5010510676457,
+        "strategyAndOps": 58.120632386246,
+        "legal": 54.2669558747926,
+        "engineering": 55.5192019864205,
+        "economics": 55.9315166666667
+      },
+      "hleDiamond": 0.562,
+      "critptAgenticHard": 0.665,
+      "gdpPdfAllPass": 0.452,
+      "terminalBench41": 0.606060606060606,
+      "terminalBenchScience": 0.733333333333333,
+      "frontiercode20": 0.447755555555556,
+      "effort_label": "medium"
+    },
+    "gpt-6-3-astra-xhigh": {
+      "name": "GPT-6.3 Astra (Xhigh)",
+      "intelligenceIndex": 58.9294033955331,
+      "intelligenceIndexIsEstimated": null,
+      "releaseDate": "2026-12-11",
+      "deprecated": false,
+      "contextWindowTokens": 1000000,
+      "terminalBench21": null,
+      "terminalbenchHard": null,
+      "scicode": null,
+      "hle": null,
+      "gpqa": null,
+      "omniscience": 44.9,
+      "tau2": null,
+      "lcr": null,
+      "ifbench": null,
+      "critpt": null,
+      "gdpvalNormalized": null,
+      "itBenchSre": null,
+      "apexAgents": null,
+      "price1mInputTokens": 8,
+      "price1mOutputTokens": 40,
+      "price1mBlended7To2To1": 5.88,
+      "intelligenceIndexOutputTokensPerTask": {
+        "reasoning": 7429.568105457507,
+        "answer": 16502.50261217301,
+        "output": 23932.07071763052
+      },
+      "timeToFirstAnswerToken": {
+        "total": 42.1717098996941
+      },
+      "terminalBench40": null,
+      "automationBenchPartialScore": 0.8004788413856225,
+      "tauBanking": null,
+      "mlcrOverall": null,
+      "mmmuPro": 0.877456647398844,
+      "omniscienceBreakdown": {
+        "hallucinationRate": 0.5818181818181818,
+        "accuracy": 0.6516666666666666
+      },
+      "briefcaseBreakdown": {
+        "overall": {
+          "elo": 1689.2,
+          "lower95ci": 1678.3,
+          "upper95ci": 1701.05
+        }
+      },
+      "intelligenceIndexCost": {
+        "total": 2491.691458363863,
+        "input": 1552.4520983638631,
+        "nonCacheInput": 8.120752,
+        "cacheRead": 794.0427089015058,
+        "cacheWrite": 750.2886374623575,
+        "output": 939.23936,
+        "reasoning": 504.50022,
+        "answer": 434.73913999999996
+      },
+      "intelligenceIndexTimePerTask": 452.06134836590445,
+      "outputSpeed": 52.9398737674418,
+      "cacheHitPrice": 0.4,
+      "capabilities": {
+        "financeAndAccounting": 61.9941953799599,
+        "strategyAndOps": 64.1851618198541,
+        "legal": 59.18137635685,
+        "engineering": 61.6369293725877,
+        "economics": 62.8888
+      },
+      "hleDiamond": 0.691,
+      "critptAgenticHard": 0.71,
+      "gdpPdfAllPass": 0.47,
+      "terminalBench41": 0.666666666666667,
+      "terminalBenchScience": 0.79047619047619,
+      "frontiercode20": 0.446460858585859,
+      "effort_label": "xhigh"
+    },
+    "gpt-6-luna-high": {
+      "name": "GPT-6 Luna (High)",
+      "intelligenceIndex": 18.7714935364878,
+      "intelligenceIndexIsEstimated": null,
+      "releaseDate": "2026-09-22",
+      "deprecated": false,
+      "contextWindowTokens": 1000000,
+      "terminalBench21": null,
+      "terminalbenchHard": null,
+      "scicode": 0.503472222222222,
+      "hle": 0.329471733086191,
+      "gpqa": null,
+      "omniscience": -12.8,
+      "tau2": null,
+      "lcr": 0.793333333333333,
+      "ifbench": null,
+      "critpt": 0.154285714285714,
+      "gdpvalNormalized": null,
+      "itBenchSre": null,
+      "apexAgents": null,
+      "price1mInputTokens": 0.1,
+      "price1mOutputTokens": 0.5,
+      "price1mBlended7To2To1": 0.077,
+      "intelligenceIndexOutputTokensPerTask": {
+        "reasoning": 25960.88426137936,
+        "answer": 14728.478535027934,
+        "output": 40689.362796407295
+      },
+      "timeToFirstAnswerToken": {
+        "total": 8.97836685384842
+      },
+      "terminalBench40": 0.0454545454545455,
+      "automationBenchPartialScore": 0.3864960769164946,
+      "tauBanking": null,
+      "mlcrOverall": 0.194444444444444,
+      "mmmuPro": 0.77514450867052,
+      "omniscienceBreakdown": {
+        "hallucinationRate": 0.8491803278688524,
+        "accuracy": 0.39
+      },
+      "briefcaseBreakdown": {
+        "overall": {
+          "elo": 1182.57,
+          "lower95ci": 1175.35,
+          "upper95ci": 1190.12
+        }
+      },
+      "intelligenceIndexCost": {
+        "total": 68.08115462574173,
+        "input": 49.96488987574173,
+        "nonCacheInput": 0.1015093,
+        "cacheRead": 38.827072895587676,
+        "cacheWrite": 11.036307680154058,
+        "output": 18.11626475,
+        "reasoning": 13.21005925,
+        "answer": 4.9062054999999996
+      },
+      "intelligenceIndexTimePerTask": 311.7765096698622,
+      "outputSpeed": 130.508109284734,
+      "cacheHitPrice": 0.01,
+      "capabilities": {
+        "financeAndAccounting": 29.1332544305508,
+        "strategyAndOps": 35.2860169766689,
+        "legal": 27.177514817193,
+        "healthcareAndMedical": 27.3127102668197,
+        "engineering": 24.4656813857662,
+        "economics": 30.7840333333333
+      },
+      "hleDiamond": 0.156,
+      "critptAgenticHard": 0.31,
+      "gdpPdfAllPass": 0.298,
+      "terminalBench41": 0.0505050505050505,
+      "terminalBenchScience": 0.0285714285714286,
+      "frontiercode20": 0.186015151515152,
+      "effort_label": "high"
+    },
+    "gpt-6-luna-low": {
+      "name": "GPT-6 Luna (Low)",
+      "intelligenceIndex": 8.92492523894711,
+      "intelligenceIndexIsEstimated": null,
+      "releaseDate": "2026-09-22",
+      "deprecated": false,
+      "contextWindowTokens": 1000000,
+      "terminalBench21": null,
+      "terminalbenchHard": null,
+      "scicode": 0.46875,
+      "hle": 0.202502316960148,
+      "gpqa": null,
+      "omniscience": -18.1,
+      "tau2": null,
+      "lcr": 0.74,
+      "ifbench": null,
+      "critpt": 0.0257142857142857,
+      "gdpvalNormalized": null,
+      "itBenchSre": null,
+      "apexAgents": null,
+      "price1mInputTokens": 0.1,
+      "price1mOutputTokens": 0.5,
+      "price1mBlended7To2To1": 0.077,
+      "intelligenceIndexOutputTokensPerTask": {
+        "reasoning": 617.7408555019056,
+        "answer": 2917.201673951974,
+        "output": 3534.9425294538796
+      },
+      "timeToFirstAnswerToken": {
+        "total": 1.95552034478141
+      },
+      "terminalBench40": 0,
+      "automationBenchPartialScore": 0.14025529584340252,
+      "tauBanking": null,
+      "mlcrOverall": 0.188888888888889,
+      "mmmuPro": 0.759537572254335,
+      "omniscienceBreakdown": {
+        "hallucinationRate": 0.8482003129890454,
+        "accuracy": 0.361
+      },
+      "briefcaseBreakdown": {
+        "overall": {
+          "elo": 744.16,
+          "lower95ci": 735.1,
+          "upper95ci": 752.8
+        }
+      },
+      "intelligenceIndexCost": {
+        "total": 4.706495805248984,
+        "input": 2.5810573052489856,
+        "nonCacheInput": 0.1015093,
+        "cacheRead": 1.0305242169348707,
+        "cacheWrite": 1.4490237883141146,
+        "output": 2.1254384999999996,
+        "reasoning": 1.0623865000000001,
+        "answer": 1.0630519999999999
+      },
+      "intelligenceIndexTimePerTask": 29.380367908168502,
+      "outputSpeed": 120.316482778661,
+      "cacheHitPrice": 0.01,
+      "capabilities": {
+        "financeAndAccounting": 17.0958042310905,
+        "strategyAndOps": 18.2742077182298,
+        "legal": 16.9275927015751,
+        "healthcareAndMedical": 17.2479236790706,
+        "engineering": 17.7773721861472,
+        "economics": 18.9016166666667
+      },
+      "hleDiamond": 0.102,
+      "critptAgenticHard": 0.095,
+      "gdpPdfAllPass": 0.112,
+      "terminalBench41": 0,
+      "terminalBenchScience": 0.00952380952380952,
+      "frontiercode20": 0.0219545454545455,
+      "effort_label": "low"
+    },
+    "gpt-6-luna-medium": {
+      "name": "GPT-6 Luna (Medium)",
+      "intelligenceIndex": 16.2768997184439,
+      "intelligenceIndexIsEstimated": null,
+      "releaseDate": "2026-09-22",
+      "deprecated": false,
+      "contextWindowTokens": 1000000,
+      "terminalBench21": null,
+      "terminalbenchHard": null,
+      "scicode": 0.509259259259259,
+      "hle": 0.282669138090825,
+      "gpqa": null,
+      "omniscience": -13.566666666666666,
+      "tau2": null,
+      "lcr": 0.783333333333333,
+      "ifbench": null,
+      "critpt": 0.105714285714286,
+      "gdpvalNormalized": null,
+      "itBenchSre": null,
+      "apexAgents": null,
+      "price1mInputTokens": 0.1,
+      "price1mOutputTokens": 0.5,
+      "price1mBlended7To2To1": 0.077,
+      "intelligenceIndexOutputTokensPerTask": {
+        "reasoning": 12956.181886567138,
+        "answer": 10591.75696290746,
+        "output": 23547.938849474598
+      },
+      "timeToFirstAnswerToken": {
+        "total": 4.49046157119285
+      },
+      "terminalBench40": 0.0252525252525253,
+      "automationBenchPartialScore": 0.3541064166634123,
+      "tauBanking": null,
+      "mlcrOverall": 0.183333333333333,
+      "mmmuPro": 0.778612716763006,
+      "omniscienceBreakdown": {
+        "hallucinationRate": 0.8526373028820011,
+        "accuracy": 0.387
+      },
+      "briefcaseBreakdown": {
+        "overall": {
+          "elo": 1095.74,
+          "lower95ci": 1087.32,
+          "upper95ci": 1104.03
+        }
+      },
+      "intelligenceIndexCost": {
+        "total": 35.13002257284512,
+        "input": 24.99846732284512,
+        "nonCacheInput": 0.1015093,
+        "cacheRead": 18.22738519366564,
+        "cacheWrite": 6.669572829179475,
+        "output": 10.13155525,
+        "reasoning": 6.62003625,
+        "answer": 3.5115190000000003
+      },
+      "intelligenceIndexTimePerTask": 182.82181343681071,
+      "outputSpeed": 128.802676260585,
+      "cacheHitPrice": 0.01,
+      "capabilities": {
+        "financeAndAccounting": 26.9841835262763,
+        "strategyAndOps": 32.4558999166935,
+        "legal": 25.1203778791255,
+        "healthcareAndMedical": 25.548583132326,
+        "engineering": 22.3622954013406,
+        "economics": 28.6159166666667
+      },
+      "hleDiamond": 0.151,
+      "critptAgenticHard": 0.275,
+      "gdpPdfAllPass": 0.266,
+      "terminalBench41": 0.0252525252525253,
+      "terminalBenchScience": 0.0142857142857143,
+      "frontiercode20": 0.127693181818182,
+      "effort_label": "medium"
+    },
+    "gpt-6-luna-xhigh": {
+      "name": "GPT-6 Luna (Xhigh)",
+      "intelligenceIndex": 20.5705904258077,
+      "intelligenceIndexIsEstimated": null,
+      "releaseDate": "2026-09-22",
+      "deprecated": false,
+      "contextWindowTokens": 1000000,
+      "terminalBench21": null,
+      "terminalbenchHard": null,
+      "scicode": 0.517361111111111,
+      "hle": 0.343373493975904,
+      "gpqa": null,
+      "omniscience": -12.966666666666667,
+      "tau2": null,
+      "lcr": 0.8,
+      "ifbench": null,
+      "critpt": 0.174285714285714,
+      "gdpvalNormalized": null,
+      "itBenchSre": null,
+      "apexAgents": null,
+      "price1mInputTokens": 0.1,
+      "price1mOutputTokens": 0.5,
+      "price1mBlended7To2To1": 0.077,
+      "intelligenceIndexOutputTokensPerTask": {
+        "reasoning": 35404.60009336219,
+        "answer": 17299.070162193362,
+        "output": 52703.67025555555
+      },
+      "timeToFirstAnswerToken": {
+        "total": 14.4061823400734
+      },
+      "terminalBench40": 0.0808080808080808,
+      "automationBenchPartialScore": 0.41581914717630925,
+      "tauBanking": null,
+      "mlcrOverall": 0.205555555555556,
+      "mmmuPro": 0.797109826589595,
+      "omniscienceBreakdown": {
+        "hallucinationRate": 0.8398479913137894,
+        "accuracy": 0.386
+      },
+      "briefcaseBreakdown": {
+        "overall": {
+          "elo": 1232.81,
+          "lower95ci": 1224.93,
+          "upper95ci": 1240.84
+        }
+      },
+      "intelligenceIndexCost": {
+        "total": 102.55339109534698,
+        "input": 76.98748459534698,
+        "nonCacheInput": 0.1014967,
+        "cacheRead": 62.08419788953505,
+        "cacheWrite": 14.801790005811934,
+        "output": 25.5659065,
+        "reasoning": 19.797994,
+        "answer": 5.7679125
+      },
+      "intelligenceIndexTimePerTask": 406.3218024496614,
+      "outputSpeed": 129.709186014169,
+      "cacheHitPrice": 0.01,
+      "capabilities": {
+        "financeAndAccounting": 31.441901461648,
+        "strategyAndOps": 37.8540863339517,
+        "legal": 28.972399751099,
+        "healthcareAndMedical": 27.2804083391302,
+        "engineering": 25.5900180159035,
+        "economics": 33.6837333333333
+      },
+      "hleDiamond": 0.189,
+      "critptAgenticHard": 0.37,
+      "gdpPdfAllPass": 0.352,
+      "terminalBench41": 0.0808080808080808,
+      "terminalBenchScience": 0.0523809523809524,
+      "frontiercode20": 0.184238888888889,
+      "effort_label": "xhigh"
+    },
+    "grok-4-7": {
+      "name": "Grok 4.7",
+      "intelligenceIndex": 34.0058304066585,
+      "intelligenceIndexIsEstimated": null,
+      "releaseDate": "2026-09-21",
+      "deprecated": false,
+      "contextWindowTokens": 500000,
+      "terminalBench21": null,
+      "terminalbenchHard": null,
+      "scicode": 0.574074074074074,
+      "hle": 0.431417979610751,
+      "gpqa": null,
+      "omniscience": 31.233333333333334,
+      "tau2": null,
+      "lcr": 0.766666666666667,
+      "ifbench": null,
+      "critpt": 0.177142857142857,
+      "gdpvalNormalized": null,
+      "itBenchSre": 0.420809792843691,
+      "apexAgents": null,
+      "price1mInputTokens": 2,
+      "price1mOutputTokens": 6,
+      "price1mBlended7To2To1": 1.35,
+      "intelligenceIndexOutputTokensPerTask": {
+        "reasoning": 75213.18006080955,
+        "answer": 43532.14398789173,
+        "output": 118745.32404870128
+      },
+      "timeToFirstAnswerToken": {
+        "total": 57.0101773305031
+      },
+      "terminalBench40": 0.257575757575758,
+      "automationBenchPartialScore": 0.6867487500228324,
+      "tauBanking": null,
+      "mlcrOverall": 0.2,
+      "mmmuPro": null,
+      "omniscienceBreakdown": {
+        "hallucinationRate": 0.20011634671320536,
+        "accuracy": 0.427
+      },
+      "briefcaseBreakdown": {
+        "overall": {
+          "elo": 1629.4,
+          "lower95ci": 1621.27,
+          "upper95ci": 1636.92
+        }
+      },
+      "intelligenceIndexCost": {
+        "total": 9627.848841319508,
+        "input": 8659.990779319505,
+        "nonCacheInput": 8.424638,
+        "cacheRead": 5585.734104893498,
+        "cacheWrite": 3065.83203642601,
+        "output": 967.8580620000001,
+        "reasoning": 739.073496,
+        "answer": 228.784566
+      },
+      "intelligenceIndexTimePerTask": 1691.4847835535168,
+      "outputSpeed": 70.2018281235956,
+      "cacheHitPrice": 0.5,
+      "capabilities": {
+        "financeAndAccounting": 52.6093449361733,
+        "strategyAndOps": 57.6417168001784,
+        "legal": 49.5234519952748,
+        "healthcareAndMedical": 46.0201278831133,
+        "engineering": 38.8944481520151,
+        "economics": 49.4713333333333
+      },
+      "hleDiamond": 0.232,
+      "critptAgenticHard": 0.335,
+      "gdpPdfAllPass": 0.452,
+      "terminalBench41": 0.242424242424242,
+      "terminalBenchScience": 0.114285714285714,
+      "frontiercode20": 0.288764141414141,
+      "effort_label": "xhigh"
+    },
+    "grok-4-7-high": {
+      "name": "Grok 4.7 (High)",
+      "intelligenceIndex": 33.307066149745,
+      "intelligenceIndexIsEstimated": null,
+      "releaseDate": "2026-09-21",
+      "deprecated": false,
+      "contextWindowTokens": 500000,
+      "terminalBench21": null,
+      "terminalbenchHard": null,
+      "scicode": 0.577546296296296,
+      "hle": 0.423076923076923,
+      "gpqa": null,
+      "omniscience": 30,
+      "tau2": null,
+      "lcr": 0.77,
+      "ifbench": null,
+      "critpt": 0.18,
+      "gdpvalNormalized": null,
+      "itBenchSre": null,
+      "apexAgents": null,
+      "price1mInputTokens": 2,
+      "price1mOutputTokens": 6,
+      "price1mBlended7To2To1": 1.35,
+      "intelligenceIndexOutputTokensPerTask": {
+        "reasoning": 62941.06655778481,
+        "answer": 38265.52913829874,
+        "output": 101206.59569608356
+      },
+      "timeToFirstAnswerToken": {
+        "total": 34.4898071337097
+      },
+      "terminalBench40": 0.247474747474747,
+      "automationBenchPartialScore": 0.6512760177122242,
+      "tauBanking": null,
+      "mlcrOverall": 0.188888888888889,
+      "mmmuPro": null,
+      "omniscienceBreakdown": {
+        "hallucinationRate": 0.20206067544361764,
+        "accuracy": 0.4176666666666667
+      },
+      "briefcaseBreakdown": {
+        "overall": {
+          "elo": 1624.52,
+          "lower95ci": 1617.2,
+          "upper95ci": 1632.35
+        }
+      },
+      "intelligenceIndexCost": {
+        "total": 7253.295147507898,
+        "input": 6479.148165507898,
+        "nonCacheInput": 11.813676000000001,
+        "cacheRead": 4189.041048164034,
+        "cacheWrite": 2278.2934413438643,
+        "output": 774.146982,
+        "reasoning": 587.624508,
+        "answer": 186.52247400000002
+      },
+      "intelligenceIndexTimePerTask": 1339.006437204622,
+      "outputSpeed": 75.5833526143217,
+      "cacheHitPrice": 0.5,
+      "capabilities": {
+        "financeAndAccounting": 51.2753298844116,
+        "strategyAndOps": 55.305625786885,
+        "legal": 48.5870928875304,
+        "healthcareAndMedical": 45.6479715786448,
+        "engineering": 38.5987370935247,
+        "economics": 48.8382
+      },
+      "hleDiamond": 0.236,
+      "critptAgenticHard": 0.37,
+      "gdpPdfAllPass": 0.452,
+      "terminalBench41": 0.247474747474747,
+      "terminalBenchScience": 0.0952380952380952,
+      "frontiercode20": 0.275427777777778,
+      "effort_label": "high"
+    },
+    "grok-4-7-low": {
+      "name": "Grok 4.7 (Low)",
+      "intelligenceIndex": 27.8133482552854,
+      "intelligenceIndexIsEstimated": null,
+      "releaseDate": "2026-09-21",
+      "deprecated": false,
+      "contextWindowTokens": 500000,
+      "terminalBench21": null,
+      "terminalbenchHard": null,
+      "scicode": 0.548611111111111,
+      "hle": 0.391566265060241,
+      "gpqa": null,
+      "omniscience": 27.4,
+      "tau2": null,
+      "lcr": 0.8,
+      "ifbench": null,
+      "critpt": 0.134285714285714,
+      "gdpvalNormalized": null,
+      "itBenchSre": null,
+      "apexAgents": null,
+      "price1mInputTokens": 2,
+      "price1mOutputTokens": 6,
+      "price1mBlended7To2To1": 1.35,
+      "intelligenceIndexOutputTokensPerTask": {
+        "reasoning": 23270.443055400156,
+        "answer": 25398.252102349503,
+        "output": 48668.69515774966
+      },
+      "timeToFirstAnswerToken": {
+        "total": 9.79794189401537
+      },
+      "terminalBench40": 0.161616161616162,
+      "automationBenchPartialScore": 0.5020000242308621,
+      "tauBanking": null,
+      "mlcrOverall": 0.211111111111111,
+      "mmmuPro": 0.78150289017341,
+      "omniscienceBreakdown": {
+        "hallucinationRate": 0.33783783783783783,
+        "accuracy": 0.4573333333333333
+      },
+      "briefcaseBreakdown": {
+        "overall": {
+          "elo": 1489.16,
+          "lower95ci": 1481.27,
+          "upper95ci": 1497.41
+        }
+      },
+      "intelligenceIndexCost": {
+        "total": 2685.8234278382806,
+        "input": 2383.3660078382804,
+        "nonCacheInput": 11.601226,
+        "cacheRead": 1689.3793420539066,
+        "cacheWrite": 682.3854397843741,
+        "output": 302.45741999999996,
+        "reasoning": 202.583328,
+        "answer": 99.87409199999999
+      },
+      "intelligenceIndexTimePerTask": 734.2028932002821,
+      "outputSpeed": 66.2878008361013,
+      "cacheHitPrice": 0.5,
+      "capabilities": {
+        "financeAndAccounting": 45.4466644003845,
+        "strategyAndOps": 48.4506677315337,
+        "legal": 46.1268881061566,
+        "healthcareAndMedical": 41.8316859034221,
+        "engineering": 33.6553846357301,
+        "economics": 44.4294
+      },
+      "hleDiamond": 0.185,
+      "critptAgenticHard": 0.435,
+      "gdpPdfAllPass": 0.422,
+      "terminalBench41": 0.161616161616162,
+      "terminalBenchScience": 0.0476190476190476,
+      "frontiercode20": 0.218224494949495,
+      "effort_label": "low"
+    }
+  }
+}

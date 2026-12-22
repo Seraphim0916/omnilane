@@ -115,17 +115,21 @@ class GPT62AstraSolTests(unittest.TestCase):
 
     def test_updated_lanes_and_no_max_effort_in_default_chains(self) -> None:
         self.assertEqual(self.lanes["hardest-coding"][:4], [
-            "gemini gemini-4-carbon-high -", "gemini gemini-4-carbon-low -",
-            "claude claude-opus-5-5 high", "claude claude-sonnet-5-5 xhigh"])
-        self.assertEqual(self.lanes["bulk-mechanical"][0], "codex gpt-6.2-sol medium")
+            "claude claude-opus-5-6 high", "claude claude-opus-5-6 medium",
+            "gemini gemini-4-carbon-high -", "codex gpt-6.3-astra medium"])
+        self.assertEqual(self.lanes["bulk-mechanical"][:3], [
+            "codex gpt-6.2-sol high", "codex gpt-6.2-sol medium", "codex gpt-6.3-astra low"])
+        self.assertEqual(self.lanes["hard-judgment"][:3], [
+            "claude claude-opus-5-6 xhigh", "claude claude-fable-5-2 xhigh", "claude claude-fable-5-2 high"])
         self.assertEqual(self.lanes["long-context"][:3], [
             "codex gpt-6.2-sol high", "codex gpt-6.2-sol low", "codex gpt-6-luna xhigh"])
-        self.assertEqual(self.lanes["consult"][:5], [
+        self.assertEqual(self.lanes["consult"][:6], [
+            "claude claude-opus-5-6 xhigh",
             "codex gpt-6.3-astra xhigh", "codex gpt-6.3-astra high", "codex gpt-6.2-sol xhigh",
             "claude claude-fable-5-2 xhigh", "claude claude-opus-5-5 xhigh"])
         self.assertEqual(self.lanes["fast-agentic"][:5], [
             "claude claude-opus-5-6 low", "claude claude-sonnet-5-6 low",
-            "codex gpt-6.2-sol medium", "codex gpt-6.3-astra low", "codex gpt-6.2-sol low"])
+            "gemini gemini-helium-medium -", "gemini gemini-helium-low -", "codex gpt-6.2-sol medium"])
         for lane, chain in self.lanes.items():
             for item in chain:
                 parts = item.split()

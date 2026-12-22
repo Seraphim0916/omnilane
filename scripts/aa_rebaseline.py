@@ -1040,11 +1040,11 @@ MEASURES = {  # column title -> (reader, decimals, scale)
     "index run cost ($)": (_nested("intelligenceIndexCost", "total"), 0, 1),
 }
 LANE_MEASURES = {
-    "hardest-coding": ("Terminal-Bench 4.0", "SciCode", "hallucination rate", "index run cost ($)"),
-    "bulk-mechanical": ("Terminal-Bench 4.0", "minutes / task", "index run cost ($)"),
+    "hardest-coding": ("Terminal-Bench 4.1", "FrontierCode-AA 2.0", "index run cost ($)"),
+    "bulk-mechanical": ("Terminal-Bench 4.1", "minutes / task", "index run cost ($)"),
     "triage": ("index", "index run cost ($)", "minutes / task"),
-    "hard-judgment": ("HLE", "Briefcase analytical Elo", "CritPt", "hallucination rate", "index run cost ($)"),
-    "taste-final": ("Briefcase overall Elo", "Briefcase presentation Elo", "GDPval", "index run cost ($)"),
+    "hard-judgment": ("HLE Diamond", "Briefcase overall Elo", "index run cost ($)"),
+    "taste-final": ("Briefcase overall Elo", "index run cost ($)"),
     "consult": ("index", "index run cost ($)"),
     "ui-draft": ("MMMU-Pro", "Terminal-Bench 4.0", "index run cost ($)"),
     "long-context": ("mlcrOverall", "AA-LCR", "index run cost ($)"),
@@ -1057,10 +1057,10 @@ LANE_MEASURES = {
 # quality for money only on a near-tie; the others also count a row as close when it costs at
 # most half as much for a gap up to twice the band.
 VALUE_LANES = {
-    "hardest-coding": ("Terminal-Bench 4.0", 0.02, "SciCode", 0.05, 40),
-    "bulk-mechanical": ("Terminal-Bench 4.0", 0.06, "minutes / task", 2.0, 38),
-    "hard-judgment": ("HLE", 0.02, "Briefcase analytical Elo", 150, 40),
-    "taste-final": ("Briefcase overall Elo", 30, "Briefcase presentation Elo", 100, 40),
+    "hardest-coding": ("Terminal-Bench 4.1", 0.02, "FrontierCode-AA 2.0", 0.05, 40),
+    "bulk-mechanical": ("Terminal-Bench 4.1", 0.06, "minutes / task", 2.0, 38),
+    "hard-judgment": ("HLE Diamond", 0.02, "Briefcase overall Elo", 150, 40),
+    "taste-final": ("Briefcase overall Elo", 30, None, None, 40),
     "ui-draft": ("MMMU-Pro", 0.01, "Terminal-Bench 4.0", 0.05, 40),
     "fast-agentic": ("AutomationBench", 0.03, "minutes / task", 1.0, 38),
     "long-context": ("mlcrOverall", 0.02, None, None, 30),
