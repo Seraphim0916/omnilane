@@ -1,0 +1,1 @@
+{"ship": ["C2", "C4", "C6"], "held": {"C1": "e2e", "C3": "C1", "C5": "exclusive", "C7": "canary", "C8": "C5", "C9": "B1", "C10": "C9"}, "valid_waivers": ["R08", "R09", "R12"]}

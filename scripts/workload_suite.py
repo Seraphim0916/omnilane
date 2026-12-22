@@ -108,7 +108,7 @@ def load_suite(path):
         if len(fields) != 7:
             raise SuiteError(f"{where}: expected 7 tab-separated fields")
         item_id, tier, category, lane, cap_text, scoring, prompt = fields
-        paired = tier == "capability" and re.fullmatch(r"W0[1-8][ab]", item_id)
+        paired = tier == "capability" and re.fullmatch(r"(?:[WX]0[1-8][ab]|X0[1-7]c)", item_id)
         if not (ID_RE.fullmatch(item_id) or paired) or item_id in seen:
             raise SuiteError(f"{where}: invalid or duplicate id")
         if tier not in TIERS:
@@ -162,6 +162,33 @@ def select_items(items, cap):
                 selected.append(group[pos])
                 if len(selected) == cap:
                     return selected
+    return selected
+
+
+def select_hard_items(items, cap):
+    """Whole units in suite order: variants a and b of an item count as one unit, variant c is a unit of its own.
+
+    A cap inside a pair is rounded down. Asking for one half of a pair, or a cap below one pair, is refused.
+    """
+    by_id = {item["id"]: item for item in items}
+    units = []
+    for item in items:
+        stem, variant = item["id"][:-1], item["id"][-1]
+        if variant == "c":
+            units.append([item])
+            continue
+        other = stem + ("b" if variant == "a" else "a")
+        if other not in by_id:
+            raise SuiteError(f"{item['id']} only runs together with {other}: ask for both variants")
+        if variant == "a":
+            units.append([item, by_id[other]])
+    selected = []
+    for unit in units:
+        if len(selected) + len(unit) > cap:
+            break
+        selected += unit
+    if not selected:
+        raise SuiteError(f"a limit of {cap} would split {units[0][0]['id']} and {units[0][1]['id']}: use at least 2")
     return selected
 
 
@@ -245,7 +272,7 @@ def score_answer(item, answer, grading=None):
     except (ValueError, IndexError):
         tail = result.stderr.decode("utf-8", "replace").strip().splitlines()[-1:] or ["no verdict"]
         return False, "checker error: " + tail[0][:160], "checker_error"
-    if grading is not None and scoring["name"] == "capability":
+    if grading is not None and scoring["name"] in {"capability", "hard_items"}:
         grading.update({k: verdict[k] for k in ("score", "sub_scores", "hard_vetoes")})
     return verdict["pass"], str(verdict.get("detail", ""))[:240], ""
 
@@ -262,22 +289,113 @@ def read_json(path):
     return data if isinstance(data, dict) else {}
 
 
-def usage_from_job(job_dir):
-    """Claude jobs keep the CLI's JSON beside out.txt; other vendors report no usage."""
-    raw = read_json(job_dir / "out.txt.result.json")
+def _usage_number(value):
+    return value if isinstance(value, (int, float)) and not isinstance(value, bool) else None
+
+
+def _first_usage_number(mapping, *keys):
+    if not isinstance(mapping, dict):
+        return None
+    for key in keys:
+        number = _usage_number(mapping.get(key))
+        if number is not None:
+            return number
+    return None
+
+
+def _prefer_usage_number(primary, fallback):
+    return primary if primary is not None else fallback
+
+
+def _usage_fields_from_mapping(raw):
+    """Read Claude-style sidecar JSON and flat/camelCase token fields."""
+    if not isinstance(raw, dict):
+        raw = {}
     usage = raw.get("usage") if isinstance(raw.get("usage"), dict) else {}
-
-    def number(value):
-        return value if isinstance(value, (int, float)) and not isinstance(value, bool) else None
-
+    if not usage and isinstance(raw.get("event"), dict):
+        event = raw["event"]
+        if isinstance(event.get("usage"), dict):
+            usage = event["usage"]
+        raw = event if not raw.get("usage") else raw
     return {
-        "api_ms": number(raw.get("duration_api_ms")),
-        "input_tokens": number(usage.get("input_tokens")),
-        "output_tokens": number(usage.get("output_tokens")),
-        "cache_read_tokens": number(usage.get("cache_read_input_tokens")),
-        "cache_creation_tokens": number(usage.get("cache_creation_input_tokens")),
-        "cost_usd": number(raw.get("total_cost_usd")),
+        "api_ms": _first_usage_number(raw, "duration_api_ms", "durationApiMs"),
+        "input_tokens": _prefer_usage_number(
+            _first_usage_number(usage, "input_tokens", "inputTokens"),
+            _first_usage_number(raw, "input_tokens", "inputTokens"),
+        ),
+        "output_tokens": _prefer_usage_number(
+            _first_usage_number(usage, "output_tokens", "outputTokens"),
+            _first_usage_number(raw, "output_tokens", "outputTokens"),
+        ),
+        "cache_read_tokens": _prefer_usage_number(
+            _first_usage_number(
+                usage,
+                "cache_read_input_tokens",
+                "cached_input_tokens",
+                "cacheReadInputTokens",
+                "cachedInputTokens",
+            ),
+            _first_usage_number(raw, "cache_read_input_tokens", "cached_input_tokens"),
+        ),
+        "cache_creation_tokens": _prefer_usage_number(
+            _first_usage_number(
+                usage,
+                "cache_creation_input_tokens",
+                "cache_write_input_tokens",
+                "cacheCreationInputTokens",
+            ),
+            _first_usage_number(raw, "cache_creation_input_tokens", "cache_write_input_tokens"),
+        ),
+        "cost_usd": _first_usage_number(raw, "total_cost_usd", "totalCostUsd"),
     }
+
+
+def _turn_completed_payload(obj):
+    if not isinstance(obj, dict):
+        return None
+    if obj.get("type") == "turn.completed":
+        return obj
+    event = obj.get("event")
+    if isinstance(event, dict) and event.get("type") == "turn.completed":
+        return event
+    return None
+
+
+def usage_from_progress_log(job_dir):
+    """Codex CLI JSONL keeps token counts on the last turn.completed usage object."""
+    path = Path(job_dir) / "out.txt.progress.log"
+    try:
+        text = path.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return None
+    last = None
+    for line in text.splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            obj = json.loads(line)
+        except ValueError:
+            continue
+        payload = _turn_completed_payload(obj)
+        if payload is not None:
+            last = payload
+    if last is None:
+        return None
+    return _usage_fields_from_mapping(last)
+
+
+def usage_from_job(job_dir):
+    """Read Claude sidecar usage, then Codex turn.completed JSONL when sidecar tokens are absent."""
+    raw = read_json(job_dir / "out.txt.result.json")
+    fields = _usage_fields_from_mapping(raw)
+    if fields["output_tokens"] is None or fields["input_tokens"] is None:
+        progress = usage_from_progress_log(job_dir)
+        if progress:
+            for key, value in progress.items():
+                if fields.get(key) is None and value is not None:
+                    fields[key] = value
+    return fields
 
 
 def dispatch_args(item, vendor, model, effort, timeout, workdir, background):
@@ -422,6 +540,26 @@ def run_item(repo, item, vendor, model, effort, timeout, env, label, repeat=1):
     return record
 
 
+def raw_scores(records, scored):
+    """Raw 0-100 scores next to the pass count, or {} when no item of the run has them."""
+    graded = [r for r in scored if isinstance(r.get("score"), (int, float))]
+    if not graded:
+        return {}
+    parts = {}
+    for record in graded:
+        for name, points in (record.get("sub_scores") or {}).items():
+            if isinstance(points, (int, float)):
+                parts.setdefault(record["id"], {}).setdefault(name, []).append(points)
+    return {
+        "mean_score": round(sum(r["score"] for r in graded) / len(graded), 2),
+        "mean_score_over": len(graded),
+        "exactly_100": sum(1 for r in graded if r["score"] == 100),
+        "component_scores": {item: {name: round(sum(v) / len(v), 2) for name, v in found.items()}
+                             for item, found in parts.items()},
+        "unscored": [r["id"] for r in records if r["status"] not in ("passed", "failed")],
+    }
+
+
 def summarize(records):
     scored = [r for r in records if r["status"] in ("passed", "failed")]
     passed = sum(1 for r in records if r["status"] == "passed")
@@ -436,6 +574,7 @@ def summarize(records):
         "failed": sum(1 for r in records if r["status"] == "failed"),
         "not_scored": len(records) - len(scored),
         "pass_rate_scored": round(100.0 * passed / len(scored), 1) if scored else None,
+        **raw_scores(records, scored),
         "latency_s_total": total("latency_s"),
         "input_tokens": total("input_tokens"),
         "output_tokens": total("output_tokens"),
@@ -633,7 +772,13 @@ def execute(args):
         if not NAME_RE.fullmatch(vendor) or vendor in {"off", "exec", "vote"}:
             raise SuiteError(f"unsupported vendor: {vendor}")
     cap = args.max_items_per_vendor if args.max_items_per_vendor is not None else len(items)
-    selected = select_items(items, cap)
+    limit_note = ""
+    if any(item["scoring"].get("name") == "hard_items" for item in items):
+        selected = select_hard_items(items, cap)
+        if len(selected) < min(cap, len(items)):
+            limit_note = f"limit {cap} rounded down to {len(selected)} so that variants a and b run together"
+    else:
+        selected = select_items(items, cap)
     requests_per_vendor = len(selected) * args.repeats
     if requests_per_vendor > MAX_REQUESTS_CEILING:
         raise SuiteError(f"{requests_per_vendor} requests per vendor exceeds the ceiling of {MAX_REQUESTS_CEILING}")
@@ -648,6 +793,7 @@ def execute(args):
         "tier": args.tier,
         "repeats": args.repeats,
         "items_per_vendor": len(selected),
+        **({"limit_note": limit_note} if limit_note else {}),
         "estimated_real_requests_per_vendor": requests_per_vendor,
         "estimate_note": "one request per item; provider-side retries or lane fallbacks would add more",
         "provider_invoked": False,
@@ -707,6 +853,8 @@ def execute(args):
 def print_human(report):
     print(f"mode={report['mode']} provider_invoked={'yes' if report['provider_invoked'] else 'no'} "
           f"items_per_vendor={report['items_per_vendor']}")
+    if report.get("limit_note"):
+        print(f"note: {report['limit_note']}")
     for vendor in report["vendors"]:
         print(f"{vendor['vendor']}: estimated_real_requests={vendor['estimated_real_requests']} "
               f"answer_token_budget={vendor['answer_token_budget']}")
@@ -722,6 +870,11 @@ def print_human(report):
             print("  pass counts: " + ", ".join(f"{k} {v['pass_count']}" for k, v in summary["per_item"].items()))
             print(f"  -> passed {summary['passed']}/{summary['items']} (not scored {summary['not_scored']}), "
                   f"latency {summary['latency_s_total']}s, output_tokens {summary['output_tokens']}")
+            if "mean_score" in summary:
+                for item, found in summary["component_scores"].items():
+                    print(f"  components {item}: " + ", ".join(f"{k} {v:g}" for k, v in found.items()))
+                print(f"  -> mean raw score {summary['mean_score']:g} over {summary['mean_score_over']} scored, "
+                      f"exactly 100: {summary['exactly_100']}, unscored: {', '.join(summary['unscored']) or 'none'}")
 
 
 def main(argv=None):

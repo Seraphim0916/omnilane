@@ -96,7 +96,41 @@ answers, invented totals for unknowns, missing rollback time, invented evidence,
 repeated actions or terminal reversals, and inverted or dropped notice facts.
 The notice rubric checks explicit wording and facts. It cannot assess fluency.
 
-With a cap below the filtered count, selection rotates through tiers in first-seen
+### Hard cases
+
+`hard-workloads.tsv` holds X01–X08 as pairs a and b, one pair per lane in the same order as W01–W08, and a clearly
+harder variant c of X01–X07: 23 items. It is a separate suite, so the size and the hash of `real-workloads.tsv` do
+not change:
+
+`omnilane workload-suite --suite benchmarks/hard-workloads.tsv`
+
+The cases need several interacting rules to be applied together: repairing a queue module, a release gate with
+conflicting records, a lease history across skewed clocks, a ledger with late corrections, a maintenance schedule,
+a fault diagnosis, guarded file steps, and a Taiwan customer notice built from conflicting notes. All data is invented.
+Rebuild questions with `python3 -B benchmarks/build_hard_items.py`, then answers with
+`python3 -B tests/hard_item_solvers.py`. The solvers read the finished prompt text, check that the solution is unique,
+and write the key, the stored answers and `tests/fixtures/workload_answers/X-derivations.md`.
+
+`checkers/hard_items.py` gives 100 points in total over separate components; passing needs 90. In a and b any single
+mistake ends below 90. Variant c has many small parts, so a small mistake can still pass: compare its raw scores.
+
+Answers are read as they are written. Only blanks, a code fence, the order of keys, the order of a list that is a set,
+and a whole number written as `41.0` cost nothing. A sign, a unit, a suffix, or two different values for the same thing
+lose the component. An answer without a readable JSON object, or with two different final objects, scores 0;
+two objects that list the same things in another order also count as different.
+
+X08 measures facts and hard writing rules, not taste. The notice must tie each number to its crop and each date to its
+delivery or to the reply, with weekday and time of day, and must not contradict the notes. The usual Taiwan ways to
+write a date, a weekday and a time are accepted. The reading is done by rules, so an unusual but correct sentence can
+lose points: read the detail before drawing a conclusion from one X08 score.
+
+Variants a and b always run together. A cap that would split a pair is rounded down, with a note in the report; a cap
+of 1, or `--item` with one half of a pair, is refused. Pairs come first, then variant c.
+
+For items with raw scores the summary also has `mean_score` (over the scored answers, counted in `mean_score_over`),
+`exactly_100`, `component_scores` and `unscored`. Unscored answers are not in the mean, so read both together.
+
+In the other suites, with a cap below the filtered count, selection rotates through tiers in first-seen
 order and retains order within each tier. Uncapped and single-tier order is unchanged.
 JSON reports include `tsv_sha256` for the original file and `suite_sha256` for
 the unfiltered bundle. The latter hashes compact UTF-8 JSON of `suite_files`,

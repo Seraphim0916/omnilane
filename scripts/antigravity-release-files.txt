@@ -2,9 +2,14 @@
 LICENSE
 VERSION
 benchmarks/build_capability.py
+benchmarks/build_hard_items.py
+benchmarks/build_hard_items_c.py
 benchmarks/checkers/_common.py
 benchmarks/checkers/_sandbox.py
 benchmarks/checkers/capability.py
+benchmarks/checkers/hard_items.py
+benchmarks/checkers/hard_items_key.py
+benchmarks/checkers/hard_notice.py
 benchmarks/checkers/code_cases.py
 benchmarks/checkers/expected/extract-orders.json
 benchmarks/checkers/expected/bulk-rename.txt
@@ -30,6 +35,11 @@ benchmarks/fixtures/runbook-windows.txt
 benchmarks/fixtures/w03-manifest.json
 benchmarks/fixtures/w03a.log
 benchmarks/fixtures/w03b.log
+benchmarks/fixtures/x03-manifest.json
+benchmarks/fixtures/x03a.log
+benchmarks/fixtures/x03b.log
+benchmarks/fixtures/x03c.log
+benchmarks/hard-workloads.tsv
 benchmarks/real-workloads.tsv
 benchmarks/workloads.tsv
 bin/omnilane

@@ -1,0 +1,1 @@
+{"current": {"T1": null, "T2": "J2#1", "T3": "J2#2", "T4": null, "T5": true, "T6": "J1#3", "T7": "J1#3", "T8": null, "T9": null}, "fix": ["B1", "C1", "D3", "F1"], "bundles": {"BUNDLE-1": ["T2", "T3", "T9"], "BUNDLE-2": ["T1", "T5", "T6", "T7"]}}

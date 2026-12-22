@@ -99,7 +99,7 @@ read_public_metadata() {
   # controls instead of echoing corrupted local state to the user's terminal.
   [[ "$size" -eq "$length" || "$size" -eq $((length + 1)) ]] || return 2
   [[ "$value" != *$'\n'* ]] || return 2
-  if printf '%s' "$value" | grep -q '[[:cntrl:]]'; then
+  if grep -q '[[:cntrl:]]' < <(printf '%s' "$value"); then
     return 2
   fi
   PUBLIC_METADATA="$value"

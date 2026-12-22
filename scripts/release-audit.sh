@@ -431,7 +431,7 @@ if [[ "$require_tag" -eq 1 ]]; then
   # so the target tag is excluded and only older tags are checked.
   release_gap_checked=0
   if command -v gh >/dev/null 2>&1 &&
-    git -C "$ROOT" remote get-url origin 2>/dev/null | grep -q 'github\.com' &&
+    { origin_url="$(git -C "$ROOT" remote get-url origin 2>/dev/null)" && grep -q 'github\.com' <<< "$origin_url"; } &&
     gh auth status >/dev/null 2>&1; then
     remote_tags="$(git -C "$ROOT" ls-remote --tags origin 2>/dev/null |
       grep -v '\^{}$' | sed -n 's#.*refs/tags/##p' | sort -u)"
@@ -446,8 +446,8 @@ if [[ "$require_tag" -eq 1 ]]; then
         while IFS= read -r remote_tag; do
           [[ -n "$remote_tag" ]] || continue
           [[ "$remote_tag" == "v$target" ]] && continue
-          printf '%s\n' "$remote_tags" | grep -Fxq "$remote_tag" || continue
-          if ! printf '%s\n' "$released_tags" | grep -Fxq "$remote_tag"; then
+          grep -Fxq "$remote_tag" <<< "$remote_tags" || continue
+          if ! grep -Fxq "$remote_tag" <<< "$released_tags"; then
             missing_releases="$missing_releases $remote_tag"
           fi
         done <<<"$(git -C "$ROOT" tag -l --sort=-creatordate | head -6)"

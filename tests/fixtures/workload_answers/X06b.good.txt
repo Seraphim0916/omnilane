@@ -1,0 +1,1 @@
+{"faults": ["cache", "disk-b", "relay"], "down": ["auth", "billing", "cache", "cart", "disk-b", "gate", "ledger", "relay", "report", "store"], "after_first_repair": ["cache", "relay"], "misleading": ["auth", "billing", "feed", "gate", "index", "relay", "store"]}

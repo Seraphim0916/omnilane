@@ -865,7 +865,7 @@ validate_routing() {
           lane_invalid=1
           break
         fi
-        if printf '%s%s%s' "${F[0]}" "${F[1]:-}" "${F[2]:-}" | LC_ALL=C grep -q '[[:cntrl:]]'; then
+        if LC_ALL=C grep -q '[[:cntrl:]]' < <(printf '%s%s%s' "${F[0]}" "${F[1]:-}" "${F[2]:-}"); then
           printf 'FAIL %s candidate=%d control-character\n' "$lane" "$i"
           lane_invalid=1
           break

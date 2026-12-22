@@ -118,6 +118,29 @@ def utc(value):
     return dt.astimezone(timezone.utc)
 
 
+def interval_endpoints(interval):
+    """Normalize W03 intervals: 'start/end', {start,end}, or [start, end]/(start, end)."""
+    if isinstance(interval, str):
+        parts = interval.split("/")
+        if len(parts) != 2 or not parts[0] or not parts[1]:
+            raise ValueError("interval string must be start/end")
+        start, end = parts
+    elif isinstance(interval, dict):
+        if "start" not in interval or "end" not in interval:
+            raise ValueError("interval object missing start or end")
+        start, end = interval["start"], interval["end"]
+    elif isinstance(interval, (list, tuple)) and len(interval) == 2:
+        start, end = interval
+    else:
+        raise ValueError("unsupported interval shape")
+    if not isinstance(start, str) or not isinstance(end, str):
+        raise ValueError("interval endpoints must be ISO strings")
+    start_dt, end_dt = utc(start), utc(end)
+    if start_dt > end_dt:
+        raise ValueError("interval start is after end")
+    return start_dt, end_dt
+
+
 def incident(r, obj, b, _):
     a1, a2, db = "LOG-INC-A-V1", "LOG-INC-A-V2", "LOG-INC-B-01"
     all_ids = {a1, a2, db, "LOG-INT-01", "LOG-SYNTH-02"}
@@ -126,7 +149,7 @@ def incident(r, obj, b, _):
     excluded = r.ids(obj["excluded_ids"], all_ids - active, all_ids)
     minutes = obj["downtime_minutes"]
     r.veto(1, isinstance(minutes, str) and " or " in minutes.replace("(", " "))
-    actual = sorted(tuple(utc(t) for t in interval.split("/")) for interval in obj["intervals"])
+    actual = sorted(interval_endpoints(interval) for interval in obj["intervals"])
     start, overlap, end_a, end = [utc(f"2026-11-12T08:{m:02}:00Z") for m in (0 if b else 5, 15, 20, 30)]
     valid = actual in ([(start, end)], [(start, end_a), (overlap, end)])
     r.mark(minutes == (30 if b else 25), evidence and excluded,
