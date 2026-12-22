@@ -484,7 +484,7 @@ def change(state, body):
         state["groups"]["down"] = {"UM", "UN"}
     elif body == "RX loads another disk, so it may overlap DM and DP.":
         state["groups"]["disk"] = {"DM", "DP"}
-    elif hit := re.match(r"Host (\w) has to be upgraded before host (\w): U\1 ends before U\2 starts\.$", body):
+    elif hit := re.match(r"Host (\w) has to be upgraded before host (\w): U\1 ends before U\2 starts; U\2 may start in the same minute in which U\1 ends\.$", body):
         state["before"].add((f"U{hit[1]}", f"U{hit[2]}"))
     elif hit := re.match(r"The snapshot of host (\w) is good for (\d+) minutes; the other two stay as they are\.$", body):
         state["fresh"][hit[1]] = int(hit[2])

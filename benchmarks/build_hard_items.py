@@ -121,9 +121,9 @@ def x01(b):
 Contract the module must meet:
 R1. submit with a key that belongs to a queued, running or done job returns that job's id and creates nothing. If the only job with that key has failed, a new job is created.
 R2. {lease}
-R3. A job is handed out at most max_attempts times. A job whose last allowed attempt expires becomes failed at the next claim call, and is not handed out again.
+R3. A job is handed out at most max_attempts times. A job whose last allowed attempt expires becomes failed at the next claim call, and is not handed out again. Until that call an expired job stays running in the stored state.
 R4. heartbeat and finish take effect only for the current attempt of a running job whose lease is still valid. Otherwise heartbeat returns False, finish returns "stale", and nothing changes.
-R5. After finish(ok=False) with attempts left, the job is ready again 10 seconds times the number of the attempt that failed.
+R5. After finish(ok=False) with attempts left, the job is ready again 10 seconds times the number of the attempt that failed, counted from the finish call.
 R6. An expired job with attempts left keeps its old ready time.
 
 Each candidate replaces the whole line marked with its slot letter. At most one candidate per slot.
@@ -312,7 +312,7 @@ How to read the log:
 
 How the lock works:
 - acquire starts a hold for its token. The hold ends at its release, or when the granted time since its last acquire or renew runs out, whichever comes first. The grant is 60 seconds unless the log says otherwise.
-- A renew or release of a hold that has already ended does nothing. At the exact end second the hold is already over.
+- Any node may renew or release a token, not only the node that acquired it. A renew or release of a hold that has already ended does nothing. At the exact end second the hold is already over.
 - Because of a defect, acquire also succeeds while another token holds the lock. That does not end the other hold.
 - A write is stale if its token's hold is not active at the true time of the write.
 
@@ -380,7 +380,7 @@ Every bench holds at most 45 trays. Benches are B1 to B5.
 
 Rules:
 1. Apply the operations in order. An operation is refused as a whole, and changes nothing, if it breaks any rule below. Later operations then see the unchanged state.
-2. A move or a split is refused if the target bench would hold more than 45 trays afterwards. A split within one bench does not change that bench's total.
+2. A move or a split is refused if the target bench would hold more than 45 trays afterwards. A split within one bench does not change that bench's total. A move to the bench where the lot already is succeeds and changes nothing.
 3. A merge puts all trays of the first lot into the second lot, on the second lot's bench, and the first lot stops existing. It is refused if the crops differ, if the cells per tray differ, or if the second lot's bench would hold more than 45 trays afterwards.
 4. Any operation that names a lot that does not exist at that point is refused; the new lot that a split itself creates is exempt. Also refused is taking more trays than the lot has, or splitting off all of its trays. A lot that reaches 0 trays by sale or discard stops existing.
 5. "Half" means half of the trays the lot has at that point, rounded down.
@@ -512,7 +512,7 @@ Rules:
 2. An alert from a trusted monitor is true: the service is down. A trusted monitor whose service is down always raises an alert, so a trusted monitor without an alert means that its service works.
 3. A monitor is not trusted if it is listed as flapping, or if it runs on a service that is down. What an untrusted monitor says, or does not say, proves nothing.
 4. A live probe is always right about the service it names. A cached probe proves nothing.
-5. The right explanation is the smallest set of services with a fault of their own that fits everything above.
+5. The right explanation is the smallest set of services with a fault of their own that fits everything above. Smallest means the smallest number of faults.
 
 Monitors (service watched, service the monitor runs on, state):
 {MONITORS[b]}

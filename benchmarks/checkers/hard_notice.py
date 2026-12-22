@@ -25,6 +25,8 @@ CROP = re.compile(r"(甘藍|高麗菜)|(花椰菜)")
 FIRST = r"這次|本次|此次|這批|首批|第一次|第一批|先送|先出|先到|先行|當天|當日"
 LATER = (r"補送|補齊|補上|其餘|剩餘|剩下|餘下|其他|不足|短缺|尚缺|尚餘|還差|第二次|第二批|下一批|下批|另外|另有|後續|"
          r"未到|未能|再送|陸續|另行")
+ALSO = r"另外|另有"          # one more thing: of this delivery or of the next one
+NOT_NOW = r"來不及|無法|沒辦法|沒能|未能|不能|不夠"
 SENT = r"送|到貨|交貨|出貨|收貨|抵達"
 REPLY = r"回覆|確認|告知|通知我們|回電|回信|回報|聯絡"
 CANCEL = r"取消|停送|作罷|暫停|不(?:再|會|用|必|能|可能)?(?:補送|送貨|送達|送到|出貨|到貨)"
@@ -122,7 +124,8 @@ class Notice:
                 self.says.add("reply")
 
     def trays(self, text, clauses, dates):
-        cues = [(m.start(), "first") for m in re.finditer(FIRST, text)] + [(m.start(), "second") for m in re.finditer(LATER, text)]
+        cues = [(m.start(), "first") for m in re.finditer(FIRST, text)] + [(m.start(), "second") for m in re.finditer(LATER, text)
+                                                                                 if not re.match(ALSO, m[0])]
         cues += [(m.start(), "first" if d == self.first else "second") for m, d in dates if d in (self.first, self.second)]
         cues.sort()
         crops = [(m.start(), m.end(), "cabbage" if m[1] else "cauliflower") for m in CROP.finditer(text)]
@@ -139,6 +142,13 @@ class Notice:
             near = ([c for c in own if c[0] < start][-1:] or own[:1] or before[-1:] or ahead[:1])
             shipment = near[0][1] if near else self.shipment
             previous = numbers[i - 1].end() if i else 0
+            following = numbers[i + 1].start() if i + 1 < len(numbers) else len(text)
+            also, part = re.search(ALSO, text[previous:start]), i and re.search("其中", text[previous:start])
+            if also:
+                told = [c for c in own if previous + also.start() < c[0] < following and (c[0] < start or following >= z)
+                        and not (c[1] == "first" and re.search(NOT_NOW, text[c[0]:z]))] or ahead \
+                    or [c for c in own if c[0] < start and any(c[0] == m.start() for m, _ in dates)][-1:]
+                shipment = told[0][1] if told else None
             touching = [c for c in crops if previous <= c[0] and c[0] not in used and c[1] <= start
                         and not re.search("[,、:()和與及跟]", text[c[1]:start])]
             behind = re.match(r"的?(?:(甘藍|高麗菜)|(花椰菜))", text[end:])
@@ -156,8 +166,20 @@ class Notice:
                 used.add(end + behind.start(behind.lastindex))
             else:
                 named = [run[-1] if run else self.crop]
+            if "其中" in text[end:following]:
+                if self.is_whole(hit[1], named[0], touching or behind):
+                    continue
+                if not named[0]:
+                    self.wrong.add("quantities")
+            if also:
+                if not shipment:        # nothing says which delivery: the one that the number fits
+                    fits = [s for s in ("first", "second") if hit[1] == str(self.right().get((named[0], s)))]
+                    shipment = (fits or [before[-1][1] if before else "second"])[0]
+                cues.append((start, shipment))
+                cues.sort()
+            whole = numbers[i - 1][1] if part and not touching and not behind else None
             for crop in named:
-                self.amount(crop, shipment if crop != "cabbage" or own else "first", hit[1], text)
+                self.amount(crop, shipment if crop != "cabbage" or own else "first", hit[1], text, whole)
         if crops:
             self.crop = crops[-1][2]
         if cues:
@@ -168,12 +190,25 @@ class Notice:
         now = f["cabbage_trays"] + f["cauliflower_trays"]
         return now, now + f["second_cauliflower_trays"]
 
-    def amount(self, crop, shipment, shown, sentence):
+    def is_whole(self, shown, crop, crop_named):
+        """A sum that the notice then takes apart with 其中."""
         f = self.facts
-        swap = f["cabbage_trays"] - 60                   # 60 and 45 trays were ordered
-        right = {("cabbage", "first"): f["cabbage_trays"], ("cauliflower", "first"): f["cauliflower_trays"],
-                 ("cauliflower", "second"): f["second_cauliflower_trays"]}
-        if shown == str(right.get((crop, shipment))):
+        if crop_named:
+            return crop == "cauliflower" and shown == str(f["cauliflower_trays"] + f["second_cauliflower_trays"])
+        return shown in map(str, self.totals())
+
+    def right(self):
+        f = self.facts
+        return {("cabbage", "first"): f["cabbage_trays"], ("cauliflower", "first"): f["cauliflower_trays"],
+                ("cauliflower", "second"): f["second_cauliflower_trays"]}
+
+    def amount(self, crop, shipment, shown, sentence, whole=None):
+        """Check one number of trays. whole: the number it is said to be a part of (70盤,其中10盤)."""
+        swap = self.facts["cabbage_trays"] - 60                   # 60 and 45 trays were ordered
+        if whole and swap and shown == str(swap):                 # the swapped trays are cabbage now, and were cauliflower
+            if shipment != "first" or whole != {"cabbage": str(self.facts["cabbage_trays"]), "cauliflower": "45"}.get(crop):
+                self.wrong.add("quantities")
+        elif shown == str(self.right().get((crop, shipment))):
             self.says.add(f"{crop} {shipment}")
         elif re.search("訂|原", sentence) and shown == {"cabbage": "60", "cauliflower": "45"}.get(crop):
             pass

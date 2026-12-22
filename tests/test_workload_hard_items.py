@@ -282,6 +282,12 @@ class HardItemTests(unittest.TestCase):
                 accepted += good
             self.assertGreater(accepted, 20)
 
+    def test_other_best_schedules_of_the_harder_night_score_100(self):
+        for start, want in (("02:05", 100), ("02:10", 100), ("02:15", 88)):       # 02:15 overlaps DM on the link
+            plan = dict(KEY["X05c"]["schedule"], SP=start)
+            with self.subTest(SP=start):
+                self.assertEqual(score("X05c", json.dumps(dict(KEY["X05c"], schedule=plan))), want)
+
     def test_schedule_check_of_the_harder_night_agrees_with_the_solver(self):
         state = solvers_c.night(ITEMS["X05c"]["prompt"])
         self.assertEqual(state["minutes"], hard_items.NIGHT)
@@ -306,11 +312,12 @@ class HardItemTests(unittest.TestCase):
                     self.assertEqual(result["score"], 100, result)
 
     def test_notices_that_contradict_the_facts_fail(self):
-        for name, prose in notices.BAD_A.items():
-            with self.subTest(name=name):
-                result = hard_items.grade("X08a", prose + "\n\n" + json.dumps(KEY["X08a"], ensure_ascii=False))
-                self.assertLess(result["score"], 90, result)
-                self.assertFalse(result["pass"])
+        for item, group in (("X08a", notices.BAD_A), ("X08b", notices.BAD_B)):
+            for name, prose in group.items():
+                with self.subTest(item=item, name=name):
+                    result = hard_items.grade(item, prose + "\n\n" + json.dumps(KEY[item], ensure_ascii=False))
+                    self.assertLess(result["score"], 90, result)
+                    self.assertFalse(result["pass"])
 
     def test_any_wrong_fact_in_any_wording_fails(self):
         for name, prose in notices.GOOD_A.items():
@@ -339,6 +346,18 @@ class HardItemTests(unittest.TestCase):
                     self.assertLess(sum(points.values()), 90)
 
     def test_prompts_state_the_reviewed_rules(self):
+        for number, variants, sentence in (
+                ("X01", "abc", "of the attempt that failed, counted from the finish call."),
+                ("X01", "ab", "Until that call an expired job stays running in the stored state."),
+                ("X01", "c", "In the stored state the job stays running until the next claim call."),
+                ("X01", "c", "the highest rank (the largest number)"),
+                ("X01", "c", "stays as the printed code writes it, also old expires values."),
+                ("X03", "abc", "Any node may renew or release a token, not only the node that acquired it."),
+                ("X04", "abc", "A move to the bench where the lot already is succeeds and changes nothing."),
+                ("X05", "c", "UM may start in the same minute in which UN ends."),
+                ("X06", "abc", "Smallest means the smallest number of faults.")):
+            for variant in variants:
+                self.assertIn(sentence, ITEMS[number + variant]["prompt"])
         for item in ("X04a", "X04b"):
             self.assertIn("the new lot that a split itself creates is exempt", ITEMS[item]["prompt"])
         for item in ("X08a", "X08b"):

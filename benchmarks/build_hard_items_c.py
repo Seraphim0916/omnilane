@@ -95,13 +95,13 @@ def x01c(traces):
 
 Contract the module must meet:
 R1. submit with a key that belongs to a queued, running or done job returns that job's id and creates nothing. If every job with that key has failed, a new job is created.
-R2. A lease granted or renewed until time e is over at e: from now = e onwards it is expired.
-R3. Every claim call first settles all expired jobs, for every worker. An expired job that has had max_attempts attempts becomes failed. Any other expired job is queued again and keeps its old ready time.
+R2. A lease granted or renewed until time e is over at e: from now = e onwards it is expired. In the stored state the job stays running until the next claim call.
+R3. Every claim call, and no other call, first settles all expired jobs, for every worker. An expired job that has had max_attempts attempts becomes failed. Any other expired job is queued again and keeps its old ready time.
 R4. A worker that holds cap running jobs, counted after the settling of R3, gets None. Finished, failed and queued jobs do not count.
-R5. Otherwise claim hands out, among the queued jobs with ready <= now, the one with the highest rank; on equal rank the one with the earliest ready time; if that is equal too, the one submitted first. If there is none it returns None.
+R5. Otherwise claim hands out, among the queued jobs with ready <= now, the one with the highest rank (the largest number); on equal rank the one with the earliest ready time; if that is equal too, the one submitted first. If there is none it returns None.
 R6. heartbeat and finish take effect only for the current attempt of a running job whose lease has not expired at that moment. Otherwise heartbeat returns False, finish returns "stale", and nothing changes.
 R7. A heartbeat at time t moves the end of the lease to t+ttl, but never past the time of the claim plus 2*ttl.
-R8. After finish(ok=False) with attempts left, the job is ready again 10 seconds times the number of the attempt that failed.
+R8. After finish(ok=False) with attempts left, the job is ready again 10 seconds times the number of the attempt that failed, counted from the finish call.
 
 Each candidate replaces the whole line marked with its slot letter. At most one candidate per slot.
 {REPLACEMENTS_X01C}
@@ -111,7 +111,7 @@ Traces, each on a new Queue. The value of a trace is the string that show() retu
 
 Answer three questions.
 1. current: the value of every trace with the module exactly as printed.
-2. required: the value of every trace for a module that meets the whole contract.
+2. required: the value of every trace for a module that meets the whole contract. Everything that the rules do not name stays as the printed code writes it, also old expires values.
 3. fix: the smallest set of candidates that gives every trace its required value. Do not add a candidate that no trace needs, even if the contract would.
 Shape: {{"current": {{"T1": "J1=done#1@30 J2=...", ...}}, "required": {{"T1": "...", ...}}, "fix": ["A1", ...]}}."""
 
@@ -323,7 +323,7 @@ How to read the log:
 How the lock works:
 - acquire asks for a hold for its token, for the node that writes the record. It is refused, and that token never gets a hold, if at that moment the same node has an active hold on L-7, or if a hold with a higher token number is active. Otherwise the hold starts, even while other holds are active, and does not end them.
 - A hold ends at its release, or when the granted time since its last acquire or renew runs out, whichever comes first. The grant is 60 seconds unless the log says otherwise.
-- A renew or release for a token without an active hold does nothing. At the exact end second the hold is already over.
+- Any node may renew or release a token, not only the node that acquired it. A renew or release for a token without an active hold does nothing. At the exact end second the hold is already over.
 - A write is stale if its token's hold is not active at the true time of the write, whichever node writes it.
 
 Return:
@@ -409,7 +409,7 @@ Benches and the most trays they hold: B1 45, B2 50, B3 40, B4 60, B5 35. B5 is c
 
 Rules:
 1. Apply the operations in order. An operation is refused as a whole, and changes nothing, if it breaks any rule below. Later operations then see the unchanged state.
-2. No bench may hold more than its limit after an operation, and no pepper or tomato may arrive on B5. Only the state after the whole operation counts.
+2. No bench may hold more than its limit after an operation, and no pepper or tomato may arrive on B5. Only the state after the whole operation counts. A move to the bench where the lot already is succeeds and changes nothing.
 3. A merge puts all trays of the first lot into the second lot, on the second lot's bench, and the first lot stops existing. It is refused if the crops differ or if the cells per tray differ.
 4. An operation is refused if it names a lot that does not exist at that point; the new lot that a split itself creates is exempt. It is also refused if it takes more trays than the lot has, or splits off all of its trays. A lot that reaches 0 trays by sale or discard stops existing.
 5. "Half" means half of the trays the lot has at that point, rounded up for a sale and rounded down for a split.
@@ -439,7 +439,7 @@ AWAY_X05C, FRESH_X05C = ('02:10', '02:45'), 10
 
 CHANGES_X05C = '''A. Two hosts may be down at the same time, but M and N still may not.
 B. Host N may not go down before 02:55.
-C. Host N has to be upgraded before host M: UN ends before UM starts.
+C. Host N has to be upgraded before host M: UN ends before UM starts; UM may start in the same minute in which UN ends.
 D. RX loads another disk, so it may overlap DM and DP.
 E. RX takes 35 minutes instead of 50.
 F. The operator is away from 03:05 to 03:50 instead.'''
@@ -525,7 +525,7 @@ Rules, for each incident on its own:
 1. A service is down if it has a fault of its own, or if one of its needs is not met. Otherwise it works.
 2. An alert from a trusted monitor is true: the service is down. A trusted monitor whose service is down always raises an alert, so a trusted monitor without an alert means that its service works.
 3. A monitor is not trusted if it is marked flapping, or if it runs on a service that is down. What an untrusted monitor says, or does not say, proves nothing.
-4. The right explanation is the smallest set of services with a fault of their own that fits everything the trusted monitors say.
+4. The right explanation is the smallest set of services with a fault of their own that fits everything the trusted monitors say. Smallest means the smallest number of faults.
 
 Monitors are written as service@host: the service watched, and the service the monitor runs on. "!" after it means that the monitor raises an alert, "-" that it does not, and "~" that it is flapping. Every monitor of an incident is listed.
 {incidents}
