@@ -96,6 +96,24 @@ answers, invented totals for unknowns, missing rollback time, invented evidence,
 repeated actions or terminal reversals, and inverted or dropped notice facts.
 The notice rubric checks explicit wording and facts. It cannot assess fluency.
 
+### Hard paired cases
+
+`hard-workloads.tsv` holds X01–X08, variants a and b, one pair per lane in the same order as W01–W08. It is a
+separate suite, so the size and the hash of `real-workloads.tsv` do not change:
+
+`omnilane workload-suite --suite benchmarks/hard-workloads.tsv`
+
+The cases need several interacting rules to be applied together: repairing a queue module, a release gate with
+conflicting records, a lease history across skewed clocks, a ledger with late corrections, a maintenance schedule,
+a fault diagnosis, guarded file steps, and a Taiwan customer notice built from conflicting notes. All data is invented.
+Rebuild questions with `python3 -B benchmarks/build_hard_items.py`, then answers with
+`python3 -B tests/hard_item_solvers.py`. The solvers read the finished prompt text, check that the solution is unique,
+and write the key, the stored answers and `tests/fixtures/workload_answers/X-derivations.md`.
+
+`checkers/hard_items.py` gives partial credit over three to five separate components per item, 100 points in total;
+passing needs 90. Differences in notation cost nothing. An answer without a readable JSON object scores 0.
+Compare tiers by score as well as by pass count.
+
 With a cap below the filtered count, selection rotates through tiers in first-seen
 order and retains order within each tier. Uncapped and single-tier order is unchanged.
 JSON reports include `tsv_sha256` for the original file and `suite_sha256` for

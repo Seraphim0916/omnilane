@@ -1,0 +1,1 @@
+{"files": {"plan/a.txt": "white", "plan/b.txt": "teal", "plan/c.txt": "green", "store/base.txt": "pink"}, "links": {"live/alias": "store/base.txt", "live/current": "plan/b.txt", "plan/d.txt": "live/current", "store/keep": "plan/a.txt"}, "denied": [10, 12, 14, 17, 25, 28, 30], "failed": [22], "skipped": [18]}

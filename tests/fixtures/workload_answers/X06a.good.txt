@@ -1,0 +1,1 @@
+{"faults": ["disk-a", "dns"], "down": ["cache", "disk-a", "dns", "feed", "index", "mail", "relay", "report", "search"], "after_first_repair": ["cache", "disk-a", "index", "search"], "misleading": ["auth", "billing", "cart", "feed", "gate", "index", "mail", "search", "store"]}

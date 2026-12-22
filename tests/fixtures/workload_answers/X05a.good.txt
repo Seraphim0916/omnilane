@@ -1,0 +1,1 @@
+{"earliest_finish": "03:55", "schedule": {"SM": "01:00", "SN": "01:20", "UM": "01:20", "UN": "01:55", "VM": "02:10", "VN": "02:25", "DM": "02:25", "RX": "02:55", "FT": "03:35"}, "plans": {"PLAN-A": "L9", "PLAN-B": "ok", "PLAN-C": "L2", "PLAN-D": "L3", "PLAN-E": "L4", "PLAN-F": "L5"}}

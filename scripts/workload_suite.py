@@ -108,7 +108,7 @@ def load_suite(path):
         if len(fields) != 7:
             raise SuiteError(f"{where}: expected 7 tab-separated fields")
         item_id, tier, category, lane, cap_text, scoring, prompt = fields
-        paired = tier == "capability" and re.fullmatch(r"W0[1-8][ab]", item_id)
+        paired = tier == "capability" and re.fullmatch(r"[WX]0[1-8][ab]", item_id)
         if not (ID_RE.fullmatch(item_id) or paired) or item_id in seen:
             raise SuiteError(f"{where}: invalid or duplicate id")
         if tier not in TIERS:
@@ -245,7 +245,7 @@ def score_answer(item, answer, grading=None):
     except (ValueError, IndexError):
         tail = result.stderr.decode("utf-8", "replace").strip().splitlines()[-1:] or ["no verdict"]
         return False, "checker error: " + tail[0][:160], "checker_error"
-    if grading is not None and scoring["name"] == "capability":
+    if grading is not None and scoring["name"] in {"capability", "hard_items"}:
         grading.update({k: verdict[k] for k in ("score", "sub_scores", "hard_vetoes")})
     return verdict["pass"], str(verdict.get("detail", ""))[:240], ""
 

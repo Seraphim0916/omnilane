@@ -1,0 +1,1 @@
+{"files": {"live/current": "red", "plan/b.txt": "red", "store/base.txt": "red"}, "links": {"live/next": "plan/b.txt", "live/spare": "store/base.txt", "live/top": "live/current", "plan/c.txt": "live/spare"}, "denied": [7, 9, 14, 16, 19, 21, 29], "failed": [11], "skipped": [8]}
