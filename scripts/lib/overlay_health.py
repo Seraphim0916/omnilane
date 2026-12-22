@@ -17,9 +17,10 @@ from pathlib import Path
 REPO = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "scripts" / "lib"))
 from overlay_diagnostics import (known_engine_change_guidance, recovery_guidance,
-                                 row_message, unproven_rows, validate_unproven)
+                                 row_message, setup_groups, unproven_rows, validate_unproven)
 
 UNPROVEN_ROWS = []
+VENDOR_LINES = []
 
 
 def emit(level: str, message: str) -> None:
@@ -29,6 +30,8 @@ def emit(level: str, message: str) -> None:
     print(f"{level}\t{line(message)}")
     for row in UNPROVEN_ROWS:
         print(f"WARN\t{line(row_message(row))}\t{json.dumps(row, ensure_ascii=True)}")
+    for row_level, message, details in VENDOR_LINES:
+        print(f"{row_level}\t{line(message)}\t{json.dumps(details, ensure_ascii=True)}")
     raise SystemExit(0)
 
 
@@ -137,7 +140,9 @@ def main() -> None:
                         for (vendor, tier), count in sorted(verified.items())) or "none"
 
     try:
-        UNPROVEN_ROWS.extend(unproven_rows(overlay, registry))
+        rows, groups = setup_groups(unproven_rows(overlay, registry), {vendor for vendor, _ in verified})
+        UNPROVEN_ROWS.extend(rows)
+        VENDOR_LINES.extend(groups)
     except ValueError as error:
         emit("FAIL", f"invalid overlay diagnostics: {error}")
     pending = pending_summary(overlay)

@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import json_depth
 import shlex
+import shutil
 from pathlib import Path
 
 from probe_failure import environment_reason, public_reason
@@ -36,6 +37,33 @@ def validate_unproven(overlay: dict) -> list[dict]:
         if not isinstance(item.get("config_id", "unknown"), str):
             raise ValueError(f"unproven[{index}].config_id must be a string")
     return items
+
+
+NEVER_SET_UP = {"not probed on this host", "vendor CLI is not installed"}
+
+
+def setup_groups(rows: list[dict], verified_vendors: set[str]) -> tuple[list[dict], list[tuple[str, str, dict]]]:
+    """Fold the rows of a vendor that was never set up here into one line."""
+    from build_overlay import CLI_NAMES, cli_command
+    by_vendor = {}
+    for row in rows:
+        by_vendor.setdefault(row["vendor"], []).append(row)
+    kept, lines = [], []
+    for vendor, group in by_vendor.items():
+        if (vendor in verified_vendors or vendor not in CLI_NAMES
+                or any(row["reason"] not in NEVER_SET_UP for row in group)):
+            kept.extend(group)
+            continue
+        cli = CLI_NAMES[vendor]
+        installed = shutil.which(cli_command(cli)) is not None
+        next_step = f"omnilane resign --vendor {vendor}" if installed else None
+        details = dict(vendor=vendor, failure_class="unprobed", installed=installed,
+                       config_ids=[row["config_id"] for row in group], next_step=next_step)
+        message = (f"{vendor}: the {cli} CLI is installed but not set up ({len(group)} rows); next: {next_step}"
+                   if installed else
+                   f"{vendor}: the {cli} CLI is not installed; nothing to do unless you want to use it")
+        lines.append(("WARN" if installed else "PASS", message, details))
+    return kept, lines
 
 
 def unproven_rows(overlay: dict, registry: dict) -> list[dict]:

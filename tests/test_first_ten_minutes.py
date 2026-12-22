@@ -16,6 +16,7 @@ import test_resign_init as init_fixtures
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts/lib"))
+import overlay_diagnostics
 import resign_init
 
 resign = init_fixtures.resign
@@ -142,6 +143,30 @@ class InitTests(init_fixtures.InitTests):
 for name in dir(init_fixtures.InitTests):
     if name.startswith("test_"):
         setattr(InitTests, name, None)
+
+
+class SetupGroupTests(unittest.TestCase):
+    def rows(self, vendor, reason="not probed on this host"):
+        return [dict(vendor=vendor, config_id=f"{vendor}/{n}", reason=reason) for n in range(3)]
+
+    def groups(self, rows, verified=(), installed=()):
+        with patch.object(overlay_diagnostics.shutil, "which", side_effect=lambda n: n if n in installed else None), \
+                patch("build_overlay.cli_command", side_effect=lambda n: n):
+            return overlay_diagnostics.setup_groups(rows, set(verified))
+
+    def test_absent_cli_is_one_pass_line(self):
+        kept, lines = self.groups(self.rows("codex"))
+        self.assertEqual((kept, len(lines), lines[0][0]), ([], 1, "PASS"))
+        self.assertEqual(len(lines[0][2]["config_ids"]), 3)
+
+    def test_installed_cli_is_one_warning_with_a_command(self):
+        _, lines = self.groups(self.rows("gemini"), installed=("agy",))
+        self.assertEqual((len(lines), lines[0][0]), (1, "WARN"))
+        self.assertIn("omnilane resign --vendor gemini", lines[0][1])
+
+    def test_failures_and_partly_verified_vendors_keep_every_row(self):
+        rows = self.rows("grok", "api-error") + self.rows("claude")
+        self.assertEqual(self.groups(rows, verified=("claude",)), (rows, []))
 
 
 class PackageTests(FreshHost):
