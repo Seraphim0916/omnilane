@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "description": "Model names a harness's own configuration may use that are not the exact model id the registry scores. `omnilane native-context --install` maps through this table and writes nothing for a name it cannot map. Add a row only with evidence of what the harness actually ran. Claude Code resolves its aliases from a catalog built into each CLI release (and a server-served catalog may override it), per provider: these rows hold for the first-party provider only, and install refuses when settings select another one. Re-check the rows when the CLI adds a model family.",
+  "description": "Model names a harness's own configuration may use that are not the exact model id the registry scores. `omnilane native-context --install` maps through this table and writes nothing for a name it cannot map. Add a row only with evidence of what the harness actually ran. Claude Code resolves its aliases from a catalog built into each CLI release (and a server-served catalog may override it), per provider: these rows hold for the first-party provider only, and install refuses when settings select another one. Exact IDs claude-opus-5-6 and claude-sonnet-5-6 resolve directly through the registry. Their AA scores do not establish new targets for floating Claude Code aliases.",
   "aliases": {
     "claude-code": {
       "opus[1m]": "claude-opus-5-5",

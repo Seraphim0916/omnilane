@@ -453,6 +453,13 @@ else:
 
     def install_historical_overlay(self, env):
         self.descriptor(self.sweep_root, self.entry["name"], "pass")
+        # A historical host cannot have saved evidence for the new 5.6 selectors.
+        unused = self.base / "later-claude-proofs"
+        unused.mkdir()
+        for entry in probe_sweep.plan("claude"):
+            if entry["model"] in ("claude-opus-5-6", "claude-sonnet-5-6"):
+                for path in (self.sweep_root / "evidence").glob(entry["name"] + ".*"):
+                    path.rename(unused / path.name)
         # Build the historical fixture with the same fake CLI and platform
         # signing facts that the unmocked CLI below will see.
         bootstrap = """
@@ -480,17 +487,21 @@ build_overlay.main(["--root", sys.argv[2]])
         self.assertEqual(preview.returncode, resign.EXIT_DRIFT, preview.stderr)
         budget = json.loads(preview.stdout)["vendors"]["claude"]
         self.assertEqual((len(budget["locally_reverified_config_ids"]), len(budget["carried_config_ids"]),
-                          budget["planned_probe_requests"], budget["planned_real_requests"]), (5, 20, 0, 1))
+                          budget["planned_probe_requests"], budget["planned_real_requests"]), (5, 20, 10, 11))
         self.assertFalse(trace.exists())
         self.assertEqual(self.live.read_bytes(), original)
         run = subprocess.run(command, env=env, cwd=self.base, capture_output=True, text=True, timeout=55)
         self.assertEqual(run.returncode, 0, run.stderr)
         result = json.loads(run.stdout)
         self.assertTrue(result["installed"])
-        self.assertEqual(result["verified"]["after"]["claude"], 25)
+        self.assertEqual(result["verified"]["after"]["claude"], 35)
         self.assertTrue(result["smoke"]["claude"]["ok"])
         self.assertEqual(self.overlay()["snapshot_id"], build_overlay.REGISTRY["snapshot"]["id"])
-        self.assertEqual([line.split()[0] for line in trace.read_text().splitlines()], ["json"])
+        calls = trace.read_text().splitlines()
+        self.assertEqual(len(calls), 11)
+        self.assertCountEqual(calls[:-1], [f"json claude-{family}-5-6 {effort}"
+                                          for family in ("opus", "sonnet")
+                                          for effort in ("max", "xhigh", "high", "medium", "low")])
         self.assertFalse(network_attempts.exists())
 
     def test_executable_installs_new_verified_rows_and_records_wrong_model(self):
@@ -506,7 +517,7 @@ build_overlay.main(["--root", sys.argv[2]])
                 path.rename(unused / path.name)
         self.install_historical_overlay(env)
         command = ["/bin/bash", str(ROOT / "bin/omnilane"), "resign", "--vendor", "claude", "--json"]
-        for flags, expected_requests in (([], 6), (["--allow-shrink"], 0)):
+        for flags, expected_requests in (([], 16), (["--allow-shrink"], 0)):
             with self.subTest(flags=flags):
                 before_trace = trace.read_text().splitlines() if trace.exists() else []
                 preview = subprocess.run(command + flags + ["--check"], env=env, cwd=self.base,
@@ -524,9 +535,9 @@ build_overlay.main(["--root", sys.argv[2]])
                 calls = trace.read_text().splitlines()[len(before_trace):]
                 self.assertEqual(len(calls), budget["planned_real_requests"])
                 self.assertLessEqual(len(calls), budget["max_real_requests"])
-                self.assertCountEqual([line.split()[0] for line in calls], ["json"] * 6 if expected_requests else [])
+                self.assertCountEqual([line.split()[0] for line in calls], ["json"] * expected_requests)
                 mappings = {m["config_id"] for m in self.overlay()["mappings"] if m["identity"]["vendor"] == "claude"}
-                self.assertEqual(len(mappings), 24)
+                self.assertEqual(len(mappings), 34)
                 self.assertNotIn(failed["config_id"], mappings)
         self.assertFalse(network_attempts.exists())
 

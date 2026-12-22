@@ -11,6 +11,9 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import aa_policy
 import aa_rebaseline as aa
 import build_overlay
+import caller_identity
+import host_context
+import probe_sweep
 
 
 class Snapshot51(unittest.TestCase):
@@ -21,9 +24,48 @@ class Snapshot51(unittest.TestCase):
         cls.lanes = aa.lane_table(ROOT / "routing.yaml")
         cls.records = json.loads((ROOT / cls.registry["snapshot"]["source"]["extract"]).read_text())["records"]
 
+    def test_claude_56_extract_only_appends_the_two_families(self):
+        reports = ROOT / "docs/reports"
+        expected = json.loads((reports / "aa-v5.1-extract-2026-12-21.json").read_bytes())["records"]
+        for family in ("opus", "sonnet"):
+            capture = reports / f"aa-v5.1-{family}-5-6-extract-2026-12-22.json"
+            records = json.loads(capture.read_bytes())["records"]
+            for suffix in ("", "-xhigh", "-high", "-medium", "-low"):
+                slug = f"claude-{family}-5-6{suffix}"
+                self.assertNotIn(slug, expected)
+                expected[slug] = records[slug]
+        self.assertEqual(self.records, expected)
+
+    def test_claude_56_exact_callers_and_unverified_targets(self):
+        planned = {(p["model"], p["effort"]): p["config_id"] for p in probe_sweep.plan("claude")}
+        aliases = {a["catalog_model"]: a for a in self.registry["aliases"] if a["catalog_vendor"] == "claude"}
+        for model, scores in (("claude-opus-5-6", (65, 62, 61, 59, 59)),
+                              ("claude-sonnet-5-6", (59, 57, 54, 49, 46))):
+            self.assertEqual(host_context.exact_model("claude-code", model, self.registry,
+                                                      host_context.load_aliases()), (model, None))
+            self.assertIn(model, aa.VALUE_FAMILIES)
+            candidates = []
+            for effort, score in zip(("max", "xhigh", "high", "medium", "low"), scores):
+                with self.subTest(model=model, effort=effort):
+                    selector = caller_identity.read_selector(["claude", "--model", model, "--effort", effort])
+                    row, error = caller_identity.resolve(self.registry, *selector)
+                    self.assertIsNotNone(row, error)
+                    slug = model if effort == "max" else f"{model}-{effort}"
+                    cid = "claude/" + slug
+                    candidates.append(cid)
+                    self.assertEqual((row["id"], row["aa_slug"], row["score"]), (cid, slug, score))
+                    self.assertEqual(row["fallback"], None if effort == "max" else "default")
+                    self.assertEqual("Default Fallback" in self.records[slug]["name"], effort != "max")
+                    self.assertFalse(row["estimated"])
+                    self.assertEqual(aa.target_row(self.rows, *selector), row)
+                    self.assertEqual(planned[model, effort], cid)
+                    self.assertFalse(row["transport_mapping"]["runtime_verified"])
+            self.assertCountEqual(aliases[model]["candidate_config_ids"], candidates)
+            self.assertFalse(aliases[model]["runtime_verified"])
+
     def test_snapshot_uses_measured_helium_and_reference_only_tiers(self):
         snap = self.registry["snapshot"]
-        self.assertEqual((snap["benchmark_version"], snap["as_of"]), ("5.1", "2026-12-19"))
+        self.assertEqual((snap["benchmark_version"], snap["as_of"]), ("5.1", "2026-12-22"))
         measured = {r["effort"]: r for r in self.rows if r["model"] == "gemini-helium"}
         self.assertEqual(set(measured), {"xhigh", "high", "medium", "low"})
         for tier, row in measured.items():

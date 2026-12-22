@@ -54,6 +54,10 @@ KEEP = (
 # Rows this snapshot adds. identity mirrors the sibling rows of the same model.
 NEW_ROWS = [
     # (id, vendor, model, effort, reasoning, aa_slug, copy transport/shape from)
+    *[(f"claude/claude-{family}-5-6{suffix}", "claude", f"claude-{family}-5-6", effort, "adaptive",
+       f"claude-{family}-5-6{suffix}", f"claude/claude-{family}-5-5{suffix}")
+      for family in ("opus", "sonnet") for effort in ("max", "xhigh", "high", "medium", "low")
+      for suffix in ["" if effort == "max" else f"-{effort}"]],
     *[(f"gemini/gemini-helium{suffix}", "gemini", "gemini-helium", effort, "unspecified",
        f"gemini-helium{suffix}", "gemini/gemini-4-hydrogen-" + ("high" if effort == "xhigh" else effort))
       for effort in ("xhigh", "high", "medium", "low") for suffix in ["" if effort == "xhigh" else f"-{effort}"]],
@@ -202,6 +206,7 @@ NEW_ALIASES = {"grok-4.7": "grok-4.6", "gpt-6-sol": "gpt-6-astra",
                **{f"gemini-helium-{e}": f"gemini-4-hydrogen-{e}" for e in ("high", "medium", "low")},
                "gpt-6-luna": "gpt-6-astra", "gpt-6.1-sol": "gpt-6-sol",
                "claude-sonnet-5-5": "claude-sonnet-5", "claude-haiku-5-5": "claude-sonnet-5-5",
+               "claude-opus-5-6": "claude-opus-5", "claude-sonnet-5-6": "claude-sonnet-5-5",
                "gemini-4-argon-high": "gemini-3.8-flash-high",
                "gemini-4-argon-medium": "gemini-3.8-flash-medium",
                "gpt-5.4-mini": "gpt-5.4", "gpt-6.1-terra": "gpt-5.6-terra",
@@ -214,8 +219,14 @@ NEW_ALIASES = {"grok-4.7": "grok-4.6", "gpt-6-sol": "gpt-6-astra",
                "gpt-6.3-astra": "gpt-6.2-astra",
                "gpt-6.2-astra": "gpt-6-astra", "gpt-6.2-sol": "gpt-6.1-sol",
                }  # catalog selector -> alias to clone
-# AA labels every Fable 5.2 row "Default Fallback", as it does Fable 5.1.
-NEW_ROW_FALLBACKS = {"claude-fable-5-2": "default"}
+# AA labels every Fable 5.2 row "Default Fallback", but only the four
+# below-max efforts of Opus and Sonnet 5.6. Key by AA slug, not family.
+NEW_ROW_FALLBACKS = {
+    "claude-fable-5-2": "default",
+    **{f"{model}-{effort}": "default"
+       for model in ("claude-fable-5-2", "claude-opus-5-6", "claude-sonnet-5-6")
+       for effort in ("xhigh", "high", "medium", "low")},
+}
 # AA's family slug and agy's effort-encoded selector are different identities.
 # A known selector is a probe target, never proof that this host can use it.
 RUNTIME_SELECTORS = {"gemini-4-argon": "gemini-4-argon-high"}
@@ -689,7 +700,7 @@ def cmd_build(args) -> int:
             sys.exit(f"build: {slug} is not in the extract")
         row = copy.deepcopy(shape_of(cid, vendor, shape))
         row.update(id=cid, vendor=vendor, model=model, effort=effort, reasoning=reasoning,
-                   fallback=NEW_ROW_FALLBACKS.get(model), aa_slug=slug, source_urls=[PAGE.format(slug=slug)])
+                   fallback=NEW_ROW_FALLBACKS.get(slug), aa_slug=slug, source_urls=[PAGE.format(slug=slug)])
         # gemini selectors carry the effort in the model id, as target_row reads them
         row["transport_mapping"]["candidate_model_ids"] = [f"{model}-{effort}" if vendor == "gemini" else model]
         rescore(row, records[slug], version, as_of, report(vendor))
@@ -1058,7 +1069,8 @@ VALUE_LANES = {
 VALUE_CAPS = {"fast-agentic": ("first answer token (s)", 10)}
 STRICT_LANES = {"hardest-coding", "hard-judgment", "taste-final", "long-context", "coding-overflow"}
 # AA v5.1 families with a measured below-max reasoning configuration.
-VALUE_FAMILIES = {"claude-opus-5-5", "claude-fable-5-2", "claude-sonnet-5-5",
+VALUE_FAMILIES = {"claude-opus-5-6", "claude-sonnet-5-6",
+                  "claude-opus-5-5", "claude-fable-5-2", "claude-sonnet-5-5",
                   "claude-haiku-5-5", "gpt-6.3-astra", "gpt-6.2-sol", "gpt-6.1-terra", "gpt-6-luna",
                   "grok-4.7", "gemini-4-carbon", "gemini-4-hydrogen", "gemini-4-neon", "gemini-helium"}
 LOWER_IS_BETTER = {"minutes / task", "first answer token (s)", "hallucination rate"}

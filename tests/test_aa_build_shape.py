@@ -19,7 +19,7 @@ sys.path.insert(0, str(REPO / "scripts" / "lib"))
 sys.path.insert(0, str(REPO / "scripts"))
 import aa_rebaseline  # noqa: E402
 
-EXTRACT = REPO / "docs/reports/aa-v5.1-extract-2026-12-19.json"
+EXTRACT = REPO / json.loads(aa_rebaseline.REGISTRY.read_bytes())["snapshot"]["source"]["extract"]
 TARGET = "claude/claude-fable-5-2-low"
 
 
@@ -33,7 +33,7 @@ class BuildShapeTests(unittest.TestCase):
             base_path = Path(tmp) / "base.json"
             base_path.write_text(json.dumps(base))
             output = Path(tmp) / "policy.json"
-            args = SimpleNamespace(extract=str(extract), base=str(base_path), as_of="2026-12-19",
+            args = SimpleNamespace(extract=str(extract), base=str(base_path), as_of=base["snapshot"]["as_of"],
                                    revision=1, approval="proposed")
             with patch.object(aa_rebaseline, "REGISTRY", output), \
                     patch.object(aa_rebaseline, "NEW_ROWS", new_rows), \

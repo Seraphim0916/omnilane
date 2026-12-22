@@ -21,7 +21,8 @@ class UnmappedModelTests(unittest.TestCase):
     def test_build_adds_measured_row_with_selector_but_without_transport_proof(self):
         base = json.loads(aa.REGISTRY.read_text())
         cid = "gemini/gemini-4-argon"
-        base["scored_configs"] = [r for r in base["scored_configs"] if r["model"] != "gemini-helium"]
+        later_models = {"gemini-helium", "claude-opus-5-6", "claude-sonnet-5-6"}
+        base["scored_configs"] = [r for r in base["scored_configs"] if r["model"] not in later_models]
         legacy = next(r.copy() for r in base["aliases"]
                       if r["catalog_model"] in ("gemini-4-argon", "gemini-4-argon-high"))
         legacy.update(catalog_model="gemini-4-argon", catalog_source="scripts/aa_rebaseline.py",
@@ -38,8 +39,8 @@ class UnmappedModelTests(unittest.TestCase):
                 extract=str(ROOT / "docs/reports/aa-v5.0.2-extract-2026-12-13.json"),
                 as_of="2026-12-13", revision=1, approval="approved",
             )
-            # Replay the historical release before Helium existed.
-            historical = [r for r in aa.NEW_ROWS if r[2] != "gemini-helium"]
+            # Replay the historical release before Helium and Claude 5.6 existed.
+            historical = [r for r in aa.NEW_ROWS if r[2] not in later_models]
             with patch.object(aa, "REGISTRY", registry), patch.object(aa, "NEW_ROWS", historical), \
                     contextlib.redirect_stdout(io.StringIO()):
                 self.assertEqual(aa.cmd_build(args), 0)

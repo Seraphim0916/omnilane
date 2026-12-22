@@ -40,7 +40,7 @@ class ScopedScores(unittest.TestCase):
         data = (ROOT / source['extract']).read_bytes()
         self.assertEqual(hashlib.sha256(data).hexdigest(), source['extract_sha256'])
         records = json.loads(data)['records']
-        self.assertEqual(len(records), 65)
+        self.assertEqual(len(records), 75)
         for model, expected in (
             ('gpt-6.3-astra', dict(low=39, medium=54, high=58, xhigh=59, max=61)),
             ('grok-4.7', dict(xhigh=34, high=33, low=28)),

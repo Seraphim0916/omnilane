@@ -341,9 +341,9 @@ start|status|url|stop` runs a read-only board of jobs; it cannot dispatch.
 These never widen what you may execute yourself. With no matching row, use the
 lane table; do not assume an older model is equivalent.
 
-Ceilings below use AA v5.1 scores in `aa-v5.1-2026-12-19-v1`
-(refresh 2026-12-19). The five Mythos 5.2 ceilings use the approved scores
-from Fable 5.2 at matching effort. Derived target-only bounds cannot authorize
+Ceilings below use AA v5.1 scores in `aa-v5.1-2026-12-22-v1`
+(proposed). Claude Opus 5.6 and Sonnet 5.6 have five measured efforts each.
+The five Mythos 5.2 ceilings remain estimates from Fable 5.2 at matching effort. Derived target-only bounds cannot authorize
 caller ceilings.
 They are score-only: an inherited ceiling, a failed host probe or a vendor quota
 can still move the chain further down.
@@ -352,6 +352,6 @@ See [model and ceiling notes](references/model-notes.md).
 
 ## Reference
 
-Snapshot `aa-v5.1-2026-12-19-v1` has 64 measurements, 6 derived scores, 74 aliases and 7 comparisons. Neon and Hydrogen XHigh are comparison-only. All four Helium selectors passed CLI checks on MacStudio. Every Helium target requires exact host transport proof. Argon is unscored. See [evidence](../../docs/reports/aa-rebaseline-2026-12-19.md).
+Proposed snapshot `aa-v5.1-2026-12-22-v1` has 74 measurements, 6 derived scores, 76 aliases and 7 comparisons. Neon and Hydrogen XHigh are comparison-only. All four Helium selectors passed CLI checks on MacStudio. Every Helium target requires exact host transport proof. Argon is unscored. See [evidence](../../docs/reports/aa-rebaseline-2026-12-22.md).
 
 Read the [routing reference](references/routing-reference.md) for exact aliases, caller identity, context, job records and operator-only settings.

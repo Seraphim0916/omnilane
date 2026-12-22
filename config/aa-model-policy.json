@@ -1,925 +1,71 @@
 {
   "schema_version": 1,
   "snapshot": {
-    "id": "aa-v5.1-2026-12-19-v1",
+    "id": "aa-v5.1-2026-12-22-v1",
     "benchmark": "Artificial Analysis Intelligence Index",
     "benchmark_version": "5.1",
-    "as_of": "2026-12-19",
+    "as_of": "2026-12-22",
     "timezone": "Asia/Taipei",
     "frozen": true,
     "approval": {
-      "status": "approved",
+      "status": "proposed",
       "scope": "aa-v5.1-rebaseline",
-      "source": "docs/reports/aa-rebaseline-2026-12-19.md",
-      "estimated_scores": "approved_provisional",
-      "basis": "Staging scope only, 2026-12-19 operator directive to update AA and reorder routing. Live adoption requires separate review."
+      "source": "docs/reports/aa-rebaseline-2026-12-22.md",
+      "estimated_scores": "provisional_pending_review"
     },
     "automatic_refresh_grants_authority": false,
     "source": {
-      "extract": "docs/reports/aa-v5.1-extract-2026-12-19.json",
-      "fetched_at": "2026-12-18T17:09:19+00:00",
-      "extract_sha256": "8065d25a74364ec75145591d678f05295acd251400177dc17140537d57472158",
+      "extract": "docs/reports/aa-v5.1-extract-2026-12-22.json",
+      "fetched_at": "2026-12-22T10:03:14+08:00",
+      "extract_sha256": "a0a1f809dc1914cd8edd1f32840fb4780f5da2e1d9a81b54509df72941e14b4d",
       "pages": [
         {
-          "id": "page-001",
-          "source_url": "https://artificialanalysis.ai/models/claude-4-5-haiku",
-          "fetched_at": "2026-12-19T01:06:59+08:00",
-          "page_sha256": "a7c137b19e0b8a913e191c1907222e21f28b8641b0a7695fba5fa9fcd16b8fed",
-          "records_on_page": 32,
-          "vendor_records": 15
-        },
-        {
-          "id": "page-002",
-          "source_url": "https://artificialanalysis.ai/models/claude-4-5-haiku-reasoning",
-          "fetched_at": "2026-12-19T01:07:01+08:00",
-          "page_sha256": "a7c137b19e0b8a913e191c1907222e21f28b8641b0a7695fba5fa9fcd16b8fed",
-          "records_on_page": 32,
-          "vendor_records": 15
-        },
-        {
-          "id": "page-003",
-          "source_url": "https://artificialanalysis.ai/models/claude-fable-5-1",
-          "fetched_at": "2026-12-19T01:07:00+08:00",
-          "page_sha256": "b5303eef290ff61e2cfe9cff990417cf4429d9e8543001e56944e93cfaf355f9",
-          "records_on_page": 35,
-          "vendor_records": 15
-        },
-        {
-          "id": "page-004",
-          "source_url": "https://artificialanalysis.ai/models/claude-fable-5-1-high",
-          "fetched_at": "2026-12-19T01:07:01+08:00",
-          "page_sha256": "b5303eef290ff61e2cfe9cff990417cf4429d9e8543001e56944e93cfaf355f9",
-          "records_on_page": 35,
-          "vendor_records": 15
-        },
-        {
-          "id": "page-005",
-          "source_url": "https://artificialanalysis.ai/models/claude-fable-5-1-low",
-          "fetched_at": "2026-12-19T01:07:01+08:00",
-          "page_sha256": "b5303eef290ff61e2cfe9cff990417cf4429d9e8543001e56944e93cfaf355f9",
-          "records_on_page": 35,
-          "vendor_records": 15
-        },
-        {
-          "id": "page-006",
-          "source_url": "https://artificialanalysis.ai/models/claude-fable-5-1-medium",
-          "fetched_at": "2026-12-19T01:07:02+08:00",
-          "page_sha256": "b5303eef290ff61e2cfe9cff990417cf4429d9e8543001e56944e93cfaf355f9",
-          "records_on_page": 35,
-          "vendor_records": 15
-        },
-        {
-          "id": "page-007",
-          "source_url": "https://artificialanalysis.ai/models/claude-fable-5-1-xhigh",
-          "fetched_at": "2026-12-19T01:07:03+08:00",
-          "page_sha256": "b5303eef290ff61e2cfe9cff990417cf4429d9e8543001e56944e93cfaf355f9",
-          "records_on_page": 35,
-          "vendor_records": 15
-        },
-        {
-          "id": "page-008",
-          "source_url": "https://artificialanalysis.ai/models/claude-fable-5-2",
-          "fetched_at": "2026-12-19T01:07:02+08:00",
-          "page_sha256": "c8d38a2a31955803bfd1aee81c85a489a85ef842c066d3ab0480abf7fb3cd7bf",
-          "records_on_page": 218,
-          "vendor_records": 20
-        },
-        {
-          "id": "page-009",
-          "source_url": "https://artificialanalysis.ai/models/claude-fable-5-2-high",
-          "fetched_at": "2026-12-19T01:07:03+08:00",
-          "page_sha256": "c8d38a2a31955803bfd1aee81c85a489a85ef842c066d3ab0480abf7fb3cd7bf",
-          "records_on_page": 218,
-          "vendor_records": 20
-        },
-        {
-          "id": "page-010",
-          "source_url": "https://artificialanalysis.ai/models/claude-fable-5-2-low",
-          "fetched_at": "2026-12-19T01:07:04+08:00",
-          "page_sha256": "c8d38a2a31955803bfd1aee81c85a489a85ef842c066d3ab0480abf7fb3cd7bf",
-          "records_on_page": 218,
-          "vendor_records": 20
-        },
-        {
-          "id": "page-011",
-          "source_url": "https://artificialanalysis.ai/models/claude-fable-5-2-medium",
-          "fetched_at": "2026-12-19T01:07:04+08:00",
-          "page_sha256": "c8d38a2a31955803bfd1aee81c85a489a85ef842c066d3ab0480abf7fb3cd7bf",
-          "records_on_page": 218,
-          "vendor_records": 20
-        },
-        {
-          "id": "page-012",
-          "source_url": "https://artificialanalysis.ai/models/claude-fable-5-2-xhigh",
-          "fetched_at": "2026-12-19T01:07:05+08:00",
-          "page_sha256": "c8d38a2a31955803bfd1aee81c85a489a85ef842c066d3ab0480abf7fb3cd7bf",
-          "records_on_page": 218,
-          "vendor_records": 20
-        },
-        {
-          "id": "page-013",
-          "source_url": "https://artificialanalysis.ai/models/claude-haiku-5-5",
-          "fetched_at": "2026-12-19T01:07:06+08:00",
-          "page_sha256": "52833220b5618ab55811df3086911f47aa67bbecd68ac15be9523bd9bf9cb129",
-          "records_on_page": 218,
-          "vendor_records": 20
-        },
-        {
-          "id": "page-014",
-          "source_url": "https://artificialanalysis.ai/models/claude-haiku-5-5-high",
-          "fetched_at": "2026-12-19T01:07:06+08:00",
-          "page_sha256": "52833220b5618ab55811df3086911f47aa67bbecd68ac15be9523bd9bf9cb129",
-          "records_on_page": 218,
-          "vendor_records": 20
-        },
-        {
-          "id": "page-015",
-          "source_url": "https://artificialanalysis.ai/models/claude-haiku-5-5-low",
-          "fetched_at": "2026-12-19T01:07:06+08:00",
-          "page_sha256": "52833220b5618ab55811df3086911f47aa67bbecd68ac15be9523bd9bf9cb129",
-          "records_on_page": 218,
-          "vendor_records": 20
-        },
-        {
-          "id": "page-016",
-          "source_url": "https://artificialanalysis.ai/models/claude-haiku-5-5-medium",
-          "fetched_at": "2026-12-19T01:07:07+08:00",
-          "page_sha256": "52833220b5618ab55811df3086911f47aa67bbecd68ac15be9523bd9bf9cb129",
-          "records_on_page": 218,
-          "vendor_records": 20
-        },
-        {
-          "id": "page-017",
-          "source_url": "https://artificialanalysis.ai/models/claude-haiku-5-5-xhigh",
-          "fetched_at": "2026-12-19T01:07:07+08:00",
-          "page_sha256": "52833220b5618ab55811df3086911f47aa67bbecd68ac15be9523bd9bf9cb129",
-          "records_on_page": 218,
-          "vendor_records": 20
-        },
-        {
-          "id": "page-018",
-          "source_url": "https://artificialanalysis.ai/models/claude-opus-5",
-          "fetched_at": "2026-12-19T01:07:08+08:00",
-          "page_sha256": "ae2809924294ca40c09ce8d7e2e1a5635ac320d28083dee2bb2622f7ffc46267",
-          "records_on_page": 35,
-          "vendor_records": 15
-        },
-        {
-          "id": "page-019",
-          "source_url": "https://artificialanalysis.ai/models/claude-opus-5-5",
-          "fetched_at": "2026-12-19T01:07:08+08:00",
-          "page_sha256": "cd8cef9843cefebc94f6338af319dd8993f8b244bd6b8ef546afa8bd825553ca",
-          "records_on_page": 218,
-          "vendor_records": 20
-        },
-        {
-          "id": "page-020",
-          "source_url": "https://artificialanalysis.ai/models/claude-opus-5-5-high",
-          "fetched_at": "2026-12-19T01:07:09+08:00",
-          "page_sha256": "cd8cef9843cefebc94f6338af319dd8993f8b244bd6b8ef546afa8bd825553ca",
-          "records_on_page": 218,
-          "vendor_records": 20
-        },
-        {
-          "id": "page-021",
-          "source_url": "https://artificialanalysis.ai/models/claude-opus-5-5-low",
-          "fetched_at": "2026-12-19T01:07:09+08:00",
-          "page_sha256": "cd8cef9843cefebc94f6338af319dd8993f8b244bd6b8ef546afa8bd825553ca",
-          "records_on_page": 218,
-          "vendor_records": 20
-        },
-        {
-          "id": "page-022",
-          "source_url": "https://artificialanalysis.ai/models/claude-opus-5-5-medium",
-          "fetched_at": "2026-12-19T01:07:10+08:00",
-          "page_sha256": "cd8cef9843cefebc94f6338af319dd8993f8b244bd6b8ef546afa8bd825553ca",
-          "records_on_page": 218,
-          "vendor_records": 20
-        },
-        {
-          "id": "page-023",
-          "source_url": "https://artificialanalysis.ai/models/claude-opus-5-5-xhigh",
-          "fetched_at": "2026-12-19T01:07:10+08:00",
-          "page_sha256": "cd8cef9843cefebc94f6338af319dd8993f8b244bd6b8ef546afa8bd825553ca",
-          "records_on_page": 218,
-          "vendor_records": 20
-        },
-        {
-          "id": "page-024",
-          "source_url": "https://artificialanalysis.ai/models/claude-sonnet-5-5",
-          "fetched_at": "2026-12-19T01:07:10+08:00",
-          "page_sha256": "a55ff256adde4364a5139e1c36632f0e59be90548a722c7630c40cbc100844e8",
-          "records_on_page": 218,
-          "vendor_records": 20
-        },
-        {
-          "id": "page-025",
-          "source_url": "https://artificialanalysis.ai/models/claude-sonnet-5-5-high",
-          "fetched_at": "2026-12-19T01:07:11+08:00",
-          "page_sha256": "a55ff256adde4364a5139e1c36632f0e59be90548a722c7630c40cbc100844e8",
-          "records_on_page": 218,
-          "vendor_records": 20
-        },
-        {
-          "id": "page-026",
-          "source_url": "https://artificialanalysis.ai/models/claude-sonnet-5-5-low",
-          "fetched_at": "2026-12-19T01:07:11+08:00",
-          "page_sha256": "a55ff256adde4364a5139e1c36632f0e59be90548a722c7630c40cbc100844e8",
-          "records_on_page": 218,
-          "vendor_records": 20
-        },
-        {
-          "id": "page-027",
-          "source_url": "https://artificialanalysis.ai/models/claude-sonnet-5-5-medium",
-          "fetched_at": "2026-12-19T01:07:12+08:00",
-          "page_sha256": "a55ff256adde4364a5139e1c36632f0e59be90548a722c7630c40cbc100844e8",
-          "records_on_page": 218,
-          "vendor_records": 20
-        },
-        {
-          "id": "page-028",
-          "source_url": "https://artificialanalysis.ai/models/claude-sonnet-5-5-xhigh",
-          "fetched_at": "2026-12-19T01:07:12+08:00",
-          "page_sha256": "a55ff256adde4364a5139e1c36632f0e59be90548a722c7630c40cbc100844e8",
-          "records_on_page": 218,
-          "vendor_records": 20
-        },
-        {
-          "id": "page-029",
-          "source_url": "https://artificialanalysis.ai/models/gemini-3-1-flash-lite-preview",
-          "fetched_at": "2026-12-19T01:07:14+08:00",
-          "page_sha256": "b426bec0417ad2ba5785ce905e91dbe20f7b80dd3bbc7523067d897746f9a56c",
-          "records_on_page": 31,
-          "vendor_records": 15
-        },
-        {
-          "id": "page-030",
-          "source_url": "https://artificialanalysis.ai/models/gemini-3-1-pro-preview",
-          "fetched_at": "2026-12-19T01:09:19+08:00",
-          "page_sha256": "353a22d9be4b640b22d96aead38043a86c935020d1807d1702466fd8320733d8",
-          "records_on_page": 214,
-          "vendor_records": 16
-        },
-        {
-          "id": "page-031",
-          "source_url": "https://artificialanalysis.ai/models/gemini-3-5-flash-lite",
-          "fetched_at": "2026-12-19T01:07:13+08:00",
-          "page_sha256": "50a063707140eb75c8214e19928fd366d4a076775da9f06bc2c882978e671e93",
-          "records_on_page": 214,
-          "vendor_records": 16
-        },
-        {
-          "id": "page-032",
-          "source_url": "https://artificialanalysis.ai/models/gemini-3-8-flash",
-          "fetched_at": "2026-12-19T01:07:13+08:00",
-          "page_sha256": "169f35fa07e87bfe557920da120329ce7610c1ba6cffca07e558ab36a13f9948",
-          "records_on_page": 33,
-          "vendor_records": 15
-        },
-        {
-          "id": "page-033",
-          "source_url": "https://artificialanalysis.ai/models/gemini-3-8-flash-low",
-          "fetched_at": "2026-12-19T01:07:14+08:00",
-          "page_sha256": "169f35fa07e87bfe557920da120329ce7610c1ba6cffca07e558ab36a13f9948",
-          "records_on_page": 33,
-          "vendor_records": 15
-        },
-        {
-          "id": "page-034",
-          "source_url": "https://artificialanalysis.ai/models/gemini-3-8-flash-medium",
-          "fetched_at": "2026-12-19T01:07:15+08:00",
-          "page_sha256": "169f35fa07e87bfe557920da120329ce7610c1ba6cffca07e558ab36a13f9948",
-          "records_on_page": 33,
-          "vendor_records": 15
-        },
-        {
-          "id": "page-035",
-          "source_url": "https://artificialanalysis.ai/models/gemini-4-argon",
-          "fetched_at": "2026-12-19T01:07:15+08:00",
-          "page_sha256": "2d55062c55bed28f3a134b24171a44a3777c4aed02768cc8088bcaadc5fc8d9f",
-          "records_on_page": 215,
-          "vendor_records": 16
-        },
-        {
-          "id": "page-036",
-          "source_url": "https://artificialanalysis.ai/models/gemini-4-argon-medium",
-          "fetched_at": "2026-12-19T01:07:16+08:00",
-          "page_sha256": "2d55062c55bed28f3a134b24171a44a3777c4aed02768cc8088bcaadc5fc8d9f",
-          "records_on_page": 215,
-          "vendor_records": 16
-        },
-        {
-          "id": "page-037",
-          "source_url": "https://artificialanalysis.ai/models/gemini-4-carbon",
-          "fetched_at": "2026-12-19T01:07:15+08:00",
-          "page_sha256": "16821ccd08a506ab6f1a2d0e07fc0333ee64a648b450c9d94001146a4c9ea097",
-          "records_on_page": 216,
-          "vendor_records": 18
-        },
-        {
-          "id": "page-038",
-          "source_url": "https://artificialanalysis.ai/models/gemini-4-carbon-low",
-          "fetched_at": "2026-12-19T01:07:16+08:00",
-          "page_sha256": "16821ccd08a506ab6f1a2d0e07fc0333ee64a648b450c9d94001146a4c9ea097",
-          "records_on_page": 216,
-          "vendor_records": 18
-        },
-        {
-          "id": "page-039",
-          "source_url": "https://artificialanalysis.ai/models/gemini-4-carbon-medium",
-          "fetched_at": "2026-12-19T01:07:17+08:00",
-          "page_sha256": "16821ccd08a506ab6f1a2d0e07fc0333ee64a648b450c9d94001146a4c9ea097",
-          "records_on_page": 216,
-          "vendor_records": 18
-        },
-        {
-          "id": "page-040",
-          "source_url": "https://artificialanalysis.ai/models/gemini-4-hydrogen",
-          "fetched_at": "2026-12-19T01:07:17+08:00",
-          "page_sha256": "297d51ede90eedbf79d0d6ebdbceeb04a7001f01d2893bf69d1c28c17d69794f",
-          "records_on_page": 217,
-          "vendor_records": 19
-        },
-        {
-          "id": "page-041",
-          "source_url": "https://artificialanalysis.ai/models/gemini-4-hydrogen-high",
-          "fetched_at": "2026-12-19T01:07:18+08:00",
-          "page_sha256": "297d51ede90eedbf79d0d6ebdbceeb04a7001f01d2893bf69d1c28c17d69794f",
-          "records_on_page": 217,
-          "vendor_records": 19
-        },
-        {
-          "id": "page-042",
-          "source_url": "https://artificialanalysis.ai/models/gemini-4-hydrogen-low",
-          "fetched_at": "2026-12-19T01:07:18+08:00",
-          "page_sha256": "297d51ede90eedbf79d0d6ebdbceeb04a7001f01d2893bf69d1c28c17d69794f",
-          "records_on_page": 217,
-          "vendor_records": 19
-        },
-        {
-          "id": "page-043",
-          "source_url": "https://artificialanalysis.ai/models/gemini-4-hydrogen-medium",
-          "fetched_at": "2026-12-19T01:07:19+08:00",
-          "page_sha256": "297d51ede90eedbf79d0d6ebdbceeb04a7001f01d2893bf69d1c28c17d69794f",
-          "records_on_page": 217,
-          "vendor_records": 19
-        },
-        {
-          "id": "page-044",
-          "source_url": "https://artificialanalysis.ai/models/gemini-4-neon",
-          "fetched_at": "2026-12-19T01:06:30+08:00",
-          "page_sha256": "65ecf3627eb8a1a88a05b225f1410679ee3f7f9870ad53b52b2bedf3d236f0b5",
-          "records_on_page": 217,
-          "vendor_records": 19
-        },
-        {
-          "id": "page-045",
-          "source_url": "https://artificialanalysis.ai/models/gemini-4-neon-high",
-          "fetched_at": "2026-12-19T01:07:19+08:00",
-          "page_sha256": "65ecf3627eb8a1a88a05b225f1410679ee3f7f9870ad53b52b2bedf3d236f0b5",
-          "records_on_page": 217,
-          "vendor_records": 19
-        },
-        {
-          "id": "page-046",
-          "source_url": "https://artificialanalysis.ai/models/gemini-4-neon-low",
-          "fetched_at": "2026-12-19T01:07:20+08:00",
-          "page_sha256": "65ecf3627eb8a1a88a05b225f1410679ee3f7f9870ad53b52b2bedf3d236f0b5",
-          "records_on_page": 217,
-          "vendor_records": 19
-        },
-        {
-          "id": "page-047",
-          "source_url": "https://artificialanalysis.ai/models/gemini-4-neon-medium",
-          "fetched_at": "2026-12-19T01:07:20+08:00",
-          "page_sha256": "65ecf3627eb8a1a88a05b225f1410679ee3f7f9870ad53b52b2bedf3d236f0b5",
-          "records_on_page": 217,
-          "vendor_records": 19
-        },
-        {
-          "id": "page-048",
+          "id": "helium-refresh",
           "source_url": "https://artificialanalysis.ai/models/gemini-helium",
-          "fetched_at": "2026-12-19T01:06:44+08:00",
-          "page_sha256": "792c6b35d431a616320311a23c798dabc6de14104160f071e51bc0a85333eccd",
+          "page_sha256": "1164eae616a8d285bdf723cf32e267de8cc490e4bccbdcab4b3b9117d09b310b",
+          "fetched_at": "2026-12-21T13:26:00+08:00",
+          "time_precision": "minute",
           "records_on_page": 218,
-          "vendor_records": 20
-        },
-        {
-          "id": "page-049",
-          "source_url": "https://artificialanalysis.ai/models/gemini-helium-high",
-          "fetched_at": "2026-12-19T01:07:21+08:00",
-          "page_sha256": "792c6b35d431a616320311a23c798dabc6de14104160f071e51bc0a85333eccd",
-          "records_on_page": 218,
-          "vendor_records": 20
-        },
-        {
-          "id": "page-050",
-          "source_url": "https://artificialanalysis.ai/models/gemini-helium-low",
-          "fetched_at": "2026-12-19T01:07:21+08:00",
-          "page_sha256": "792c6b35d431a616320311a23c798dabc6de14104160f071e51bc0a85333eccd",
-          "records_on_page": 218,
-          "vendor_records": 20
-        },
-        {
-          "id": "page-051",
-          "source_url": "https://artificialanalysis.ai/models/gemini-helium-medium",
-          "fetched_at": "2026-12-19T01:07:21+08:00",
-          "page_sha256": "792c6b35d431a616320311a23c798dabc6de14104160f071e51bc0a85333eccd",
-          "records_on_page": 218,
-          "vendor_records": 20
-        },
-        {
-          "id": "page-052",
-          "source_url": "https://artificialanalysis.ai/models/gemini-helium-minimal",
-          "fetched_at": "2026-12-19T01:07:21+08:00",
-          "page_sha256": "792c6b35d431a616320311a23c798dabc6de14104160f071e51bc0a85333eccd",
-          "records_on_page": 218,
-          "vendor_records": 20
-        },
-        {
-          "id": "page-053",
-          "source_url": "https://artificialanalysis.ai/models/gpt-5-6-luna",
-          "fetched_at": "2026-12-19T01:07:22+08:00",
-          "page_sha256": "b64806eabcc876a381aff5b945beb87ca7957b7d99e32221880fbe53c68643da",
-          "records_on_page": 36,
-          "vendor_records": 15
-        },
-        {
-          "id": "page-054",
-          "source_url": "https://artificialanalysis.ai/models/gpt-5-6-terra",
-          "fetched_at": "2026-12-19T01:07:23+08:00",
-          "page_sha256": "616ddf89d73cb242be36f6798eb50f48882a269179dc466e5e0eb385bb64b0ca",
-          "records_on_page": 36,
-          "vendor_records": 15
-        },
-        {
-          "id": "page-055",
-          "source_url": "https://artificialanalysis.ai/models/gpt-6-1-sol",
-          "fetched_at": "2026-12-19T01:07:22+08:00",
-          "page_sha256": "70d7362cd2ebb356e25b33c8459931fc4e6798a57b3b79c358be07d88f313224",
-          "records_on_page": 35,
-          "vendor_records": 15
-        },
-        {
-          "id": "page-056",
-          "source_url": "https://artificialanalysis.ai/models/gpt-6-1-sol-high",
-          "fetched_at": "2026-12-19T01:07:23+08:00",
-          "page_sha256": "70d7362cd2ebb356e25b33c8459931fc4e6798a57b3b79c358be07d88f313224",
-          "records_on_page": 35,
-          "vendor_records": 15
-        },
-        {
-          "id": "page-057",
-          "source_url": "https://artificialanalysis.ai/models/gpt-6-1-sol-low",
-          "fetched_at": "2026-12-19T01:07:24+08:00",
-          "page_sha256": "70d7362cd2ebb356e25b33c8459931fc4e6798a57b3b79c358be07d88f313224",
-          "records_on_page": 35,
-          "vendor_records": 15
-        },
-        {
-          "id": "page-058",
-          "source_url": "https://artificialanalysis.ai/models/gpt-6-1-sol-medium",
-          "fetched_at": "2026-12-19T01:07:24+08:00",
-          "page_sha256": "70d7362cd2ebb356e25b33c8459931fc4e6798a57b3b79c358be07d88f313224",
-          "records_on_page": 35,
-          "vendor_records": 15
-        },
-        {
-          "id": "page-059",
-          "source_url": "https://artificialanalysis.ai/models/gpt-6-1-sol-xhigh",
-          "fetched_at": "2026-12-19T01:07:25+08:00",
-          "page_sha256": "70d7362cd2ebb356e25b33c8459931fc4e6798a57b3b79c358be07d88f313224",
-          "records_on_page": 35,
-          "vendor_records": 15
-        },
-        {
-          "id": "page-060",
-          "source_url": "https://artificialanalysis.ai/models/gpt-6-1-terra",
-          "fetched_at": "2026-12-19T01:07:25+08:00",
-          "page_sha256": "841aba651e46d7baee1637977c988c56b0f605f2f1285113d330d57f91dc69d9",
-          "records_on_page": 219,
-          "vendor_records": 21
-        },
-        {
-          "id": "page-061",
-          "source_url": "https://artificialanalysis.ai/models/gpt-6-1-terra-high",
-          "fetched_at": "2026-12-19T01:07:25+08:00",
-          "page_sha256": "841aba651e46d7baee1637977c988c56b0f605f2f1285113d330d57f91dc69d9",
-          "records_on_page": 219,
-          "vendor_records": 21
-        },
-        {
-          "id": "page-062",
-          "source_url": "https://artificialanalysis.ai/models/gpt-6-1-terra-low",
-          "fetched_at": "2026-12-19T01:07:27+08:00",
-          "page_sha256": "841aba651e46d7baee1637977c988c56b0f605f2f1285113d330d57f91dc69d9",
-          "records_on_page": 219,
-          "vendor_records": 21
-        },
-        {
-          "id": "page-063",
-          "source_url": "https://artificialanalysis.ai/models/gpt-6-1-terra-medium",
-          "fetched_at": "2026-12-19T01:07:26+08:00",
-          "page_sha256": "841aba651e46d7baee1637977c988c56b0f605f2f1285113d330d57f91dc69d9",
-          "records_on_page": 219,
-          "vendor_records": 21
-        },
-        {
-          "id": "page-064",
-          "source_url": "https://artificialanalysis.ai/models/gpt-6-1-terra-non-reasoning",
-          "fetched_at": "2026-12-19T01:07:27+08:00",
-          "page_sha256": "841aba651e46d7baee1637977c988c56b0f605f2f1285113d330d57f91dc69d9",
-          "records_on_page": 219,
-          "vendor_records": 21
-        },
-        {
-          "id": "page-065",
-          "source_url": "https://artificialanalysis.ai/models/gpt-6-1-terra-xhigh",
-          "fetched_at": "2026-12-19T01:07:28+08:00",
-          "page_sha256": "841aba651e46d7baee1637977c988c56b0f605f2f1285113d330d57f91dc69d9",
-          "records_on_page": 219,
-          "vendor_records": 21
-        },
-        {
-          "id": "page-066",
-          "source_url": "https://artificialanalysis.ai/models/gpt-6-2-astra",
-          "fetched_at": "2026-12-19T01:07:28+08:00",
-          "page_sha256": "61623f9c0bdf261c793f6bfb3d7de21effe1499c713913ef49506595155844d7",
-          "records_on_page": 35,
-          "vendor_records": 15
-        },
-        {
-          "id": "page-067",
-          "source_url": "https://artificialanalysis.ai/models/gpt-6-2-astra-high",
-          "fetched_at": "2026-12-19T01:07:29+08:00",
-          "page_sha256": "61623f9c0bdf261c793f6bfb3d7de21effe1499c713913ef49506595155844d7",
-          "records_on_page": 35,
-          "vendor_records": 15
-        },
-        {
-          "id": "page-068",
-          "source_url": "https://artificialanalysis.ai/models/gpt-6-2-astra-low",
-          "fetched_at": "2026-12-19T01:07:29+08:00",
-          "page_sha256": "61623f9c0bdf261c793f6bfb3d7de21effe1499c713913ef49506595155844d7",
-          "records_on_page": 35,
-          "vendor_records": 15
-        },
-        {
-          "id": "page-069",
-          "source_url": "https://artificialanalysis.ai/models/gpt-6-2-astra-medium",
-          "fetched_at": "2026-12-19T01:07:29+08:00",
-          "page_sha256": "61623f9c0bdf261c793f6bfb3d7de21effe1499c713913ef49506595155844d7",
-          "records_on_page": 35,
-          "vendor_records": 15
-        },
-        {
-          "id": "page-070",
-          "source_url": "https://artificialanalysis.ai/models/gpt-6-2-astra-xhigh",
-          "fetched_at": "2026-12-19T01:07:29+08:00",
-          "page_sha256": "61623f9c0bdf261c793f6bfb3d7de21effe1499c713913ef49506595155844d7",
-          "records_on_page": 35,
-          "vendor_records": 15
-        },
-        {
-          "id": "page-071",
-          "source_url": "https://artificialanalysis.ai/models/gpt-6-2-sol",
-          "fetched_at": "2026-12-19T01:07:30+08:00",
-          "page_sha256": "4e2d40114d73e643bd917821aa183c9406ba9d33e6f61c2e03fc3f18b2d53e80",
-          "records_on_page": 218,
-          "vendor_records": 20
-        },
-        {
-          "id": "page-072",
-          "source_url": "https://artificialanalysis.ai/models/gpt-6-2-sol-high",
-          "fetched_at": "2026-12-19T01:07:30+08:00",
-          "page_sha256": "4e2d40114d73e643bd917821aa183c9406ba9d33e6f61c2e03fc3f18b2d53e80",
-          "records_on_page": 218,
-          "vendor_records": 20
-        },
-        {
-          "id": "page-073",
-          "source_url": "https://artificialanalysis.ai/models/gpt-6-2-sol-low",
-          "fetched_at": "2026-12-19T01:07:31+08:00",
-          "page_sha256": "4e2d40114d73e643bd917821aa183c9406ba9d33e6f61c2e03fc3f18b2d53e80",
-          "records_on_page": 218,
-          "vendor_records": 20
-        },
-        {
-          "id": "page-074",
-          "source_url": "https://artificialanalysis.ai/models/gpt-6-2-sol-medium",
-          "fetched_at": "2026-12-19T01:07:31+08:00",
-          "page_sha256": "4e2d40114d73e643bd917821aa183c9406ba9d33e6f61c2e03fc3f18b2d53e80",
-          "records_on_page": 218,
-          "vendor_records": 20
-        },
-        {
-          "id": "page-075",
-          "source_url": "https://artificialanalysis.ai/models/gpt-6-2-sol-xhigh",
-          "fetched_at": "2026-12-19T01:07:32+08:00",
-          "page_sha256": "4e2d40114d73e643bd917821aa183c9406ba9d33e6f61c2e03fc3f18b2d53e80",
-          "records_on_page": 218,
-          "vendor_records": 20
-        },
-        {
-          "id": "page-076",
-          "source_url": "https://artificialanalysis.ai/models/gpt-6-3-astra",
-          "fetched_at": "2026-12-19T01:07:32+08:00",
-          "page_sha256": "fa4519a8c00e0095a21b19654a4d3a0407b01089d64747ab8bc63273fc832a2e",
-          "records_on_page": 219,
-          "vendor_records": 20
-        },
-        {
-          "id": "page-077",
-          "source_url": "https://artificialanalysis.ai/models/gpt-6-3-astra-high",
-          "fetched_at": "2026-12-19T01:07:33+08:00",
-          "page_sha256": "fa4519a8c00e0095a21b19654a4d3a0407b01089d64747ab8bc63273fc832a2e",
-          "records_on_page": 219,
-          "vendor_records": 20
-        },
-        {
-          "id": "page-078",
-          "source_url": "https://artificialanalysis.ai/models/gpt-6-3-astra-low",
-          "fetched_at": "2026-12-19T01:07:33+08:00",
-          "page_sha256": "fa4519a8c00e0095a21b19654a4d3a0407b01089d64747ab8bc63273fc832a2e",
-          "records_on_page": 219,
-          "vendor_records": 20
-        },
-        {
-          "id": "page-079",
-          "source_url": "https://artificialanalysis.ai/models/gpt-6-3-astra-medium",
-          "fetched_at": "2026-12-19T01:07:34+08:00",
-          "page_sha256": "fa4519a8c00e0095a21b19654a4d3a0407b01089d64747ab8bc63273fc832a2e",
-          "records_on_page": 219,
-          "vendor_records": 20
-        },
-        {
-          "id": "page-080",
-          "source_url": "https://artificialanalysis.ai/models/gpt-6-3-astra-persistent",
-          "fetched_at": "2026-12-19T01:07:34+08:00",
-          "page_sha256": "fa4519a8c00e0095a21b19654a4d3a0407b01089d64747ab8bc63273fc832a2e",
-          "records_on_page": 219,
-          "vendor_records": 20
-        },
-        {
-          "id": "page-081",
-          "source_url": "https://artificialanalysis.ai/models/gpt-6-3-astra-xhigh",
-          "fetched_at": "2026-12-19T01:07:35+08:00",
-          "page_sha256": "fa4519a8c00e0095a21b19654a4d3a0407b01089d64747ab8bc63273fc832a2e",
-          "records_on_page": 219,
-          "vendor_records": 20
-        },
-        {
-          "id": "page-082",
-          "source_url": "https://artificialanalysis.ai/models/gpt-6-astra",
-          "fetched_at": "2026-12-19T01:07:35+08:00",
-          "page_sha256": "27ade3e69c6aee6baf23e6110aa0dc8d645205ea8111782647ac660816e85448",
-          "records_on_page": 35,
-          "vendor_records": 15
-        },
-        {
-          "id": "page-083",
-          "source_url": "https://artificialanalysis.ai/models/gpt-6-astra-high",
-          "fetched_at": "2026-12-19T01:07:36+08:00",
-          "page_sha256": "27ade3e69c6aee6baf23e6110aa0dc8d645205ea8111782647ac660816e85448",
-          "records_on_page": 35,
-          "vendor_records": 15
-        },
-        {
-          "id": "page-084",
-          "source_url": "https://artificialanalysis.ai/models/gpt-6-astra-low",
-          "fetched_at": "2026-12-19T01:07:36+08:00",
-          "page_sha256": "27ade3e69c6aee6baf23e6110aa0dc8d645205ea8111782647ac660816e85448",
-          "records_on_page": 35,
-          "vendor_records": 15
-        },
-        {
-          "id": "page-085",
-          "source_url": "https://artificialanalysis.ai/models/gpt-6-astra-medium",
-          "fetched_at": "2026-12-19T01:07:36+08:00",
-          "page_sha256": "27ade3e69c6aee6baf23e6110aa0dc8d645205ea8111782647ac660816e85448",
-          "records_on_page": 35,
-          "vendor_records": 15
-        },
-        {
-          "id": "page-086",
-          "source_url": "https://artificialanalysis.ai/models/gpt-6-astra-xhigh",
-          "fetched_at": "2026-12-19T01:07:37+08:00",
-          "page_sha256": "27ade3e69c6aee6baf23e6110aa0dc8d645205ea8111782647ac660816e85448",
-          "records_on_page": 35,
-          "vendor_records": 15
-        },
-        {
-          "id": "page-087",
-          "source_url": "https://artificialanalysis.ai/models/gpt-6-luna",
-          "fetched_at": "2026-12-19T01:07:37+08:00",
-          "page_sha256": "824a15013da050614b8fb7d06c6d5b78a956f7d9ca2bbebf75ad2032acd91faa",
-          "records_on_page": 219,
-          "vendor_records": 21
-        },
-        {
-          "id": "page-088",
-          "source_url": "https://artificialanalysis.ai/models/gpt-6-luna-high",
-          "fetched_at": "2026-12-19T01:07:38+08:00",
-          "page_sha256": "824a15013da050614b8fb7d06c6d5b78a956f7d9ca2bbebf75ad2032acd91faa",
-          "records_on_page": 219,
-          "vendor_records": 21
-        },
-        {
-          "id": "page-089",
-          "source_url": "https://artificialanalysis.ai/models/gpt-6-luna-low",
-          "fetched_at": "2026-12-19T01:07:38+08:00",
-          "page_sha256": "824a15013da050614b8fb7d06c6d5b78a956f7d9ca2bbebf75ad2032acd91faa",
-          "records_on_page": 219,
-          "vendor_records": 21
-        },
-        {
-          "id": "page-090",
-          "source_url": "https://artificialanalysis.ai/models/gpt-6-luna-medium",
-          "fetched_at": "2026-12-19T01:07:39+08:00",
-          "page_sha256": "824a15013da050614b8fb7d06c6d5b78a956f7d9ca2bbebf75ad2032acd91faa",
-          "records_on_page": 219,
-          "vendor_records": 21
-        },
-        {
-          "id": "page-091",
-          "source_url": "https://artificialanalysis.ai/models/gpt-6-luna-non-reasoning",
-          "fetched_at": "2026-12-19T01:07:39+08:00",
-          "page_sha256": "824a15013da050614b8fb7d06c6d5b78a956f7d9ca2bbebf75ad2032acd91faa",
-          "records_on_page": 219,
-          "vendor_records": 21
-        },
-        {
-          "id": "page-092",
-          "source_url": "https://artificialanalysis.ai/models/gpt-6-luna-xhigh",
-          "fetched_at": "2026-12-19T01:07:40+08:00",
-          "page_sha256": "824a15013da050614b8fb7d06c6d5b78a956f7d9ca2bbebf75ad2032acd91faa",
-          "records_on_page": 219,
-          "vendor_records": 21
-        },
-        {
-          "id": "page-093",
-          "source_url": "https://artificialanalysis.ai/models/gpt-6-sol",
-          "fetched_at": "2026-12-19T01:07:40+08:00",
-          "page_sha256": "61fe1f46c7ef0ff5a915be93f3a503ff565f89053df5dcb5f14acc1f894d32ae",
-          "records_on_page": 36,
-          "vendor_records": 15
-        },
-        {
-          "id": "page-094",
-          "source_url": "https://artificialanalysis.ai/models/gpt-oss-120b",
-          "fetched_at": "2026-12-19T01:07:40+08:00",
-          "page_sha256": "689b0a84bc41f397c47a1d9a7cf0a0ce8849b6928b944a432e0ecc8640f48d8a",
-          "records_on_page": 215,
-          "vendor_records": 16
-        },
-        {
-          "id": "page-095",
-          "source_url": "https://artificialanalysis.ai/models/grok-4-3",
-          "fetched_at": "2026-12-19T01:07:41+08:00",
-          "page_sha256": "8b4cd26a384af174a397d976b99715a2e051368736297b572c645d1ead84434d",
-          "records_on_page": 34,
-          "vendor_records": 15
-        },
-        {
-          "id": "page-096",
-          "source_url": "https://artificialanalysis.ai/models/grok-4-6",
-          "fetched_at": "2026-12-19T01:07:41+08:00",
-          "page_sha256": "901cc28c43b889886a9df2fc0f8ff77c78cc1b8f3bf414cb518988f246f1a92a",
-          "records_on_page": 34,
-          "vendor_records": 15
-        },
-        {
-          "id": "page-097",
-          "source_url": "https://artificialanalysis.ai/models/grok-4-6-xhigh",
-          "fetched_at": "2026-12-19T01:07:41+08:00",
-          "page_sha256": "901cc28c43b889886a9df2fc0f8ff77c78cc1b8f3bf414cb518988f246f1a92a",
-          "records_on_page": 34,
-          "vendor_records": 15
-        },
-        {
-          "id": "page-098",
-          "source_url": "https://artificialanalysis.ai/models/grok-4-7",
-          "fetched_at": "2026-12-19T01:07:42+08:00",
-          "page_sha256": "2ba97a9990411173f324b18d8f433a7bc48a10fe7d303966e6f828f205cbb0be",
-          "records_on_page": 216,
-          "vendor_records": 18
-        },
-        {
-          "id": "page-099",
-          "source_url": "https://artificialanalysis.ai/models/grok-4-7-high",
-          "fetched_at": "2026-12-19T01:07:42+08:00",
-          "page_sha256": "2ba97a9990411173f324b18d8f433a7bc48a10fe7d303966e6f828f205cbb0be",
-          "records_on_page": 216,
-          "vendor_records": 18
-        },
-        {
-          "id": "page-100",
-          "source_url": "https://artificialanalysis.ai/models/grok-4-7-low",
-          "fetched_at": "2026-12-19T01:07:43+08:00",
-          "page_sha256": "2ba97a9990411173f324b18d8f433a7bc48a10fe7d303966e6f828f205cbb0be",
-          "records_on_page": 216,
-          "vendor_records": 18
-        },
-        {
-          "id": "page-101",
-          "source_url": "https://artificialanalysis.ai/models/muse-ember",
-          "fetched_at": "2026-12-19T01:07:43+08:00",
-          "page_sha256": "c6b26f0590db197a33586cfcdddab6bd3cf5a377303b1829085aeb87c22e9741",
-          "records_on_page": 32,
-          "vendor_records": 15
-        },
-        {
-          "id": "page-102",
-          "source_url": "https://artificialanalysis.ai/models/muse-ember-1-1",
-          "fetched_at": "2026-12-19T01:07:44+08:00",
-          "page_sha256": "73e8ef5e32becfc853c8ab12fd3050dd92b15462e245a8be66c717dbc54fe6aa",
-          "records_on_page": 214,
-          "vendor_records": 16
-        },
-        {
-          "id": "page-103",
-          "source_url": "https://artificialanalysis.ai/models/muse-ember-xhigh",
-          "fetched_at": "2026-12-19T01:07:44+08:00",
-          "page_sha256": "c6b26f0590db197a33586cfcdddab6bd3cf5a377303b1829085aeb87c22e9741",
-          "records_on_page": 32,
-          "vendor_records": 15
-        },
-        {
-          "id": "page-104",
-          "source_url": "https://artificialanalysis.ai/models/muse-glimmer",
-          "fetched_at": "2026-12-19T01:07:44+08:00",
-          "page_sha256": "3cb5ff84c6e61036270ec7ebbdbc0fd244638c36b18fadc9dde5c852c521f043",
-          "records_on_page": 214,
-          "vendor_records": 16
-        },
-        {
-          "id": "page-105",
-          "source_url": "https://artificialanalysis.ai/models/muse-spark",
-          "fetched_at": "2026-12-19T01:07:44+08:00",
-          "page_sha256": "5cb85f1079f18c81bbffe77171a66825215b0837a7df214630b2d9a8881ce709",
-          "records_on_page": 31,
-          "vendor_records": 15
-        },
-        {
-          "id": "page-106",
-          "source_url": "https://artificialanalysis.ai/models/muse-spark-1-1",
-          "fetched_at": "2026-12-19T01:07:46+08:00",
-          "page_sha256": "12f98e590847e5a6c8c23f8e43f7d64c3cb7ae3d7093b3cdb80850a40295a813",
-          "records_on_page": 31,
-          "vendor_records": 15
-        },
-        {
-          "id": "page-107",
-          "source_url": "https://artificialanalysis.ai/models/muse-spark-1-2",
-          "fetched_at": "2026-12-19T01:07:46+08:00",
-          "page_sha256": "b86e74c3afc5be0c7ebd2a5ddb02fa57be19457eb3754fde25fcc7a33512240e",
-          "records_on_page": 31,
-          "vendor_records": 15
-        },
-        {
-          "id": "page-108",
-          "source_url": "https://artificialanalysis.ai/models/muse-spark-1-3",
-          "fetched_at": "2026-12-19T01:07:46+08:00",
-          "page_sha256": "d6a0b2930d13bc0d4e669aec199ab7c0f3284c6259f812b3eefc27ab1afae73e",
-          "records_on_page": 32,
-          "vendor_records": 15
-        },
-        {
-          "id": "page-109",
-          "source_url": "https://artificialanalysis.ai/models/muse-spark-open",
-          "fetched_at": "2026-12-19T01:07:47+08:00",
-          "page_sha256": "1216022317b0cfc6c35dbbfbe47e74da0f285bd774d2c1931ffb1bb998622909",
-          "records_on_page": 214,
-          "vendor_records": 16
-        },
-        {
-          "id": "page-110",
-          "source_url": "https://artificialanalysis.ai/models/muse-wonder",
-          "fetched_at": "2026-12-19T01:07:47+08:00",
-          "page_sha256": "6ef0210aa37a25f002e1f643dd616e557d5925f16525b4429bc57db928d00e5b",
-          "records_on_page": 215,
-          "vendor_records": 17
-        },
-        {
-          "id": "page-111",
-          "source_url": "https://artificialanalysis.ai/models/muse-wonder-full",
-          "fetched_at": "2026-12-19T01:07:47+08:00",
-          "page_sha256": "30d96a577af30a2a28baff11f63871e071703ff757781ea7ac091cf01946f234",
-          "records_on_page": 214,
-          "vendor_records": 16
-        },
-        {
-          "id": "page-112",
-          "source_url": "https://artificialanalysis.ai/models/muse-wonder-high",
-          "fetched_at": "2026-12-19T01:07:48+08:00",
-          "page_sha256": "6ef0210aa37a25f002e1f643dd616e557d5925f16525b4429bc57db928d00e5b",
-          "records_on_page": 215,
-          "vendor_records": 17
+          "selected_slugs": [
+            "gemini-helium",
+            "gemini-helium-high",
+            "gemini-helium-low",
+            "gemini-helium-medium",
+            "gemini-helium-minimal"
+          ]
+        },
+        {
+          "id": "claude-opus-5-6",
+          "source_url": "https://artificialanalysis.ai/models/claude-opus-5-6",
+          "page_sha256": "27ac08e11a714c7644062a20206efad764164dc6dc560ead010aa55ffc1fee57",
+          "fetched_at": "2026-12-22T09:56:39+08:00",
+          "records_on_page": 220,
+          "selected_slugs": [
+            "claude-opus-5-6",
+            "claude-opus-5-6-high",
+            "claude-opus-5-6-low",
+            "claude-opus-5-6-medium",
+            "claude-opus-5-6-xhigh"
+          ]
+        },
+        {
+          "id": "claude-sonnet-5-6",
+          "source_url": "https://artificialanalysis.ai/models/claude-sonnet-5-6",
+          "page_sha256": "a50a1590b23b02bb906051dbbc069f91e8babe6e97736538fda0f27f472cda61",
+          "fetched_at": "2026-12-22T10:03:14+08:00",
+          "records_on_page": 220,
+          "selected_slugs": [
+            "claude-sonnet-5-6",
+            "claude-sonnet-5-6-high",
+            "claude-sonnet-5-6-low",
+            "claude-sonnet-5-6-medium",
+            "claude-sonnet-5-6-xhigh"
+          ]
         }
       ],
       "merge_rule": {
-        "id": "own-page-then-latest-populated-v1",
-        "description": "For each field, prefer non-null observations; among them prefer the model's own page (exact URL slug), then the latest fetched_at instant. Break ties by source URL and page SHA256 in ascending order. Null-only fields stay null. Fetch time is an observation-time tie-break, not proof of AA revision age. Record every unequal observation, including null versus populated values."
+        "id": "append-claude-5-6-v1",
+        "description": "Preserve all 65 base records and their provenance. Append only the five Claude Opus 5.6 and five Claude Sonnet 5.6 records from their respective AA pages, without field substitution."
       }
     }
   },
@@ -948,6 +94,60 @@
   },
   "scored_configs": [
     {
+      "id": "claude/claude-opus-5-6",
+      "vendor": "claude",
+      "model": "claude-opus-5-6",
+      "effort": "max",
+      "reasoning": "adaptive",
+      "fallback": null,
+      "aa_slug": "claude-opus-5-6",
+      "score": 65,
+      "estimated": false,
+      "evidence_marker": "unmarked",
+      "benchmark_version": "5.1",
+      "as_of": "2026-12-22",
+      "source_urls": [
+        "https://artificialanalysis.ai/models/claude-opus-5-6"
+      ],
+      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-22.md",
+      "transport_mapping": {
+        "status": "unknown",
+        "candidate_model_ids": [
+          "claude-opus-5-6"
+        ],
+        "runtime_verified": false,
+        "reason": "AA evaluation identity is known; runtime transport identity has not been verified in this evidence snapshot"
+      },
+      "score_raw": 64.82
+    },
+    {
+      "id": "claude/claude-opus-5-6-xhigh",
+      "vendor": "claude",
+      "model": "claude-opus-5-6",
+      "effort": "xhigh",
+      "reasoning": "adaptive",
+      "fallback": "default",
+      "aa_slug": "claude-opus-5-6-xhigh",
+      "score": 62,
+      "estimated": false,
+      "evidence_marker": "unmarked",
+      "benchmark_version": "5.1",
+      "as_of": "2026-12-22",
+      "source_urls": [
+        "https://artificialanalysis.ai/models/claude-opus-5-6-xhigh"
+      ],
+      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-22.md",
+      "transport_mapping": {
+        "status": "unknown",
+        "candidate_model_ids": [
+          "claude-opus-5-6"
+        ],
+        "runtime_verified": false,
+        "reason": "AA evaluation identity is known; runtime transport identity has not been verified in this evidence snapshot"
+      },
+      "score_raw": 61.99
+    },
+    {
       "id": "claude/claude-fable-5-2",
       "vendor": "claude",
       "model": "claude-fable-5-2",
@@ -959,11 +159,11 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "source_urls": [
         "https://artificialanalysis.ai/models/claude-fable-5-2"
       ],
-      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-22.md",
       "transport_mapping": {
         "status": "unknown",
         "candidate_model_ids": [
@@ -986,7 +186,7 @@
       "estimated": true,
       "evidence_marker": "estimated",
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "source_urls": [
         "https://platform.claude.com/docs/en/models/mythos-5-2/overview",
         "https://artificialanalysis.ai/models/claude-fable-5-2"
@@ -1019,11 +219,11 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "source_urls": [
         "https://artificialanalysis.ai/models/gpt-6-3-astra"
       ],
-      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-22.md",
       "transport_mapping": {
         "status": "unknown",
         "candidate_model_ids": [
@@ -1033,6 +233,60 @@
         "reason": "AA evaluation identity is known; runtime transport identity has not been verified in this evidence snapshot"
       },
       "score_raw": 61.46
+    },
+    {
+      "id": "claude/claude-opus-5-6-high",
+      "vendor": "claude",
+      "model": "claude-opus-5-6",
+      "effort": "high",
+      "reasoning": "adaptive",
+      "fallback": "default",
+      "aa_slug": "claude-opus-5-6-high",
+      "score": 61,
+      "estimated": false,
+      "evidence_marker": "unmarked",
+      "benchmark_version": "5.1",
+      "as_of": "2026-12-22",
+      "source_urls": [
+        "https://artificialanalysis.ai/models/claude-opus-5-6-high"
+      ],
+      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-22.md",
+      "transport_mapping": {
+        "status": "unknown",
+        "candidate_model_ids": [
+          "claude-opus-5-6"
+        ],
+        "runtime_verified": false,
+        "reason": "AA evaluation identity is known; runtime transport identity has not been verified in this evidence snapshot"
+      },
+      "score_raw": 61.2
+    },
+    {
+      "id": "claude/claude-sonnet-5-6",
+      "vendor": "claude",
+      "model": "claude-sonnet-5-6",
+      "effort": "max",
+      "reasoning": "adaptive",
+      "fallback": null,
+      "aa_slug": "claude-sonnet-5-6",
+      "score": 59,
+      "estimated": false,
+      "evidence_marker": "unmarked",
+      "benchmark_version": "5.1",
+      "as_of": "2026-12-22",
+      "source_urls": [
+        "https://artificialanalysis.ai/models/claude-sonnet-5-6"
+      ],
+      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-22.md",
+      "transport_mapping": {
+        "status": "unknown",
+        "candidate_model_ids": [
+          "claude-sonnet-5-6"
+        ],
+        "runtime_verified": false,
+        "reason": "AA evaluation identity is known; runtime transport identity has not been verified in this evidence snapshot"
+      },
+      "score_raw": 59.14
     },
     {
       "id": "claude/claude-fable-5-2-xhigh",
@@ -1046,11 +300,11 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "source_urls": [
         "https://artificialanalysis.ai/models/claude-fable-5-2-xhigh"
       ],
-      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-22.md",
       "transport_mapping": {
         "status": "unknown",
         "candidate_model_ids": [
@@ -1073,7 +327,7 @@
       "estimated": true,
       "evidence_marker": "estimated",
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "source_urls": [
         "https://platform.claude.com/docs/en/models/mythos-5-2/overview",
         "https://artificialanalysis.ai/models/claude-fable-5-2-xhigh"
@@ -1106,11 +360,11 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "source_urls": [
         "https://artificialanalysis.ai/models/gpt-6-3-astra"
       ],
-      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-22.md",
       "transport_mapping": {
         "status": "unknown",
         "candidate_model_ids": [
@@ -1120,6 +374,60 @@
         "reason": "AA evaluation identity is known; runtime transport identity has not been verified in this evidence snapshot"
       },
       "score_raw": 58.93
+    },
+    {
+      "id": "claude/claude-opus-5-6-medium",
+      "vendor": "claude",
+      "model": "claude-opus-5-6",
+      "effort": "medium",
+      "reasoning": "adaptive",
+      "fallback": "default",
+      "aa_slug": "claude-opus-5-6-medium",
+      "score": 59,
+      "estimated": false,
+      "evidence_marker": "unmarked",
+      "benchmark_version": "5.1",
+      "as_of": "2026-12-22",
+      "source_urls": [
+        "https://artificialanalysis.ai/models/claude-opus-5-6-medium"
+      ],
+      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-22.md",
+      "transport_mapping": {
+        "status": "unknown",
+        "candidate_model_ids": [
+          "claude-opus-5-6"
+        ],
+        "runtime_verified": false,
+        "reason": "AA evaluation identity is known; runtime transport identity has not been verified in this evidence snapshot"
+      },
+      "score_raw": 58.91
+    },
+    {
+      "id": "claude/claude-opus-5-6-low",
+      "vendor": "claude",
+      "model": "claude-opus-5-6",
+      "effort": "low",
+      "reasoning": "adaptive",
+      "fallback": "default",
+      "aa_slug": "claude-opus-5-6-low",
+      "score": 59,
+      "estimated": false,
+      "evidence_marker": "unmarked",
+      "benchmark_version": "5.1",
+      "as_of": "2026-12-22",
+      "source_urls": [
+        "https://artificialanalysis.ai/models/claude-opus-5-6-low"
+      ],
+      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-22.md",
+      "transport_mapping": {
+        "status": "unknown",
+        "candidate_model_ids": [
+          "claude-opus-5-6"
+        ],
+        "runtime_verified": false,
+        "reason": "AA evaluation identity is known; runtime transport identity has not been verified in this evidence snapshot"
+      },
+      "score_raw": 58.71
     },
     {
       "id": "claude/claude-fable-5-2-high",
@@ -1133,11 +441,11 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "source_urls": [
         "https://artificialanalysis.ai/models/claude-fable-5-2-high"
       ],
-      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-22.md",
       "transport_mapping": {
         "status": "unknown",
         "candidate_model_ids": [
@@ -1160,7 +468,7 @@
       "estimated": true,
       "evidence_marker": "estimated",
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "source_urls": [
         "https://platform.claude.com/docs/en/models/mythos-5-2/overview",
         "https://artificialanalysis.ai/models/claude-fable-5-2-high"
@@ -1193,11 +501,11 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "source_urls": [
         "https://artificialanalysis.ai/models/gpt-6-3-astra"
       ],
-      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-22.md",
       "transport_mapping": {
         "status": "unknown",
         "candidate_model_ids": [
@@ -1207,6 +515,33 @@
         "reason": "AA evaluation identity is known; runtime transport identity has not been verified in this evidence snapshot"
       },
       "score_raw": 57.64
+    },
+    {
+      "id": "claude/claude-sonnet-5-6-xhigh",
+      "vendor": "claude",
+      "model": "claude-sonnet-5-6",
+      "effort": "xhigh",
+      "reasoning": "adaptive",
+      "fallback": "default",
+      "aa_slug": "claude-sonnet-5-6-xhigh",
+      "score": 57,
+      "estimated": false,
+      "evidence_marker": "unmarked",
+      "benchmark_version": "5.1",
+      "as_of": "2026-12-22",
+      "source_urls": [
+        "https://artificialanalysis.ai/models/claude-sonnet-5-6-xhigh"
+      ],
+      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-22.md",
+      "transport_mapping": {
+        "status": "unknown",
+        "candidate_model_ids": [
+          "claude-sonnet-5-6"
+        ],
+        "runtime_verified": false,
+        "reason": "AA evaluation identity is known; runtime transport identity has not been verified in this evidence snapshot"
+      },
+      "score_raw": 57.4
     },
     {
       "id": "gemini/gemini-4-neon-high",
@@ -1220,11 +555,11 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "source_urls": [
         "https://artificialanalysis.ai/models/gemini-4-neon-high"
       ],
-      "evidence_report": "docs/reports/aa-gemini-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-gemini-evidence-2026-12-22.md",
       "transport_mapping": {
         "status": "unknown",
         "candidate_model_ids": [
@@ -1247,12 +582,12 @@
       "estimated": true,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "source_urls": [
         "https://artificialanalysis.ai/models/gemini-4-carbon",
         "https://artificialanalysis.ai/models/gemini-4-neon-high"
       ],
-      "evidence_report": "docs/reports/aa-gemini-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-gemini-evidence-2026-12-22.md",
       "transport_mapping": {
         "status": "unknown",
         "runtime_verified": false,
@@ -1282,11 +617,11 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "source_urls": [
         "https://artificialanalysis.ai/models/claude-opus-5-5"
       ],
-      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-22.md",
       "transport_mapping": {
         "status": "unknown",
         "candidate_model_ids": [
@@ -1309,11 +644,11 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "source_urls": [
         "https://artificialanalysis.ai/models/gemini-4-carbon"
       ],
-      "evidence_report": "docs/reports/aa-gemini-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-gemini-evidence-2026-12-22.md",
       "transport_mapping": {
         "status": "unknown",
         "candidate_model_ids": [
@@ -1336,11 +671,11 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "source_urls": [
         "https://artificialanalysis.ai/models/gemini-helium"
       ],
-      "evidence_report": "docs/reports/aa-gemini-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-gemini-evidence-2026-12-22.md",
       "transport_mapping": {
         "status": "unknown",
         "candidate_model_ids": [
@@ -1350,6 +685,33 @@
         "reason": "Report establishes AA model/effort but not exact runtime transport or reasoning mode; unspecified is literal, not a wildcard"
       },
       "score_raw": 54.76
+    },
+    {
+      "id": "claude/claude-sonnet-5-6-high",
+      "vendor": "claude",
+      "model": "claude-sonnet-5-6",
+      "effort": "high",
+      "reasoning": "adaptive",
+      "fallback": "default",
+      "aa_slug": "claude-sonnet-5-6-high",
+      "score": 54,
+      "estimated": false,
+      "evidence_marker": "unmarked",
+      "benchmark_version": "5.1",
+      "as_of": "2026-12-22",
+      "source_urls": [
+        "https://artificialanalysis.ai/models/claude-sonnet-5-6-high"
+      ],
+      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-22.md",
+      "transport_mapping": {
+        "status": "unknown",
+        "candidate_model_ids": [
+          "claude-sonnet-5-6"
+        ],
+        "runtime_verified": false,
+        "reason": "AA evaluation identity is known; runtime transport identity has not been verified in this evidence snapshot"
+      },
+      "score_raw": 54.25
     },
     {
       "id": "codex/gpt-6-2-sol",
@@ -1363,11 +725,11 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "source_urls": [
         "https://artificialanalysis.ai/models/gpt-6-2-sol"
       ],
-      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-22.md",
       "transport_mapping": {
         "status": "unknown",
         "candidate_model_ids": [
@@ -1390,11 +752,11 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "source_urls": [
         "https://artificialanalysis.ai/models/gpt-6-3-astra"
       ],
-      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-22.md",
       "transport_mapping": {
         "status": "unknown",
         "candidate_model_ids": [
@@ -1417,11 +779,11 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "source_urls": [
         "https://artificialanalysis.ai/models/claude-opus-5-5-xhigh"
       ],
-      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-22.md",
       "transport_mapping": {
         "status": "unknown",
         "candidate_model_ids": [
@@ -1444,11 +806,11 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "source_urls": [
         "https://artificialanalysis.ai/models/claude-fable-5-2-medium"
       ],
-      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-22.md",
       "transport_mapping": {
         "status": "unknown",
         "candidate_model_ids": [
@@ -1471,7 +833,7 @@
       "estimated": true,
       "evidence_marker": "estimated",
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "source_urls": [
         "https://platform.claude.com/docs/en/models/mythos-5-2/overview",
         "https://artificialanalysis.ai/models/claude-fable-5-2-medium"
@@ -1504,11 +866,11 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "source_urls": [
         "https://artificialanalysis.ai/models/gemini-4-carbon-medium"
       ],
-      "evidence_report": "docs/reports/aa-gemini-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-gemini-evidence-2026-12-22.md",
       "transport_mapping": {
         "status": "unknown",
         "candidate_model_ids": [
@@ -1531,11 +893,11 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "source_urls": [
         "https://artificialanalysis.ai/models/claude-sonnet-5-5"
       ],
-      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-22.md",
       "transport_mapping": {
         "status": "unknown",
         "candidate_model_ids": [
@@ -1558,11 +920,11 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "source_urls": [
         "https://artificialanalysis.ai/models/gpt-6-2-sol-xhigh"
       ],
-      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-22.md",
       "transport_mapping": {
         "status": "unknown",
         "candidate_model_ids": [
@@ -1585,11 +947,11 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "source_urls": [
         "https://artificialanalysis.ai/models/gpt-6-2-sol-high"
       ],
-      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-22.md",
       "transport_mapping": {
         "status": "unknown",
         "candidate_model_ids": [
@@ -1612,11 +974,11 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "source_urls": [
         "https://artificialanalysis.ai/models/claude-fable-5-2-low"
       ],
-      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-22.md",
       "transport_mapping": {
         "status": "unknown",
         "candidate_model_ids": [
@@ -1639,7 +1001,7 @@
       "estimated": true,
       "evidence_marker": "estimated",
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "source_urls": [
         "https://platform.claude.com/docs/en/models/mythos-5-2/overview",
         "https://artificialanalysis.ai/models/claude-fable-5-2-low"
@@ -1672,11 +1034,11 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "source_urls": [
         "https://artificialanalysis.ai/models/gemini-4-neon-medium"
       ],
-      "evidence_report": "docs/reports/aa-gemini-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-gemini-evidence-2026-12-22.md",
       "transport_mapping": {
         "status": "unknown",
         "candidate_model_ids": [
@@ -1699,11 +1061,11 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "source_urls": [
         "https://artificialanalysis.ai/models/gemini-4-carbon-low"
       ],
-      "evidence_report": "docs/reports/aa-gemini-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-gemini-evidence-2026-12-22.md",
       "transport_mapping": {
         "status": "unknown",
         "candidate_model_ids": [
@@ -1726,11 +1088,11 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "source_urls": [
         "https://artificialanalysis.ai/models/gemini-helium-high"
       ],
-      "evidence_report": "docs/reports/aa-gemini-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-gemini-evidence-2026-12-22.md",
       "transport_mapping": {
         "status": "unknown",
         "candidate_model_ids": [
@@ -1740,6 +1102,33 @@
         "reason": "Report establishes AA model/effort but not exact runtime transport or reasoning mode; unspecified is literal, not a wildcard"
       },
       "score_raw": 49.81
+    },
+    {
+      "id": "claude/claude-sonnet-5-6-medium",
+      "vendor": "claude",
+      "model": "claude-sonnet-5-6",
+      "effort": "medium",
+      "reasoning": "adaptive",
+      "fallback": "default",
+      "aa_slug": "claude-sonnet-5-6-medium",
+      "score": 49,
+      "estimated": false,
+      "evidence_marker": "unmarked",
+      "benchmark_version": "5.1",
+      "as_of": "2026-12-22",
+      "source_urls": [
+        "https://artificialanalysis.ai/models/claude-sonnet-5-6-medium"
+      ],
+      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-22.md",
+      "transport_mapping": {
+        "status": "unknown",
+        "candidate_model_ids": [
+          "claude-sonnet-5-6"
+        ],
+        "runtime_verified": false,
+        "reason": "AA evaluation identity is known; runtime transport identity has not been verified in this evidence snapshot"
+      },
+      "score_raw": 49.07
     },
     {
       "id": "codex/gpt-6-2-sol-medium",
@@ -1753,11 +1142,11 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "source_urls": [
         "https://artificialanalysis.ai/models/gpt-6-2-sol-medium"
       ],
-      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-22.md",
       "transport_mapping": {
         "status": "unknown",
         "candidate_model_ids": [
@@ -1780,11 +1169,11 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "source_urls": [
         "https://artificialanalysis.ai/models/claude-opus-5-5-high"
       ],
-      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-22.md",
       "transport_mapping": {
         "status": "unknown",
         "candidate_model_ids": [
@@ -1807,11 +1196,11 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "source_urls": [
         "https://artificialanalysis.ai/models/claude-opus-5-5-high"
       ],
-      "evidence_report": "docs/reports/aa-gemini-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-gemini-evidence-2026-12-22.md",
       "transport_mapping": {
         "status": "unknown",
         "candidate_model_ids": [
@@ -1834,11 +1223,11 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "source_urls": [
         "https://artificialanalysis.ai/models/gpt-6-1-terra"
       ],
-      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-22.md",
       "transport_mapping": {
         "status": "unknown",
         "candidate_model_ids": [
@@ -1861,11 +1250,11 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "source_urls": [
         "https://artificialanalysis.ai/models/gemini-4-hydrogen-high"
       ],
-      "evidence_report": "docs/reports/aa-gemini-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-gemini-evidence-2026-12-22.md",
       "transport_mapping": {
         "status": "unknown",
         "candidate_model_ids": [
@@ -1888,11 +1277,11 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "source_urls": [
         "https://artificialanalysis.ai/models/claude-sonnet-5-5-xhigh"
       ],
-      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-22.md",
       "transport_mapping": {
         "status": "unknown",
         "candidate_model_ids": [
@@ -1902,6 +1291,33 @@
         "reason": "AA evaluation identity is known; runtime transport identity has not been verified in this evidence snapshot"
       },
       "score_raw": 46.4
+    },
+    {
+      "id": "claude/claude-sonnet-5-6-low",
+      "vendor": "claude",
+      "model": "claude-sonnet-5-6",
+      "effort": "low",
+      "reasoning": "adaptive",
+      "fallback": "default",
+      "aa_slug": "claude-sonnet-5-6-low",
+      "score": 46,
+      "estimated": false,
+      "evidence_marker": "unmarked",
+      "benchmark_version": "5.1",
+      "as_of": "2026-12-22",
+      "source_urls": [
+        "https://artificialanalysis.ai/models/claude-sonnet-5-6-low"
+      ],
+      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-22.md",
+      "transport_mapping": {
+        "status": "unknown",
+        "candidate_model_ids": [
+          "claude-sonnet-5-6"
+        ],
+        "runtime_verified": false,
+        "reason": "AA evaluation identity is known; runtime transport identity has not been verified in this evidence snapshot"
+      },
+      "score_raw": 45.92
     },
     {
       "id": "claude/claude-opus-5-5-medium",
@@ -1915,11 +1331,11 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "source_urls": [
         "https://artificialanalysis.ai/models/claude-opus-5-5-medium"
       ],
-      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-22.md",
       "transport_mapping": {
         "status": "unknown",
         "candidate_model_ids": [
@@ -1942,11 +1358,11 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "source_urls": [
         "https://artificialanalysis.ai/models/claude-opus-5-5-medium"
       ],
-      "evidence_report": "docs/reports/aa-gemini-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-gemini-evidence-2026-12-22.md",
       "transport_mapping": {
         "status": "unknown",
         "candidate_model_ids": [
@@ -1969,11 +1385,11 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "source_urls": [
         "https://artificialanalysis.ai/models/gpt-6-1-terra-xhigh"
       ],
-      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-22.md",
       "transport_mapping": {
         "status": "unknown",
         "candidate_model_ids": [
@@ -1996,11 +1412,11 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "source_urls": [
         "https://artificialanalysis.ai/models/gemini-helium-medium"
       ],
-      "evidence_report": "docs/reports/aa-gemini-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-gemini-evidence-2026-12-22.md",
       "transport_mapping": {
         "status": "unknown",
         "candidate_model_ids": [
@@ -2023,11 +1439,11 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "source_urls": [
         "https://artificialanalysis.ai/models/gemini-4-neon-low"
       ],
-      "evidence_report": "docs/reports/aa-gemini-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-gemini-evidence-2026-12-22.md",
       "transport_mapping": {
         "status": "unknown",
         "candidate_model_ids": [
@@ -2050,11 +1466,11 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "source_urls": [
         "https://artificialanalysis.ai/models/gpt-6-3-astra"
       ],
-      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-22.md",
       "transport_mapping": {
         "status": "unknown",
         "candidate_model_ids": [
@@ -2077,11 +1493,11 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "source_urls": [
         "https://artificialanalysis.ai/models/gpt-6-1-terra-high"
       ],
-      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-22.md",
       "transport_mapping": {
         "status": "unknown",
         "candidate_model_ids": [
@@ -2104,11 +1520,11 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "source_urls": [
         "https://artificialanalysis.ai/models/claude-sonnet-5-5-high"
       ],
-      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-22.md",
       "transport_mapping": {
         "status": "unknown",
         "candidate_model_ids": [
@@ -2131,11 +1547,11 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "source_urls": [
         "https://artificialanalysis.ai/models/claude-sonnet-5-5-high"
       ],
-      "evidence_report": "docs/reports/aa-gemini-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-gemini-evidence-2026-12-22.md",
       "transport_mapping": {
         "status": "unknown",
         "candidate_model_ids": [
@@ -2158,11 +1574,11 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "source_urls": [
         "https://artificialanalysis.ai/models/gemini-4-hydrogen-medium"
       ],
-      "evidence_report": "docs/reports/aa-gemini-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-gemini-evidence-2026-12-22.md",
       "transport_mapping": {
         "status": "unknown",
         "candidate_model_ids": [
@@ -2185,11 +1601,11 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "source_urls": [
         "https://artificialanalysis.ai/models/gpt-6-2-sol-low"
       ],
-      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-22.md",
       "transport_mapping": {
         "status": "unknown",
         "candidate_model_ids": [
@@ -2212,11 +1628,11 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "source_urls": [
         "https://artificialanalysis.ai/models/claude-haiku-5-5"
       ],
-      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-22.md",
       "transport_mapping": {
         "status": "unknown",
         "candidate_model_ids": [
@@ -2239,11 +1655,11 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "source_urls": [
         "https://artificialanalysis.ai/models/grok-4-7"
       ],
-      "evidence_report": "docs/reports/aa-grok-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-grok-evidence-2026-12-22.md",
       "transport_mapping": {
         "status": "unknown",
         "candidate_model_ids": [
@@ -2266,11 +1682,11 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "source_urls": [
         "https://artificialanalysis.ai/models/gpt-6-1-terra-medium"
       ],
-      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-22.md",
       "transport_mapping": {
         "status": "unknown",
         "candidate_model_ids": [
@@ -2293,11 +1709,11 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "source_urls": [
         "https://artificialanalysis.ai/models/grok-4-7"
       ],
-      "evidence_report": "docs/reports/aa-grok-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-grok-evidence-2026-12-22.md",
       "transport_mapping": {
         "status": "unknown",
         "candidate_model_ids": [
@@ -2320,11 +1736,11 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "source_urls": [
         "https://artificialanalysis.ai/models/claude-opus-5-5-low"
       ],
-      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-22.md",
       "transport_mapping": {
         "status": "unknown",
         "candidate_model_ids": [
@@ -2347,11 +1763,11 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "source_urls": [
         "https://artificialanalysis.ai/models/claude-opus-5-5-low"
       ],
-      "evidence_report": "docs/reports/aa-gemini-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-gemini-evidence-2026-12-22.md",
       "transport_mapping": {
         "status": "unknown",
         "candidate_model_ids": [
@@ -2374,11 +1790,11 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "source_urls": [
         "https://artificialanalysis.ai/models/claude-haiku-5-5-xhigh"
       ],
-      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-22.md",
       "transport_mapping": {
         "status": "unknown",
         "candidate_model_ids": [
@@ -2401,11 +1817,11 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "source_urls": [
         "https://artificialanalysis.ai/models/gpt-6-1-terra-non-reasoning"
       ],
-      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-22.md",
       "transport_mapping": {
         "status": "unknown",
         "candidate_model_ids": [
@@ -2428,11 +1844,11 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "source_urls": [
         "https://artificialanalysis.ai/models/claude-sonnet-5-5-medium"
       ],
-      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-22.md",
       "transport_mapping": {
         "status": "unknown",
         "candidate_model_ids": [
@@ -2455,11 +1871,11 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "source_urls": [
         "https://artificialanalysis.ai/models/claude-sonnet-5-5-medium"
       ],
-      "evidence_report": "docs/reports/aa-gemini-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-gemini-evidence-2026-12-22.md",
       "transport_mapping": {
         "status": "unknown",
         "candidate_model_ids": [
@@ -2482,11 +1898,11 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "source_urls": [
         "https://artificialanalysis.ai/models/grok-4-7"
       ],
-      "evidence_report": "docs/reports/aa-grok-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-grok-evidence-2026-12-22.md",
       "transport_mapping": {
         "status": "unknown",
         "candidate_model_ids": [
@@ -2509,11 +1925,11 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "source_urls": [
         "https://artificialanalysis.ai/models/claude-haiku-5-5-high"
       ],
-      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-22.md",
       "transport_mapping": {
         "status": "unknown",
         "candidate_model_ids": [
@@ -2536,11 +1952,11 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "source_urls": [
         "https://artificialanalysis.ai/models/gemini-helium-low"
       ],
-      "evidence_report": "docs/reports/aa-gemini-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-gemini-evidence-2026-12-22.md",
       "transport_mapping": {
         "status": "unknown",
         "candidate_model_ids": [
@@ -2563,11 +1979,11 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "source_urls": [
         "https://artificialanalysis.ai/models/gpt-6-1-terra-low"
       ],
-      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-22.md",
       "transport_mapping": {
         "status": "unknown",
         "candidate_model_ids": [
@@ -2590,11 +2006,11 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "source_urls": [
         "https://artificialanalysis.ai/models/gpt-6-luna"
       ],
-      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-22.md",
       "transport_mapping": {
         "status": "unknown",
         "candidate_model_ids": [
@@ -2617,11 +2033,11 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "source_urls": [
         "https://artificialanalysis.ai/models/claude-sonnet-5-5-low"
       ],
-      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-22.md",
       "transport_mapping": {
         "status": "unknown",
         "candidate_model_ids": [
@@ -2644,11 +2060,11 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "source_urls": [
         "https://artificialanalysis.ai/models/claude-sonnet-5-5-low"
       ],
-      "evidence_report": "docs/reports/aa-gemini-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-gemini-evidence-2026-12-22.md",
       "transport_mapping": {
         "status": "unknown",
         "candidate_model_ids": [
@@ -2671,11 +2087,11 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "source_urls": [
         "https://artificialanalysis.ai/models/claude-haiku-5-5-medium"
       ],
-      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-22.md",
       "transport_mapping": {
         "status": "unknown",
         "candidate_model_ids": [
@@ -2698,11 +2114,11 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "source_urls": [
         "https://artificialanalysis.ai/models/gemini-4-hydrogen-low"
       ],
-      "evidence_report": "docs/reports/aa-gemini-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-gemini-evidence-2026-12-22.md",
       "transport_mapping": {
         "status": "unknown",
         "candidate_model_ids": [
@@ -2725,11 +2141,11 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "source_urls": [
         "https://artificialanalysis.ai/models/gpt-6-luna-xhigh"
       ],
-      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-22.md",
       "transport_mapping": {
         "status": "unknown",
         "candidate_model_ids": [
@@ -2752,11 +2168,11 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "source_urls": [
         "https://artificialanalysis.ai/models/gpt-6-luna-high"
       ],
-      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-22.md",
       "transport_mapping": {
         "status": "unknown",
         "candidate_model_ids": [
@@ -2779,11 +2195,11 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "source_urls": [
         "https://artificialanalysis.ai/models/claude-haiku-5-5-low"
       ],
-      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-22.md",
       "transport_mapping": {
         "status": "unknown",
         "candidate_model_ids": [
@@ -2806,11 +2222,11 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "source_urls": [
         "https://artificialanalysis.ai/models/gpt-6-luna-medium"
       ],
-      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-22.md",
       "transport_mapping": {
         "status": "unknown",
         "candidate_model_ids": [
@@ -2833,11 +2249,11 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "source_urls": [
         "https://artificialanalysis.ai/models/gpt-6-luna-non-reasoning"
       ],
-      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-22.md",
       "transport_mapping": {
         "status": "unknown",
         "candidate_model_ids": [
@@ -2860,11 +2276,11 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "source_urls": [
         "https://artificialanalysis.ai/models/gpt-6-luna-low"
       ],
-      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-22.md",
       "transport_mapping": {
         "status": "unknown",
         "candidate_model_ids": [
@@ -2887,12 +2303,12 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "Generic model alias is not verified as Sol",
       "source_urls": [],
-      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -2910,12 +2326,12 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "No exact AA configuration found; GPT-5.3 Codex score is not transferable",
       "source_urls": [],
-      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -2933,12 +2349,12 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "No separately verified AA score; do not reuse high score",
       "source_urls": [],
-      "evidence_report": "docs/reports/aa-gemini-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-gemini-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -2956,12 +2372,12 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "No separately verified AA score; do not reuse high score",
       "source_urls": [],
-      "evidence_report": "docs/reports/aa-gemini-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-gemini-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -2979,12 +2395,12 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "Reference-only Preview is not exact local high/low configuration",
       "source_urls": [],
-      "evidence_report": "docs/reports/aa-gemini-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-gemini-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -3002,12 +2418,12 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "Reference-only Preview is not exact local high/low configuration",
       "source_urls": [],
-      "evidence_report": "docs/reports/aa-gemini-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-gemini-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -3025,12 +2441,12 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "AA v4.3.2 no longer lists gpt-6-astra-non-reasoning; the earlier score is not carried over",
       "source_urls": [],
-      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -3048,12 +2464,12 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "AA v5.0.1 no longer lists claude-fable-5; the earlier score is not carried over",
       "source_urls": [],
-      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -3071,12 +2487,12 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "AA v5.0.1 no longer lists gpt-5-6-sol; the earlier score is not carried over",
       "source_urls": [],
-      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -3094,12 +2510,12 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "AA v5.0.1 no longer lists gpt-5-6-sol-xhigh; the earlier score is not carried over",
       "source_urls": [],
-      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -3117,12 +2533,12 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "AA v5.0.1 no longer lists gpt-5-6-sol-high; the earlier score is not carried over",
       "source_urls": [],
-      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -3140,12 +2556,12 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "AA v5.0.1 no longer lists claude-opus-4-8; the earlier score is not carried over",
       "source_urls": [],
-      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -3163,12 +2579,12 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "AA v5.0.1 no longer lists claude-opus-4-7; the earlier score is not carried over",
       "source_urls": [],
-      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -3186,12 +2602,12 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "AA v5.0.1 no longer lists gemini-3-7-flash-medium; the earlier score is not carried over",
       "source_urls": [],
-      "evidence_report": "docs/reports/aa-gemini-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-gemini-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -3209,12 +2625,12 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "AA v5.0.1 no longer lists gpt-5-6-sol-medium; the earlier score is not carried over",
       "source_urls": [],
-      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -3232,12 +2648,12 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "AA v5.0.1 no longer lists gemini-3-7-flash; the earlier score is not carried over",
       "source_urls": [],
-      "evidence_report": "docs/reports/aa-gemini-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-gemini-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -3255,12 +2671,12 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "AA v5.0.1 no longer lists gpt-5-4; the earlier score is not carried over",
       "source_urls": [],
-      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -3278,12 +2694,12 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "AA v5.0.1 no longer lists grok-4-5; the earlier score is not carried over",
       "source_urls": [],
-      "evidence_report": "docs/reports/aa-grok-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-grok-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -3301,12 +2717,12 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "AA v5.0.1 no longer lists gpt-5-5; the earlier score is not carried over",
       "source_urls": [],
-      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -3324,12 +2740,12 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "AA v5.0.1 no longer lists claude-sonnet-5; the earlier score is not carried over",
       "source_urls": [],
-      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -3347,12 +2763,12 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "AA v5.0.1 no longer lists gpt-5-5-high; the earlier score is not carried over",
       "source_urls": [],
-      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -3370,12 +2786,12 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "AA v5.0.1 no longer lists gemini-3-7-flash-low; the earlier score is not carried over",
       "source_urls": [],
-      "evidence_report": "docs/reports/aa-gemini-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-gemini-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -3393,12 +2809,12 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "AA v5.0.1 no longer lists claude-sonnet-5-xhigh; the earlier score is not carried over",
       "source_urls": [],
-      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -3416,12 +2832,12 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "AA v5.0.1 no longer lists gemini-3-6-flash; the earlier score is not carried over",
       "source_urls": [],
-      "evidence_report": "docs/reports/aa-gemini-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-gemini-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -3439,12 +2855,12 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "AA v5.0.1 no longer lists gpt-5-5-medium; the earlier score is not carried over",
       "source_urls": [],
-      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -3462,12 +2878,12 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "AA v5.0.1 no longer lists gpt-5-6-sol-low; the earlier score is not carried over",
       "source_urls": [],
-      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -3485,12 +2901,12 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "AA v5.0.1 no longer lists gpt-5-3-codex; the earlier score is not carried over",
       "source_urls": [],
-      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -3508,12 +2924,12 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "AA v5.0.1 no longer lists claude-opus-4-6-adaptive; the earlier score is not carried over",
       "source_urls": [],
-      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -3531,12 +2947,12 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "AA v5.0.1 no longer lists claude-sonnet-5-high; the earlier score is not carried over",
       "source_urls": [],
-      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -3554,12 +2970,12 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "AA v5.0.1 no longer lists claude-opus-4-7-non-reasoning; the earlier score is not carried over",
       "source_urls": [],
-      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -3577,12 +2993,12 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "AA v5.0.1 no longer lists gpt-5-5-low; the earlier score is not carried over",
       "source_urls": [],
-      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -3600,12 +3016,12 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "AA v5.0.1 no longer lists claude-sonnet-4-6-adaptive; the earlier score is not carried over",
       "source_urls": [],
-      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -3623,12 +3039,12 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "AA v5.0.1 no longer lists claude-opus-4-5-thinking; the earlier score is not carried over",
       "source_urls": [],
-      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -3646,12 +3062,12 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "AA v5.0.1 no longer lists gpt-6-sol-non-reasoning; the earlier score is not carried over",
       "source_urls": [],
-      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -3669,12 +3085,12 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "AA v5.0.1 no longer lists gpt-5-6-sol-non-reasoning; the earlier score is not carried over",
       "source_urls": [],
-      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -3692,12 +3108,12 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "AA v5.0.1 no longer lists claude-sonnet-5-medium; the earlier score is not carried over",
       "source_urls": [],
-      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -3715,12 +3131,12 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "AA v5.0.1 no longer lists gpt-5-4-low; the earlier score is not carried over",
       "source_urls": [],
-      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -3738,12 +3154,12 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "AA v5.0.1 no longer lists claude-opus-4-6; the earlier score is not carried over",
       "source_urls": [],
-      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -3761,12 +3177,12 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "AA v5.0.1 no longer lists gpt-5-5-instant-06-26; the earlier score is not carried over",
       "source_urls": [],
-      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -3784,14 +3200,14 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "AA v5.0.2 lists this effort without an Intelligence Index score.",
       "source_urls": [
         "https://artificialanalysis.ai/models/grok-4-3"
       ],
-      "evidence_report": "docs/reports/aa-grok-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-grok-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -3809,14 +3225,14 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "AA v5.0.2 lists this effort without an Intelligence Index score.",
       "source_urls": [
         "https://artificialanalysis.ai/models/grok-4-3"
       ],
-      "evidence_report": "docs/reports/aa-grok-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-grok-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -3834,12 +3250,12 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "AA v5.0.1 no longer lists claude-sonnet-4-6; the earlier score is not carried over",
       "source_urls": [],
-      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -3857,14 +3273,14 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "AA v5.0.2 lists this effort without an Intelligence Index score.",
       "source_urls": [
         "https://artificialanalysis.ai/models/grok-4-3"
       ],
-      "evidence_report": "docs/reports/aa-grok-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-grok-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -3882,12 +3298,12 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "AA v5.0.1 no longer lists claude-sonnet-5-low; the earlier score is not carried over",
       "source_urls": [],
-      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -3905,12 +3321,12 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "AA v5.0.1 no longer lists gpt-5-4-mini; the earlier score is not carried over",
       "source_urls": [],
-      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -3928,12 +3344,12 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "AA v5.0.1 no longer lists claude-opus-4-5; the earlier score is not carried over",
       "source_urls": [],
-      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -3951,12 +3367,12 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "AA v5.0.1 no longer lists claude-sonnet-4-6-non-reasoning-low-effort; the earlier score is not carried over",
       "source_urls": [],
-      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -3974,12 +3390,12 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "AA v5.0.1 no longer lists claude-sonnet-5-non-reasoning; the earlier score is not carried over",
       "source_urls": [],
-      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -3997,12 +3413,12 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "AA v5.0.1 no longer lists gpt-5-5-non-reasoning; the earlier score is not carried over",
       "source_urls": [],
-      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -4020,12 +3436,12 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "AA v5.0.1 no longer lists gpt-5-6-terra-non-reasoning; the earlier score is not carried over",
       "source_urls": [],
-      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -4043,12 +3459,12 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "AA v5.0.1 no longer lists claude-4-5-sonnet-thinking; the earlier score is not carried over",
       "source_urls": [],
-      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -4066,12 +3482,12 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "AA v5.0.1 no longer lists gpt-5-4-mini-medium; the earlier score is not carried over",
       "source_urls": [],
-      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -4089,12 +3505,12 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "AA v5.0.1 no longer lists claude-4-5-sonnet; the earlier score is not carried over",
       "source_urls": [],
-      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -4112,12 +3528,12 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "AA v5.0.1 no longer lists gpt-5-4-non-reasoning; the earlier score is not carried over",
       "source_urls": [],
-      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -4135,12 +3551,12 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "AA v5.0.1 no longer lists gpt-5-6-luna-non-reasoning; the earlier score is not carried over",
       "source_urls": [],
-      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -4158,12 +3574,12 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "AA v5.0.1 no longer lists claude-4-5-haiku; the earlier score is not carried over",
       "source_urls": [],
-      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -4181,14 +3597,14 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "AA v5.0.2 lists this effort without an Intelligence Index score.",
       "source_urls": [
         "https://artificialanalysis.ai/models/grok-4-3"
       ],
-      "evidence_report": "docs/reports/aa-grok-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-grok-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -4206,12 +3622,12 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "AA v5.0.1 no longer lists gpt-5-4-mini-non-reasoning; the earlier score is not carried over",
       "source_urls": [],
-      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -4229,12 +3645,12 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "AA v5.0.1 no longer lists gpt-oss-20b-low; the earlier score is not carried over",
       "source_urls": [],
-      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -4252,12 +3668,12 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "AA v5.0.1 no longer lists gpt-oss-20b; the earlier score is not carried over",
       "source_urls": [],
-      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -4275,14 +3691,14 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "AA v5.0.2 lists this effort without an Intelligence Index score.",
       "source_urls": [
         "https://artificialanalysis.ai/models/muse-spark-1-3"
       ],
-      "evidence_report": "docs/reports/aa-muse-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-muse-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -4301,14 +3717,14 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "Upper bound, not measured quality: lower effort cannot exceed higher effort",
       "source_urls": [
         "https://artificialanalysis.ai/models/gemini-4-argon-medium"
       ],
-      "evidence_report": "docs/reports/aa-gemini-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-gemini-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -4328,14 +3744,14 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "Upper bound, not measured quality: lower effort cannot exceed higher effort",
       "source_urls": [
         "https://artificialanalysis.ai/models/claude-opus-5"
       ],
-      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -4355,14 +3771,14 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "Upper bound, not measured quality: lower effort cannot exceed higher effort",
       "source_urls": [
         "https://artificialanalysis.ai/models/claude-opus-5"
       ],
-      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -4382,14 +3798,14 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "Upper bound, not measured quality: lower effort cannot exceed higher effort",
       "source_urls": [
         "https://artificialanalysis.ai/models/claude-opus-5"
       ],
-      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -4409,14 +3825,14 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "Upper bound, not measured quality: lower effort cannot exceed higher effort",
       "source_urls": [
         "https://artificialanalysis.ai/models/claude-opus-5"
       ],
-      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -4436,14 +3852,14 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "Upper bound, not measured quality: lower effort cannot exceed higher effort",
       "source_urls": [
         "https://artificialanalysis.ai/models/gpt-6-sol"
       ],
-      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -4463,14 +3879,14 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "Upper bound, not measured quality: lower effort cannot exceed higher effort",
       "source_urls": [
         "https://artificialanalysis.ai/models/gpt-6-sol"
       ],
-      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -4490,14 +3906,14 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "Upper bound, not measured quality: lower effort cannot exceed higher effort",
       "source_urls": [
         "https://artificialanalysis.ai/models/gpt-6-sol"
       ],
-      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -4517,14 +3933,14 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "Upper bound, not measured quality: lower effort cannot exceed higher effort",
       "source_urls": [
         "https://artificialanalysis.ai/models/gpt-6-sol"
       ],
-      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -4544,7 +3960,7 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "Upper bound, not measured quality: lower effort cannot exceed higher effort",
@@ -4552,7 +3968,7 @@
         "https://artificialanalysis.ai/models/gpt-5-6-terra",
         "https://artificialanalysis.ai/models/releases/gpt-5-6-terra"
       ],
-      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -4572,7 +3988,7 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "Upper bound, not measured quality: lower effort cannot exceed higher effort",
@@ -4580,7 +3996,7 @@
         "https://artificialanalysis.ai/models/gpt-5-6-terra",
         "https://artificialanalysis.ai/models/releases/gpt-5-6-terra"
       ],
-      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -4600,7 +4016,7 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "Upper bound, not measured quality: lower effort cannot exceed higher effort",
@@ -4608,7 +4024,7 @@
         "https://artificialanalysis.ai/models/gpt-5-6-terra",
         "https://artificialanalysis.ai/models/releases/gpt-5-6-terra"
       ],
-      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -4628,7 +4044,7 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "Upper bound, not measured quality: lower effort cannot exceed higher effort",
@@ -4636,7 +4052,7 @@
         "https://artificialanalysis.ai/models/gpt-5-6-terra",
         "https://artificialanalysis.ai/models/releases/gpt-5-6-terra"
       ],
-      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -4656,14 +4072,14 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "Upper bound, not measured quality: lower effort cannot exceed higher effort",
       "source_urls": [
         "https://artificialanalysis.ai/models/grok-4-6-xhigh"
       ],
-      "evidence_report": "docs/reports/aa-grok-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-grok-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -4683,14 +4099,14 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "Upper bound, not measured quality: lower effort cannot exceed higher effort",
       "source_urls": [
         "https://artificialanalysis.ai/models/grok-4-6-xhigh"
       ],
-      "evidence_report": "docs/reports/aa-grok-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-grok-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -4710,14 +4126,14 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "Upper bound, not measured quality: lower effort cannot exceed higher effort",
       "source_urls": [
         "https://artificialanalysis.ai/models/grok-4-6-xhigh"
       ],
-      "evidence_report": "docs/reports/aa-grok-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-grok-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -4737,7 +4153,7 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "Upper bound, not measured quality: lower effort cannot exceed higher effort",
@@ -4745,7 +4161,7 @@
         "https://artificialanalysis.ai/models/gpt-5-6-luna",
         "https://artificialanalysis.ai/models/releases/gpt-5-6-luna"
       ],
-      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -4765,7 +4181,7 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "Upper bound, not measured quality: lower effort cannot exceed higher effort",
@@ -4773,7 +4189,7 @@
         "https://artificialanalysis.ai/models/gpt-5-6-luna",
         "https://artificialanalysis.ai/models/releases/gpt-5-6-luna"
       ],
-      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -4793,7 +4209,7 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "Upper bound, not measured quality: lower effort cannot exceed higher effort",
@@ -4801,7 +4217,7 @@
         "https://artificialanalysis.ai/models/gpt-5-6-luna",
         "https://artificialanalysis.ai/models/releases/gpt-5-6-luna"
       ],
-      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -4821,7 +4237,7 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "Upper bound, not measured quality: lower effort cannot exceed higher effort",
@@ -4829,7 +4245,7 @@
         "https://artificialanalysis.ai/models/gpt-5-6-luna",
         "https://artificialanalysis.ai/models/releases/gpt-5-6-luna"
       ],
-      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -4849,14 +4265,14 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "Upper bound, not measured quality: lower effort cannot exceed higher effort",
       "source_urls": [
         "https://artificialanalysis.ai/models/gpt-oss-120b"
       ],
-      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -4876,12 +4292,12 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "AA v5.1 no longer lists gpt-6-2-astra; the earlier score is not carried over",
       "source_urls": [],
-      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -4899,12 +4315,12 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "AA v5.1 no longer lists gpt-6-2-astra-xhigh; the earlier score is not carried over",
       "source_urls": [],
-      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -4922,12 +4338,12 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "AA v5.1 no longer lists gpt-6-2-astra-high; the earlier score is not carried over",
       "source_urls": [],
-      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -4945,12 +4361,12 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "AA v5.1 no longer lists gpt-6-2-astra-medium; the earlier score is not carried over",
       "source_urls": [],
-      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -4968,12 +4384,12 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "AA v5.1 no longer lists gpt-6-astra; the earlier score is not carried over",
       "source_urls": [],
-      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -4991,12 +4407,12 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "AA v5.1 no longer lists gpt-6-astra-xhigh; the earlier score is not carried over",
       "source_urls": [],
-      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -5014,12 +4430,12 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "AA v5.1 no longer lists gpt-6-astra-high; the earlier score is not carried over",
       "source_urls": [],
-      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -5037,12 +4453,12 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "AA v5.1 no longer lists gpt-6-1-sol; the earlier score is not carried over",
       "source_urls": [],
-      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -5060,12 +4476,12 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "AA v5.1 no longer lists gpt-6-1-sol-xhigh; the earlier score is not carried over",
       "source_urls": [],
-      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -5083,12 +4499,12 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "AA v5.1 no longer lists gpt-6-astra-medium; the earlier score is not carried over",
       "source_urls": [],
-      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -5106,12 +4522,12 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "AA v5.1 no longer lists gemini-4-argon; the earlier score is not carried over",
       "source_urls": [],
-      "evidence_report": "docs/reports/aa-gemini-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-gemini-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -5129,12 +4545,12 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "AA v5.1 no longer lists gpt-6-1-sol-high; the earlier score is not carried over",
       "source_urls": [],
-      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -5152,12 +4568,12 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "AA v5.1 no longer lists claude-fable-5-1-xhigh; the earlier score is not carried over",
       "source_urls": [],
-      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -5175,12 +4591,12 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "AA v5.1 no longer lists claude-fable-5-1; the earlier score is not carried over",
       "source_urls": [],
-      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -5198,12 +4614,12 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "AA v5.1 no longer lists gemini-4-argon-medium; the earlier score is not carried over",
       "source_urls": [],
-      "evidence_report": "docs/reports/aa-gemini-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-gemini-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -5221,12 +4637,12 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "AA v5.1 no longer lists claude-fable-5-1-high; the earlier score is not carried over",
       "source_urls": [],
-      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -5244,12 +4660,12 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "AA v5.1 no longer lists gpt-6-1-sol-medium; the earlier score is not carried over",
       "source_urls": [],
-      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -5267,12 +4683,12 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "AA v5.1 no longer lists gpt-6-2-astra-low; the earlier score is not carried over",
       "source_urls": [],
-      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -5290,12 +4706,12 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "AA v5.1 no longer lists claude-opus-5; the earlier score is not carried over",
       "source_urls": [],
-      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -5313,12 +4729,12 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "AA v5.1 no longer lists gpt-6-sol; the earlier score is not carried over",
       "source_urls": [],
-      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -5336,12 +4752,12 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "AA v5.1 no longer lists gpt-6-astra-low; the earlier score is not carried over",
       "source_urls": [],
-      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -5359,12 +4775,12 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "AA v5.1 no longer lists claude-fable-5-1-medium; the earlier score is not carried over",
       "source_urls": [],
-      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -5382,12 +4798,12 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "AA v5.1 no longer lists claude-fable-5-1-low; the earlier score is not carried over",
       "source_urls": [],
-      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -5405,12 +4821,12 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "AA v5.1 no longer lists gpt-6-1-sol-low; the earlier score is not carried over",
       "source_urls": [],
-      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -5428,12 +4844,12 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "AA v5.1 no longer lists gpt-5-6-terra; the earlier score is not carried over",
       "source_urls": [],
-      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -5451,12 +4867,12 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "AA v5.1 no longer lists grok-4-6-xhigh; the earlier score is not carried over",
       "source_urls": [],
-      "evidence_report": "docs/reports/aa-grok-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-grok-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -5474,12 +4890,12 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "AA v5.1 no longer lists gemini-3-8-flash; the earlier score is not carried over",
       "source_urls": [],
-      "evidence_report": "docs/reports/aa-gemini-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-gemini-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -5497,12 +4913,12 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "AA v5.1 no longer lists gemini-3-8-flash-medium; the earlier score is not carried over",
       "source_urls": [],
-      "evidence_report": "docs/reports/aa-gemini-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-gemini-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -5520,12 +4936,12 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "AA v5.1 no longer lists gpt-5-6-luna; the earlier score is not carried over",
       "source_urls": [],
-      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -5543,12 +4959,12 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "AA v5.1 no longer lists gemini-3-8-flash-low; the earlier score is not carried over",
       "source_urls": [],
-      "evidence_report": "docs/reports/aa-gemini-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-gemini-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -5566,12 +4982,12 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "AA v5.1 no longer lists gemini-3-5-flash-lite; the earlier score is not carried over",
       "source_urls": [],
-      "evidence_report": "docs/reports/aa-gemini-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-gemini-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -5589,12 +5005,12 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "AA v5.1 no longer lists claude-4-5-haiku-reasoning; the earlier score is not carried over",
       "source_urls": [],
-      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-claude-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -5612,12 +5028,12 @@
       "score": null,
       "estimated": null,
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "status": "unknown",
       "authority_eligible": false,
       "reason": "AA v5.1 no longer lists gpt-oss-120b; the earlier score is not carried over",
       "source_urls": [],
-      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-codex-evidence-2026-12-22.md",
       "mapping_status": "unknown",
       "transport_mapping": {
         "status": "unknown",
@@ -5639,11 +5055,11 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "source_urls": [
         "https://artificialanalysis.ai/models/gemini-helium-minimal"
       ],
-      "evidence_report": "docs/reports/aa-gemini-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-gemini-evidence-2026-12-22.md",
       "transport_mapping": {
         "status": "unknown",
         "runtime_verified": false,
@@ -5665,11 +5081,11 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "source_urls": [
         "https://artificialanalysis.ai/models/muse-wonder-full"
       ],
-      "evidence_report": "docs/reports/aa-muse-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-muse-evidence-2026-12-22.md",
       "transport_mapping": {
         "status": "unknown",
         "runtime_verified": false,
@@ -5691,11 +5107,11 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "source_urls": [
         "https://artificialanalysis.ai/models/muse-wonder"
       ],
-      "evidence_report": "docs/reports/aa-muse-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-muse-evidence-2026-12-22.md",
       "transport_mapping": {
         "status": "unknown",
         "runtime_verified": false,
@@ -5717,11 +5133,11 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "source_urls": [
         "https://artificialanalysis.ai/models/muse-wonder-high"
       ],
-      "evidence_report": "docs/reports/aa-muse-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-muse-evidence-2026-12-22.md",
       "transport_mapping": {
         "status": "unknown",
         "runtime_verified": false,
@@ -5743,11 +5159,11 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "source_urls": [
         "https://artificialanalysis.ai/models/muse-ember-1-1"
       ],
-      "evidence_report": "docs/reports/aa-muse-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-muse-evidence-2026-12-22.md",
       "transport_mapping": {
         "status": "unknown",
         "runtime_verified": false,
@@ -5769,11 +5185,11 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "source_urls": [
         "https://artificialanalysis.ai/models/gemini-4-neon"
       ],
-      "evidence_report": "docs/reports/aa-gemini-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-gemini-evidence-2026-12-22.md",
       "transport_mapping": {
         "status": "unknown",
         "candidate_model_ids": [],
@@ -5797,11 +5213,11 @@
       "estimated": false,
       "evidence_marker": "unmarked",
       "benchmark_version": "5.1",
-      "as_of": "2026-12-19",
+      "as_of": "2026-12-22",
       "source_urls": [
         "https://artificialanalysis.ai/models/gemini-4-hydrogen"
       ],
-      "evidence_report": "docs/reports/aa-gemini-evidence-2026-12-19.md",
+      "evidence_report": "docs/reports/aa-gemini-evidence-2026-12-22.md",
       "transport_mapping": {
         "status": "unknown",
         "candidate_model_ids": [],
@@ -6185,6 +5601,24 @@
     },
     {
       "catalog_vendor": "claude",
+      "catalog_model": "claude-opus-5-6",
+      "status": "unknown",
+      "resolved_config_id": null,
+      "candidate_config_ids": [
+        "claude/claude-opus-5-6",
+        "claude/claude-opus-5-6-xhigh",
+        "claude/claude-opus-5-6-high",
+        "claude/claude-opus-5-6-medium",
+        "claude/claude-opus-5-6-low"
+      ],
+      "implicit_default_effort": null,
+      "runtime_verified": false,
+      "reason": "Exact effort/reasoning/fallback and runtime transport verification required; candidates are not authorization",
+      "catalog_source": "scripts/configure.sh",
+      "source_kind": "local_catalog_not_runtime_identity"
+    },
+    {
+      "catalog_vendor": "claude",
       "catalog_model": "claude-opus-5",
       "status": "unknown",
       "resolved_config_id": null,
@@ -6206,6 +5640,24 @@
         "claude/claude-haiku-5-5-high",
         "claude/claude-haiku-5-5-medium",
         "claude/claude-haiku-5-5-low"
+      ],
+      "implicit_default_effort": null,
+      "runtime_verified": false,
+      "reason": "Exact effort/reasoning/fallback and runtime transport verification required; candidates are not authorization",
+      "catalog_source": "scripts/configure.sh",
+      "source_kind": "local_catalog_not_runtime_identity"
+    },
+    {
+      "catalog_vendor": "claude",
+      "catalog_model": "claude-sonnet-5-6",
+      "status": "unknown",
+      "resolved_config_id": null,
+      "candidate_config_ids": [
+        "claude/claude-sonnet-5-6",
+        "claude/claude-sonnet-5-6-xhigh",
+        "claude/claude-sonnet-5-6-high",
+        "claude/claude-sonnet-5-6-medium",
+        "claude/claude-sonnet-5-6-low"
       ],
       "implicit_default_effort": null,
       "runtime_verified": false,
@@ -6785,13 +6237,13 @@
     }
   ],
   "coverage": {
-    "scored_configs": 70,
+    "scored_configs": 80,
     "reference_configs": 7,
     "unknown_configs": 115,
-    "aliases": 74,
+    "aliases": 76,
     "by_vendor": {
       "codex": 22,
-      "claude": 25,
+      "claude": 35,
       "gemini": 20,
       "grok": 3
     }

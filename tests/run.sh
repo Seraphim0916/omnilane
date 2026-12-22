@@ -4662,9 +4662,11 @@ codex|1|1|1|gpt-6.3-astra
 codex|1|2|1|gpt-6.2-astra
 codex|1|3|1|gpt-6.2-sol
 codex|1|16|1|gpt-5.3-codex-spark
-claude|2|16|1|claude-haiku-5-5
-claude|2|24|1|claude-haiku-4-5
-claude|2|26|3|claude-mythos-5-2
+claude|2|13|3|claude-opus-5-6
+claude|2|16|3|claude-sonnet-5-6
+claude|2|18|1|claude-haiku-5-5
+claude|2|26|1|claude-haiku-4-5
+claude|2|28|3|claude-mythos-5-2
 grok|3|1||grok-4.7
 gemini|4|1||gemini-helium-xhigh
 gemini|4|2||gemini-helium-high

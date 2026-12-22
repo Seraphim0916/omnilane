@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "retrieved": "2026-12-06",
-  "note": "Personal plans only. Every price, model list and pool class cites the vendor's own page. A value the page does not state is null and listed in `gaps`; it is never estimated. `pool_class` is relative within this file: large = no short-window cap and the vendor's highest personal allowance; medium = a higher allowance with a short-window cap; small = the entry paid tier or a weekly-only meaningful quota. `routed_models` lists only model families that appear in routing.yaml. `default_assumes` is the tier the shipped routing.yaml is ordered for (best model per lane at the top personal tier).",
+  "note": "Personal plans only. Every price, model list and pool class cites the vendor's own page. A value the page does not state is null and listed in `gaps`; it is never estimated. `pool_class` is relative within this file: large = no short-window cap and the vendor's highest personal allowance; medium = a higher allowance with a short-window cap; small = the entry paid tier or a weekly-only meaningful quota. `routed_models` lists eligible families for routing. Claude Opus and Sonnet 5.6 follow the 5.5 family tiers pending host verification. `default_assumes` is the tier the shipped routing.yaml is ordered for (best model per lane at the top personal tier).",
   "default_assumes": {"claude": "ultra", "codex": "pro_500", "gemini": "ultra", "grok": "ultra"},
   "vendors": {
     "claude": {
@@ -11,7 +11,7 @@
           "monthly_usd": null,
           "pool_class": "small",
           "pool_basis": "Limit every 5 hours: 1x; limit every week: 1x (the Pro baseline)",
-          "routed_models": ["claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5"],
+          "routed_models": ["claude-opus-5-6", "claude-sonnet-5-6", "claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5"],
           "capped_models": {},
           "sources": [
             {"url": "https://claude.com/pricing", "quote": "Limit every 5 hours | Limited | 1x | 5x | No 5-hour limit"},
@@ -23,7 +23,7 @@
           "monthly_usd": 100,
           "pool_class": "medium",
           "pool_basis": "5x Pro usage every 5 hours and every week",
-          "routed_models": ["claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5", "claude-fable-5-2"],
+          "routed_models": ["claude-opus-5-6", "claude-sonnet-5-6", "claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5", "claude-fable-5-2"],
           "capped_models": {"claude-fable-5-2": "small"},
           "sources": [
             {"url": "https://claude.com/pricing", "quote": "Max For all-day work $100 Per month"},
@@ -36,7 +36,7 @@
           "monthly_usd": 200,
           "pool_class": "large",
           "pool_basis": "10x Pro usage every week, no five-hour limit for verified accounts",
-          "routed_models": ["claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5", "claude-fable-5-2"],
+          "routed_models": ["claude-opus-5-6", "claude-sonnet-5-6", "claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5", "claude-fable-5-2"],
           "capped_models": {"claude-fable-5-2": "small"},
           "sources": [
             {"url": "https://support.claude.com/en/articles/17728952-what-is-the-ultra-plan", "quote": "The Ultra plan is available for $200 per month."},

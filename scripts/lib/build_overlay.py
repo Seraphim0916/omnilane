@@ -89,7 +89,8 @@ for cid, row in ROWS.items():
                                      else f"bound-{vendor}-{model}-{effort}"))
 
 # AA v5.0.1 scores claude-opus-5 at max only.
-for model, efforts in [("claude-opus-5", ["max"]), ("claude-opus-5-5", ALL_EFFORTS),
+for model, efforts in [("claude-opus-5-6", ALL_EFFORTS), ("claude-sonnet-5-6", ALL_EFFORTS),
+                       ("claude-opus-5", ["max"]), ("claude-opus-5-5", ALL_EFFORTS),
                        ("claude-sonnet-5-5", ALL_EFFORTS), ("claude-haiku-5-5", ALL_EFFORTS)]:
     for effort in efforts:
         cid = f"claude/{model}" + ("" if effort == "max" else f"-{effort}")

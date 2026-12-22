@@ -27,6 +27,14 @@ class NarrowResignTests(RetryFixture, unittest.TestCase):
     source = "aa-v5.0.1-2026-11-19-v3"
 
     def setUp(self):
+        # Isolate the historical five-row Mythos migration from later Claude
+        # additions that would independently require ten fresh probes.
+        historical = transport_compat.archive()[0]["snapshots"][self.source]["selectors"]
+        scoped = {cid: spec for cid, spec in build_overlay.PROVEN.items()
+                  if not cid.startswith("claude/") or cid in historical}
+        scope = patch.object(build_overlay, "PROVEN", scoped)
+        scope.start()
+        self.addCleanup(scope.stop)
         super().setUp()
         self.all_rows = {row["config_id"] for row in probe_sweep.plan("claude")}
         self.mythos = {cid for cid in self.all_rows if "mythos" in cid}

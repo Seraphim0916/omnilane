@@ -60,9 +60,9 @@ PROTECTED_SHA256 = {
     "scripts/lib/probe_sweep.py":
         "5b98a7facc460e94cfab573a88c4835df06b55f56f6f56d6576d0c5975d14bc7",
     "scripts/lib/transport_compat.py":
-        "478b96823e6783c7ba476c06974c713874822456c148448c8e094340f9053b5e",
+        "5c218d54d5ed027cbcc231faa08d370af9574d3f430c6727608d6d25113d8166",
     "config/transport-compatibility.json":
-        "8880a324cb8b6b297b505a3c9b8bb4c09bad8f0ec09aa2bb28d4430baf25724d",
+        "d2750595d4e745f29274ad35089b33a3772dd955c321a2a23230c284f9515f48",
     "scripts/runners/run-cerebras.sh":
         "7a981da6af5cc143d9801ffd5abef4b376cbd45f31a1ee09b40999839b007b1f",
     # Single-shot Claude keeps its JSON (modelUsage) for dispatch confirmation;

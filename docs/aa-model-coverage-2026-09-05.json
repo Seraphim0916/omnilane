@@ -35,8 +35,8 @@
   },
   "counts": {
     "aaRows": 643,
-    "catalogEntries": 136,
-    "namedAliases": 18
+    "catalogEntries": 138,
+    "namedAliases": 20
   },
   "namedAliases": [
     {
@@ -54,6 +54,16 @@
         "claude-opus-5-xhigh"
       ],
       "mappingReason": "AA family/effort rows matched after punctuation normalization; AA slugs are not runtime IDs"
+    },
+    {
+      "alias": "Opus 5.6",
+      "vendor": "claude",
+      "model": "claude-opus-5-6",
+      "effort": "high",
+      "note": "Versioned Claude selector, not a floating Claude Code alias.",
+      "mappingStatus": "no-aa-row",
+      "aaSlugs": [],
+      "mappingReason": "Not in the historical v4.2 inventory. aa-v5.1-2026-12-22-v1 scores claude-opus-5-6 at max, xhigh, high, medium and low; exact host proof required."
     },
     {
       "alias": "Fable 5.1",
@@ -87,6 +97,16 @@
         "claude-sonnet-5-xhigh"
       ],
       "mappingReason": "AA family/effort rows matched after punctuation normalization; AA slugs are not runtime IDs"
+    },
+    {
+      "alias": "Sonnet 5.6",
+      "vendor": "claude",
+      "model": "claude-sonnet-5-6",
+      "effort": "high",
+      "note": "Versioned Claude selector, not a floating Claude Code alias.",
+      "mappingStatus": "no-aa-row",
+      "aaSlugs": [],
+      "mappingReason": "Not in the historical v4.2 inventory. aa-v5.1-2026-12-22-v1 scores claude-sonnet-5-6 at max, xhigh, high, medium and low; exact host proof required."
     },
     {
       "alias": "Haiku",
@@ -422,7 +442,7 @@
       ],
       "mappingStatus": "no-aa-row",
       "aaSlugs": [],
-      "mappingReason": "AA v5.1 aa-v5.1-2026-12-19-v1, exact effort and host proof required. Historical v4.2 inventory retained."
+      "mappingReason": "AA v5.1 aa-v5.1-2026-12-22-v1, exact effort and host proof required. Historical v4.2 inventory retained."
     },
     {
       "vendor": "codex",
@@ -433,7 +453,7 @@
       "routeRefs": [],
       "mappingStatus": "no-aa-row",
       "aaSlugs": [],
-      "mappingReason": "Historical mapping only. No current score in aa-v5.1-2026-12-19-v1."
+      "mappingReason": "Historical mapping only. No current score in aa-v5.1-2026-12-22-v1."
     },
     {
       "vendor": "codex",
@@ -560,7 +580,7 @@
       ],
       "mappingStatus": "no-aa-row",
       "aaSlugs": [],
-      "mappingReason": "AA v5.1 aa-v5.1-2026-12-19-v1, exact effort and host proof required. Historical v4.2 inventory retained."
+      "mappingReason": "AA v5.1 aa-v5.1-2026-12-22-v1, exact effort and host proof required. Historical v4.2 inventory retained."
     },
     {
       "vendor": "codex",
@@ -578,7 +598,7 @@
         "gpt-6-astra-non-reasoning",
         "gpt-6-astra-xhigh"
       ],
-      "mappingReason": "Historical mapping only. No current score in aa-v5.1-2026-12-19-v1."
+      "mappingReason": "Historical mapping only. No current score in aa-v5.1-2026-12-22-v1."
     },
     {
       "vendor": "codex",
@@ -589,7 +609,7 @@
       "routeRefs": [],
       "mappingStatus": "no-aa-row",
       "aaSlugs": [],
-      "mappingReason": "Historical mapping only. No current score in aa-v5.1-2026-12-19-v1."
+      "mappingReason": "Historical mapping only. No current score in aa-v5.1-2026-12-22-v1."
     },
     {
       "vendor": "codex",
@@ -676,7 +696,7 @@
       ],
       "mappingStatus": "no-aa-row",
       "aaSlugs": [],
-      "mappingReason": "AA v5.1 aa-v5.1-2026-12-19-v1, exact effort and host proof required. Historical v4.2 inventory retained."
+      "mappingReason": "AA v5.1 aa-v5.1-2026-12-22-v1, exact effort and host proof required. Historical v4.2 inventory retained."
     },
     {
       "vendor": "codex",
@@ -794,7 +814,7 @@
       ],
       "mappingStatus": "no-aa-row",
       "aaSlugs": [],
-      "mappingReason": "AA v5.1 aa-v5.1-2026-12-19-v1, exact effort and host proof required. Historical v4.2 inventory retained."
+      "mappingReason": "AA v5.1 aa-v5.1-2026-12-22-v1, exact effort and host proof required. Historical v4.2 inventory retained."
     },
     {
       "vendor": "codex",
@@ -1099,7 +1119,18 @@
         "claude-fable-5-1-medium",
         "claude-fable-5-1-xhigh"
       ],
-      "mappingReason": "Historical mapping only. No current score in aa-v5.1-2026-12-19-v1."
+      "mappingReason": "Historical mapping only. No current score in aa-v5.1-2026-12-22-v1."
+    },
+    {
+      "vendor": "claude",
+      "access": "cli",
+      "catalogModel": "claude-opus-5-6",
+      "lifecycle": "active",
+      "disposition": "explicit-consult",
+      "routeRefs": [],
+      "mappingStatus": "no-aa-row",
+      "aaSlugs": [],
+      "mappingReason": "Not in the historical v4.2 inventory. aa-v5.1-2026-12-22-v1 scores claude-opus-5-6 at max, xhigh, high, medium and low; exact host proof required."
     },
     {
       "vendor": "claude",
@@ -1204,6 +1235,17 @@
         "claude-opus-5-xhigh"
       ],
       "mappingReason": "AA family/effort rows matched after punctuation normalization; AA slugs are not runtime IDs"
+    },
+    {
+      "vendor": "claude",
+      "access": "cli",
+      "catalogModel": "claude-sonnet-5-6",
+      "lifecycle": "active",
+      "disposition": "explicit-consult",
+      "routeRefs": [],
+      "mappingStatus": "no-aa-row",
+      "aaSlugs": [],
+      "mappingReason": "Not in the historical v4.2 inventory. aa-v5.1-2026-12-22-v1 scores claude-sonnet-5-6 at max, xhigh, high, medium and low; exact host proof required."
     },
     {
       "vendor": "claude",
@@ -1473,7 +1515,7 @@
         "claude-4-5-haiku",
         "claude-4-5-haiku-reasoning"
       ],
-      "mappingReason": "Historical mapping only. No current score in aa-v5.1-2026-12-19-v1."
+      "mappingReason": "Historical mapping only. No current score in aa-v5.1-2026-12-22-v1."
     },
     {
       "vendor": "claude",
@@ -1511,7 +1553,7 @@
       "aaSlugs": [
         "gemini-helium"
       ],
-      "mappingReason": "AA v5.1 aa-v5.1-2026-12-19-v1, exact effort and host proof required. Historical v4.2 inventory retained."
+      "mappingReason": "AA v5.1 aa-v5.1-2026-12-22-v1, exact effort and host proof required. Historical v4.2 inventory retained."
     },
     {
       "vendor": "gemini",
@@ -1575,7 +1617,7 @@
       "aaSlugs": [
         "gemini-helium-high"
       ],
-      "mappingReason": "AA v5.1 aa-v5.1-2026-12-19-v1, exact effort and host proof required. Historical v4.2 inventory retained."
+      "mappingReason": "AA v5.1 aa-v5.1-2026-12-22-v1, exact effort and host proof required. Historical v4.2 inventory retained."
     },
     {
       "vendor": "gemini",
@@ -1594,7 +1636,7 @@
       "aaSlugs": [
         "gemini-helium-medium"
       ],
-      "mappingReason": "AA v5.1 aa-v5.1-2026-12-19-v1, exact effort and host proof required. Historical v4.2 inventory retained."
+      "mappingReason": "AA v5.1 aa-v5.1-2026-12-22-v1, exact effort and host proof required. Historical v4.2 inventory retained."
     },
     {
       "vendor": "gemini",
@@ -1613,7 +1655,7 @@
       "aaSlugs": [
         "gemini-helium-low"
       ],
-      "mappingReason": "AA v5.1 aa-v5.1-2026-12-19-v1, exact effort and host proof required. Historical v4.2 inventory retained."
+      "mappingReason": "AA v5.1 aa-v5.1-2026-12-22-v1, exact effort and host proof required. Historical v4.2 inventory retained."
     },
     {
       "vendor": "gemini",
@@ -1647,7 +1689,7 @@
       "aaSlugs": [
         "gemini-4-carbon"
       ],
-      "mappingReason": "AA v5.1 aa-v5.1-2026-12-19-v1, exact effort and host proof required. Historical v4.2 inventory retained."
+      "mappingReason": "AA v5.1 aa-v5.1-2026-12-22-v1, exact effort and host proof required. Historical v4.2 inventory retained."
     },
     {
       "vendor": "gemini",
@@ -1666,7 +1708,7 @@
       "aaSlugs": [
         "gemini-4-carbon-medium"
       ],
-      "mappingReason": "AA v5.1 aa-v5.1-2026-12-19-v1, exact effort and host proof required. Historical v4.2 inventory retained."
+      "mappingReason": "AA v5.1 aa-v5.1-2026-12-22-v1, exact effort and host proof required. Historical v4.2 inventory retained."
     },
     {
       "vendor": "gemini",
@@ -1685,7 +1727,7 @@
       "aaSlugs": [
         "gemini-4-carbon-low"
       ],
-      "mappingReason": "AA v5.1 aa-v5.1-2026-12-19-v1, exact effort and host proof required. Historical v4.2 inventory retained."
+      "mappingReason": "AA v5.1 aa-v5.1-2026-12-22-v1, exact effort and host proof required. Historical v4.2 inventory retained."
     },
     {
       "vendor": "gemini",
@@ -1749,7 +1791,7 @@
       "aaSlugs": [
         "gemini-4-hydrogen-high"
       ],
-      "mappingReason": "AA v5.1 aa-v5.1-2026-12-19-v1, exact effort and host proof required. Historical v4.2 inventory retained."
+      "mappingReason": "AA v5.1 aa-v5.1-2026-12-22-v1, exact effort and host proof required. Historical v4.2 inventory retained."
     },
     {
       "vendor": "gemini",
@@ -1768,7 +1810,7 @@
       "aaSlugs": [
         "gemini-4-hydrogen-medium"
       ],
-      "mappingReason": "AA v5.1 aa-v5.1-2026-12-19-v1, exact effort and host proof required. Historical v4.2 inventory retained."
+      "mappingReason": "AA v5.1 aa-v5.1-2026-12-22-v1, exact effort and host proof required. Historical v4.2 inventory retained."
     },
     {
       "vendor": "gemini",
@@ -1787,7 +1829,7 @@
       "aaSlugs": [
         "gemini-4-hydrogen-low"
       ],
-      "mappingReason": "AA v5.1 aa-v5.1-2026-12-19-v1, exact effort and host proof required. Historical v4.2 inventory retained."
+      "mappingReason": "AA v5.1 aa-v5.1-2026-12-22-v1, exact effort and host proof required. Historical v4.2 inventory retained."
     },
     {
       "vendor": "gemini",
@@ -1851,7 +1893,7 @@
       "aaSlugs": [
         "gemini-4-neon-high"
       ],
-      "mappingReason": "AA v5.1 aa-v5.1-2026-12-19-v1, exact effort and host proof required. Historical v4.2 inventory retained."
+      "mappingReason": "AA v5.1 aa-v5.1-2026-12-22-v1, exact effort and host proof required. Historical v4.2 inventory retained."
     },
     {
       "vendor": "gemini",
@@ -1864,7 +1906,7 @@
       "aaSlugs": [
         "gemini-4-neon-medium"
       ],
-      "mappingReason": "AA v5.1 aa-v5.1-2026-12-19-v1, exact effort and host proof required. Historical v4.2 inventory retained."
+      "mappingReason": "AA v5.1 aa-v5.1-2026-12-22-v1, exact effort and host proof required. Historical v4.2 inventory retained."
     },
     {
       "vendor": "gemini",
@@ -1883,7 +1925,7 @@
       "aaSlugs": [
         "gemini-4-neon-low"
       ],
-      "mappingReason": "AA v5.1 aa-v5.1-2026-12-19-v1, exact effort and host proof required. Historical v4.2 inventory retained."
+      "mappingReason": "AA v5.1 aa-v5.1-2026-12-22-v1, exact effort and host proof required. Historical v4.2 inventory retained."
     },
     {
       "vendor": "gemini",
@@ -1907,7 +1949,7 @@
       "aaSlugs": [
         "gemini-3-8-flash"
       ],
-      "mappingReason": "Historical mapping only. No current score in aa-v5.1-2026-12-19-v1."
+      "mappingReason": "Historical mapping only. No current score in aa-v5.1-2026-12-22-v1."
     },
     {
       "vendor": "gemini",
@@ -1920,7 +1962,7 @@
       "aaSlugs": [
         "gemini-3-8-flash-medium"
       ],
-      "mappingReason": "Historical mapping only. No current score in aa-v5.1-2026-12-19-v1."
+      "mappingReason": "Historical mapping only. No current score in aa-v5.1-2026-12-22-v1."
     },
     {
       "vendor": "gemini",
@@ -1933,7 +1975,7 @@
       "aaSlugs": [
         "gemini-3-8-flash-low"
       ],
-      "mappingReason": "Historical mapping only. No current score in aa-v5.1-2026-12-19-v1."
+      "mappingReason": "Historical mapping only. No current score in aa-v5.1-2026-12-22-v1."
     },
     {
       "vendor": "gemini",

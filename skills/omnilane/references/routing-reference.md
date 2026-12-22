@@ -2,7 +2,7 @@
 
 ### Model aliases
 
-Snapshot `aa-v5.1-2026-12-19-v1` has 64 measurements, 6 derived scores, 74 aliases and 7 comparisons. Neon and Hydrogen XHigh are comparison-only. All four Helium selectors passed CLI checks on MacStudio. Every Helium target requires exact host transport proof. Argon is unscored. See [evidence](../../../docs/reports/aa-rebaseline-2026-12-19.md).
+Proposed snapshot `aa-v5.1-2026-12-22-v1` has 74 measurements, 6 derived scores, 76 aliases and 7 comparisons. Neon and Hydrogen XHigh are comparison-only. All four Helium selectors passed CLI checks on MacStudio. Every Helium target requires exact host transport proof. Argon is unscored. See [evidence](../../../docs/reports/aa-rebaseline-2026-12-22.md).
 
 Earlier snapshot history:
 
@@ -59,6 +59,8 @@ Only currently scored aliases below may be considered. A catalog entry alone gra
 | Alias | Vendor | Model | Effort |
 |---|---|---|---|
 | Fable 5.2 | claude | claude-fable-5-2 | xhigh |
+| Opus 5.6 | claude | claude-opus-5-6 | high |
+| Sonnet 5.6 | claude | claude-sonnet-5-6 | high |
 | Sonnet 5.5 | claude | claude-sonnet-5-5 | high |
 | Haiku 5.5 | claude | claude-haiku-5-5 | medium |
 | GPT-6.3 Astra | codex | gpt-6.3-astra | xhigh |
