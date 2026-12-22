@@ -108,7 +108,7 @@ def load_suite(path):
         if len(fields) != 7:
             raise SuiteError(f"{where}: expected 7 tab-separated fields")
         item_id, tier, category, lane, cap_text, scoring, prompt = fields
-        paired = tier == "capability" and re.fullmatch(r"[WX]0[1-8][ab]", item_id)
+        paired = tier == "capability" and re.fullmatch(r"(?:[WX]0[1-8][ab]|X0[1-7]c)", item_id)
         if not (ID_RE.fullmatch(item_id) or paired) or item_id in seen:
             raise SuiteError(f"{where}: invalid or duplicate id")
         if tier not in TIERS:
@@ -162,6 +162,33 @@ def select_items(items, cap):
                 selected.append(group[pos])
                 if len(selected) == cap:
                     return selected
+    return selected
+
+
+def select_hard_items(items, cap):
+    """Whole units in suite order: variants a and b of an item count as one unit, variant c is a unit of its own.
+
+    A cap inside a pair is rounded down. Asking for one half of a pair, or a cap below one pair, is refused.
+    """
+    by_id = {item["id"]: item for item in items}
+    units = []
+    for item in items:
+        stem, variant = item["id"][:-1], item["id"][-1]
+        if variant == "c":
+            units.append([item])
+            continue
+        other = stem + ("b" if variant == "a" else "a")
+        if other not in by_id:
+            raise SuiteError(f"{item['id']} only runs together with {other}: ask for both variants")
+        if variant == "a":
+            units.append([item, by_id[other]])
+    selected = []
+    for unit in units:
+        if len(selected) + len(unit) > cap:
+            break
+        selected += unit
+    if not selected:
+        raise SuiteError(f"a limit of {cap} would split {units[0][0]['id']} and {units[0][1]['id']}: use at least 2")
     return selected
 
 
@@ -513,6 +540,26 @@ def run_item(repo, item, vendor, model, effort, timeout, env, label, repeat=1):
     return record
 
 
+def raw_scores(records, scored):
+    """Raw 0-100 scores next to the pass count, or {} when no item of the run has them."""
+    graded = [r for r in scored if isinstance(r.get("score"), (int, float))]
+    if not graded:
+        return {}
+    parts = {}
+    for record in graded:
+        for name, points in (record.get("sub_scores") or {}).items():
+            if isinstance(points, (int, float)):
+                parts.setdefault(record["id"], {}).setdefault(name, []).append(points)
+    return {
+        "mean_score": round(sum(r["score"] for r in graded) / len(graded), 2),
+        "mean_score_over": len(graded),
+        "exactly_100": sum(1 for r in graded if r["score"] == 100),
+        "component_scores": {item: {name: round(sum(v) / len(v), 2) for name, v in found.items()}
+                             for item, found in parts.items()},
+        "unscored": [r["id"] for r in records if r["status"] not in ("passed", "failed")],
+    }
+
+
 def summarize(records):
     scored = [r for r in records if r["status"] in ("passed", "failed")]
     passed = sum(1 for r in records if r["status"] == "passed")
@@ -527,6 +574,7 @@ def summarize(records):
         "failed": sum(1 for r in records if r["status"] == "failed"),
         "not_scored": len(records) - len(scored),
         "pass_rate_scored": round(100.0 * passed / len(scored), 1) if scored else None,
+        **raw_scores(records, scored),
         "latency_s_total": total("latency_s"),
         "input_tokens": total("input_tokens"),
         "output_tokens": total("output_tokens"),
@@ -724,7 +772,13 @@ def execute(args):
         if not NAME_RE.fullmatch(vendor) or vendor in {"off", "exec", "vote"}:
             raise SuiteError(f"unsupported vendor: {vendor}")
     cap = args.max_items_per_vendor if args.max_items_per_vendor is not None else len(items)
-    selected = select_items(items, cap)
+    limit_note = ""
+    if any(item["scoring"].get("name") == "hard_items" for item in items):
+        selected = select_hard_items(items, cap)
+        if len(selected) < min(cap, len(items)):
+            limit_note = f"limit {cap} rounded down to {len(selected)} so that variants a and b run together"
+    else:
+        selected = select_items(items, cap)
     requests_per_vendor = len(selected) * args.repeats
     if requests_per_vendor > MAX_REQUESTS_CEILING:
         raise SuiteError(f"{requests_per_vendor} requests per vendor exceeds the ceiling of {MAX_REQUESTS_CEILING}")
@@ -739,6 +793,7 @@ def execute(args):
         "tier": args.tier,
         "repeats": args.repeats,
         "items_per_vendor": len(selected),
+        **({"limit_note": limit_note} if limit_note else {}),
         "estimated_real_requests_per_vendor": requests_per_vendor,
         "estimate_note": "one request per item; provider-side retries or lane fallbacks would add more",
         "provider_invoked": False,
@@ -798,6 +853,8 @@ def execute(args):
 def print_human(report):
     print(f"mode={report['mode']} provider_invoked={'yes' if report['provider_invoked'] else 'no'} "
           f"items_per_vendor={report['items_per_vendor']}")
+    if report.get("limit_note"):
+        print(f"note: {report['limit_note']}")
     for vendor in report["vendors"]:
         print(f"{vendor['vendor']}: estimated_real_requests={vendor['estimated_real_requests']} "
               f"answer_token_budget={vendor['answer_token_budget']}")
@@ -813,6 +870,11 @@ def print_human(report):
             print("  pass counts: " + ", ".join(f"{k} {v['pass_count']}" for k, v in summary["per_item"].items()))
             print(f"  -> passed {summary['passed']}/{summary['items']} (not scored {summary['not_scored']}), "
                   f"latency {summary['latency_s_total']}s, output_tokens {summary['output_tokens']}")
+            if "mean_score" in summary:
+                for item, found in summary["component_scores"].items():
+                    print(f"  components {item}: " + ", ".join(f"{k} {v:g}" for k, v in found.items()))
+                print(f"  -> mean raw score {summary['mean_score']:g} over {summary['mean_score_over']} scored, "
+                      f"exactly 100: {summary['exactly_100']}, unscored: {', '.join(summary['unscored']) or 'none'}")
 
 
 def main(argv=None):
