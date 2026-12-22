@@ -452,6 +452,36 @@ aa_print_refusal() {
   fi
 }
 
+explain_missing_clis() {
+  # "Finish first-time setup" is the wrong advice when nothing in this lane is
+  # installed. Only the explanation changes; the decision and its code stay.
+  local seg vendor binary names="" segments=() fields=()
+  IFS='|' read -ra segments <<< "$1"
+  for seg in ${segments[@]+"${segments[@]}"}; do
+    read -ra fields <<< "$seg"
+    vendor="${fields[0]:-}"
+    [[ -n "$vendor" && "$vendor" != "off" ]] || continue
+    ! vendor_available "$vendor" || return 0
+    binary="$(vendor_bin "$vendor")"; binary="${binary##*/}"
+    [[ -n "$binary" ]] || binary="$vendor"
+    [[ ", $names, " == *", $binary, "* ]] || names="${names:+$names, }$binary"
+  done
+  [[ -n "$names" ]] || return 0
+  AA_LAST_DECISION="$(python3 -c '
+import json, sys
+decision = json.loads(sys.argv[1])
+if decision.get("code") == "runtime-mapping-unverified":
+    names = sys.argv[2]
+    reason = f"none of the CLIs this lane can use is installed ({names})"
+    decision.update(
+        reason=reason,
+        message=f"{reason}. Install one and sign in, or pick a lane that your CLIs serve: omnilane list.",
+        message_zh_tw=f"這個車道能用的 CLI 都沒有安裝（{names}）。請先安裝其中一個並登入，或用 omnilane list 改選你的 CLI 能跑的車道。",
+        next_command="omnilane list", requires_gui_session=False)
+print(json.dumps(decision, ensure_ascii=False, separators=(",", ":")))
+' "$AA_LAST_DECISION" "$names" 2>/dev/null || printf '%s' "$AA_LAST_DECISION")"
+}
+
 inherit_fallback() {
   # A lane refused only because no caller identity was readable becomes the
   # caller's own sub-agent (the --inherit handoff) when the caller already gave a
@@ -1073,7 +1103,7 @@ fi
 
 depth_guard
 command -v python3 >/dev/null 2>&1 || {
-  echo "omnilane: exact-AA policy requires Python 3" >&2; exit 2
+  echo "omnilane: route and dispatch require Python 3.9 or newer; install python3, then run this again" >&2; exit 2
 }
 [[ "$AA_OPERATOR_ASSERTED_HUMAN" == "0" || "$AA_OPERATOR_ASSERTED_HUMAN" == "1" ]] || {
   echo "omnilane: OMNILANE_AA_OPERATOR_ASSERTED_HUMAN must be 0 or 1" >&2; exit 2
@@ -1211,6 +1241,7 @@ else
     exit 3
   elif [[ "$resolve_rc" -ne 0 ]]; then
     headline="omnilane: no eligible available target for lane '$LANE' (chain:$CHAIN)."
+    [[ -z "$AA_LAST_DECISION" ]] || explain_missing_clis "$CHAIN"
     if [[ -z "$AA_LAST_DECISION" || "${OMNILANE_REFUSAL_JSON_ONLY:-0}" == "1" ]]; then
       echo "$headline" >&2
     fi
@@ -1476,7 +1507,7 @@ if [[ -n "$JOB_TIMEOUT" || "$BACKGROUND" == "1" ]]; then
   [[ -f "$JOB_SUPERVISOR" ]] || { echo "omnilane: job supervisor is unavailable" >&2; exit 2; }
   command -v perl &>/dev/null || { echo "omnilane: background jobs and --job-timeout require perl" >&2; exit 2; }
   perl -MPOSIX=setsid -MTime::HiRes=clock_gettime,CLOCK_MONOTONIC -e 'exit 0' \
-    >/dev/null 2>&1 || { echo "omnilane: perl lacks whole-job timeout support" >&2; exit 2; }
+    >/dev/null 2>&1 || { echo "omnilane: perl lacks whole-job timeout support (Time::HiRes); install the full perl package, then run this again" >&2; exit 2; }
 fi
 
 JOBS_ROOT="$OMNILANE_HOME/jobs"
@@ -1534,6 +1565,10 @@ fi
 # Without a recorded start time a job can never be signalled safely. A background
 # dispatch reports its ID before the worker writes one, so refuse here while the
 # caller can still see the reason and no job directory exists.
+command -v ps >/dev/null 2>&1 || {
+  echo "omnilane: the 'ps' command is not installed, so no job was started. Install it (Debian/Ubuntu: apt-get install procps; Fedora: dnf install procps-ng), then run this again." >&2
+  exit 1
+}
 can_record_start_time || {
   [[ $? -ne "$PS_TIMED_OUT" ]] || { echo "omnilane: ps did not answer within ${PS_START_LIMIT}s, so no job was started." >&2; exit 1; }
   echo "omnilane: ps cannot read process start times here, so no job was started. A sandbox usually causes this; rerun outside the sandbox (from a normal terminal, or by approving the unsandboxed run)." >&2

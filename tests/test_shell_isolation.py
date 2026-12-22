@@ -173,8 +173,9 @@ class ShellIsolationTests(unittest.TestCase):
         self.assertFalse(self.marker.exists())
         self.assertFalse(self.overlay_marker.exists())
 
-    def test_doctor_reports_optional_ui_unavailable_without_python3(self):
+    def test_doctor_reports_missing_python3_and_optional_ui(self):
         warning = "python3 is absent; the optional UI is unavailable"
+        failure = "python3 is not installed; route, resign and whoami need Python 3.9 or newer"
         settings = json.dumps({
             "enabledPlugins": {"omnilane@omnilane": True},
             "extraKnownMarketplaces": {
@@ -183,7 +184,7 @@ class ShellIsolationTests(unittest.TestCase):
         })
         # Only remove the launcher's private Python symlinks, not the Python
         # that runs this test. The two fake vendors satisfy availability checks
-        # without invoking a provider and keep live-ui the only warning.
+        # without invoking a provider and keep live-ui the only warning beside the failed prerequisite.
         script = r"""
 set -eu
 repo=$1; bins=$2; settings=$3; shift 3
@@ -204,23 +205,24 @@ exec /bin/bash "$repo/bin/omnilane" doctor "$@"
                         "/bin/bash", "-c", script, "fixture", str(ROOT), str(self.bins), settings,
                         *options,
                     ])
-                    self.assertEqual(result.returncode, int(strict), result.stdout + result.stderr)
+                    self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
                     self.assertEqual(result.stderr, "")
                     if structured:
                         report = json.loads(result.stdout)
                         self.assertEqual(
                             [row for row in report["checks"] if row["level"] != "PASS"],
-                            [{"level": "WARN", "check": "live-ui", "message": warning}],
+                            [{"level": "WARN", "check": "live-ui", "message": warning},
+                             {"level": "FAIL", "check": "prerequisites", "message": failure}],
                         )
-                        self.assertEqual(report["summary"]["failed"], 0)
+                        self.assertEqual(report["summary"]["failed"], 1)
                         self.assertEqual(report["summary"]["warnings"], 1)
                         self.assertIs(report["strict"], strict)
-                        self.assertIs(report["ok"], not strict)
+                        self.assertIs(report["ok"], False)
                     else:
                         self.assertEqual(
                             [" ".join(line.split()) for line in result.stdout.splitlines()
                              if line.startswith(("WARN ", "FAIL "))],
-                            [f"WARN live-ui {warning}"],
+                            [f"WARN live-ui {warning}", f"FAIL prerequisites {failure}"],
                         )
                     self.assertFalse(self.marker.exists())
                     self.assertFalse(self.overlay_marker.exists())

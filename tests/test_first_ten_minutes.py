@@ -6,11 +6,19 @@ import json
 import os
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
+
+import test_resign_init as init_fixtures
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts/lib"))
+import resign_init
+
+resign = init_fixtures.resign
 
 
 class FreshHost(unittest.TestCase):
@@ -37,6 +45,62 @@ class FreshHost(unittest.TestCase):
             (self.tools / name).unlink()
 
 
+class MissingToolTests(FreshHost):
+    def failures(self):
+        result = self.omnilane("doctor", "--json")
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        return [c["message"] for c in json.loads(result.stdout)["checks"] if c["level"] == "FAIL"]
+
+    def test_doctor_fails_without_python(self):
+        self.without("python", "python3")
+        self.assertIn("python3 is not installed", self.failures()[0])
+
+    def test_doctor_fails_when_python_is_only_a_placeholder(self):
+        self.without("python", "python3")
+        self.add_cli("python3", "exit 1")
+        self.assertIn("xcode-select --install", self.failures()[0])
+
+    def test_doctor_and_dispatch_name_the_package_when_ps_is_missing(self):
+        self.without("ps")
+        self.add_cli("claude")
+        self.assertIn("procps", self.failures()[0])
+        result = self.omnilane("route", "--operator-asserted-human", "--mode", "advise",
+                               "--workdir", str(self.root), "triage", "fixture")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("procps", result.stderr)
+        self.assertNotIn("sandbox", result.stderr)
+
+    def test_a_perl_without_its_modules_is_reported(self):
+        self.without("perl")
+        self.add_cli("perl", "exit 2")
+        self.assertIn("apt-get install perl", self.failures()[0])
+        with patch.dict(os.environ, PATH=str(self.tools)):
+            self.assertEqual(resign_init.missing_tools(), ["the full Perl (package perl)"])
+
+    def test_doctor_names_the_agy_command(self):
+        result = self.omnilane("doctor")
+        self.assertIn("gemini(agy)", result.stdout)
+
+    def test_refusal_says_that_no_cli_is_installed(self):
+        result = self.omnilane("route", "--dry-run", "--operator-asserted-human", "triage", "fixture")
+        self.assertEqual(result.returncode, 4)
+        human = result.stderr.splitlines()[0]
+        self.assertIn("none of the CLIs this lane can use is installed (codex, claude, agy)", human)
+        self.assertNotIn("first-time setup", human)
+        self.assertNotIn("resign", human)
+
+    def test_refusal_keeps_the_setup_advice_when_a_lane_cli_is_installed(self):
+        self.add_cli("agy")
+        result = self.omnilane("route", "--dry-run", "--operator-asserted-human", "triage", "fixture")
+        self.assertEqual(result.returncode, 4)
+        self.assertIn("Next: omnilane resign --init", result.stderr.splitlines()[0])
+
+    def test_vendor_agy_is_explained(self):
+        result = self.omnilane("resign", "--check", "--vendor", "agy")
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("use --vendor gemini", result.stderr)
+
+
 class PinnedOverlayTests(FreshHost):
     """`resign --init` writes a plain export to local.sh; a later smoke must survive it."""
     def overlay(self, **extra):
@@ -53,6 +117,31 @@ class PinnedOverlayTests(FreshHost):
     def test_local_sh_still_decides_without_a_digest(self):
         self.assertEqual(self.overlay(OMNILANE_AA_TRANSPORT_OVERLAY="/other.json"), "/live.json")
         self.assertEqual(self.overlay(), "/live.json")
+
+
+class InitTests(init_fixtures.InitTests):
+    # Reuse the fixture, not its tests.
+    def test_missing_tools_stop_before_any_request(self):
+        with patch.object(resign_init, "missing_tools", return_value=["fixture tool"]):
+            self.assertEqual(self.run_init("--vendor", "codex"), resign.EXIT_HOST_CONFIG)
+        self.assertEqual(self.probed, [])
+        self.assertIn("no request was sent", self.output.getvalue() + self.errors.getvalue())
+
+    def test_second_init_names_the_command_that_adds_the_cli(self):
+        self.live.write_text("{}")
+        self.assertEqual(self.run_init("--vendor", "codex"), resign.EXIT_UNCONFIGURED)
+        self.assertIn("Next: omnilane resign --vendor codex", self.output.getvalue() + self.errors.getvalue())
+
+    def test_a_failed_sweep_says_why(self):
+        def broken(vendor, root, **kwargs):
+            return dict(outcome="failed", passed=[], failed=[], detail="fixture cause")
+        self.run_init("--vendor", "codex", sweep=broken)
+        self.assertIn("codex: fixture cause", self.output.getvalue() + self.errors.getvalue())
+
+
+for name in dir(init_fixtures.InitTests):
+    if name.startswith("test_"):
+        setattr(InitTests, name, None)
 
 
 class PackageTests(FreshHost):

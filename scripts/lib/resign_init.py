@@ -7,6 +7,7 @@ import os
 import secrets
 import shutil
 import stat
+import subprocess
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -20,6 +21,27 @@ import probe_sweep
 import resign_plan
 
 
+def missing_tools():
+    """Tools the closing smoke dispatch needs, which minimal Linux images leave out."""
+    missing = []
+    if not any(os.access(os.path.join(folder, "ps"), os.X_OK) for folder in os.get_exec_path()):
+        missing.append("ps (package procps)")
+    try:
+        # Debian's perl-base has no Time::HiRes; background jobs are supervised with it.
+        subprocess.run(["perl", "-MPOSIX=setsid", "-MTime::HiRes=clock_gettime,CLOCK_MONOTONIC", "-MEncode", "-e", "1"],
+                       stdin=subprocess.DEVNULL, capture_output=True, check=True, timeout=30)
+    except (OSError, subprocess.SubprocessError):
+        missing.append("the full Perl (package perl)")
+    return missing
+
+
+def existing_overlay_message(args):
+    """--init runs once; another CLI is added with an ordinary resign."""
+    flags = "".join(f" --vendor {vendor}" for vendor in dict.fromkeys(args.vendor or []))
+    return ("omnilane: --init refused: an overlay already exists, and --init is only for the first setup. "
+            f"Next: omnilane resign{flags}")
+
+
 def initialize(args, configured, log):
     import resign
     if not sys.stdin.isatty() or getattr(args, "daily", False):
@@ -29,8 +51,15 @@ def initialize(args, configured, log):
     default = home / "transport-contracts.local.json"
     live = Path(configured).expanduser().absolute() if configured else default
     if any(path.exists() or path.is_symlink() for path in (live, default)):
-        log("omnilane: --init refused: an overlay already exists. Next: omnilane resign")
+        log(existing_overlay_message(args))
         return resign.EXIT_UNCONFIGURED
+    missing = missing_tools()
+    if missing:
+        # Without these every probe would be paid for and then discarded.
+        log(f"omnilane: --init needs {' and '.join(missing)}; no request was sent. "
+            "Install it (Debian/Ubuntu: apt-get install procps perl; Fedora: dnf install procps-ng perl), "
+            "then run this again.")
+        return resign.EXIT_HOST_CONFIG
     try:
         live.parent.mkdir(parents=True, exist_ok=True)
         with resign.resign_lock(live) as holder:
@@ -38,7 +67,7 @@ def initialize(args, configured, log):
                 log("omnilane: another resign is running; retry --init after it finishes")
                 return resign.EXIT_BUSY
             if any(path.exists() or path.is_symlink() for path in (live, default)):
-                log("omnilane: --init refused: an overlay already exists. Next: omnilane resign")
+                log(existing_overlay_message(args))
                 return resign.EXIT_UNCONFIGURED
             return _initialize(args, home, live, log)
     except (OSError, ValueError, KeyError, TypeError, RuntimeError, aa_policy.PolicyError) as error:
@@ -91,6 +120,8 @@ def _initialize(args, home, live, log):
         summary["vendors"][vendor] = entry
         if not cli:
             allowed, reason = False, "cli-not-installed"
+            if args.vendor:
+                log(f"omnilane: {vendor}: the '{build_overlay.CLI_NAMES[vendor]}' command is not on PATH")
         elif facts.get("kind") == "adhoc":
             allowed, reason = False, "origin-unapproved"
         else:
@@ -118,6 +149,8 @@ def _initialize(args, home, live, log):
         result = probe_failure.run_sweep(vendor, root, log=log)
         summary["sweeps"][vendor] = result
         if result["outcome"] != "done":
+            if result.get("detail"):
+                log(f"omnilane: {vendor}: {result['detail']}")
             summary["held"].append(vendor)
     # A failed whole-vendor sweep must not publish any earlier passing records.
     # Keep them for diagnosis outside the builder's evidence directory.

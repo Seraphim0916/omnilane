@@ -363,10 +363,16 @@ vendor_line="$(
 )"
 vendor_present="${vendor_line%%|*}"
 vendor_absent="${vendor_line#*|}"
+# The gemini vendor runs the agy CLI; a missing "gemini" would send the reader to the wrong program.
+[[ " $vendor_absent " != *" gemini "* ]] || {
+  vendor_absent=" $vendor_absent "
+  vendor_absent="${vendor_absent/ gemini / gemini(agy) }"
+  vendor_absent="${vendor_absent# }"; vendor_absent="${vendor_absent% }"
+}
 if [[ -n "$vendor_present" ]]; then
   report PASS vendors "present: $vendor_present${vendor_absent:+; missing: $vendor_absent}"
 else
-  report WARN vendors "no vendor CLI reachable${vendor_absent:+ (missing: $vendor_absent)}; every lane degrades to off"
+  report WARN vendors "no vendor CLI reachable${vendor_absent:+ (missing: $vendor_absent)}; every lane degrades to off. Install and sign in to at least one: claude, codex, grok or agy"
 fi
 
 # A real inference call is explicit and single-vendor only. Default doctor
@@ -535,6 +541,23 @@ if command -v python3 >/dev/null 2>&1; then
   fi
 else
   report WARN live-ui "python3 is absent; the optional UI is unavailable"
+fi
+
+# Dispatch, resign or whoami stops without these, whatever else passes.
+if ! command -v python3 >/dev/null 2>&1; then
+  report FAIL prerequisites "python3 is not installed; route, resign and whoami need Python 3.9 or newer"
+elif ! python3 -c '' >/dev/null 2>&1; then
+  # macOS ships a python3 placeholder that only works with the developer tools.
+  report FAIL prerequisites "python3 does not start; route, resign and whoami need Python 3.9 or newer (macOS: xcode-select --install)"
+elif ! python3 -c 'import sys; raise SystemExit(0 if sys.version_info >= (3, 9) else 1)' >/dev/null 2>&1; then
+  report FAIL prerequisites "python3 is older than 3.9; route, resign and whoami need Python 3.9 or newer"
+fi
+if ! command -v ps >/dev/null 2>&1; then
+  report FAIL prerequisites "the 'ps' command is not installed, so no job can start (Debian/Ubuntu: apt-get install procps; Fedora: dnf install procps-ng)"
+fi
+
+if ! perl -MPOSIX=setsid -MTime::HiRes=clock_gettime,CLOCK_MONOTONIC -MEncode -e 1 >/dev/null 2>&1; then
+  report FAIL prerequisites "the full Perl is not installed, so background jobs and resign cannot run (Debian/Ubuntu: apt-get install perl; Fedora: dnf install perl)"
 fi
 
 if [[ "$JSON_MODE" -eq 1 ]]; then

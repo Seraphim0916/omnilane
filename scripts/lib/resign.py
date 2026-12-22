@@ -1645,6 +1645,12 @@ def _resign(args, live: Path, anchors, log) -> int:
     return outcome
 
 
+def vendor_name(value: str) -> str:
+    if value == "agy":
+        raise argparse.ArgumentTypeError("the agy CLI belongs to vendor gemini; use --vendor gemini")
+    return value
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0],
                                      epilog=__doc__.split("Exit codes:")[1].strip())
@@ -1657,8 +1663,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--init", action="store_true", help="human operator: probe and install the first overlay in a terminal")
     parser.add_argument("--retry-failed", action="store_true",
                         help="retry environment failures now, bypassing only the 20-hour cooldown")
-    parser.add_argument("--vendor", action="append", choices=VENDORS,
-                        help="limit to this vendor; may repeat")
+    parser.add_argument("--vendor", action="append", type=vendor_name, choices=VENDORS,
+                        help="limit to this vendor; may repeat (the agy CLI is vendor gemini)")
     parser.add_argument("--reprobe-selector", metavar="CONFIG_ID",
                         help="re-probe exactly one conclusive failure with unchanged host and signer pins")
     parser.add_argument("--approve", action="append", choices=VENDORS,
