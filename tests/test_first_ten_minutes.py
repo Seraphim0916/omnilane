@@ -6,6 +6,7 @@ import fnmatch
 import io
 import json
 import os
+import pty
 import shutil
 import subprocess
 import sys
@@ -120,6 +121,34 @@ class PinnedOverlayTests(FreshHost):
     def test_local_sh_still_decides_without_a_digest(self):
         self.assertEqual(self.overlay(OMNILANE_AA_TRANSPORT_OVERLAY="/other.json"), "/live.json")
         self.assertEqual(self.overlay(), "/live.json")
+
+
+class SecondCliTests(FreshHost):
+    """The whole path with offline stand-in programs, including the background smoke job."""
+    def resign(self, *args):
+        master, terminal = pty.openpty()
+        self.addCleanup(os.close, master)
+        self.addCleanup(os.close, terminal)
+        result = subprocess.run(["/bin/bash", str(ROOT / "bin/omnilane"), "resign", *args], env=self.env,
+                                cwd=self.root, stdin=terminal, capture_output=True, text=True, timeout=300)
+        return result.returncode, result.stdout + result.stderr
+
+    def stand_in(self, name):
+        shutil.copy(ROOT / f"tests/fixtures/stand_in_{name}.py", self.tools / name)
+        (self.tools / name).chmod(0o755)
+
+    def test_a_cli_can_be_added_after_the_first_setup(self):
+        self.stand_in("claude")
+        code, output = self.resign("--init", "--vendor", "claude")
+        self.assertEqual(code, 0, output)
+        self.assertIn("export OMNILANE_AA_TRANSPORT_OVERLAY=", (self.home / "local.sh").read_text())
+        self.stand_in("codex")
+        self.resign("--vendor", "codex")
+        code, output = self.resign("--approve", "codex", "--vendor", "codex")
+        logs = "".join(p.read_text(errors="replace") for p in self.home.glob("jobs/*/worker.log"))
+        self.assertNotIn("transport overlay changed", logs)
+        self.assertEqual(code, 0, output)
+        self.assertRegex(output, r"ready to dispatch: claude \(\d+ rows\), codex \(\d+ rows\)")
 
 
 class InstallerTests(FreshHost):
