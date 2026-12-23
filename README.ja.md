@@ -42,7 +42,7 @@ env OMNILANE_AA_OPERATOR_ASSERTED_HUMAN=1 \
 - **表示されるもの：**手順 2 の最後に `omnilane: ready to dispatch: claude (35 rows)` のような行が表示されます。数字は合格したモデル設定の数です。手順 3 は回答をそのまま表示します。拒否された場合は `omnilane: refused` で始まり、理由と、あれば次のコマンドが示されます。`no eligible available target` と表示されたら `omnilane list` を確認してください。
 - **用語：**「レーン」は `triage` のような作業の種類、`advise` は読み取り専用です。「トランスポートオーバーレイ」は手順 2 で作られるローカルの証明ファイルで、各 CLI が指定したモデルを実際に使うことを示します。
 - **費用：**omnilane は無料（MIT）で、独自のサーバーはありません。ディスパッチごとに自分のサブスクリプションまたは API キーを使います。
-- **手順 2 はサブスクリプションで実際のリクエストを送信し**、最初に総数を表示します。Claude は約 36 件、Codex は 22 件、`agy` は 21 件、Grok は 4 件です。各モデル設定が使えることを確かめ、AI アシスタントもディスパッチできるようにします。先に試すだけなら省略できます。`claude` か `codex` があれば手順 3 は動きます。
+- **手順 2 はサブスクリプションで実際のリクエストを送信し**、最初に総数を表示します。Claude は約 36 件、Codex は 22 件、`agy` は 21 件、Grok は 4 件です。再試行を含めると、Claude は最大で約 3 倍、ほかは約 2 倍になり、同じ行に上限が表示されます。各モデル設定が使えることを確かめ、AI アシスタントもディスパッチできるようにします。先に試すだけなら省略できます。`claude` か `codex` があれば手順 3 は動きます。
 - **なぜ `--vendor` を付けるのか：**`omnilane doctor` が表示する `omnilane resign --init` には付いていません。それでも動きますが、4 ベンダーすべてを試します。未導入の CLI は `cli-not-installed` と報告され、終了コードは 20 になります。ほかの CLI は設定され、最後の行に表示されます。
 - **Grok だけの場合：**`triage` に Grok のモデルはないため、手順 3 では `bulk-mechanical` を使ってください。`omnilane list` で、このマシンで各レーンが使うモデルを確認できます。
 - **後から CLI を追加する場合：**`--init` ではなく `omnilane resign --vendor codex` を実行します。新しい CLI の入手元と次に行うことが表示されます。同意する場合はそのとおりに行い、最初のコマンドをもう一度実行します。
@@ -56,7 +56,7 @@ git clone https://github.com/Seraphim0916/omnilane.git
 cd omnilane && ./install.sh
 ```
 
-その後、新しいターミナルを開いて `omnilane doctor` を実行し、手順 2 に進みます。
+`~/.local/bin` が PATH にない場合、`install.sh` は `export PATH=…` の行を表示します。先にそれをシェルの設定ファイル（例：`~/.zshrc`）に追加してください。その後、新しいターミナルを開いて `omnilane doctor` を実行し、手順 2 に進みます。
 
 ## 普段の CLI アップグレード時の動き
 

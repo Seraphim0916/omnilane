@@ -42,7 +42,7 @@ env OMNILANE_AA_OPERATOR_ASSERTED_HUMAN=1 \
 - **應該看到什麼：**第 2 步最後會顯示類似 `omnilane: ready to dispatch: claude (35 rows)` 的一行，數字是通過的模型設定數。第 3 步直接印出答案。若被拒絕，訊息以 `omnilane: refused` 開頭並說明原因；有下一個指令時也會寫出來。若顯示 `no eligible available target`，請查看 `omnilane list`。
 - **名詞說明：**「車道」是一類工作，例如 `triage`；`advise` 是唯讀；「傳輸覆蓋檔」是第 2 步在本機產生的證明檔，證明每個 CLI 真的使用指定的模型。
 - **費用：**omnilane 免費（MIT 授權），沒有自己的伺服器。每次派工都使用你自己的訂閱或 API 金鑰。
-- **第 2 步會用你的訂閱送出真實請求**，並先印出總數：Claude 約 36 個、Codex 22 個、`agy` 21 個、Grok 4 個。它逐一確認每種模型設定真的能用，AI 助理之後才能派工。想先試用可以跳過；只要有 `claude` 或 `codex`，第 3 步就能執行。
+- **第 2 步會用你的訂閱送出真實請求**，並先印出總數：Claude 約 36 個、Codex 22 個、`agy` 21 個、Grok 4 個。加上重試，Claude 最多約三倍，其他家約兩倍；同一行會顯示上限。它逐一確認每種模型設定真的能用，AI 助理之後才能派工。想先試用可以跳過；只要有 `claude` 或 `codex`，第 3 步就能執行。
 - **為什麼要寫 `--vendor`？**`omnilane doctor` 印出的 `omnilane resign --init` 沒有帶它。那樣也能用，但會嘗試全部四家。你沒裝的 CLI 會回報 `cli-not-installed`，並讓指令以結束碼 20 結束；其他家仍會設定好，並顯示在最後一行。
 - **只裝了 Grok？** `triage` 沒有 Grok 模型，第 3 步請改用 `bulk-mechanical`。`omnilane list` 會列出每條車道在這台電腦上會用什麼。
 - **之後再加裝 CLI：**執行 `omnilane resign --vendor codex`，不要再用 `--init`。它會顯示新 CLI 的來源和下一步。同意就照做，再跑一次第一個指令。
@@ -56,7 +56,7 @@ git clone https://github.com/Seraphim0916/omnilane.git
 cd omnilane && ./install.sh
 ```
 
-接著開新的終端機，執行 `omnilane doctor`，再從第 2 步繼續。
+若 `~/.local/bin` 不在 PATH，`install.sh` 會印出一行 `export PATH=…`；請先把它加進殼層設定檔，例如 `~/.zshrc`。接著開新的終端機，執行 `omnilane doctor`，再從第 2 步繼續。
 
 ## 平時命令列升級怎麼運作
 

@@ -42,7 +42,7 @@ env OMNILANE_AA_OPERATOR_ASSERTED_HUMAN=1 \
 - **What you should see:** step 2 ends with a line such as `omnilane: ready to dispatch: claude (35 rows)`; the number is how many model settings passed. Step 3 prints the answer. A refusal starts with `omnilane: refused` and gives the reason, plus the next command when there is one. If it says `no eligible available target`, look at `omnilane list`.
 - **Words used here:** a *lane* is a kind of work, such as `triage`. *advise* means read-only. The *transport overlay* is the local proof file from step 2, which shows that each CLI really runs the model it is asked for.
 - **Cost:** omnilane is free (MIT) and runs no server. Each dispatch uses your own subscription or API key.
-- **Step 2 sends real requests** on your subscription and prints the total first: about 36 for Claude, 22 for Codex, 21 for `agy` and 4 for Grok. It proves each model setting, so that AI assistants may dispatch too. To look around first, skip it: step 3 already works with `claude` or `codex`.
+- **Step 2 sends real requests** on your subscription and prints the total first: about 36 for Claude, 22 for Codex, 21 for `agy` and 4 for Grok. Retries can raise this to about three times as many for Claude and twice as many for the others; the same line shows the limit. It proves each model setting, so that AI assistants may dispatch too. To look around first, skip it: step 3 already works with `claude` or `codex`.
 - **Why `--vendor`?** `omnilane doctor` prints `omnilane resign --init` without it. That works too, but tries all four vendors. A CLI you do not have is reported as `cli-not-installed` and makes the command exit 20; the others are still set up and shown in the last line.
 - **Only Grok installed?** `triage` has no Grok model; use `bulk-mechanical` in step 3. `omnilane list` shows what each lane would use on your machine.
 - **Adding a CLI later:** run `omnilane resign --vendor codex`, not `--init`. It shows where the new CLI comes from and what to do next. Do that if you agree, then run the first command again.
@@ -56,7 +56,7 @@ git clone https://github.com/Seraphim0916/omnilane.git
 cd omnilane && ./install.sh
 ```
 
-Then open a new terminal, run `omnilane doctor`, and continue with step 2.
+If `~/.local/bin` is not on your PATH, `install.sh` prints an `export PATH=…` line: add it to your shell profile first, for example `~/.zshrc`. Then open a new terminal, run `omnilane doctor`, and continue with step 2.
 
 ## How everyday CLI upgrades work
 

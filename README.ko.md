@@ -42,7 +42,7 @@ env OMNILANE_AA_OPERATOR_ASSERTED_HUMAN=1 \
 - **표시되는 내용:** 2단계는 `omnilane: ready to dispatch: claude (35 rows)` 같은 줄로 끝납니다. 숫자는 통과한 모델 설정의 수입니다. 3단계는 답변을 그대로 출력합니다. 거부되면 `omnilane: refused`로 시작하는 메시지에 이유가 나오고, 다음 명령이 있으면 함께 표시됩니다. `no eligible available target`이 나오면 `omnilane list`를 확인하세요.
 - **용어:** "레인"은 `triage` 같은 작업 종류이고, `advise`는 읽기 전용입니다. "트랜스포트 오버레이"는 2단계에서 만드는 로컬 증명 파일로, 각 CLI가 지정한 모델을 실제로 사용함을 보여 줍니다.
 - **비용:** omnilane은 무료(MIT)이며 자체 서버가 없습니다. 디스패치마다 자신의 구독이나 API 키를 사용합니다.
-- **2단계는 구독으로 실제 요청을 보내며** 먼저 총 개수를 출력합니다. Claude 약 36개, Codex 22개, `agy` 21개, Grok 4개입니다. 각 모델 설정이 실제로 동작하는지 확인해 AI 어시스턴트도 디스패치할 수 있게 합니다. 먼저 시험해 보려면 건너뛰어도 됩니다. `claude`나 `codex`가 있으면 3단계가 바로 동작합니다.
+- **2단계는 구독으로 실제 요청을 보내며** 먼저 총 개수를 출력합니다. Claude 약 36개, Codex 22개, `agy` 21개, Grok 4개입니다. 재시도를 포함하면 Claude는 최대 약 3배, 나머지는 약 2배까지 늘 수 있으며, 같은 줄에 상한이 표시됩니다. 각 모델 설정이 실제로 동작하는지 확인해 AI 어시스턴트도 디스패치할 수 있게 합니다. 먼저 시험해 보려면 건너뛰어도 됩니다. `claude`나 `codex`가 있으면 3단계가 바로 동작합니다.
 - **왜 `--vendor`를 쓰나요?** `omnilane doctor`가 출력하는 `omnilane resign --init`에는 이 옵션이 없습니다. 그대로 실행해도 되지만 네 벤더를 모두 시도합니다. 설치하지 않은 CLI는 `cli-not-installed`로 보고되고 명령은 종료 코드 20으로 끝납니다. 나머지 CLI는 그대로 설정되며 마지막 줄에 표시됩니다.
 - **Grok만 설치했다면** `triage`에 Grok 모델이 없으므로 3단계에서 `bulk-mechanical`을 사용하세요. `omnilane list`는 이 컴퓨터에서 각 레인이 무엇을 사용할지 보여 줍니다.
 - **나중에 CLI를 추가할 때:** `--init`이 아니라 `omnilane resign --vendor codex`를 실행하세요. 새 CLI의 출처와 다음에 할 일을 보여 줍니다. 동의하면 그대로 한 다음 첫 명령을 다시 실행하세요.
@@ -56,7 +56,7 @@ git clone https://github.com/Seraphim0916/omnilane.git
 cd omnilane && ./install.sh
 ```
 
-그런 다음 새 터미널을 열어 `omnilane doctor`를 실행하고 2단계로 진행하세요.
+`~/.local/bin`이 PATH에 없으면 `install.sh`가 `export PATH=…` 줄을 출력합니다. 먼저 그 줄을 셸 설정 파일(예: `~/.zshrc`)에 추가하세요. 그런 다음 새 터미널을 열어 `omnilane doctor`를 실행하고 2단계로 진행하세요.
 
 ## 평소 CLI 업그레이드 동작 방식
 
