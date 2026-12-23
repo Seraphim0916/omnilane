@@ -13,10 +13,12 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class ExecutorShapeTests(unittest.TestCase):
     def test_mixed_executor_shapes_are_counted_without_rewriting_jobs(self):
-        with tempfile.TemporaryDirectory() as directory:
+        with tempfile.TemporaryDirectory() as directory, tempfile.TemporaryDirectory() as cache:
             home = Path(directory)
             environment = offline_env.fixture_environment_with_isolated_tools(
                 self, dict(os.environ, HOME=str(home), OMNILANE_HOME=str(home / ".omnilane")))
+            # Apple's Python keeps its bytecode cache below HOME, where every file is compared.
+            environment["PYTHONPYCACHEPREFIX"] = cache
             # Falsey values retain the existing unknown bucket; truthy non-strings are skipped.
             executors = ["cli", "cli", "native", None, "", [], {}, 0, 0.0, False,
                          ["cli"], {"name": "cli"}, 1, -2, 1.5, True, "cli"]
