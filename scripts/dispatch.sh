@@ -469,7 +469,7 @@ explain_missing_clis() {
     [[ ", $names, " == *", $binary, "* ]] || names="${names:+$names, }$binary"
   done
   [[ -n "$names" ]] || return 0
-  AA_LAST_DECISION="$(python3 -c '
+  AA_LAST_DECISION="$(PYTHONDONTWRITEBYTECODE=1 python3 -c '
 import json, sys
 decision = json.loads(sys.argv[1])
 if decision.get("code") == "runtime-mapping-unverified":

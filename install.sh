@@ -444,7 +444,7 @@ if [[ "$UNINSTALL" != "--uninstall" ]]; then
     echo '  export PATH="$HOME/.local/bin:$PATH"'
   fi
   missing_tools=""
-  python3 -c 'import sys; raise SystemExit(sys.version_info < (3, 9))' >/dev/null 2>&1 || missing_tools="Python 3.9+ (python3)"
+  PYTHONDONTWRITEBYTECODE=1 python3 -c 'import sys; raise SystemExit(sys.version_info < (3, 9))' >/dev/null 2>&1 || missing_tools="Python 3.9+ (python3)"
   command -v ps >/dev/null 2>&1 || missing_tools="${missing_tools:+$missing_tools, }ps (procps)"
   perl -MPOSIX=setsid -MTime::HiRes=clock_gettime,CLOCK_MONOTONIC -MEncode -e 1 >/dev/null 2>&1 ||
     missing_tools="${missing_tools:+$missing_tools, }perl"

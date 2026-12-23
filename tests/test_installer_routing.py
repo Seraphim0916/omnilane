@@ -90,6 +90,9 @@ class InstallerRoutingTests(unittest.TestCase):
                 self.assertEqual(self.file.read_bytes(), before)
 
     def test_dry_run_preserves_fresh_and_installed_homes(self):
+        # Apple's Python keeps its cache below the home; make every Python do so here.
+        self.env.pop('PYTHONDONTWRITEBYTECODE', None)
+        self.env['PYTHONPYCACHEPREFIX'] = str(self.home / 'python-cache')
         before = self.snapshot()
         self.assertIn('would write routing reminder', self.run_install('--dry-run'))
         self.assertEqual(self.snapshot(), before)

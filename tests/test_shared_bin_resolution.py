@@ -143,6 +143,8 @@ class SharedBinResolutionTests(unittest.TestCase):
     def test_which_bin_success_resolves_local_symlink_without_writes(self):
         # The product's read-only guarantee must not depend on the test launcher.
         self.env.pop("PYTHONDONTWRITEBYTECODE", None)
+        # Apple's Python keeps its cache below the home; make every Python do so here.
+        self.env["PYTHONPYCACHEPREFIX"] = str(self.root / "python-cache")
         pinned = self.fake("outside-path/codex")
         link = self.root / "codex-link"
         link.symlink_to(pinned)
