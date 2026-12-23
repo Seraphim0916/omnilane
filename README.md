@@ -108,12 +108,22 @@ In this table, replace `VENDOR` and `MODEL` with the names in your diagnostic. R
 | Exit 60: `partially-re-signed` | Verified selectors are installed; retained selectors are pending re-check and cannot dispatch. Exit 20 holds take precedence. | `omnilane resign --vendor VENDOR` — after the pending cause clears |
 | Exit 20: `operator-or-login-needed`, or next step includes `--approve`, `--allow-shrink`, `--record-signers` or a trust/revoke flag | This is an operator decision, not permission for an assistant to approve itself. | `omnilane doctor` — a human reviews the evidence and runs the indicated action in a terminal |
 
+## What's new in v0.67.0
+
+- **If you use Claude Code, run `omnilane resign --vendor claude` on each host after upgrading.** The scoring snapshot is now `aa-v5.1-2026-12-22-v1`. Until you run it, the lanes skip Claude Opus 5.6 and Sonnet 5.6; all other models keep working, and other CLIs need no new proof for this upgrade. `omnilane resign --check --vendor claude` shows the number of requests first and sends none. With Claude Code under `~/.local/share/claude/versions` it is about 11 (up to 31 with retries). With an npm or Homebrew install that has not been updated since setup, all 35 rows are tested again: about 36 (up to 106).
+- **Claude Opus 5.6 and Sonnet 5.6:** both are scored at five efforts (`max` / `xhigh` / `high` / `medium` / `low`: Opus 65 / 62 / 61 / 59 / 59, Sonnet 59 / 57 / 54 / 49 / 46). Five lanes have a new first choice: `hardest-coding` → Opus 5.6 (high), `hard-judgment` and `consult` → Opus 5.6 (xhigh), `fast-agentic` → Opus 5.6 (low), `bulk-mechanical` → GPT-6.2 Sol (high). `omnilane workload-suite` gains 16 `capability` items and a separate file with 23 harder ones; after an npm install, run `omnilane workload-suite --suite "$(npm root -g)/omnilane/benchmarks/hard-workloads.tsv"`.
+- **Easier first run:** a new quick start, and you can add a second CLI after the first setup. `resign --init` checks its tools before it sends a request, an unusable Python is named in one line, and the installer prints the PATH line and missing tools. The npm package now includes the files that `subscription detect` and `native-context --install` need.
+- **Changed behaviour of `omnilane doctor`:** it now exits 1 when no vendor CLI is installed and no lane is usable, and when Python 3.9+, `ps` or the full Perl is missing. Adjust scripts that expect 0. Vendors you never set up are now one entry, also in `--json`.
+- **CLI updates and probes:** Claude Code updates inside its macOS bundle folder no longer need a new approval for every version; if you approved an older location, run `omnilane resign --trust-origin claude` once in a terminal. Grok's note about hooks that did not load no longer fails `resign`. Homebrew Bash 5.3 no longer crashes when `LANG` and `LC_ALL` are unset. On Linux, `jobs cancel`, `close` and `status` recognize a running job after the system clock was corrected.
+- **Going back to 0.66.0:** if you ran `omnilane resign` on 0.67.0, copy the backup from the first run after the upgrade, `~/.omnilane/transport-contracts.local.json.before-resign-<date>-<time>`, back to `~/.omnilane/transport-contracts.local.json`. Otherwise 0.66.0 cannot read the new file and refuses every dispatch. On Linux, first let running jobs finish or cancel them; older versions cannot read the new job records.
+- Upgrade when no job is running: `npm i -g omnilane@0.67.0`. Create saved `--caller-context` files again; old ones are refused.
+
 ## What's new in v0.66.0
 
 - **After upgrading, run `omnilane resign` on each host:** the approved scoring snapshot is now `aa-v5.1-2026-12-19-v1` (AA Intelligence Index v5.1), so transport proofs must be refreshed. Proofs for unchanged executables carry over; only rows without evidence are probed.
 - **AA v5.1, Gemini Helium and GPT-6.3 Astra:** Gemini Helium XHigh / High / Medium / Low (55 / 50 / 40 / 25) join as fallbacks in 11 lanes, each needing per-host transport proof. GPT-6.3 Astra is scored 61 / 59 / 58 / 54 / 39 (`max` / `xhigh` / `high` / `medium` / `low`). Five lane heads changed since `v0.65.0`: `hardest-coding` → Gemini 4 Carbon (High), `triage` → GPT-6.1 Terra (low), `consult` → GPT-6.3 Astra (xhigh), `long-context` → GPT-6.2 Sol (high), `fast-agentic` → GPT-6.2 Sol (medium).
 - **Subscription-aware routing:** `omnilane subscription detect|show|set|plan` detects vendor plans, records the tiers you declare and plans local routing for the subscriptions you actually hold. Nothing is written without `--apply`.
-- **`omnilane workload-suite`:** 45 real-work items across `smoke` (19), `hard` (10) and `capability` (16), each with a deterministic check, to confirm that lane choices hold on actual work. Dry run by default.
+- **`omnilane workload-suite`:** 29 real-work items in a `smoke` tier and a `hard` tier, each with a deterministic check, to confirm that lane choices hold on actual work. Dry run by default.
 - **Clearer model-name checks:** `--validate` and `configure set` fail an inexact model name with a hint naming the full selector, and only warn on a model the scoring table does not list. `omnilane list --defaults` now works and marks lanes read from `routing.local.yaml`.
 - Upgrade: `npm i -g omnilane@0.66.0`.
 
@@ -354,7 +364,7 @@ The table uses the shipped AA v5.1 chains in [routing.yaml](routing.yaml), not t
 | 🚰 coding-overflow | Grok 4.7 (high) | Gemini 4 Carbon (High) → Gemini 4 Neon (High) → Gemini Helium (High) → Gemini 4 Hydrogen (High) → off | Explicit Codex-quota relief; provider failure does not auto-retry another vendor |
 | 🗳️ arbitrate | off (opt-in vote panel) | — | Built-in opinion panel for big calls — disabled by default; enable it in `routing.local.yaml`, one call per voter per round |
 
-This table shows the `main` branch. npm 0.66.0 still uses the first choices listed under What's new in v0.66.0; `omnilane list` shows what your installation uses.
+This table shows the current version. `omnilane list` shows what your installation uses.
 
 The [2026-12-22 order](docs/reports/aa-rebaseline-2026-12-22.md) puts Opus 5.6 xhigh first in `hard-judgment` by cost, one percentage point behind Fable 5.2 xhigh on HLE Diamond. `ui-draft` and `long-context` keep their order because AA has published no MMMU-Pro or mlcrOverall data for the 5.6 models below max. Gemini selection requires local transport proof. `consult --vendor gemini` stays within Gemini, but can skip an unproven or above-ceiling row.
 

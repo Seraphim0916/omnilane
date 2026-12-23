@@ -6,24 +6,31 @@ semantic version tags.
 
 ## [Unreleased]
 
+## [0.67.0] - 2026-12-23
+
 ### Added
 
-- **升級後請在每台主機執行 `omnilane resign`**：舊證明沿用，只探測新列；探測前，車道會跳過 Claude Opus 5.6 與 Sonnet 5.6，改用下一個有證明的候選。這兩款模型已加入評分表與設定選單，各有五檔（`max`／`xhigh`／`high`／`medium`／`low`：Opus 65／62／61／59／59，Sonnet 59／57／54／49／46）；使用這兩款模型的對話現在可以派工。
-- 新增 `benchmarks/hard-workloads.tsv`（23 題），以 `omnilane workload-suite --suite benchmarks/hard-workloads.tsv` 執行；摘要另列原始分數。
+- **有用 Claude Code 的主機，升級後請執行 `omnilane resign --vendor claude`**：執行前，車道會跳過 Claude Opus 5.6 與 Sonnet 5.6，其他模型照常派工；其他 CLI 不必為這次升級重新探測。先用 `omnilane resign --check --vendor claude` 看會送出幾個請求，這個指令本身不送請求：Claude Code 裝在 `~/.local/share/claude/versions` 時約 11 個（含重試最多 31 個）；用 npm 或 Homebrew 安裝、首次設定後沒更新過時，35 列會全部重測，約 36 個（含重試最多 106 個）。
+- Claude Opus 5.6 與 Sonnet 5.6 已加入評分表與設定選單，各有五檔（`max`／`xhigh`／`high`／`medium`／`low`：Opus 65／62／61／59／59，Sonnet 59／57／54／49／46）；使用這兩款模型的對話現在可以派工。
+- 新增 `benchmarks/hard-workloads.tsv`（23 題），以 npm 安裝時執行 `omnilane workload-suite --suite "$(npm root -g)/omnilane/benchmarks/hard-workloads.tsv"`；摘要另列原始分數。
+- `omnilane workload-suite` 新增 `capability` 層十六題（八組成對題目），內建題庫共四十五題。
 
 ### Changed
 
-- Python 無法啟動、過舊或未安裝時，`route`、`whoami`、`resign`、`subscription` 等指令只印一行，原因與下一步和 `omnilane doctor` 相同。
-- 沒裝任何供應商 CLI 且沒有可用車道時，`omnilane doctor` 改為失敗並回傳 1，同時寫出下一步。
-- 五份 README 補上快速上手的預期結果、名詞、費用與 npm 移除方式；四份譯文補齊 `resign` 結束碼與模型名稱檢查，並更正 20 小時重試規則。
-- 完成首次設定後，現在可以再加裝第二家 CLI：`local.sh` 寫死覆蓋檔路徑時，`omnilane resign` 的冒煙測試不再改讀舊檔而失敗。
-- `resign --init` 送出任何請求前先檢查 `ps` 與完整的 Perl；`omnilane doctor` 新增 `prerequisites` 檢查，缺少 Python 3.9+、`ps` 或完整 Perl 時列為失敗並回傳 1。
-- 沒裝任何可用 CLI 時，拒絕訊息直接說明；`doctor` 把從未設定的供應商合併成一行；`--vendor agy` 提示改用 `gemini`；重複執行 `--init` 會指出加裝 CLI 的指令。
-- npm 套件補上 `subscription detect` 與 `native-context --install` 所需的設定檔；安裝器會提示 PATH 與缺少的工具；五份 README 重寫快速上手。
 - 2026-12-22 依 AA v5.1 重排五條車道。`hardest-coding` 首選 Claude Opus 5.6 high，`hard-judgment` 與 `consult` 首選 Opus 5.6 xhigh，`bulk-mechanical` 首選 GPT-6.2 Sol high。`fast-agentic` 在 Opus 5.6 low、Sonnet 5.6 low 之後，依序採用 Helium Medium、Low，再接 Sol medium。其餘七條順序與評分政策不變。[指標與離線重算方式](docs/reports/aa-rebaseline-2026-12-22.md)
+- 沒裝任何供應商 CLI 且沒有可用車道時，`omnilane doctor` 改為失敗並回傳 1，同時寫出下一步。
+- `resign --init` 送出任何請求前先檢查 `ps` 與完整的 Perl；`omnilane doctor` 新增 `prerequisites` 檢查，缺少 Python 3.9+、`ps` 或完整 Perl 時列為失敗並回傳 1。
+- Python 無法啟動、過舊或未安裝時，`route`、`whoami`、`resign`、`subscription` 等指令只印一行，原因與下一步和 `omnilane doctor` 相同。
+- 沒裝任何可用 CLI 時，拒絕訊息直接說明；`doctor` 把從未設定的供應商合併成一行，`--json` 也合併成一筆；`--vendor agy` 提示改用 `gemini`；重複執行 `--init` 會指出加裝 CLI 的指令。
+- 安裝器會提示 PATH 與缺少的工具。
+- 請在沒有工作執行時升級；自己存的 `--caller-context` 檔案要重新產生，因為評分快照已更換，舊檔會被拒絕。
+- 退回 0.66.0 時，若在 0.67.0 執行過 `omnilane resign`，請把升級後第一次執行留下的備份 `~/.omnilane/transport-contracts.local.json.before-resign-<日期>-<時間>` 複製回 `~/.omnilane/transport-contracts.local.json`；否則 0.66.0 讀不懂新檔，會拒絕所有派工。
+- 五份 README 重寫快速上手，補上預期結果、名詞、費用、重試上限與 npm 移除方式；四份譯文補齊 `resign` 結束碼與模型名稱檢查，並更正 20 小時重試規則。
 
 ### Fixed
 
+- 完成首次設定後，可以再加裝第二家 CLI：`local.sh` 寫死覆蓋檔路徑時，`omnilane resign` 的冒煙測試不再改讀舊檔而失敗。
+- npm 套件補上 `subscription detect` 與 `native-context --install` 所需的設定檔。
 - Linux 的系統時鐘被校正後，`ps` 顯示的啟動時間可能差一秒，`jobs cancel`、`jobs close` 與 `jobs status` 會把仍在執行的工作當成別的程序而不處理。現在 `pid.start` 在原本的時間後面另記開機識別碼與 `/proc/<PID>/stat` 的啟動刻度，並以刻度比對；PID 被別的程序重用時仍不會送出訊號。舊版留下、沒有刻度的紀錄，時間完全相同時照舊處理；差一秒時無法確定是不是同一個程序，指令會說明原因，不送訊號，也不刪除任何東西。在 Linux 上退回舊版之前，請先讓執行中的工作跑完或取消，因為舊版讀不懂新的紀錄。macOS 行為不變。
 - Grok 讀到無法載入的掛鉤設定時，會在 stderr 多寫一行「Hooks loaded with N errors. See /hooks or grok inspect.」；`omnilane resign` 不再因此把 Grok 判為失敗。只有在 stderr 只有這一行、結束碼為 0、輸出中有正確的計費模型，而且 Grok 的回答本身含有預期的代號時才接受，該行會保留在證據裡；其他 stderr 內容照舊判為失敗。既有證明不受影響；先前因此失敗的列需要重新探測。
 - Claude Code 在 macOS 套件目錄（`versions/bundles/<版本>/claude.app`）內更新後，不再每一版都要重新核准位置。先前核准的是某一版的完整路徑時，請執行一次 `omnilane resign --trust-origin claude`，之後同一位置的更新沿用這次核准；簽署者與識別碼照常檢查。先前核准的是舊的 `versions/<版本>` 位置時，也要執行一次；這個指令須在互動式終端機執行，並親手輸入確認字串。
@@ -2088,7 +2095,8 @@ work to the wrong model, and records the evidence behind the shipped defaults.
 - Initial shared routing table, cross-vendor dispatcher, runners, installer,
   and baseline lint fixes.
 
-[Unreleased]: https://github.com/Seraphim0916/omnilane/compare/v0.66.0...HEAD
+[Unreleased]: https://github.com/Seraphim0916/omnilane/compare/v0.67.0...HEAD
+[0.67.0]: https://github.com/Seraphim0916/omnilane/compare/v0.66.0...v0.67.0
 [0.66.0]: https://github.com/Seraphim0916/omnilane/compare/v0.65.0...v0.66.0
 [0.65.0]: https://github.com/Seraphim0916/omnilane/compare/v0.64.0...v0.65.0
 [0.64.0]: https://github.com/Seraphim0916/omnilane/compare/v0.63.5...v0.64.0

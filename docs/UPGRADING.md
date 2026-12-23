@@ -2,7 +2,7 @@
 
 This document explains how everyday CLI upgrades work with omnilane's transport overlay and archives the detailed release notes for earlier versions (`v0.63.4` through `v0.5.1`).
 
-- For the latest releases (`v0.66.0`, `v0.65.0`, `v0.64.0` and `v0.63.5`), see [`README.md`](../README.md).
+- For the latest releases (`v0.67.0`, `v0.66.0`, `v0.65.0`, `v0.64.0` and `v0.63.5`), see [`README.md`](../README.md).
 - For the complete chronological changelog, see [`CHANGELOG.md`](../CHANGELOG.md).
 - For the full transport overlay verification and re-signing model, see [`docs/transport-overlay.md`](transport-overlay.md).
 

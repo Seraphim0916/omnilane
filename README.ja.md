@@ -108,12 +108,22 @@ omnilane jobs list && omnilane jobs wait JOB_ID --timeout 60 && omnilane jobs re
 | 終了コード 60：`partially-re-signed` | 合格したセレクターは導入済みです。保持された行は再確認待ちで、ディスパッチできません。終了コード 20 の保留が優先されます。 | `omnilane resign --vendor VENDOR` — 待機原因の解決後に実行 |
 | 終了コード 20：`operator-or-login-needed`、または次の手順に `--approve`、`--allow-shrink`、`--record-signers`、信頼／取消フラグがある | 操作者の判断が必要であり、アシスタントが自己承認してよいという意味ではありません。 | `omnilane doctor` — 人間が証拠を確認してから、指定操作をターミナルで実行 |
 
+## v0.67.0 の新機能
+
+- **Claude Code を使うホストでは、アップグレード後に `omnilane resign --vendor claude` を実行してください。**スコアスナップショットは `aa-v5.1-2026-12-22-v1` になりました。実行するまで、レーンは Claude Opus 5.6 と Sonnet 5.6 を飛ばしますが、ほかのモデルはそのまま使えます。ほかの CLI は、このアップグレードのための再プローブは不要です。`omnilane resign --check --vendor claude` で送信されるリクエスト数を先に確認できます（このコマンド自体は送信しません）。Claude Code が `~/.local/share/claude/versions` にある場合は約 11 件（再試行を含め最大 31 件）です。npm または Homebrew で入れ、初回設定後に更新していない場合は、35 行すべてを再テストするため約 36 件（最大 106 件）です。
+- **Claude Opus 5.6 と Sonnet 5.6：**どちらも 5 段階で採点されています（`max`／`xhigh`／`high`／`medium`／`low`：Opus 65／62／61／59／59、Sonnet 59／57／54／49／46）。5 つのレーンで第一候補が変わりました：`hardest-coding` は Opus 5.6（high）、`hard-judgment` と `consult` は Opus 5.6（xhigh）、`fast-agentic` は Opus 5.6（low）、`bulk-mechanical` は GPT-6.2 Sol（high）。`omnilane workload-suite` には `capability` 16 問と、別ファイルの難しい 23 問が加わりました。npm で入れた場合は `omnilane workload-suite --suite "$(npm root -g)/omnilane/benchmarks/hard-workloads.tsv"` で実行します。
+- **初回利用が簡単に：**クイックスタートを書き直し、初回設定の後でも 2 つ目の CLI を追加できます。`resign --init` はリクエストを送る前に必要なツールを確認し、Python が使えない場合は 1 行で知らせ、インストーラーは PATH の行と不足しているツールを表示します。npm パッケージに `subscription detect` と `native-context --install` が必要とするファイルを追加しました。
+- **`omnilane doctor` の動作変更：**ベンダー CLI が 1 つもなく使えるレーンもない場合、または Python 3.9+、`ps`、完全な Perl のいずれかがない場合、終了コード 1 を返します。0 を前提とするスクリプトは調整してください。一度も設定していないベンダーは 1 件にまとめて表示され、`--json` でも同じです。
+- **CLI の更新とプローブ：**macOS のバンドルフォルダー内で Claude Code が更新されても、版ごとの再承認は不要になりました。以前の場所を承認していた場合は、ターミナルで `omnilane resign --trust-origin claude` を一度実行してください。Grok がフックを読み込めないと知らせても、`resign` は失敗になりません。`LANG` と `LC_ALL` が未設定でも、Homebrew Bash 5.3 はクラッシュしなくなりました。Linux では、システム時計が補正された後も、`jobs cancel`、`close`、`status` が実行中のジョブを認識します。
+- **0.66.0 に戻す場合：**0.67.0 で `omnilane resign` を実行していたら、アップグレード後の最初の実行で作られたバックアップ `~/.omnilane/transport-contracts.local.json.before-resign-<日付>-<時刻>` を `~/.omnilane/transport-contracts.local.json` にコピーして戻してください。戻さないと、0.66.0 は新しいファイルを読めず、すべてのディスパッチを拒否します。Linux では、先に実行中のジョブを完了させるかキャンセルしてください。以前の版は新しいジョブ記録を読めません。
+- ジョブが動いていないときにアップグレードしてください：`npm i -g omnilane@0.67.0`。保存した `--caller-context` ファイルは作り直してください。古いファイルは拒否されます。
+
 ## v0.66.0 の新機能
 
 - **アップグレード後は各ホストで `omnilane resign` を実行してください：**承認済みのスコアスナップショットが `aa-v5.1-2026-12-19-v1`（AA Intelligence Index v5.1）になり、トランスポート証明の更新が必要です。実行ファイルが変わっていない行は既存の証拠を引き継ぎ、証拠のない新しい行だけをプローブします。
 - **AA v5.1、Gemini Helium、GPT-6.3 Astra：**Gemini Helium XHigh／High／Medium／Low（55／50／40／25）が 11 レーンのフォールバックに加わり、ホストごとのトランスポート証明が必要です。GPT-6.3 Astra のスコアは 61／59／58／54／39（`max`／`xhigh`／`high`／`medium`／`low`）です。`v0.65.0` から 5 つのレーンの第一候補が変わりました：`hardest-coding` → Gemini 4 Carbon（High）、`triage` → GPT-6.1 Terra（low）、`consult` → GPT-6.3 Astra（xhigh）、`long-context` → GPT-6.2 Sol（high）、`fast-agentic` → GPT-6.2 Sol（medium）。
 - **サブスクリプションに合わせたルーティング：**`omnilane subscription detect|show|set|plan` がベンダーのプランを検出し、宣言したティアを記録して、実際に契約しているサブスクリプション向けのローカルルーティングを計画します。`--apply` を付けない限り何も書き込みません。
-- **`omnilane workload-suite`：**実務に近い 45 問を `smoke` (19)、`hard` (10)、`capability` (16) の 3 層に分け、各問に決定的なチェックを付けて、レーンの選択が実際の作業で成り立つかを確認します。既定はドライランです。
+- **`omnilane workload-suite`：**実務に近い 29 問を `smoke` と `hard` の 2 層に分け、各問に決定的なチェックを付けて、レーンの選択が実際の作業で成り立つかを確認します。既定はドライランです。
 - **モデル名チェックの明確化：**`--validate` と `configure set` は不正確なモデル名を失敗とし、完全なセレクターを示します。スコア表にないモデルは警告のみです。`omnilane list --defaults` が動作し、`routing.local.yaml` 由来のレーンに印を付けます。
 - アップグレード：`npm i -g omnilane@0.66.0`。
 
@@ -327,7 +337,7 @@ AA スナップショット `aa-v5.1-2026-12-22-v1` は 2026-12-22 に承認さ�
 | 🚰 coding-overflow | Grok 4.7 (high) | Gemini 4 Carbon (High) → Gemini 4 Neon (High) → Gemini Helium (High) → Gemini 4 Hydrogen (High) → off | Codex クォータ不足時の中級コーディング逃がし弁 |
 | 🗳️ arbitrate | off (opt-in vote panel) | — | 重大判断用の内蔵意見パネル。デフォルト無効、`routing.local.yaml` で有効化し、投票者・ラウンドごとに 1 コール |
 
-この表は `main` ブランチの内容です。npm 0.66.0 は「v0.66.0 の新機能」に記載した第一候補を使います。導入済みの版が使うモデルは `omnilane list` で確認できます。
+この表は現在の版の内容です。導入済みの版が使うモデルは `omnilane list` で確認できます。
 
 [2026-12-22 の順位](docs/reports/aa-rebaseline-2026-12-22.md)では、Opus 5.6 xhigh は HLE Diamond で Fable 5.2 xhigh を 1 ポイント下回るものの、コストが低いため `hard-judgment` の第一候補です。AA は両 5.6 モデルの max 未満の設定について MMMU-Pro と mlcrOverall のデータを公開していないため、`ui-draft` と `long-context` の順位は据え置きです。Gemini はホストのトランスポート検証が必要です。`consult --vendor gemini` は他ベンダーに切り替わらず、未検証または上限を超える候補を飛ばすことがあります。
 

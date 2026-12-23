@@ -108,12 +108,22 @@ omnilane jobs list && omnilane jobs wait JOB_ID --timeout 60 && omnilane jobs re
 | 종료 코드 60: `partially-re-signed` | 통과한 선택자는 설치되었습니다. 보존된 행은 재확인 대기 중이며 디스패치할 수 없습니다. 종료 코드 20에 해당하는 보류가 우선합니다. | `omnilane resign --vendor VENDOR` — 대기 원인이 해결된 뒤 실행 |
 | 종료 코드 20: `operator-or-login-needed`, 또는 다음 단계에 `--approve`, `--allow-shrink`, `--record-signers` 또는 신뢰／철회 플래그가 있음 | 운영자의 판단 사항이며 어시스턴트가 자신을 승인할 수 있다는 뜻이 아닙니다. | `omnilane doctor` — 사람이 증거를 검토하고 지정된 동작을 터미널에서 실행 |
 
+## v0.67.0 새 기능
+
+- **Claude Code를 쓰는 호스트에서는 업그레이드 후 `omnilane resign --vendor claude`를 실행하세요.** 점수 스냅샷이 `aa-v5.1-2026-12-22-v1`로 바뀌었습니다. 실행하기 전까지 레인은 Claude Opus 5.6과 Sonnet 5.6을 건너뛰지만 다른 모델은 그대로 쓸 수 있습니다. 다른 CLI는 이번 업그레이드 때문에 다시 프로브할 필요가 없습니다. `omnilane resign --check --vendor claude`로 보낼 요청 수를 먼저 확인할 수 있으며, 이 명령 자체는 요청을 보내지 않습니다. Claude Code가 `~/.local/share/claude/versions`에 있으면 약 11건(재시도 포함 최대 31건)입니다. npm이나 Homebrew로 설치하고 첫 설정 뒤 업데이트하지 않았다면 35행을 모두 다시 테스트하므로 약 36건(최대 106건)입니다.
+- **Claude Opus 5.6과 Sonnet 5.6:** 둘 다 5단계로 점수가 있습니다(`max` / `xhigh` / `high` / `medium` / `low`: Opus 65 / 62 / 61 / 59 / 59, Sonnet 59 / 57 / 54 / 49 / 46). 다섯 레인의 1순위가 바뀌었습니다: `hardest-coding`은 Opus 5.6(high), `hard-judgment`와 `consult`는 Opus 5.6(xhigh), `fast-agentic`은 Opus 5.6(low), `bulk-mechanical`은 GPT-6.2 Sol(high). `omnilane workload-suite`에는 `capability` 16문항과 별도 파일의 더 어려운 23문항이 추가되었습니다. npm으로 설치했다면 `omnilane workload-suite --suite "$(npm root -g)/omnilane/benchmarks/hard-workloads.tsv"`로 실행하세요.
+- **더 쉬워진 첫 사용:** 빠른 시작을 새로 썼고, 첫 설정 뒤에도 두 번째 CLI를 추가할 수 있습니다. `resign --init`은 요청을 보내기 전에 필요한 도구를 확인하고, Python을 쓸 수 없으면 한 줄로 알려 주며, 설치 프로그램은 PATH 줄과 빠진 도구를 출력합니다. npm 패키지에 `subscription detect`와 `native-context --install`에 필요한 파일을 추가했습니다.
+- **`omnilane doctor`의 동작 변경:** 벤더 CLI가 하나도 없고 쓸 수 있는 레인도 없을 때, 또는 Python 3.9+, `ps`, 전체 Perl 중 하나가 없을 때 이제 종료 코드 1을 반환합니다. 0을 기대하는 스크립트는 조정하세요. 한 번도 설정하지 않은 벤더는 이제 한 항목으로 합쳐지며, `--json`에서도 같습니다.
+- **CLI 업데이트와 프로브:** macOS 번들 폴더 안에서 Claude Code가 업데이트되어도 버전마다 다시 승인할 필요가 없습니다. 이전 위치를 승인했다면 터미널에서 `omnilane resign --trust-origin claude`를 한 번 실행하세요. Grok이 훅을 불러오지 못했다고 알려도 `resign`은 실패로 처리하지 않습니다. `LANG`과 `LC_ALL`이 설정되지 않아도 Homebrew Bash 5.3이 더 이상 비정상 종료되지 않습니다. Linux에서는 시스템 시계가 보정된 뒤에도 `jobs cancel`, `close`, `status`가 실행 중인 작업을 인식합니다.
+- **0.66.0으로 되돌리기:** 0.67.0에서 `omnilane resign`을 실행했다면, 업그레이드 후 첫 실행이 남긴 백업 `~/.omnilane/transport-contracts.local.json.before-resign-<날짜>-<시간>`을 `~/.omnilane/transport-contracts.local.json`로 복사해 되돌리세요. 그러지 않으면 0.66.0이 새 파일을 읽지 못해 모든 디스패치를 거부합니다. Linux에서는 먼저 실행 중인 작업을 끝내거나 취소하세요. 이전 버전은 새 작업 기록을 읽지 못합니다.
+- 실행 중인 작업이 없을 때 업그레이드하세요: `npm i -g omnilane@0.67.0`. 저장해 둔 `--caller-context` 파일은 다시 만드세요. 이전 파일은 거부됩니다.
+
 ## v0.66.0 새 기능
 
 - **업그레이드 후 각 호스트에서 `omnilane resign`을 실행하세요:** 승인된 점수 스냅샷이 `aa-v5.1-2026-12-19-v1`(AA Intelligence Index v5.1)로 바뀌어 전송 증명을 갱신해야 합니다. 실행 파일이 바뀌지 않은 행은 기존 증거를 이어 쓰고, 증거가 없는 새 행만 프로브합니다.
 - **AA v5.1, Gemini Helium, GPT-6.3 Astra:** Gemini Helium XHigh / High / Medium / Low(55 / 50 / 40 / 25)가 11개 레인의 대체 후보로 추가되며, 호스트별 전송 증명이 필요합니다. GPT-6.3 Astra 점수는 61 / 59 / 58 / 54 / 39(`max` / `xhigh` / `high` / `medium` / `low`)입니다. `v0.65.0` 이후 5개 레인의 1순위가 바뀌었습니다: `hardest-coding` → Gemini 4 Carbon(High), `triage` → GPT-6.1 Terra(low), `consult` → GPT-6.3 Astra(xhigh), `long-context` → GPT-6.2 Sol(high), `fast-agentic` → GPT-6.2 Sol(medium).
 - **구독에 맞춘 라우팅:** `omnilane subscription detect|show|set|plan`이 벤더 요금제를 감지하고, 선언한 등급을 기록하며, 실제 보유한 구독에 맞춰 로컬 라우팅을 계획합니다. `--apply` 없이는 아무것도 쓰지 않습니다.
-- **`omnilane workload-suite`:** 실제 작업 45문항을 `smoke` (19), `hard` (10), `capability` (16) 세 단계로 나누고 문항마다 결정적 검사를 두어, 레인 선택이 실제 작업에서 성립하는지 확인합니다. 기본값은 드라이런입니다.
+- **`omnilane workload-suite`:** 실제 작업 29문항을 `smoke`와 `hard` 두 단계로 나누고 문항마다 결정적 검사를 두어, 레인 선택이 실제 작업에서 성립하는지 확인합니다. 기본값은 드라이런입니다.
 - **모델 이름 검사 개선:** `--validate`와 `configure set`은 부정확한 모델 이름을 실패 처리하고 전체 셀렉터를 알려 주며, 점수표에 없는 모델은 경고만 합니다. `omnilane list --defaults`가 동작하고 `routing.local.yaml`에서 읽은 레인을 표시합니다.
 - 업그레이드: `npm i -g omnilane@0.66.0`.
 
@@ -326,7 +336,7 @@ AA 스냅샷 `aa-v5.1-2026-12-22-v1`은 2026-12-22에 승인되었습니다(`app
 | 🚰 coding-overflow | Grok 4.7 (high) | Gemini 4 Carbon (High) → Gemini 4 Neon (High) → Gemini Helium (High) → Gemini 4 Hydrogen (High) → off | Codex 쿼터 소진 시 중급 코딩 안전 밸브 |
 | 🗳️ arbitrate | off (opt-in vote panel) | — | 중대한 판단을 위한 내장 의견 패널. 기본 비활성, `routing.local.yaml` 에서 활성화하며 투표자·라운드당 1회 호출 |
 
-이 표는 `main` 브랜치 기준입니다. npm 0.66.0은 "v0.66.0 새 기능"에 적힌 1순위를 계속 사용합니다. 설치된 버전이 쓰는 모델은 `omnilane list`로 확인하세요.
+이 표는 현재 버전 기준입니다. 설치된 버전이 쓰는 모델은 `omnilane list`로 확인하세요.
 
 [2026-12-22 순위](docs/reports/aa-rebaseline-2026-12-22.md)에서 Opus 5.6 xhigh는 HLE Diamond 점수가 Fable 5.2 xhigh보다 1%포인트 낮지만 비용이 적게 들어 `hard-judgment`의 1순위입니다. AA가 두 5.6 모델의 max 미만 설정에 대한 MMMU-Pro와 mlcrOverall 데이터를 공개하지 않아 `ui-draft`와 `long-context`의 순서는 그대로입니다. Gemini를 사용하려면 호스트 전송 검증이 필요합니다. `consult --vendor gemini`는 다른 벤더로 전환하지 않지만, 미검증 또는 상한을 넘는 후보는 건너뛸 수 있습니다.
 

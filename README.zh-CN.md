@@ -108,12 +108,22 @@ omnilane jobs list && omnilane jobs wait JOB_ID --timeout 60 && omnilane jobs re
 | 退出码 60：`partially-re-signed` | 通过的选择参数已安装；保留项待复查，不能派发任务。需要处理的退出码 20 优先。 | `omnilane resign --vendor VENDOR` — 待原因解除后执行 |
 | 退出码 20：`operator-or-login-needed`，或下一步包含 `--approve`、`--allow-shrink`、`--record-signers` 或信任／撤销标志 | 这是操作者决策，不是助手可以自行批准的权限。 | `omnilane doctor` — 由人工检查证据，再在终端执行指定操作 |
 
+## v0.67.0 新功能
+
+- **使用 Claude Code 的主机，升级后请执行 `omnilane resign --vendor claude`。**评分快照换成 `aa-v5.1-2026-12-22-v1`。执行前，通道会跳过 Claude Opus 5.6 与 Sonnet 5.6，其他模型照常派发；其他 CLI 不必为这次升级重新探测。先用 `omnilane resign --check --vendor claude` 查看会发送几个请求，这个命令本身不发送请求。Claude Code 装在 `~/.local/share/claude/versions` 时约 11 个（含重试最多 31 个）；用 npm 或 Homebrew 安装、首次设置后没更新过时，35 行会全部重测，约 36 个（最多 106 个）。
+- **Claude Opus 5.6 与 Sonnet 5.6：**两款各有五档评分（`max`／`xhigh`／`high`／`medium`／`low`：Opus 65／62／61／59／59，Sonnet 59／57／54／49／46）。五条通道更换首选：`hardest-coding` 改为 Opus 5.6（high）、`hard-judgment` 与 `consult` 改为 Opus 5.6（xhigh）、`fast-agentic` 改为 Opus 5.6（low）、`bulk-mechanical` 改为 GPT-6.2 Sol（high）。`omnilane workload-suite` 新增 16 道 `capability` 题，另有一份 23 道的较难题库；用 npm 安装时执行 `omnilane workload-suite --suite "$(npm root -g)/omnilane/benchmarks/hard-workloads.tsv"`。
+- **首次使用更容易：**快速上手重写，完成首次设置后也能再加装第二家 CLI。`resign --init` 发送请求前先检查工具，Python 不能用时只打印一行说明，安装器会打印 PATH 那行与缺少的工具。npm 包补上 `subscription detect` 与 `native-context --install` 需要的文件。
+- **`omnilane doctor` 的行为改变：**没有安装任何供应商 CLI 且没有可用通道时，或缺少 Python 3.9+、`ps`、完整 Perl 时，现在返回 1。预期返回 0 的脚本请调整。从未设置的供应商现在合并成一条，`--json` 也是。
+- **CLI 更新与探测：**Claude Code 在 macOS 套件目录内更新后，不再每一版都要重新批准；此前批准的是旧位置时，请在终端执行一次 `omnilane resign --trust-origin claude`。Grok 提示钩子未加载时，`resign` 不再判为失败。未设置 `LANG` 与 `LC_ALL` 时，Homebrew Bash 5.3 不再崩溃。在 Linux 上，系统时钟校正后，`jobs cancel`、`close`、`status` 仍能识别运行中的任务。
+- **退回 0.66.0：**若在 0.67.0 执行过 `omnilane resign`，请把升级后第一次执行留下的备份 `~/.omnilane/transport-contracts.local.json.before-resign-<日期>-<时间>` 复制回 `~/.omnilane/transport-contracts.local.json`；否则 0.66.0 读不懂新文件，会拒绝所有派发。在 Linux 上，请先让运行中的任务完成或取消；旧版读不懂新的任务记录。
+- 请在没有任务运行时升级：`npm i -g omnilane@0.67.0`。自己保存的 `--caller-context` 文件要重新生成，旧文件会被拒绝。
+
 ## v0.66.0 新功能
 
 - **升级后请在每台主机执行 `omnilane resign`：**已批准的评分快照换成 `aa-v5.1-2026-12-19-v1`（AA Intelligence Index v5.1），需要更新传输证明。可执行文件未变的行沿用旧证据，只探测没有证据的新行。
 - **AA v5.1、Gemini Helium 与 GPT-6.3 Astra：**Gemini Helium XHigh／High／Medium／Low（55／50／40／25）加入 11 条车道作备援，每台主机都需要先有传输证明。GPT-6.3 Astra 评分为 61／59／58／54／39（`max`／`xhigh`／`high`／`medium`／`low`）。与 `v0.65.0` 相比有 5 条车道更换首选：`hardest-coding` 改为 Gemini 4 Carbon（High）、`triage` 改为 GPT-6.1 Terra（low）、`consult` 改为 GPT-6.3 Astra（xhigh）、`long-context` 改为 GPT-6.2 Sol（high）、`fast-agentic` 改为 GPT-6.2 Sol（medium）。
 - **按订阅规划路由：**`omnilane subscription detect|show|set|plan` 检测各供应商的订阅方案、记录你声明的档位，并按实际持有的订阅规划本机路由。不加 `--apply` 不写入任何文件。
-- **`omnilane workload-suite`：**45 = 19 `smoke` + 10 `hard` + 16 `capability`，每题都有确定性检查，用来确认车道选择在实际工作中成立。默认只预演。
+- **`omnilane workload-suite`：**29 道真实工作题，分 `smoke` 与 `hard` 两层，每题都有确定性检查，用来确认车道选择在实际工作中成立。默认只预演。
 - **模型名称检查更清晰：**`--validate` 与 `configure set` 遇到不精确的模型名称会失败并提示完整写法，评分表未列出的模型只给警告。`omnilane list --defaults` 可用，并标出来自 `routing.local.yaml` 的车道。
 - 升级：`npm i -g omnilane@0.66.0`。
 
@@ -323,7 +333,7 @@ AA 快照 `aa-v5.1-2026-12-22-v1` 已于 2026-12-22 批准（`approved`）。Cla
 | 🚰 coding-overflow | Grok 4.7 (high) | Gemini 4 Carbon (High) → Gemini 4 Neon (High) → Gemini Helium (High) → Gemini 4 Hydrogen (High) → off | Codex 配额耗尽时的中量级编码安全阀 |
 | 🗳️ arbitrate | off (opt-in vote panel) | — | 重大决定的内置意见评审团；默认禁用，在 `routing.local.yaml` 启用，每位评审每轮调用一次 |
 
-此表为 `main` 分支的内容。npm 0.66.0 仍采用“v0.66.0 新功能”所列的首选；`omnilane list` 会显示你安装的版本实际采用什么。
+此表为当前版本的内容。`omnilane list` 会显示你安装的版本实际采用什么。
 
 [2026-12-22 排序](docs/reports/aa-rebaseline-2026-12-22.md)：Opus 5.6 xhigh 在 HLE Diamond 上比 Fable 5.2 xhigh 低一个百分点，但成本更低，因此排在 `hard-judgment` 首位。AA 尚未公布两款 5.6 模型在 max 以下各档的 MMMU-Pro 和 mlcrOverall 数据，因此 `ui-draft` 和 `long-context` 保持原顺序。Gemini 需要本机传输验证。`consult --vendor gemini` 不跨供应商，但可能跳过未验证或超出上限的候选。
 
